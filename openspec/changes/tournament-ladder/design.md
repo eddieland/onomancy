@@ -216,6 +216,45 @@ in README "Current status" saying so, and no change to any spec-1 key.
 CI will be red on the harness step until a separate, human-directed tuning
 change; that is the correct signal. Tasks 8.2 and 8.3 encode this.
 
+## Corrections made during implementation
+
+Three of D10's guesses did not survive contact with the reducer. All three
+are new keys, which is what the D11 tuning pass is allowed to move.
+
+### C1. The calendar is shifted by one month
+
+D10 put the rank E meets on months 0, 4, 8 and the rank A meet on month 11.
+Month 0 breaks invariant 4 exactly: the bound is
+`money <= money.initial + month * money.boundPerMonth`, and at `month = 0`
+that is `money <= money.initial`, so any prize won in a creature's first
+month violates it. D7's "holds by construction" argument is off by one at
+that boundary. The fix is a rotation, not a redesign: every meet moves one
+month later, so month 0 is the rank A meet and the rank E meets fall on
+months 1, 5, 9. A newborn is rank E and cannot enter a rank A meet, so no
+prize can land before a month has passed, and the bound holds again by
+construction. The shape D10 asked for (E, D, C three times a year; B twice;
+A once) is unchanged.
+
+### C2. The opponent ladder is much softer
+
+D10 placed opponent totals at 170 / 250 / 360 / 450 / 540 against a
+`balanced` creature that dies around 600. That reads a bracket as a stat-sum
+comparison, but a bracket is two or three battles swept in one month from one
+fatigue snapshot, which is far harder than matching a sum. At D10's values no
+policy got past rank C and the rank A assertion read 0. The shipped totals
+are 90 / 132 / 191 / 238 / 286, the same blocks and the same lopsided shapes
+at roughly 53%. The consequence, visible in the snapshot, is that the rank E
+and D brackets are now soft enough that every policy is rank C by month 2;
+that is a finding for the next tuning pass, recorded in the README.
+
+### C3. Battle costs are 6 fatigue and 4 stress, not 12 and 8
+
+At D10's costs the ring pushed `train-heavy` over the mistreatment
+thresholds for most of its life: it died at month 31 instead of 38 and ended
+weaker than `rest-heavy`, which failed the spec-1 stat-total assertion.
+Halving the costs restores that assertion (delta +999) without softening the
+fatigue penalty inside a battle, which is what assertion 2 rests on.
+
 ## Risks / Trade-offs
 
 - [Tournaments change lifetime, so the spec-1 lifetime delta may move] →

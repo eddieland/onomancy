@@ -3,8 +3,9 @@
 Content is data, not code (ADR 0003).
 
 - `data/` holds the JSON: `breeds.json`, `training.json` (drills),
-  `foods.json`, and every balance constant in `tuning.json`.
-  `techniques.json` and `tournaments.json` are still empty and unvalidated.
+  `foods.json`, `tournaments.json` (the ranked calendar and its opponents),
+  and every balance constant in `tuning.json`. `techniques.json` is still
+  empty and unvalidated.
 - `schema/` holds the zod schemas that describe that JSON.
 - `validate.ts` parses `data/` against `schema/` and fails loudly.
 

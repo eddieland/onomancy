@@ -1,4 +1,275 @@
 {
-  "version": 1,
-  "tournaments": []
+  "version": 2,
+  "tournaments": [
+    {
+      "id": "crown-meet",
+      "name": "Crown Meet",
+      "rank": "A",
+      "monthOfYear": 0,
+      "entryFee": 200,
+      "prize": 800,
+      "opponents": [
+        {
+          "id": "stormharrow",
+          "name": "Stormharrow",
+          "stats": { "might": 47, "guard": 43, "pace": 69, "wit": 46, "grit": 44, "poise": 37 }
+        },
+        {
+          "id": "obsidian-marshal",
+          "name": "Obsidian Marshal",
+          "stats": { "might": 49, "guard": 74, "pace": 33, "wit": 41, "grit": 61, "poise": 28 }
+        },
+        {
+          "id": "silt-oracle",
+          "name": "Silt Oracle",
+          "stats": { "might": 40, "guard": 41, "pace": 45, "wit": 74, "grit": 42, "poise": 44 }
+        }
+      ]
+    },
+    {
+      "id": "paddock-trials",
+      "name": "Paddock Trials",
+      "rank": "E",
+      "monthOfYear": 1,
+      "entryFee": 0,
+      "prize": 40,
+      "opponents": [
+        {
+          "id": "bramble-cur",
+          "name": "Bramble Cur",
+          "stats": { "might": 16, "guard": 15, "pace": 16, "wit": 15, "grit": 16, "poise": 12 }
+        },
+        {
+          "id": "sty-bullock",
+          "name": "Sty Bullock",
+          "stats": { "might": 14, "guard": 29, "pace": 10, "wit": 11, "grit": 18, "poise": 8 }
+        }
+      ]
+    },
+    {
+      "id": "coppice-circuit",
+      "name": "Coppice Circuit",
+      "rank": "D",
+      "monthOfYear": 2,
+      "entryFee": 20,
+      "prize": 100,
+      "opponents": [
+        {
+          "id": "reed-harrier",
+          "name": "Reed Harrier",
+          "stats": { "might": 18, "guard": 16, "pace": 33, "wit": 21, "grit": 23, "poise": 21 }
+        },
+        {
+          "id": "clayback-drone",
+          "name": "Clayback Drone",
+          "stats": { "might": 23, "guard": 35, "pace": 14, "wit": 17, "grit": 30, "poise": 13 }
+        }
+      ]
+    },
+    {
+      "id": "kilnyard-open",
+      "name": "Kilnyard Open",
+      "rank": "C",
+      "monthOfYear": 3,
+      "entryFee": 50,
+      "prize": 200,
+      "opponents": [
+        {
+          "id": "gorse-runner",
+          "name": "Gorse Runner",
+          "stats": { "might": 27, "guard": 24, "pace": 47, "wit": 31, "grit": 32, "poise": 30 }
+        },
+        {
+          "id": "anvil-kite",
+          "name": "Anvil Kite",
+          "stats": { "might": 24, "guard": 23, "pace": 30, "wit": 51, "grit": 30, "poise": 33 }
+        },
+        {
+          "id": "slagfoot",
+          "name": "Slagfoot",
+          "stats": { "might": 35, "guard": 52, "pace": 20, "wit": 24, "grit": 43, "poise": 17 }
+        }
+      ]
+    },
+    {
+      "id": "greyfell-invitational",
+      "name": "Greyfell Invitational",
+      "rank": "B",
+      "monthOfYear": 4,
+      "entryFee": 100,
+      "prize": 400,
+      "opponents": [
+        {
+          "id": "nettle-lancer",
+          "name": "Nettle Lancer",
+          "stats": { "might": 57, "guard": 35, "pace": 39, "wit": 37, "grit": 41, "poise": 29 }
+        },
+        {
+          "id": "vellum-adept",
+          "name": "Vellum Adept",
+          "stats": { "might": 32, "guard": 33, "pace": 38, "wit": 64, "grit": 35, "poise": 36 }
+        },
+        {
+          "id": "cairn-warden",
+          "name": "Cairn Warden",
+          "stats": { "might": 39, "guard": 65, "pace": 25, "wit": 32, "grit": 53, "poise": 24 }
+        }
+      ]
+    },
+    {
+      "id": "hedgerow-trials",
+      "name": "Hedgerow Trials",
+      "rank": "E",
+      "monthOfYear": 5,
+      "entryFee": 0,
+      "prize": 40,
+      "opponents": [
+        {
+          "id": "bramble-cur",
+          "name": "Bramble Cur",
+          "stats": { "might": 16, "guard": 15, "pace": 16, "wit": 15, "grit": 16, "poise": 12 }
+        },
+        {
+          "id": "sty-bullock",
+          "name": "Sty Bullock",
+          "stats": { "might": 14, "guard": 29, "pace": 10, "wit": 11, "grit": 18, "poise": 8 }
+        }
+      ]
+    },
+    {
+      "id": "fenmarket-circuit",
+      "name": "Fenmarket Circuit",
+      "rank": "D",
+      "monthOfYear": 6,
+      "entryFee": 20,
+      "prize": 100,
+      "opponents": [
+        {
+          "id": "reed-harrier",
+          "name": "Reed Harrier",
+          "stats": { "might": 18, "guard": 16, "pace": 33, "wit": 21, "grit": 23, "poise": 21 }
+        },
+        {
+          "id": "clayback-drone",
+          "name": "Clayback Drone",
+          "stats": { "might": 23, "guard": 35, "pace": 14, "wit": 17, "grit": 30, "poise": 13 }
+        }
+      ]
+    },
+    {
+      "id": "saltgate-open",
+      "name": "Saltgate Open",
+      "rank": "C",
+      "monthOfYear": 7,
+      "entryFee": 50,
+      "prize": 200,
+      "opponents": [
+        {
+          "id": "gorse-runner",
+          "name": "Gorse Runner",
+          "stats": { "might": 27, "guard": 24, "pace": 47, "wit": 31, "grit": 32, "poise": 30 }
+        },
+        {
+          "id": "anvil-kite",
+          "name": "Anvil Kite",
+          "stats": { "might": 24, "guard": 23, "pace": 30, "wit": 51, "grit": 30, "poise": 33 }
+        },
+        {
+          "id": "slagfoot",
+          "name": "Slagfoot",
+          "stats": { "might": 35, "guard": 52, "pace": 20, "wit": 24, "grit": 43, "poise": 17 }
+        }
+      ]
+    },
+    {
+      "id": "ambervale-invitational",
+      "name": "Ambervale Invitational",
+      "rank": "B",
+      "monthOfYear": 8,
+      "entryFee": 100,
+      "prize": 400,
+      "opponents": [
+        {
+          "id": "nettle-lancer",
+          "name": "Nettle Lancer",
+          "stats": { "might": 57, "guard": 35, "pace": 39, "wit": 37, "grit": 41, "poise": 29 }
+        },
+        {
+          "id": "vellum-adept",
+          "name": "Vellum Adept",
+          "stats": { "might": 32, "guard": 33, "pace": 38, "wit": 64, "grit": 35, "poise": 36 }
+        },
+        {
+          "id": "cairn-warden",
+          "name": "Cairn Warden",
+          "stats": { "might": 39, "guard": 65, "pace": 25, "wit": 32, "grit": 53, "poise": 24 }
+        }
+      ]
+    },
+    {
+      "id": "millpond-trials",
+      "name": "Millpond Trials",
+      "rank": "E",
+      "monthOfYear": 9,
+      "entryFee": 0,
+      "prize": 40,
+      "opponents": [
+        {
+          "id": "bramble-cur",
+          "name": "Bramble Cur",
+          "stats": { "might": 16, "guard": 15, "pace": 16, "wit": 15, "grit": 16, "poise": 12 }
+        },
+        {
+          "id": "sty-bullock",
+          "name": "Sty Bullock",
+          "stats": { "might": 14, "guard": 29, "pace": 10, "wit": 11, "grit": 18, "poise": 8 }
+        }
+      ]
+    },
+    {
+      "id": "drovers-circuit",
+      "name": "Drovers Circuit",
+      "rank": "D",
+      "monthOfYear": 10,
+      "entryFee": 20,
+      "prize": 100,
+      "opponents": [
+        {
+          "id": "reed-harrier",
+          "name": "Reed Harrier",
+          "stats": { "might": 18, "guard": 16, "pace": 33, "wit": 21, "grit": 23, "poise": 21 }
+        },
+        {
+          "id": "clayback-drone",
+          "name": "Clayback Drone",
+          "stats": { "might": 23, "guard": 35, "pace": 14, "wit": 17, "grit": 30, "poise": 13 }
+        }
+      ]
+    },
+    {
+      "id": "thornwick-open",
+      "name": "Thornwick Open",
+      "rank": "C",
+      "monthOfYear": 11,
+      "entryFee": 50,
+      "prize": 200,
+      "opponents": [
+        {
+          "id": "gorse-runner",
+          "name": "Gorse Runner",
+          "stats": { "might": 27, "guard": 24, "pace": 47, "wit": 31, "grit": 32, "poise": 30 }
+        },
+        {
+          "id": "anvil-kite",
+          "name": "Anvil Kite",
+          "stats": { "might": 24, "guard": 23, "pace": 30, "wit": 51, "grit": 30, "poise": 33 }
+        },
+        {
+          "id": "slagfoot",
+          "name": "Slagfoot",
+          "stats": { "might": 35, "guard": 52, "pace": 20, "wit": 24, "grit": 43, "poise": 17 }
+        }
+      ]
+    }
+  ]
 }

@@ -7,18 +7,20 @@
 import { parseArgs } from 'node:util';
 
 import { loadContent } from '@content/validate.ts';
-import type { Content, StatId } from '@content/schema/index.ts';
+import type { Content, RankId, StatId } from '@content/schema/index.ts';
 import { STAT_IDS } from '@content/schema/index.ts';
 import { isPolicyName, policies, policyNames } from '@policies/index.ts';
 import type { Policy } from '@policies/index.ts';
-import type { Regimen, State } from '@sim/index.ts';
-import { defaultBreedId, initialState, reduce, statTotal } from '@sim/index.ts';
+import type { Regimen, State, TournamentResult } from '@sim/index.ts';
+import { defaultBreedId, initialState, RANK_IDS, reduce, statTotal } from '@sim/index.ts';
 
-const MONTHS_PER_YEAR = 12;
+/** Every rank a creature can be promoted to: the ladder minus its bottom rung. */
+const CLIMBABLE_RANKS: readonly RankId[] = RANK_IDS.slice(1);
 
 interface MonthRecord {
   readonly month: number;
   readonly regimen: Regimen;
+  readonly tournament: TournamentResult | null;
   readonly food: string | null;
   readonly stats: Record<StatId, number>;
   readonly fatigue: number;
@@ -26,6 +28,17 @@ interface MonthRecord {
   readonly fullness: number;
   readonly weight: number;
   readonly lifespan: number;
+  readonly rank: RankId;
+  readonly money: number;
+}
+
+interface Summary {
+  readonly lifetimeMonths: number;
+  readonly peakRank: RankId;
+  /** Month each rank above `E` was first held, or null for one never reached. */
+  readonly promotionMonth: Readonly<Record<string, number | null>>;
+  readonly finalMoney: number;
+  readonly finalStatTotal: number;
 }
 
 interface Lifecycle {
@@ -33,7 +46,7 @@ interface Lifecycle {
   readonly policy: string;
   readonly breed: string;
   readonly months: readonly MonthRecord[];
-  readonly summary: { readonly lifetimeMonths: number; readonly finalStatTotal: number };
+  readonly summary: Summary;
 }
 
 /**
@@ -46,6 +59,7 @@ function snapshotMonth(before: State, after: State, food: string | null): MonthR
   return {
     month: before.month,
     regimen: before.ledger.regimen,
+    tournament: before.ledger.tournament,
     food,
     stats: { ...after.creature.stats },
     fatigue: after.creature.fatigue,
@@ -53,6 +67,8 @@ function snapshotMonth(before: State, after: State, food: string | null): MonthR
     fullness: after.creature.fullness,
     weight: after.creature.weight,
     lifespan: after.creature.lifespan,
+    rank: after.creature.rank,
+    money: after.money,
   };
 }
 
@@ -73,6 +89,11 @@ function drive(
   const months: MonthRecord[] = [];
   let food: string | null = null;
 
+  // Rank is watched between reductions: the state says which rank a creature
+  // holds, never the month it earned it.
+  const promotionMonth: Record<string, number | null> = {};
+  for (const rank of CLIMBABLE_RANKS) promotionMonth[rank] = null;
+
   while (state.creature.lifespan > 0 && state.month < maxMonths) {
     const action = policy(state, content);
     if (action.type === 'feed') food = action.food;
@@ -80,6 +101,9 @@ function drive(
     const next = reduce(state, action, content);
     if (next === state) {
       throw new Error(`sim: policy stalled at month ${String(state.month)}`);
+    }
+    if (next.creature.rank !== state.creature.rank) {
+      promotionMonth[next.creature.rank] = next.month;
     }
 
     if (action.type === 'advance_month') {
@@ -94,15 +118,28 @@ function drive(
     policy: policyName,
     breed,
     months,
-    summary: { lifetimeMonths: state.month, finalStatTotal: statTotal(state.creature.stats) },
+    summary: {
+      lifetimeMonths: state.month,
+      peakRank: state.creature.rank,
+      promotionMonth,
+      finalMoney: state.money,
+      finalStatTotal: statTotal(state.creature.stats),
+    },
   };
+}
+
+/** `won 2` / `lost 1` / `-`: the result and how far the bracket got. */
+function formatResult(result: TournamentResult | null): string {
+  if (result === null) return '-';
+  return `${result.won ? 'won' : 'lost'} ${String(result.roundsWon)}`;
 }
 
 function formatMonth(record: MonthRecord): string {
   const stats = STAT_IDS.map((stat) => `${stat} ${String(record.stats[stat]).padStart(3)}`).join('  ');
   return [
     `month ${String(record.month).padStart(3)}`,
-    record.regimen.padEnd(5),
+    record.regimen.padEnd(7),
+    formatResult(record.tournament).padEnd(6),
     (record.food ?? '-').padEnd(12),
     stats,
     `fat ${String(record.fatigue).padStart(3)}`,
@@ -110,6 +147,21 @@ function formatMonth(record: MonthRecord): string {
     `ful ${String(record.fullness).padStart(3)}`,
     `wgt ${String(record.weight).padStart(3)}`,
     `life ${String(record.lifespan).padStart(3)}`,
+    `rank ${record.rank}`,
+    `money ${String(record.money).padStart(5)}`,
+  ].join('  ');
+}
+
+function formatSummary(summary: Summary): string {
+  const promotions = CLIMBABLE_RANKS.map(
+    (rank) => `${rank} ${summary.promotionMonth[rank] === null ? '-' : String(summary.promotionMonth[rank])}`,
+  ).join(' ');
+  return [
+    `summary: lifetimeMonths ${String(summary.lifetimeMonths)}`,
+    `peakRank ${summary.peakRank}`,
+    `promoted ${promotions}`,
+    `finalMoney ${String(summary.finalMoney)}`,
+    `finalStatTotal ${String(summary.finalStatTotal)}`,
   ].join('  ');
 }
 
@@ -141,10 +193,13 @@ function main(): number {
   const years = integer(values.years, 'years');
   if (years <= 0) throw new Error(`sim: --years must be positive, got '${values.years}'`);
 
-  // --until-death wins if both are given.
-  const maxMonths = values['until-death'] ? Number.POSITIVE_INFINITY : years * MONTHS_PER_YEAR;
-
   const content = loadContent();
+
+  // --until-death wins if both are given.
+  const maxMonths = values['until-death']
+    ? Number.POSITIVE_INFINITY
+    : years * content.tuning.calendar.monthsPerYear;
+
   const lifecycle = drive(policies[values.policy], values.policy, seed, maxMonths, content);
 
   if (values.json) {
@@ -156,9 +211,7 @@ function main(): number {
   for (const record of lifecycle.months) {
     console.log(formatMonth(record));
   }
-  console.log(
-    `summary: lifetimeMonths ${String(lifecycle.summary.lifetimeMonths)}  finalStatTotal ${String(lifecycle.summary.finalStatTotal)}`,
-  );
+  console.log(formatSummary(lifecycle.summary));
   return 0;
 }
 

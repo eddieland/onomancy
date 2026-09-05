@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import fc from 'fast-check';
+import { rankIndex } from '@content/schema/index';
+import { reduce } from '@sim/index';
+import { actionSequenceArbitrary, seedArbitrary } from './arbitraries.ts';
+import { content, freshState } from './helpers.ts';
+
+describe('rank is monotone', () => {
+  it('never decreases across any action sequence', () => {
+    fc.assert(
+      fc.property(seedArbitrary, actionSequenceArbitrary(content), (seed, actions) => {
+        let state = freshState(seed);
+        expect(rankIndex(state.creature.rank)).toBe(0);
+
+        for (const action of actions) {
+          const next = reduce(state, action, content);
+          expect(rankIndex(next.creature.rank)).toBeGreaterThanOrEqual(rankIndex(state.creature.rank));
+          state = next;
+        }
+      }),
+      { numRuns: 500 },
+    );
+  });
+});

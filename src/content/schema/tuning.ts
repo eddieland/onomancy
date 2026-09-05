@@ -27,6 +27,56 @@ export const tuningSchema = z.strictObject({
   /** Fixed-point denominator. 1000 means a multiplier of 1000 is 1.0. */
   scale: z.int().positive(),
   stats: z.strictObject({ cap: z.int().positive() }),
+  /** The tournament calendar repeats every `monthsPerYear` months. */
+  calendar: z.strictObject({
+    monthsPerYear: z.int().positive(),
+  }),
+  /**
+   * The farm's purse. Fee in, prize out, and nothing else: food is free.
+   * `boundPerMonth` is invariant 4's curve, and no prize may exceed it.
+   */
+  money: z.strictObject({
+    initial: z.int().nonnegative(),
+    boundPerMonth: z.int().nonnegative(),
+  }),
+  /** Everything the battle resolver reads. See the battle-resolution spec. */
+  battle: z.strictObject({
+    hp: z.strictObject({
+      base: z.int().positive(),
+      /** Hit points per point of effective grit, in scale units. */
+      perGrit: z.int().nonnegative(),
+    }),
+    damage: z.strictObject({
+      mightWeight: z.int().nonnegative(),
+      guardWeight: z.int().nonnegative(),
+      /** A guard wall is beaten slowly, never never. */
+      min: z.int().positive(),
+    }),
+    hit: z.strictObject({
+      /** Chance to hit at equal wit and poise, in scale units. */
+      base: z.int().nonnegative(),
+      /** Chance gained per point of wit over the defender's poise. */
+      perPointLead: z.int().nonnegative(),
+      min: z.int().nonnegative(),
+      max: z.int().nonnegative(),
+    }),
+    tempo: z.strictObject({
+      /** Tempo a side must reach to act. Pace is added to it every tick. */
+      threshold: z.int().positive(),
+    }),
+    /** Actions across both sides before the battle is called on hit points. */
+    maxActions: z.int().positive(),
+    /** Separate from the training penalty so the ring and the gym tune apart. */
+    fatiguePenalty: z.strictObject({
+      threshold: z.int().nonnegative(),
+      multiplier: z.int().nonnegative(),
+    }),
+    /** Charged per battle fought, win or lose. Meters only, never lifespan. */
+    cost: z.strictObject({
+      fatigue: z.int().nonnegative(),
+      stress: z.int().nonnegative(),
+    }),
+  }),
   /** The keys of this object are exactly the `Intensity` union. */
   intensity: z.strictObject({
     light: intensitySchema,

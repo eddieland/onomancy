@@ -11,18 +11,28 @@ export {
   defaultBreedId,
   initialState,
   isAlive,
+  startingRank,
   statTotal,
 } from './state.ts';
+export { resolveBattle } from './systems/battle.ts';
+export { runTournament } from './systems/tournament.ts';
+
+// The ladder is content, re-exported here so a caller that already has the
+// sim does not need a second import to order two ranks.
+export { RANK_IDS, nextRank, rankIndex } from '@content/schema/index.ts';
+export type { RankId } from '@content/schema/index.ts';
 
 export type {
   Action,
   AdvanceMonthAction,
+  EnterTournamentAction,
   FeedAction,
   RestAction,
   TrainAction,
 } from './actions.ts';
-export type { Creature, Ledger, Regimen, State, Stats } from './state.ts';
+export type { Creature, Ledger, Regimen, State, Stats, TournamentResult } from './state.ts';
 export type { RngState } from './rng.ts';
+export type { BattleOutcome, BattleWinner, Combatant } from './systems/battle.ts';
 
 // Types only: nothing emits or consumes a battle event yet.
 export type {

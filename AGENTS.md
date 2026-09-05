@@ -14,8 +14,12 @@ These must hold for every state reachable by any action sequence. They are
 2. **Lifespan is monotonically decreasing.** No action, item, or system may
    increase a creature's remaining lifespan.
 3. **Stats never exceed their cap.** Caps come from `tuning.json`.
-4. **No unbounded currency growth.** Money over time is bounded by a curve
-   defined in `tuning.json`; the harness asserts it.
+4. **No unbounded currency growth.** Money is bounded by a curve defined in
+   `tuning.json`: every reachable state satisfies
+   `0 <= money <= money.initial + month * money.boundPerMonth`. Content
+   validation rejects a prize above `money.boundPerMonth`, a property test
+   checks the curve over random action sequences, and the harness asserts it
+   on every run.
 5. **The reducer is total.** Every `(state, action)` yields a state.
    `reduce` never throws; an inapplicable action returns the input state by
    reference.
@@ -67,23 +71,31 @@ Each range becomes a harness assertion on the distribution across policies,
 and this table is the source of truth for those assertions. Thresholds that
 are asserted are mirrored in `src/harness/targets.ts`; change them together.
 
-Most rows are still TBD: they need mechanics that do not exist yet (money,
-tournaments, coaching) or a real tuning pass. The two asserted rows are the
+Most rows are still TBD: they need mechanics that do not exist yet (coaching,
+combining) or a real tuning pass. Three of the asserted rows are the
 train/rest trade-off, in Cliff's delta of train-heavy against rest-heavy.
-0.33 is the conventional medium effect size.
+0.33 is the conventional medium effect size. Peak rank is the primary
+measure of a build and the final stat total is secondary: a stat sum cannot
+tell whether 700 pace and 200 might beats the reverse, and rank can.
+
+Rows marked "reported" are read off the committed snapshot and are not
+gates. They move with any tuning change; they are here so a later pass has a
+starting point, not because the current value is right.
 
 | Metric | Target range | Status |
 | --- | --- | --- |
 | Lifespan (months), balanced policy, run 1 | TBD | not asserted |
 | Lifespan (months), spread across policies | TBD | not asserted |
-| Months to first tournament win, run 1 | TBD | not asserted |
+| Months to first tournament win, run 1 | 1, every policy | reported, not asserted |
 | Run N+1 speedup over run N (via coach/combine) | TBD | not asserted |
 | Peak stat as fraction of cap, run 1 | TBD | not asserted |
-| Money at end of run, as multiple of starting money | TBD | not asserted |
+| Money at end of run, as multiple of starting money | 0.0 to 28.7, median 0.2 (balanced) | reported, not asserted |
 | Fraction of runs ending in bankruptcy, cautious policy | TBD | not asserted |
 | Greedy policy lifespan penalty vs. balanced | TBD | not asserted |
+| Fraction of balanced runs reaching rank A | 0.05 to 0.40 | asserted |
 | Train/rest trade-off effect size, lifetime (Cliff's delta, train-heavy vs. rest-heavy) | <= -0.33 | asserted |
-| Train/rest trade-off effect size, final stat total (Cliff's delta, train-heavy vs. rest-heavy) | >= +0.33 | asserted |
+| Train/rest trade-off effect size, peak rank (Cliff's delta, train-heavy vs. rest-heavy), primary | >= +0.33 | asserted |
+| Train/rest trade-off effect size, final stat total (Cliff's delta, train-heavy vs. rest-heavy), secondary | >= +0.33 | asserted |
 
 ## What NOT to build (YAGNI)
 

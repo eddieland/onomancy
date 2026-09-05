@@ -14,11 +14,12 @@ function declarations(path: string): string {
 }
 
 describe('the battle event log', () => {
-  it('is a type and nothing else: no runtime value in the module', () => {
+  it('is a type, and no runtime value in the module references it', () => {
     const source = declarations(BATTLE);
     expect(source).toMatch(/export type BattleEvent/);
     expect(source).toMatch(/export interface BattleLog/);
-    expect(source).not.toMatch(/\b(?:const|let|var|function|class|enum)\b/);
+    // The resolver shares the file. Nothing it declares may name the log.
+    expect(source).not.toMatch(/(?:const|let|var|function|class|enum)[^;{]*\b(?:BattleEvent|BattleLog)\b/);
   });
 
   it('is exported from the sim barrel as a type', () => {

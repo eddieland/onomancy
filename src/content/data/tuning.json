@@ -1,7 +1,18 @@
 {
-  "version": 1,
+  "version": 2,
   "scale": 1000,
   "stats": { "cap": 999 },
+  "calendar": { "monthsPerYear": 12 },
+  "money": { "initial": 100, "boundPerMonth": 800 },
+  "battle": {
+    "hp": { "base": 40, "perGrit": 1000 },
+    "damage": { "mightWeight": 1000, "guardWeight": 600, "min": 1 },
+    "hit": { "base": 750, "perPointLead": 5, "min": 200, "max": 950 },
+    "tempo": { "threshold": 100 },
+    "maxActions": 60,
+    "fatiguePenalty": { "threshold": 60, "multiplier": 700 },
+    "cost": { "fatigue": 6, "stress": 4 }
+  },
   "intensity": {
     "light": { "gain": 600, "fatigue": 500, "stress": 500 },
     "normal": { "gain": 1000, "fatigue": 1000, "stress": 1000 },
