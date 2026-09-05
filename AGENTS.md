@@ -15,6 +15,7 @@ These must hold for every state reachable by any action sequence. They are
    increase a creature's remaining lifespan. Stated per creature: the
    property compares consecutive states whose `generation` is equal, and a
    successor starts at its own breed's `lifespanMonths` (ADR 0008).
+   A creature's age is `month - arrival`, never `month` (ADR 0009).
 3. **Stats never exceed their cap.** Caps come from `tuning.json`.
 4. **No unbounded currency growth.** Money is bounded by a curve defined in
    `tuning.json`: every reachable state satisfies
@@ -90,10 +91,10 @@ train/rest trade-off, in Cliff's delta of train-heavy against rest-heavy.
 measure of a build and the final stat total is secondary: a stat sum cannot
 tell whether 700 pace and 200 might beats the reverse, and rank can.
 
-The seven ratchet rows are the chained harness's, and three of the
-assertions they gate do not pass on the committed tuning. See the README's
-"Current status" for what fails and why; the finding is the deliverable, and
-no threshold here moved to hide it.
+The seven ratchet rows are the chained harness's. All ten chained assertions
+pass on the committed tuning. They did not on the first run: three failed on a
+confound the control disposition caught, which ADR 0009 fixed without moving a
+threshold or a tuning key.
 
 Rows marked "reported" are read off the committed snapshot and are not
 gates. They move with any tuning change; they are here so a later pass has a

@@ -13,3 +13,4 @@ Short. One decision per file, numbered, never edited after acceptance
 | [0006](0006-single-package.md) | Single package, not a monorepo |
 | [0007](0007-shrine-is-a-hash.md) | The shrine is a hash, not a model |
 | [0008](0008-the-farm-outlives-the-creature.md) | The farm outlives the creature |
+| [0009](0009-the-farm-remembers-an-arrival.md) | The farm remembers when its creature arrived (amends 0008) |
