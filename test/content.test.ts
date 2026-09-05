@@ -67,10 +67,16 @@ describe('content', () => {
 
   it('rejects a drill or food with an unknown field', () => {
     expect(() =>
-      trainingFileSchema.parse({ version: 1, drills: [{ id: 'x', name: 'X', gains: {}, fatigue: 1, stress: 1 }] }),
+      trainingFileSchema.parse({
+        version: 1,
+        drills: [{ id: 'x', name: 'X', gains: {}, fatigue: 1, stress: 1 }],
+      }),
     ).toThrow();
     expect(() =>
-      foodsFileSchema.parse({ version: 1, foods: [{ id: 'x', name: 'X', fullness: 1, weight: 0, stress: 0, colour: 'red' }] }),
+      foodsFileSchema.parse({
+        version: 1,
+        foods: [{ id: 'x', name: 'X', fullness: 1, weight: 0, stress: 0, colour: 'red' }],
+      }),
     ).toThrow();
   });
 
@@ -78,7 +84,9 @@ describe('content', () => {
     const content = loadContent();
     const first = content.breeds[0];
     if (first === undefined) throw new Error('content has no breeds');
-    expect(() => { crossCheck({ ...content, breeds: [first, first] }); }).toThrow(/duplicate breed id/);
+    expect(() => {
+      crossCheck({ ...content, breeds: [first, first] });
+    }).toThrow(/duplicate breed id/);
   });
 
   it('rejects a drill that raises nothing', () => {
@@ -90,7 +98,9 @@ describe('content', () => {
       fatigue: 1,
       stress: 1,
     };
-    expect(() => { crossCheck({ ...content, drills: [inert] }); }).toThrow(/raises no stat/);
+    expect(() => {
+      crossCheck({ ...content, drills: [inert] });
+    }).toThrow(/raises no stat/);
   });
 });
 
@@ -146,7 +156,9 @@ describe('tournament content', () => {
   it('rejects a ladder with a rank nothing can be promoted to', () => {
     const content = loadContent();
     const withoutB = content.tournaments.filter((t) => t.rank !== 'B');
-    expect(() => { crossCheck({ ...content, tournaments: withoutB }); }).toThrow(/rank 'B' has no tournament/);
+    expect(() => {
+      crossCheck({ ...content, tournaments: withoutB });
+    }).toThrow(/rank 'B' has no tournament/);
   });
 
   it('rejects a meet outside the calendar and a prize above the money bound', () => {
@@ -154,10 +166,14 @@ describe('tournament content', () => {
     const first = content.tournaments[0];
     if (first === undefined) throw new Error('content has no tournaments');
     const offCalendar = { ...first, monthOfYear: content.tuning.calendar.monthsPerYear };
-    expect(() => { crossCheck({ ...content, tournaments: [offCalendar] }); }).toThrow(/falls on month/);
+    expect(() => {
+      crossCheck({ ...content, tournaments: [offCalendar] });
+    }).toThrow(/falls on month/);
 
     const overpaid = { ...first, prize: content.tuning.money.boundPerMonth + 1 };
-    expect(() => { crossCheck({ ...content, tournaments: [overpaid] }); }).toThrow(/money.boundPerMonth/);
+    expect(() => {
+      crossCheck({ ...content, tournaments: [overpaid] });
+    }).toThrow(/money.boundPerMonth/);
   });
 
   it('rejects one bracket listing the same opponent twice', () => {
@@ -166,7 +182,9 @@ describe('tournament content', () => {
     const opponent = first?.opponents[0];
     if (first === undefined || opponent === undefined) throw new Error('content has no opponents');
     const doubled = { ...first, opponents: [opponent, opponent] };
-    expect(() => { crossCheck({ ...content, tournaments: [doubled] }); }).toThrow(/twice/);
+    expect(() => {
+      crossCheck({ ...content, tournaments: [doubled] });
+    }).toThrow(/twice/);
   });
 });
 
@@ -196,19 +214,28 @@ describe('the ratchet blocks', () => {
   it('rejects an inheritance fraction that would compound', () => {
     const content = loadContent();
     const tuning = { ...content.tuning, combine: { inheritance: content.tuning.scale } };
-    expect(() => { crossCheck({ ...content, tuning }); }).toThrow(/combine.inheritance/);
+    expect(() => {
+      crossCheck({ ...content, tuning });
+    }).toThrow(/combine.inheritance/);
   });
 
   it('rejects a coach cap above scale, or a per-coach cap above the total', () => {
     const content = loadContent();
-    const oversized = { ...content.tuning, coach: { ...content.tuning.coach, totalCap: content.tuning.scale + 1 } };
-    expect(() => { crossCheck({ ...content, tuning: oversized }); }).toThrow(/coach.totalCap/);
+    const oversized = {
+      ...content.tuning,
+      coach: { ...content.tuning.coach, totalCap: content.tuning.scale + 1 },
+    };
+    expect(() => {
+      crossCheck({ ...content, tuning: oversized });
+    }).toThrow(/coach.totalCap/);
 
     const lopsided = {
       ...content.tuning,
       coach: { ...content.tuning.coach, perStatCap: content.tuning.coach.totalCap + 1 },
     };
-    expect(() => { crossCheck({ ...content, tuning: lopsided }); }).toThrow(/coach.perStatCap/);
+    expect(() => {
+      crossCheck({ ...content, tuning: lopsided });
+    }).toThrow(/coach.perStatCap/);
   });
 });
 

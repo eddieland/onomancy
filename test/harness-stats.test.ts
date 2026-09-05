@@ -24,7 +24,15 @@ describe('summarize', () => {
 
   it('handles a single value', () => {
     expect(summarize([7])).toEqual({
-      count: 1, min: 7, p05: 7, p25: 7, p50: 7, p75: 7, p95: 7, max: 7, meanMilli: 7000,
+      count: 1,
+      min: 7,
+      p05: 7,
+      p25: 7,
+      p50: 7,
+      p75: 7,
+      p95: 7,
+      max: 7,
+      meanMilli: 7000,
     });
   });
 

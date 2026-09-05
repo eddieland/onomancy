@@ -60,11 +60,7 @@ describe('the ratchet is bounded', () => {
         const parentBreed = content.breeds.find((b) => b.id === parent.creature.breed);
         if (parentBreed === undefined) throw new Error('content lost a breed');
 
-        const child = reduce(
-          parent,
-          { type: 'succeed', legacy: 'offspring', breed: breed.id },
-          content,
-        );
+        const child = reduce(parent, { type: 'succeed', legacy: 'offspring', breed: breed.id }, content);
 
         for (const stat of STAT_IDS) {
           const surplus = Math.max(0, parent.creature.stats[stat] - parentBreed.baseStats[stat]);

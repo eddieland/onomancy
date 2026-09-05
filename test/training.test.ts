@@ -34,14 +34,23 @@ describe('training raises stats', () => {
 
   it('matches the fixed-point formula exactly', () => {
     const before = freshState(3);
-    const [jitter] = nextInt(before.rng, tuning.scale - tuning.training.jitter, tuning.scale + tuning.training.jitter);
+    const [jitter] = nextInt(
+      before.rng,
+      tuning.scale - tuning.training.jitter,
+      tuning.scale + tuning.training.jitter,
+    );
     const after = reduce(before, train, content);
     const denominator = tuning.scale * tuning.scale * tuning.scale * tuning.scale;
 
     for (const stat of STAT_IDS) {
       const numerator =
-        firstDrill.gains[stat] * tuning.intensity.normal.gain * defaultBreed.affinity[stat] * tuning.scale * jitter;
-      const expected = before.creature.stats[stat] + (firstDrill.gains[stat] === 0 ? 0 : idiv(numerator, denominator));
+        firstDrill.gains[stat] *
+        tuning.intensity.normal.gain *
+        defaultBreed.affinity[stat] *
+        tuning.scale *
+        jitter;
+      const expected =
+        before.creature.stats[stat] + (firstDrill.gains[stat] === 0 ? 0 : idiv(numerator, denominator));
       expect(after.creature.stats[stat]).toBe(expected);
     }
   });
@@ -64,8 +73,16 @@ describe('training raises stats', () => {
 
   it('penalises a fatigued creature on every stat', () => {
     const base = freshState(3);
-    const fresh = reduce(withCreature(base, { fatigue: tuning.fatigue.trainingPenaltyThreshold - 1 }), train, content);
-    const tired = reduce(withCreature(base, { fatigue: tuning.fatigue.trainingPenaltyThreshold }), train, content);
+    const fresh = reduce(
+      withCreature(base, { fatigue: tuning.fatigue.trainingPenaltyThreshold - 1 }),
+      train,
+      content,
+    );
+    const tired = reduce(
+      withCreature(base, { fatigue: tuning.fatigue.trainingPenaltyThreshold }),
+      train,
+      content,
+    );
 
     for (const stat of STAT_IDS) {
       const freshGain = fresh.creature.stats[stat] - base.creature.stats[stat];
@@ -77,7 +94,11 @@ describe('training raises stats', () => {
 
   it('draws exactly once, and only for train', () => {
     const before = freshState(3);
-    const expected = nextInt(before.rng, tuning.scale - tuning.training.jitter, tuning.scale + tuning.training.jitter)[1];
+    const expected = nextInt(
+      before.rng,
+      tuning.scale - tuning.training.jitter,
+      tuning.scale + tuning.training.jitter,
+    )[1];
 
     expect(reduce(before, train, content).rng).toEqual(expected);
 

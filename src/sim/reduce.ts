@@ -26,8 +26,21 @@ function train(state: State, action: TrainAction, content: Content): State {
   if (breed === undefined || drill === undefined) return state;
 
   const { tuning } = content;
-  const outcome = trainStats(state.creature, breed, drill, action.intensity, state.coaches, tuning, state.rng);
-  const worked = applyTrainingCost({ ...state.creature, stats: outcome.stats }, drill, action.intensity, tuning);
+  const outcome = trainStats(
+    state.creature,
+    breed,
+    drill,
+    action.intensity,
+    state.coaches,
+    tuning,
+    state.rng,
+  );
+  const worked = applyTrainingCost(
+    { ...state.creature, stats: outcome.stats },
+    drill,
+    action.intensity,
+    tuning,
+  );
 
   return {
     ...state,

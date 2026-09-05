@@ -29,7 +29,12 @@ interface Bracket {
  * The bracket, round by round, threading the RNG through each battle. The
  * challenger is the same block in every round; only the RNG moves.
  */
-function fightBracket(challenger: Combatant, tournament: Tournament, content: Content, rng: RngState): Bracket {
+function fightBracket(
+  challenger: Combatant,
+  tournament: Tournament,
+  content: Content,
+  rng: RngState,
+): Bracket {
   let state = rng;
   let roundsWon = 0;
 

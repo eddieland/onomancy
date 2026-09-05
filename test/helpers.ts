@@ -27,7 +27,10 @@ export function withCreature(state: State, patch: Partial<Creature>): State {
 }
 
 /** A state with the farm-level fields overridden: roster, generation, purse. */
-export function withFarm(state: State, patch: Partial<Pick<State, 'coaches' | 'generation' | 'money'>>): State {
+export function withFarm(
+  state: State,
+  patch: Partial<Pick<State, 'coaches' | 'generation' | 'money'>>,
+): State {
   return { ...state, ...patch };
 }
 
@@ -47,9 +50,13 @@ export function flatCoach(value: number, breed = defaultBreed.id): Coach {
  * `succeed` actions along the way, so a caller can ask for a dead farm that
  * already has a roster or an inherited creature.
  */
-export function deadFarm(seed: number, successions = 0, legacy: 'coach' | 'offspring' | 'none' = 'coach'): State {
+export function deadFarm(
+  seed: number,
+  successions = 0,
+  legacy: 'coach' | 'offspring' | 'none' = 'coach',
+): State {
   let state = freshState(seed);
-  for (let done = 0; ; ) {
+  for (let done = 0; ;) {
     while (state.creature.lifespan > 0) {
       state = reduce(state, balanced(state, content), content);
     }

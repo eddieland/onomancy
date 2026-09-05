@@ -292,7 +292,10 @@ interface ChainedSnapshot {
   readonly generations: number;
   readonly raisingPolicy: string;
   readonly tuningVersion: number;
-  readonly dispositions: Record<string, { readonly generations: readonly GenerationSummaries[]; readonly increments: readonly Increment[] }>;
+  readonly dispositions: Record<
+    string,
+    { readonly generations: readonly GenerationSummaries[]; readonly increments: readonly Increment[] }
+  >;
   readonly comparisons: Record<string, readonly Comparison[]>;
   readonly assertions: readonly AssertionResult[];
 }
@@ -453,7 +456,10 @@ function buildChainedSnapshot(
   content: Content,
   samples: ReadonlyMap<DispositionName, DispositionSample>,
 ): ChainedSnapshot {
-  const perDisposition: Record<string, { generations: readonly GenerationSummaries[]; increments: readonly Increment[] }> = {};
+  const perDisposition: Record<
+    string,
+    { generations: readonly GenerationSummaries[]; increments: readonly Increment[] }
+  > = {};
   const forAssertions: Record<string, readonly GenerationDistributions[]> = {};
 
   for (const name of dispositionNames) {
@@ -591,7 +597,8 @@ function main(): number {
 
   let passed = true;
   if (values.mode !== 'chained') passed = runSingle(seed, runs, values.out, content) && passed;
-  if (values.mode !== 'single') passed = runChained(seed, chainRuns, generations, values.out, content) && passed;
+  if (values.mode !== 'single')
+    passed = runChained(seed, chainRuns, generations, values.out, content) && passed;
 
   return passed ? 0 : 1;
 }

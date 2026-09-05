@@ -22,12 +22,7 @@ import type { Stats } from '../state.ts';
  * The stats an offspring of `parent` arrives with. No RNG draw: inheritance
  * is exact, so a succession is replayable without touching the stream.
  */
-export function offspringStats(
-  parent: Stats,
-  parentBreed: Breed,
-  breed: Breed,
-  tuning: Tuning,
-): Stats {
+export function offspringStats(parent: Stats, parentBreed: Breed, breed: Breed, tuning: Tuning): Stats {
   const { inheritance } = tuning.combine;
   const stats: Record<StatId, number> = {} as Record<StatId, number>;
 

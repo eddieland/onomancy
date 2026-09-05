@@ -28,7 +28,9 @@ describe('the reducer is total', () => {
 
   it('returns the input state on an id content does not have', () => {
     const state = freshState();
-    expect(reduce(state, { type: 'train', drill: 'no-such-drill', intensity: 'normal' }, content)).toBe(state);
+    expect(reduce(state, { type: 'train', drill: 'no-such-drill', intensity: 'normal' }, content)).toBe(
+      state,
+    );
     expect(reduce(state, { type: 'feed', food: 'no-such-food' }, content)).toBe(state);
   });
 

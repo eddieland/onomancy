@@ -91,7 +91,7 @@ function countAtOrBelow(sorted: readonly number[], value: number): number {
  */
 export function cliffsDelta(a: readonly number[], b: readonly number[]): number {
   if (a.length === 0 || b.length === 0) {
-    throw new Error("harness: cannot compare an empty sample");
+    throw new Error('harness: cannot compare an empty sample');
   }
   const sorted = [...b].sort((x, y) => x - y);
 

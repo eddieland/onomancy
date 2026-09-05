@@ -12,7 +12,11 @@ import vitest from '@vitest/eslint-plugin';
 const simBannedProperties = [
   { object: 'Math', property: 'random', message: 'Use the seeded RNG from @sim/rng.' },
   { object: 'Date', property: 'now', message: 'Wall-clock time is forbidden in the sim. Time is an input.' },
-  { object: 'performance', property: 'now', message: 'Wall-clock time is forbidden in the sim. Time is an input.' },
+  {
+    object: 'performance',
+    property: 'now',
+    message: 'Wall-clock time is forbidden in the sim. Time is an input.',
+  },
   { object: 'crypto', property: 'randomUUID', message: 'Use the seeded RNG from @sim/rng.' },
   { object: 'crypto', property: 'getRandomValues', message: 'Use the seeded RNG from @sim/rng.' },
   // Not bit-identical across JS engines; replay tests would become machine-dependent.
@@ -80,7 +84,10 @@ export default tseslint.config(
         { selector: 'AwaitExpression', message: 'The sim is synchronous.' },
         { selector: 'FunctionDeclaration[async=true]', message: 'The sim is synchronous.' },
         { selector: 'ArrowFunctionExpression[async=true]', message: 'The sim is synchronous.' },
-        { selector: 'NewExpression[callee.name="Date"]', message: 'Wall-clock time is forbidden in the sim.' },
+        {
+          selector: 'NewExpression[callee.name="Date"]',
+          message: 'Wall-clock time is forbidden in the sim.',
+        },
       ],
       // "A numeric literal in src/sim is a bug." Every balance constant
       // belongs in src/content/data/tuning.json (ADR 0003).

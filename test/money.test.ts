@@ -51,7 +51,11 @@ describe('money stays bounded across generations', () => {
     // and a spent-out parent no longer strands its successor (ADR 0009).
     fc.assert(
       fc.property(deadFarmArbitrary(content), (state) => {
-        const after = reduce(state, { type: 'succeed', legacy: 'none', breed: state.creature.breed }, content);
+        const after = reduce(
+          state,
+          { type: 'succeed', legacy: 'none', breed: state.creature.breed },
+          content,
+        );
         expect(after.money).toBe(tuning.money.initial);
         expectBounded(after);
       }),

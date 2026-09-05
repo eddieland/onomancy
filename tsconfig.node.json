@@ -6,15 +6,6 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": [
-    "src/sim",
-    "src/content",
-    "src/policies",
-    "src/harness",
-    "src/cli",
-    "test",
-    "tools",
-    "*.ts"
-  ],
+  "include": ["src/sim", "src/content", "src/policies", "src/harness", "src/cli", "test", "tools", "*.ts"],
   "exclude": ["src/web"]
 }

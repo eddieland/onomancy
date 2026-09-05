@@ -30,7 +30,8 @@ describe('pnpm sim', () => {
 
     const expected = runLifecycle(policies.balanced, 42, content, 'balanced');
     const promotions = CLIMBABLE_RANKS.map(
-      (rank) => `${rank} ${expected.promotionMonth[rank] === null ? '-' : String(expected.promotionMonth[rank])}`,
+      (rank) =>
+        `${rank} ${expected.promotionMonth[rank] === null ? '-' : String(expected.promotionMonth[rank])}`,
     ).join(' ');
     expect(lines[lines.length - 1]).toBe(
       [
@@ -73,7 +74,16 @@ describe('pnpm sim', () => {
   });
 
   it('lets --until-death win when both are given', () => {
-    const { stdout } = sim(['--seed', '1', '--policy', 'balanced', '--years', '1', '--until-death', '--json']);
+    const { stdout } = sim([
+      '--seed',
+      '1',
+      '--policy',
+      'balanced',
+      '--years',
+      '1',
+      '--until-death',
+      '--json',
+    ]);
     const run = JSON.parse(stdout) as { summary: { lifetimeMonths: number } };
     expect(run.summary.lifetimeMonths).toBe(runLifecycle(policies.balanced, 1, content).lifetimeMonths);
   });
@@ -108,7 +118,14 @@ describe('pnpm sim', () => {
 describe('pnpm sim --generations', () => {
   it('runs three generations and prints one succession line between each pair', () => {
     const { stdout, status } = sim([
-      '--seed', '42', '--policy', 'balanced', '--disposition', 'coach-then-combine', '--generations', '3',
+      '--seed',
+      '42',
+      '--policy',
+      'balanced',
+      '--disposition',
+      'coach-then-combine',
+      '--generations',
+      '3',
     ]);
     expect(status).toBe(0);
 
@@ -128,11 +145,21 @@ describe('pnpm sim --generations', () => {
 
   it('agrees with the harness on generation 2 for seed 42', () => {
     const { stdout } = sim([
-      '--seed', '42', '--policy', 'balanced', '--disposition', 'coach-then-combine',
-      '--generations', '3', '--json',
+      '--seed',
+      '42',
+      '--policy',
+      'balanced',
+      '--disposition',
+      'coach-then-combine',
+      '--generations',
+      '3',
+      '--json',
     ]);
     const farm = JSON.parse(stdout) as {
-      generations: { generation: number; summary: { peakRank: string; promotionMonth: Record<string, number | null> } }[];
+      generations: {
+        generation: number;
+        summary: { peakRank: string; promotionMonth: Record<string, number | null> };
+      }[];
     };
 
     const chained = runFarm(
@@ -155,7 +182,11 @@ describe('pnpm sim --generations', () => {
   it('dates each generation summary from its own arrival', () => {
     const { stdout } = sim(['--seed', '42', '--generations', '3', '--json']);
     const farm = JSON.parse(stdout) as {
-      generations: { arrivedAtMonth: number; months: { month: number }[]; summary: { lifetimeMonths: number } }[];
+      generations: {
+        arrivedAtMonth: number;
+        months: { month: number }[];
+        summary: { lifetimeMonths: number };
+      }[];
     };
 
     let arrival = 0;
@@ -181,13 +212,31 @@ describe('pnpm sim --generations', () => {
   });
 
   it('prints byte-identical output for the same chained command twice', () => {
-    const args = ['--seed', '7', '--policy', 'balanced', '--disposition', 'always-coach', '--generations', '3'];
+    const args = [
+      '--seed',
+      '7',
+      '--policy',
+      'balanced',
+      '--disposition',
+      'always-coach',
+      '--generations',
+      '3',
+    ];
     expect(sim(args).stdout).toBe(sim(args).stdout);
   });
 
   it('leaves a single-creature run untouched', () => {
     const plain = sim(['--seed', '42', '--policy', 'balanced', '--until-death']).stdout;
-    const chained = sim(['--seed', '42', '--policy', 'balanced', '--disposition', 'no-ratchet', '--generations', '1']).stdout;
+    const chained = sim([
+      '--seed',
+      '42',
+      '--policy',
+      'balanced',
+      '--disposition',
+      'no-ratchet',
+      '--generations',
+      '1',
+    ]).stdout;
 
     // Same months and the same summary. The chained form adds a disposition to
     // the header and one table row at the end; the run itself is untouched.
