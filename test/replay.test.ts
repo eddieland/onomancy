@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { replay } from '@sim/index';
-import { actionSequenceArbitrary, seedArbitrary } from './arbitraries.ts';
+import { replay, replayFrom } from '@sim/index';
+import { actionSequenceArbitrary, deadFarmArbitrary, seedArbitrary } from './arbitraries.ts';
 import { content } from './helpers.ts';
 
 describe('replay is bit-identical', () => {
@@ -27,6 +27,37 @@ describe('replay is bit-identical', () => {
         expect(piecewise).toBe(whole);
       }),
       { numRuns: 200 },
+    );
+  });
+});
+
+describe('replay crosses generations', () => {
+  it('is bit-identical over suffixes appended to a dead farm', () => {
+    fc.assert(
+      fc.property(deadFarmArbitrary(content), actionSequenceArbitrary(content), (start, actions) => {
+        const first = JSON.stringify(replayFrom(start, actions, content));
+        const second = JSON.stringify(replayFrom(start, actions, content));
+        expect(second).toBe(first);
+      }),
+      { numRuns: 200 },
+    );
+  });
+
+  it('is bit-identical over a log that succeeds with each legacy in turn', () => {
+    fc.assert(
+      fc.property(deadFarmArbitrary(content), actionSequenceArbitrary(content), (start, actions) => {
+        const breed = start.creature.breed;
+        const log = [
+          { type: 'succeed' as const, legacy: 'coach' as const, breed },
+          { type: 'succeed' as const, legacy: 'offspring' as const, breed },
+          { type: 'succeed' as const, legacy: 'none' as const, breed },
+          ...actions,
+        ];
+        expect(JSON.stringify(replayFrom(start, log, content))).toBe(
+          JSON.stringify(replayFrom(start, log, content)),
+        );
+      }),
+      { numRuns: 100 },
     );
   });
 });

@@ -3,16 +3,19 @@
  * state. Pure, total, and content-driven.
  *
  * Total means it never throws. An action that is not applicable -- the
- * creature is dead, the month's slot is spent, the id is unknown -- returns
- * the input state by reference, so a caller can detect a no-op with `===`
- * and a replay of a nonsense log still terminates (ADR 0002).
+ * creature is dead and the action is not a succession, the month's slot is
+ * spent, the id is unknown -- returns the input state by reference, so a
+ * caller can detect a no-op with `===` and a replay of a nonsense log still
+ * terminates (ADR 0002).
  */
 import type { Content } from '@content/schema/index.ts';
-import type { Action, EnterTournamentAction, FeedAction, TrainAction } from './actions.ts';
+import type { Action, EnterTournamentAction, FeedAction, SucceedAction, TrainAction } from './actions.ts';
 import { isApplicable } from './actions.ts';
 import type { State } from './state.ts';
-import { findBreed, findDrill, findFood, findTournament } from './state.ts';
+import { findBreed, findDrill, findFood, findTournament, newborn } from './state.ts';
 import { applyAging } from './systems/aging.ts';
+import { withCoach } from './systems/coaching.ts';
+import { offspringStats } from './systems/combine.ts';
 import { applyFeed, applyPassiveStep, applyRest, applyTrainingCost } from './systems/fatigue.ts';
 import { runTournament } from './systems/tournament.ts';
 import { trainStats } from './systems/training.ts';
@@ -23,7 +26,7 @@ function train(state: State, action: TrainAction, content: Content): State {
   if (breed === undefined || drill === undefined) return state;
 
   const { tuning } = content;
-  const outcome = trainStats(state.creature, breed, drill, action.intensity, tuning, state.rng);
+  const outcome = trainStats(state.creature, breed, drill, action.intensity, state.coaches, tuning, state.rng);
   const worked = applyTrainingCost({ ...state.creature, stats: outcome.stats }, drill, action.intensity, tuning);
 
   return {
@@ -60,6 +63,44 @@ function enterTournament(state: State, action: EnterTournamentAction, content: C
 }
 
 /**
+ * Succession: the dead creature is retired and its successor seated, in one
+ * step and with no month between them. The farm keeps its purse, its clock,
+ * its RNG stream, and every coach the legacy does not overwrite.
+ *
+ * Nothing here revives anything. The dead creature leaves at most a frozen
+ * roster entry or the surplus its offspring inherited (ADR 0008), and the
+ * ledger is already clear because `advance_month` is the only writer of
+ * lifespan 0 and it clears the ledger last.
+ */
+function succeed(state: State, action: SucceedAction, content: Content): State {
+  const breed = findBreed(content, action.breed);
+  const parentBreed = findBreed(content, state.creature.breed);
+  if (breed === undefined || parentBreed === undefined) return state;
+
+  const stats =
+    action.legacy === 'offspring'
+      ? offspringStats(state.creature.stats, parentBreed, breed, content.tuning)
+      : breed.baseStats;
+
+  const coaches =
+    action.legacy === 'coach'
+      ? withCoach(
+          state.coaches,
+          { breed: state.creature.breed, stats: { ...state.creature.stats } },
+          action.replace,
+          content.tuning,
+        )
+      : state.coaches;
+
+  return {
+    ...state,
+    generation: state.generation + 1,
+    creature: newborn(breed, content, stats),
+    coaches,
+  };
+}
+
+/**
  * The month boundary, in the order the spec fixes: meters drift, then the
  * month is charged against lifespan, then the calendar and the ledger turn
  * over. The order matters -- mistreatment is judged on the drifted meters.
@@ -89,6 +130,8 @@ export function reduce(state: State, action: Action, content: Content): State {
       return feed(state, action, content);
     case 'enter_tournament':
       return enterTournament(state, action, content);
+    case 'succeed':
+      return succeed(state, action, content);
     case 'advance_month':
       return advanceMonth(state, content);
   }

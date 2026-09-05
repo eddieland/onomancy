@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { rankIndex } from '@content/schema/index';
 import { reduce } from '@sim/index';
-import { actionSequenceArbitrary, seedArbitrary } from './arbitraries.ts';
+import { actionSequenceArbitrary, deadFarmArbitrary, seedArbitrary } from './arbitraries.ts';
 import { content, freshState } from './helpers.ts';
 
 describe('rank is monotone', () => {
@@ -19,6 +19,24 @@ describe('rank is monotone', () => {
         }
       }),
       { numRuns: 500 },
+    );
+  });
+
+  it('resets to the bottom of the ladder at a succession, and climbs again from there', () => {
+    fc.assert(
+      fc.property(deadFarmArbitrary(content), actionSequenceArbitrary(content), (start, actions) => {
+        let state = start;
+        for (const action of actions) {
+          const next = reduce(state, action, content);
+          if (next.generation === state.generation) {
+            expect(rankIndex(next.creature.rank)).toBeGreaterThanOrEqual(rankIndex(state.creature.rank));
+          } else {
+            expect(rankIndex(next.creature.rank)).toBe(0);
+          }
+          state = next;
+        }
+      }),
+      { numRuns: 200 },
     );
   });
 });

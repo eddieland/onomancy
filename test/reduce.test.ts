@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Action } from '@sim/index';
 import { isApplicable, reduce } from '@sim/index';
-import { content, firstDrill, firstFood, freshState, withCreature } from './helpers.ts';
+import { content, defaultBreed, firstDrill, firstFood, freshState, withCreature } from './helpers.ts';
 
 const train: Action = { type: 'train', drill: firstDrill.id, intensity: 'normal' };
 const rest: Action = { type: 'rest' };
@@ -51,8 +51,9 @@ describe('the reducer is total', () => {
 
 describe('death is absorbing', () => {
   const dead = withCreature(freshState(), { lifespan: 0 });
+  const succeed: Action = { type: 'succeed', legacy: 'none', breed: defaultBreed.id };
 
-  it('makes every action the identity', () => {
+  it('makes every action but succeed the identity', () => {
     for (const action of [train, rest, feed, advance]) {
       expect(reduce(dead, action, content)).toBe(dead);
       expect(isApplicable(dead, action, content)).toBe(false);
@@ -61,6 +62,28 @@ describe('death is absorbing', () => {
 
   it('does not advance the month', () => {
     expect(reduce(dead, advance, content).month).toBe(dead.month);
+  });
+
+  it('admits succeed, and only while dead', () => {
+    expect(isApplicable(dead, succeed, content)).toBe(true);
+    expect(reduce(dead, succeed, content)).not.toBe(dead);
+
+    const alive = freshState();
+    expect(isApplicable(alive, succeed, content)).toBe(false);
+    expect(reduce(alive, succeed, content)).toBe(alive);
+  });
+
+  it('does not revive: the successor is a different creature at a new generation', () => {
+    const after = reduce(dead, succeed, content);
+    expect(after.generation).toBe(dead.generation + 1);
+    expect(after.creature.lifespan).toBe(defaultBreed.lifespanMonths);
+    expect(after.month).toBe(dead.month);
+
+    // And the successor is subject to the same rule once its own months run out.
+    const succeeded = withCreature(after, { lifespan: 0 });
+    for (const action of [train, rest, feed, advance]) {
+      expect(reduce(succeeded, action, content)).toBe(succeeded);
+    }
   });
 });
 

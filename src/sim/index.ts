@@ -11,9 +11,14 @@ export {
   defaultBreedId,
   initialState,
   isAlive,
+  newborn,
   startingRank,
   statTotal,
 } from './state.ts';
+// The ratchet's derived numbers. Exported so a disposition policy and the CLI
+// read the same coach bonus the trainer does, rather than reimplementing it.
+export { coachBonus, contribution, contributionTotal } from './systems/coaching.ts';
+export { offspringStats } from './systems/combine.ts';
 export { resolveBattle } from './systems/battle.ts';
 export { runTournament } from './systems/tournament.ts';
 
@@ -27,10 +32,12 @@ export type {
   AdvanceMonthAction,
   EnterTournamentAction,
   FeedAction,
+  Legacy,
   RestAction,
+  SucceedAction,
   TrainAction,
 } from './actions.ts';
-export type { Creature, Ledger, Regimen, State, Stats, TournamentResult } from './state.ts';
+export type { Coach, Creature, Ledger, Regimen, State, Stats, TournamentResult } from './state.ts';
 export type { RngState } from './rng.ts';
 export type { BattleOutcome, BattleWinner, Combatant } from './systems/battle.ts';
 

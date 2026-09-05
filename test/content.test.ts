@@ -23,7 +23,7 @@ describe('content', () => {
     expect(content.drills).toHaveLength(4);
     expect(content.foods).toHaveLength(3);
     expect(content.tournaments).toHaveLength(content.tuning.calendar.monthsPerYear);
-    expect(content.tuning.version).toBe(2);
+    expect(content.tuning.version).toBe(3);
   });
 
   it('exposes exactly six stats on every breed and drill', () => {
@@ -48,6 +48,9 @@ describe('content', () => {
     expect(tuning.money.boundPerMonth).toBeGreaterThan(0);
     expect(tuning.battle.tempo.threshold).toBeGreaterThan(0);
     expect(tuning.battle.maxActions).toBeGreaterThan(0);
+    expect(tuning.coach.slots).toBeGreaterThan(0);
+    expect(tuning.coach.perPoint).toBeGreaterThanOrEqual(0);
+    expect(tuning.combine.inheritance).toBeLessThan(tuning.scale);
   });
 
   it('rejects a breed missing a stat', () => {
@@ -164,6 +167,48 @@ describe('tournament content', () => {
     if (first === undefined || opponent === undefined) throw new Error('content has no opponents');
     const doubled = { ...first, opponents: [opponent, opponent] };
     expect(() => { crossCheck({ ...content, tournaments: [doubled] }); }).toThrow(/twice/);
+  });
+});
+
+describe('the ratchet blocks', () => {
+  it('ships a coach block and a combine block that converges', () => {
+    const { tuning } = loadContent();
+    expect(tuning.coach.slots).toBeGreaterThanOrEqual(1);
+    expect(tuning.coach.perStatCap).toBeLessThanOrEqual(tuning.coach.totalCap);
+    expect(tuning.coach.totalCap).toBeLessThanOrEqual(tuning.scale);
+    expect(tuning.combine.inheritance).toBeLessThan(tuning.scale);
+  });
+
+  it('rejects a file missing the combine block', () => {
+    const { combine: _combine, ...withoutCombine } = tuningData;
+    expect(() => tuningSchema.parse(withoutCombine)).toThrow();
+  });
+
+  it('rejects a file missing the coach block', () => {
+    const { coach: _coach, ...withoutCoach } = tuningData;
+    expect(() => tuningSchema.parse(withoutCoach)).toThrow();
+  });
+
+  it('rejects a roster with no slots', () => {
+    expect(() => tuningSchema.parse({ ...tuningData, coach: { ...tuningData.coach, slots: 0 } })).toThrow();
+  });
+
+  it('rejects an inheritance fraction that would compound', () => {
+    const content = loadContent();
+    const tuning = { ...content.tuning, combine: { inheritance: content.tuning.scale } };
+    expect(() => { crossCheck({ ...content, tuning }); }).toThrow(/combine.inheritance/);
+  });
+
+  it('rejects a coach cap above scale, or a per-coach cap above the total', () => {
+    const content = loadContent();
+    const oversized = { ...content.tuning, coach: { ...content.tuning.coach, totalCap: content.tuning.scale + 1 } };
+    expect(() => { crossCheck({ ...content, tuning: oversized }); }).toThrow(/coach.totalCap/);
+
+    const lopsided = {
+      ...content.tuning,
+      coach: { ...content.tuning.coach, perStatCap: content.tuning.coach.totalCap + 1 },
+    };
+    expect(() => { crossCheck({ ...content, tuning: lopsided }); }).toThrow(/coach.perStatCap/);
   });
 });
 

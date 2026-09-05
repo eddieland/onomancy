@@ -128,6 +128,18 @@ export function crossCheck(content: Content): void {
   if (tuning.training.jitter >= tuning.scale) {
     throw new ContentError('training.jitter must be smaller than scale');
   }
+  // Invariant 7, by construction. An offspring that keeps its whole parent's
+  // surplus compounds without limit; a roster that doubles training does the
+  // same more slowly. Both are content errors, not balance findings.
+  if (tuning.combine.inheritance >= tuning.scale) {
+    throw new ContentError('combine.inheritance must be smaller than scale, or the ratchet compounds');
+  }
+  if (tuning.coach.totalCap > tuning.scale) {
+    throw new ContentError('coach.totalCap must not exceed scale');
+  }
+  if (tuning.coach.perStatCap > tuning.coach.totalCap) {
+    throw new ContentError('coach.perStatCap exceeds coach.totalCap and is unreachable');
+  }
   for (const breed of content.breeds) {
     if (breed.baseWeight > tuning.weight.cap) {
       throw new ContentError(`breed '${breed.id}' starts above weight.cap`);

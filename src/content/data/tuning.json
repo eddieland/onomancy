@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "scale": 1000,
   "stats": { "cap": 999 },
   "calendar": { "monthsPerYear": 12 },
@@ -34,5 +34,7 @@
     "fatigue": { "threshold": 70, "decay": 1 },
     "stress": { "threshold": 60, "decay": 1 },
     "fullness": { "threshold": 30, "decay": 1 }
-  }
+  },
+  "coach": { "slots": 2, "perPoint": 7000, "perStatCap": 600, "totalCap": 600 },
+  "combine": { "inheritance": 500 }
 }

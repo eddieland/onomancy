@@ -112,6 +112,29 @@ export const tuningSchema = z.strictObject({
   aging: z.strictObject({
     naturalDecayPerMonth: z.int().nonnegative(),
   }),
+  /**
+   * The coach roster and what a retired creature is worth in the gym. Every
+   * bonus is in `scale` units and every one of them is capped: invariant 7
+   * wants the ratchet bounded by construction, not by the stat cap.
+   */
+  coach: z.strictObject({
+    /** Coaches a farm may keep at once. A full roster must name a replacement. */
+    slots: z.int().positive(),
+    /** Bonus per point of the coach's own stat, in scale units. */
+    perPoint: z.int().nonnegative(),
+    /** Ceiling on one coach's contribution to one stat, in scale units. */
+    perStatCap: z.int().nonnegative(),
+    /** Ceiling on the whole roster's bonus to one stat, in scale units. */
+    totalCap: z.int().nonnegative(),
+  }),
+  /** Offspring. One key, and it is the one that makes the ratchet converge. */
+  combine: z.strictObject({
+    /**
+     * Share of the parent's trained surplus an offspring starts with, in
+     * scale units. Strictly below `scale`, or the chain compounds forever.
+     */
+    inheritance: z.int().nonnegative(),
+  }),
   /** Each term costs extra lifespan while its meter is out of band. */
   mistreatment: z.strictObject({
     fatigue: mistreatmentTermSchema,

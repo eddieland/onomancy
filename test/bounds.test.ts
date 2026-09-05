@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import { STAT_IDS } from '@content/schema/index';
 import type { State } from '@sim/index';
 import { reduce } from '@sim/index';
-import { actionSequenceArbitrary, seedArbitrary } from './arbitraries.ts';
+import { actionSequenceArbitrary, deadFarmArbitrary, seedArbitrary } from './arbitraries.ts';
 import { content, freshState, tuning } from './helpers.ts';
 
 function expectInBounds(state: State): void {
@@ -57,6 +57,22 @@ describe('stats and meters stay within bounds', () => {
         for (const value of numbers) expect(Number.isSafeInteger(value)).toBe(true);
       }),
       { numRuns: 300 },
+    );
+  });
+});
+
+describe('bounds survive a succession', () => {
+  it('holds after every action of a suffix appended to a dead farm', () => {
+    fc.assert(
+      fc.property(deadFarmArbitrary(content), actionSequenceArbitrary(content), (start, actions) => {
+        let state = start;
+        expectInBounds(state);
+        for (const action of actions) {
+          state = reduce(state, action, content);
+          expectInBounds(state);
+        }
+      }),
+      { numRuns: 200 },
     );
   });
 });
