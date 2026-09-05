@@ -406,3 +406,28 @@ before implementation and would change the spec if changed.
 14. **Archive `tournament-ladder` first.** → The deltas here modify
     requirements that exist only inside that change. Archive it (or run
     `opsx:sync`) before applying this one; task 0.1 says so.
+15. **What to do about the farm clock in the cadence.** → Open. This is the
+    finding, and the lever the author would pull next. `control-is-flat`
+    fails at 17 points against a slack of 10, and `ratchet-climbs` (-835)
+    and `ratchet-does-not-regress` (-56) fail behind it. One cause:
+    `src/policies/cadence.ts` phases the drill rotation and the rest cadence
+    off `state.month`, which was the creature's age until this change and is
+    now the farm's clock, so generation 1 starts on the fourth drill rather
+    than the first. D13's one tuning pass cannot reach it -- the control
+    neither coaches nor combines, so `coach.*` and `combine.*` do not touch
+    it; loosening the caps was tried and cost
+    `combining-leads-somewhere` without fixing anything.
+
+    The lever: phase the cadence off the creature's own arrival. Nothing in
+    the state says when that was, and D1 rejected a `born` month on the
+    creature -- on the grounds that the harness and CLI can observe arrival
+    between reductions, which they can, and which a memoryless policy cannot.
+    So the next change either revisits D1 (a farm-level `arrival` month,
+    zero for generation 0, which leaves `snapshots/raising-loop.json`
+    byte-identical) or drops the "no memory" clause for chained policies.
+    The second half of the confound survives either fix: a creature that
+    climbs higher competes more, dies sooner, and lands its successor out of
+    phase with the calendar, so the climb order compares ages against a
+    floor that moved. Measuring the climb as age *relative to the
+    perfect-climb age* rather than as raw age would absorb that, and is a
+    change to `climbKey` and to the chained-runs requirement, not to tuning.
