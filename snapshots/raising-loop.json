@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "seed": 1,
+  "runs": 5000,
+  "tuningVersion": 1,
+  "policies": {
+    "balanced": {
+      "lifetimeMonths": {
+        "count": 5000,
+        "min": 72,
+        "p05": 72,
+        "p25": 72,
+        "p50": 72,
+        "p75": 72,
+        "p95": 72,
+        "max": 72,
+        "meanMilli": 72000
+      },
+      "finalStatTotal": {
+        "count": 5000,
+        "min": 556,
+        "p05": 581,
+        "p25": 592,
+        "p50": 600,
+        "p75": 608,
+        "p95": 620,
+        "max": 643,
+        "meanMilli": 600215
+      }
+    },
+    "rest-heavy": {
+      "lifetimeMonths": {
+        "count": 5000,
+        "min": 72,
+        "p05": 72,
+        "p25": 72,
+        "p50": 72,
+        "p75": 72,
+        "p95": 72,
+        "max": 72,
+        "meanMilli": 72000
+      },
+      "finalStatTotal": {
+        "count": 5000,
+        "min": 346,
+        "p05": 361,
+        "p25": 369,
+        "p50": 375,
+        "p75": 381,
+        "p95": 389,
+        "max": 403,
+        "meanMilli": 375188
+      }
+    },
+    "train-heavy": {
+      "lifetimeMonths": {
+        "count": 5000,
+        "min": 38,
+        "p05": 38,
+        "p25": 38,
+        "p50": 38,
+        "p75": 38,
+        "p95": 38,
+        "max": 38,
+        "meanMilli": 38000
+      },
+      "finalStatTotal": {
+        "count": 5000,
+        "min": 424,
+        "p05": 441,
+        "p25": 449,
+        "p50": 455,
+        "p75": 461,
+        "p95": 470,
+        "max": 490,
+        "meanMilli": 455453
+      }
+    }
+  },
+  "comparisons": {
+    "train-heavy-vs-rest-heavy": {
+      "lifetimeMonths": -1000,
+      "finalStatTotal": 1000
+    }
+  },
+  "assertions": [
+    {
+      "id": "train-heavy-lives-shorter",
+      "passed": true,
+      "observed": -1000,
+      "threshold": -330
+    },
+    {
+      "id": "train-heavy-ends-stronger",
+      "passed": true,
+      "observed": 1000,
+      "threshold": 330
+    }
+  ]
+}

@@ -1,4 +1,27 @@
 {
   "version": 1,
-  "_comment": "Every balance constant in the game lives here. A numeric literal in src/sim is a bug. No tuning change lands without a harness run and a committed snapshot diff."
+  "scale": 1000,
+  "stats": { "cap": 999 },
+  "intensity": {
+    "light": { "gain": 600, "fatigue": 500, "stress": 500 },
+    "normal": { "gain": 1000, "fatigue": 1000, "stress": 1000 },
+    "hard": { "gain": 1500, "fatigue": 1800, "stress": 1600 }
+  },
+  "training": { "jitter": 200 },
+  "fatigue": {
+    "cap": 100,
+    "restRecovery": 45,
+    "passiveRecovery": 2,
+    "trainingPenaltyThreshold": 60,
+    "trainingPenaltyMultiplier": 700
+  },
+  "stress": { "cap": 100, "restRecovery": 28, "passiveRecovery": 2 },
+  "fullness": { "cap": 100, "initial": 60, "decayPerMonth": 30 },
+  "weight": { "cap": 999, "burnPerMonth": 2 },
+  "aging": { "naturalDecayPerMonth": 1 },
+  "mistreatment": {
+    "fatigue": { "threshold": 70, "decay": 1 },
+    "stress": { "threshold": 60, "decay": 1 },
+    "fullness": { "threshold": 30, "decay": 1 }
+  }
 }

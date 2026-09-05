@@ -1,0 +1,78 @@
+/**
+ * Schema for `data/tuning.json`: every balance constant the sim reads.
+ * A numeric literal in `src/sim` is a bug; it belongs here instead.
+ *
+ * Multipliers are in `scale` units, where `scale` is 1.0. Everything else
+ * is a plain integer in the unit named by its key.
+ */
+import { z } from 'zod';
+
+const intensitySchema = z.strictObject({
+  /** Multiplier on stat gain. */
+  gain: z.int().nonnegative(),
+  /** Multiplier on the drill's fatigue cost. */
+  fatigue: z.int().nonnegative(),
+  /** Multiplier on the drill's stress cost. */
+  stress: z.int().nonnegative(),
+});
+
+const mistreatmentTermSchema = z.strictObject({
+  threshold: z.int().nonnegative(),
+  /** Extra months of lifespan lost per month the term applies. */
+  decay: z.int().nonnegative(),
+});
+
+export const tuningSchema = z.strictObject({
+  version: z.int().positive(),
+  /** Fixed-point denominator. 1000 means a multiplier of 1000 is 1.0. */
+  scale: z.int().positive(),
+  stats: z.strictObject({ cap: z.int().positive() }),
+  /** The keys of this object are exactly the `Intensity` union. */
+  intensity: z.strictObject({
+    light: intensitySchema,
+    normal: intensitySchema,
+    hard: intensitySchema,
+  }),
+  training: z.strictObject({
+    /** Half-width of the per-action gain jitter, in scale units. */
+    jitter: z.int().nonnegative(),
+  }),
+  fatigue: z.strictObject({
+    cap: z.int().positive(),
+    restRecovery: z.int().nonnegative(),
+    passiveRecovery: z.int().nonnegative(),
+    /** At or above this, training gains are multiplied by the penalty. */
+    trainingPenaltyThreshold: z.int().nonnegative(),
+    trainingPenaltyMultiplier: z.int().nonnegative(),
+  }),
+  stress: z.strictObject({
+    cap: z.int().positive(),
+    restRecovery: z.int().nonnegative(),
+    passiveRecovery: z.int().nonnegative(),
+  }),
+  fullness: z.strictObject({
+    cap: z.int().positive(),
+    initial: z.int().nonnegative(),
+    decayPerMonth: z.int().nonnegative(),
+  }),
+  weight: z.strictObject({
+    cap: z.int().positive(),
+    burnPerMonth: z.int().nonnegative(),
+  }),
+  aging: z.strictObject({
+    naturalDecayPerMonth: z.int().nonnegative(),
+  }),
+  /** Each term costs extra lifespan while its meter is out of band. */
+  mistreatment: z.strictObject({
+    fatigue: mistreatmentTermSchema,
+    stress: mistreatmentTermSchema,
+    fullness: mistreatmentTermSchema,
+  }),
+});
+
+export type Tuning = z.infer<typeof tuningSchema>;
+
+/** Training intensities are exactly the keys of `tuning.intensity`. */
+export type Intensity = keyof Tuning['intensity'];
+
+export const INTENSITIES = ['light', 'normal', 'hard'] as const satisfies readonly Intensity[];

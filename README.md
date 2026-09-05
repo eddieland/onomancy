@@ -47,32 +47,45 @@ Requires Node 22 and pnpm (`corepack enable` picks up the pinned version).
 ```sh
 pnpm install
 
-pnpm sim --seed 42 --policy greedy --years 6   # one lifecycle, headless
-pnpm harness --policy all --runs 2000          # Monte Carlo, writes snapshots/
+pnpm sim --seed 42 --policy balanced --until-death   # one lifecycle, headless
+pnpm sim --seed 42 --policy train-heavy --years 6    # capped at six years
+pnpm harness                                         # Monte Carlo, writes snapshots/
 
 pnpm typecheck
 pnpm lint          # includes the src/sim purity rules
 pnpm boundaries    # dependency-cruiser
 pnpm test          # vitest + fast-check
-pnpm check         # all four
+pnpm check         # all of the above plus spec validation
 ```
 
-Neither `sim` nor `harness` does anything yet. Both parse their arguments and
-exit non-zero.
+`pnpm sim` prints one line per month and a summary. `pnpm harness` runs 5000
+lifecycles per policy, writes `snapshots/raising-loop.json`, and exits
+non-zero if a design assertion fails.
 
 ## Current status
 
-Scaffolding only. Directory layout, tooling, boundary enforcement, CI, and
-documentation are in place. No game systems are implemented.
+The core raising loop is in: one creature, four actions (`train`, `rest`,
+`feed`, `advance_month`), training and fatigue and aging systems, three
+scripted policies, the balance harness, and the headless CLI. No battles, no
+tournaments, no money, no coaching or combining, no UI.
+
+The shipped `tuning.json` is a set of starting guesses that satisfies the one
+design assertion the harness makes -- training buys stats with months -- and
+nothing more. The snapshot already shows `balanced` outliving and outgrowing
+both other policies, which is a real balance finding waiting on a real
+tuning pass.
 
 ## Roadmap
 
-1. Sim core + deterministic replay + seeded RNG. No UI.
-2. Content schema + validator. Ten creatures, five techniques.
-3. Balance harness with three player policies and distribution assertions,
-   wired into CI before there is a playable game.
-4. Ugly text/web UI over the CLI API.
-5. Content scale-up.
+1. ~~Sim core + deterministic replay + seeded RNG. No UI.~~ Done for the
+   raising loop; battles, money, and the prestige ratchet are not in it yet.
+2. ~~Content schema + validator.~~ Done for breeds, drills, foods, and
+   tuning. Techniques and tournaments are still empty.
+3. ~~Balance harness with three player policies and distribution assertions,
+   wired into CI before there is a playable game.~~ Done.
+4. Battles, tournaments, money, and rank.
+5. Ugly text/web UI over the CLI API.
+6. Content scale-up.
 
 ## Working on it
 

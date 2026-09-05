@@ -1,4 +1,29 @@
 {
   "version": 1,
-  "breeds": []
+  "breeds": [
+    {
+      "id": "loam-strider",
+      "name": "Loam Strider",
+      "baseStats": { "might": 25, "guard": 25, "pace": 25, "wit": 25, "grit": 25, "poise": 25 },
+      "affinity": { "might": 1000, "guard": 1000, "pace": 1000, "wit": 1000, "grit": 1000, "poise": 1000 },
+      "lifespanMonths": 72,
+      "baseWeight": 42
+    },
+    {
+      "id": "ashvane",
+      "name": "Ashvane",
+      "baseStats": { "might": 32, "guard": 26, "pace": 20, "wit": 18, "grit": 30, "poise": 16 },
+      "affinity": { "might": 1300, "guard": 1100, "pace": 900, "wit": 800, "grit": 1200, "poise": 700 },
+      "lifespanMonths": 60,
+      "baseWeight": 55
+    },
+    {
+      "id": "mirefox",
+      "name": "Mirefox",
+      "baseStats": { "might": 18, "guard": 22, "pace": 30, "wit": 30, "grit": 20, "poise": 26 },
+      "affinity": { "might": 800, "guard": 900, "pace": 1300, "wit": 1250, "grit": 850, "poise": 1100 },
+      "lifespanMonths": 84,
+      "baseWeight": 30
+    }
+  ]
 }
