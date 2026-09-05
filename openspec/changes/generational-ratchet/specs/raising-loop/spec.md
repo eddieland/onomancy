@@ -7,7 +7,8 @@
 
 ### Requirement: Single-creature state
 `State` SHALL be plain, serializable data containing: `version`, `seed`,
-the RNG state, `month` (months elapsed on the farm, never reset), `money`,
+the RNG state, `month` (months elapsed on the farm, never reset), `arrival`
+(the farm month the current creature arrived in, 0 for the first), `money`,
 `generation`, a `creature` slice (breed id, six stats, `fatigue`, `stress`,
 `fullness`, `weight`, `lifespan` in remaining months, `rank`), a `coaches`
 roster (each entry a breed id and six stats), and a per-month ledger
@@ -17,7 +18,11 @@ one creature. Aliveness is derived: alive iff `lifespan > 0`.
 
 #### Scenario: Initial state from a breed
 - **WHEN** `initialState(seed, breedId, content)` is called
-- **THEN** stats equal the breed's `baseStats`, `lifespan` equals the breed's `lifespanMonths`, `fatigue` and `stress` are 0, `fullness` equals `fullness.initial`, `weight` equals the breed's `baseWeight`, `rank` is `E`, `money` equals `money.initial`, `month` is 0, `generation` is 0, `coaches` is empty, `regimen` is `none`, `fed` is false, `tournament` is `null`, and the RNG state is derived from `seed` alone
+- **THEN** stats equal the breed's `baseStats`, `lifespan` equals the breed's `lifespanMonths`, `fatigue` and `stress` are 0, `fullness` equals `fullness.initial`, `weight` equals the breed's `baseWeight`, `rank` is `E`, `money` equals `money.initial`, `month` is 0, `arrival` is 0, `generation` is 0, `coaches` is empty, `regimen` is `none`, `fed` is false, `tournament` is `null`, and the RNG state is derived from `seed` alone
+
+#### Scenario: A creature's age is its own
+- **WHEN** a creature arrives at farm month `m0` and `k` months pass
+- **THEN** `arrival` is `m0`, `month` is `m0 + k`, and `creatureAge(state)` is `k`, whatever the generation
 
 #### Scenario: State round-trips through JSON
 - **WHEN** any reachable state, including one produced by `succeed`, is serialized with `JSON.stringify` and parsed back

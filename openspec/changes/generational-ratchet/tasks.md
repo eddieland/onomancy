@@ -53,18 +53,26 @@
 - [x] 7.4 Read the three no-dominant-disposition assertions; adjust only the same keys, within the same single pass; verify all three print `passed: true` or record the observed values for 7.5
 - [x] 7.5 Commit `snapshots/generations/chained-runs.json`, the regenerated `snapshots/raising-loop.json` (only `tuningVersion` should move; verify with the diff), and the tuning diff together; if any assertion still fails, commit the snapshot with `passed: false` as-is, add a paragraph to README "Current status" naming each failing assertion and its observed value, and add a line to design.md Open Questions naming the lever the author would pull next; verify the paragraph quotes the committed snapshot
 
-Outcome of 7.2 to 7.4: the one permitted pass moved nothing. Deceleration,
-under-the-cap, coaching-leads, combining-leads, both-beat-either,
-ratchet-strengthens and the money bound pass on the shipped D12 values;
-control-is-flat (17 vs 10), ratchet-climbs (-835 vs 0) and
-ratchet-does-not-regress (-56 vs -10) fail, all three on one confound that
-`coach.*` and `combine.*` cannot reach (the control neither coaches nor
-combines). Loosening the coach caps was tried and cost
+Outcome of 7.2 to 7.4: the one permitted tuning pass moved nothing, and it
+could not have. Deceleration, under-the-cap, coaching-leads, combining-leads,
+both-beat-either, ratchet-strengthens and the money bound passed on the
+shipped D12 values; control-is-flat (17 vs 10), ratchet-climbs (-835 vs 0) and
+ratchet-does-not-regress (-56 vs -10) failed on one confound that `coach.*`
+and `combine.*` cannot reach, because the control neither coaches nor
+combines. Loosening the coach caps was tried and cost
 `combining-leads-somewhere` without fixing any of the three, so the shipped
-values stand and the failing snapshot is the deliverable. See README "Current
-status" and design.md Open Question 15.
+values stand.
 
-## 8. Docs
+Per task 7.1, the control failure was then treated as the harness bug it was
+and fixed at its source: `state.month` had stopped being any creature's age
+once the farm outlived the creature, and three things still read it as though
+it were. ADR 0009 adds `arrival`, phases the cadence off it, measures the
+climb against each creature's own calendar floor, and resets the purse at
+succession (design.md Open Questions 9 and 15). All ten chained assertions
+pass, `snapshots/raising-loop.json` stays byte-identical, and no threshold or
+existing tuning key moved.
+
+## 8. Docs## 8. Docs
 
 - [x] 8.1 Update `snapshots/README.md` (the second file, its fields, the climb order, the perfect-climb share, the note that the single snapshot only moves in `tuningVersion`), `src/harness/README.md` (`generations.ts`, the modes), and README status, run examples, and roadmap; verify no reference to "no coaching or combining" remains
 - [x] 8.2 Measure `pnpm harness` wall time at the defaults; verify it stays within about ten seconds, otherwise lower `--chain-runs` in `snapshots/README.md` and the harness default before changing anything else

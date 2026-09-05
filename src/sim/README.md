@@ -36,8 +36,15 @@ creature as a coach and seats it; `combine.ts` gives an offspring its share of
 its parent's trained surplus.
 
 The state is the farm, not the creature (ADR 0008). It carries a `generation`
-counter and a `coaches` roster alongside the single `creature` slice, and
-`succeed` is the one action a dead creature admits: it retires that creature
-and seats its successor in one step, at no month and no RNG draw. Death stays
-absorbing for a creature -- nothing revives one -- and stops being absorbing
-for a farm.
+counter, an `arrival` month, and a `coaches` roster alongside the single
+`creature` slice, and `succeed` is the one action a dead creature admits: it
+retires that creature and seats its successor in one step, at no month and no
+RNG draw. Death stays absorbing for a creature -- nothing revives one -- and
+stops being absorbing for a farm.
+
+**`month` is the farm's clock and `month - arrival` is the creature's age.**
+They are the same number only for the farm's first creature, and confusing
+them is the bug ADR 0009 exists to record: anything phased off `month` drifts
+generation to generation. Use `creatureAge(state)`. A succession moves
+`arrival` to the current month and resets the purse to `money.initial`, so
+each creature's economy is its own.

@@ -108,7 +108,7 @@ describe('coach entries are immutable once written', () => {
 });
 
 describe('a succession keeps the farm and replaces only the creature', () => {
-  it('leaves month, money, and the RNG alone and moves generation by one', () => {
+  it('leaves month and the RNG alone, resets the purse, and moves generation by one', () => {
     fc.assert(
       fc.property(deadFarmArbitrary(content), actionSequenceArbitrary(content), (start, actions) => {
         let state = start;
@@ -117,7 +117,8 @@ describe('a succession keeps the farm and replaces only the creature', () => {
           if (next.generation !== state.generation) {
             expect(next.generation).toBe(state.generation + 1);
             expect(next.month).toBe(state.month);
-            expect(next.money).toBe(state.money);
+            expect(next.arrival).toBe(state.month);
+            expect(next.money).toBe(tuning.money.initial);
             expect(next.rng).toEqual(state.rng);
             expect(next.ledger).toEqual(state.ledger);
           }

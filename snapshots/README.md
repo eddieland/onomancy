@@ -40,9 +40,10 @@ Every number in it is per creature and dated from that creature's own
 arrival. The farm's month counter never resets, so a generation-3 creature
 promoted in farm month 220 has not taken 220 months to do it, and
 `monthsToPeak` and the `promotion` block say 4 where the farm clock says 220.
-`finalMoney` is the farm's purse at that creature's death, not its own
-earnings: the purse persists across successions, which is a hidden ratchet
-worth watching.
+`finalMoney` is the farm's purse at that creature's death. The purse resets to
+`money.initial` at every succession (ADR 0009), so this *is* that creature's
+own earnings, and money is not part of the ratchet. It used to carry over,
+which read as generosity and played as a poverty trap.
 
 `increments` compares each generation to the one before it under the same
 disposition. `comparisons` compares dispositions to each other, generation by
@@ -52,15 +53,22 @@ median stat totals, which is there because Cliff's delta saturates: at these
 sample sizes a 30-point shift and a 300-point shift both read 1000.
 
 The **climb order** is peak rank and speed as one integer,
-`rank * (L + 1) - age`, with `L` the longest lifespan in content. Higher is
-better, rank dominates, and ties in rank break on the earlier age. The
-**perfect-climb share** is the fraction of a generation that held rank `A` no
-later than the calendar's floor age for its arrival month -- the age at which
-it would have got there by winning the first meet at its own rank every month
-from arrival. That floor is 4 for a creature arriving on a year boundary and
-larger for one arriving out of phase, so a generation whose parents died early
-is measured against a different floor than one whose parents lived a whole
-number of years. Once a generation sits at its floor, its climb order cannot
+`rank * (L + 1) - excess`, with `L` the longest lifespan in content and
+`excess` the months past that rank's **perfect-climb age**. Higher is better,
+rank dominates, and ties in rank break on the smaller excess.
+
+The perfect-climb age is the calendar's floor: the age at which a creature
+arriving in a given farm month would first hold a rank if it won the first
+meet at its own rank every month from arrival. It is 4 for rank `A` from a
+year boundary and larger from out of phase, so it is **not the same number for
+every creature** -- and a creature whose parent died early arrives out of
+phase precisely because that parent was strong enough to compete more. Scoring
+raw age would read that calendar shift as a ratchet regression, which is
+exactly what it did before ADR 0009; `monthsBeyondFloor` is the corrected
+measure and is summarized per generation alongside `monthsToPeak`.
+
+The **perfect-climb share** is the fraction of a generation whose excess to
+rank `A` was 0. Once a generation sits at its floor its climb order cannot
 improve, which is why the climb assertion switches from "improve" to "hold"
 above a 0.9 share.
 
@@ -70,9 +78,11 @@ for bit, so `raising-loop.json` moved only in `tuningVersion` when coaching
 and combining landed. If it moves further on a ratchet-only change, something
 leaked.
 
-Three chained assertions currently carry `passed: false`. That is a committed
-finding, not a stale file -- see the README's "Current status" for what fails
-and why.
+All ten chained assertions currently pass. Three did not on the first run, and
+what fixed them was ADR 0009, not a moved threshold -- see the README's
+"Current status". If one goes red again, read the control first: a drifting
+`no-ratchet` means something other than the ratchet is moving the generations,
+and every other row is confounded until that is explained.
 
 One thing to watch when reading a diff: a battle tuning change shifts every
 downstream training roll. Battles draw once per action and the count varies

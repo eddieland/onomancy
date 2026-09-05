@@ -11,7 +11,7 @@ import type { RngState } from './rng.ts';
 import { seedRng } from './rng.ts';
 
 /** Bumped when the shape changes in a way a saved state would notice. */
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 export type Stats = Readonly<Record<StatId, number>>;
 
@@ -59,6 +59,16 @@ export interface State {
   readonly rng: RngState;
   /** Months elapsed on the farm. Never reset; a succession does not cost one. */
   readonly month: number;
+  /**
+   * The farm month the current creature arrived in. 0 for the first one, and
+   * set to `month` by every succession.
+   *
+   * Its age is `month - arrival`. The farm's clock never resets, so without
+   * this nothing downstream can tell a creature's own months from the farm's,
+   * and anything phased off `month` silently drifts generation to generation
+   * (ADR 0009).
+   */
+  readonly arrival: number;
   /** The farm's purse. Belongs to the farm, not the creature. */
   readonly money: number;
   /** 0 for the first creature, incremented by every `succeed`. */
@@ -72,6 +82,17 @@ export interface State {
 /** Aliveness is derived, never stored. */
 export function isAlive(state: State): boolean {
   return state.creature.lifespan > 0;
+}
+
+/**
+ * Months the current creature has lived, as opposed to months the farm has
+ * existed. The farm's clock runs on; a creature's starts at its succession.
+ *
+ * Anything that means "how long has *this* creature been at it" reads this and
+ * never `state.month` (ADR 0009).
+ */
+export function creatureAge(state: State): number {
+  return state.month - state.arrival;
 }
 
 /** Sum of the six stats. The harness's strength metric. */
@@ -144,6 +165,7 @@ export function initialState(seed: number, breedId: string, content: Content): S
     seed,
     rng: seedRng(seed),
     month: 0,
+    arrival: 0,
     money: content.tuning.money.initial,
     generation: 0,
     creature: newborn(breed, content),

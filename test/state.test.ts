@@ -17,6 +17,7 @@ describe('initial state', () => {
     expect(state.creature.rank).toBe('E');
     expect(state.money).toBe(tuning.money.initial);
     expect(state.month).toBe(0);
+    expect(state.arrival).toBe(0);
     expect(state.generation).toBe(0);
     expect(state.coaches).toEqual([]);
     expect(state.ledger).toEqual({ regimen: 'none', fed: false, tournament: null });

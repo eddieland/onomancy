@@ -39,6 +39,8 @@ export interface GenerationResult {
   readonly peakRank: number;
   /** Age at which the peak rank was first held. 0 for a creature that never promoted. */
   readonly monthsToPeak: number;
+  /** Months beyond the calendar's floor for that peak rank. 0 is a perfect climb. */
+  readonly monthsBeyondFloor: number;
   /** For each rank above `E`, the age it was first held. */
   readonly promotionAge: PromotionAges;
   /** Peak rank and speed as one total order, higher is better. See `climbKey`. */
@@ -59,45 +61,62 @@ export interface GenerationResult {
 }
 
 /**
- * The calendar's floor on the climb for a creature arriving at farm month
- * `arrivalMonth`: the age at which it would hold the top rank if it won the
- * first meet at its own rank in every month from its arrival, at most one meet
- * a month.
+ * The calendar's floor on the climb: the age at which a creature arriving at
+ * farm month `arrivalMonth` would first hold `rank`, if it won the first meet
+ * at its own rank in every month from its arrival, at most one meet a month.
  *
  * Read off the calendar, not off tuning. It is what "as fast as this ladder
- * allows" means, and once a generation sits at it the climb order cannot
- * improve however strong the creatures get.
+ * allows" means for *this* arrival month, and it is not the same number for
+ * every creature: one arriving in month-of-year 0 can reach `A` by age 4, one
+ * arriving in month-of-year 9 cannot do it before age 7. Comparing raw ages
+ * across generations therefore compares creatures against different floors,
+ * which is why the climb order is measured relative to this (ADR 0009).
  */
-export function perfectClimbAge(arrivalMonth: number, content: Content): number {
+export function perfectClimbAgeFor(rank: RankId, arrivalMonth: number, content: Content): number {
   const monthsPerYear = content.tuning.calendar.monthsPerYear;
   // Every rank has a meet (content validation says so), so the worst case is
   // one promotion a year. The bound only keeps a broken calendar from hanging.
   const limit = RANK_IDS.length * monthsPerYear;
 
-  let rank: RankId = startingRank();
+  let held: RankId = startingRank();
+  if (rankIndex(held) >= rankIndex(rank)) return 0;
+
   for (let age = 0; age <= limit; age += 1) {
     const monthOfYear = (arrivalMonth + age) % monthsPerYear;
     const meet = content.tournaments.find(
-      (tournament) => tournament.rank === rank && tournament.monthOfYear === monthOfYear,
+      (tournament) => tournament.rank === held && tournament.monthOfYear === monthOfYear,
     );
     if (meet === undefined) continue;
-    rank = nextRank(rank);
-    if (rank === TOP_RANK) return age;
+    held = nextRank(held);
+    if (rankIndex(held) >= rankIndex(rank)) return age;
   }
   return limit;
 }
 
+/** The floor for the top of the ladder: what "a perfect climb" means outright. */
+export function perfectClimbAge(arrivalMonth: number, content: Content): number {
+  return perfectClimbAgeFor(TOP_RANK, arrivalMonth, content);
+}
+
 /**
- * Peak rank and the age it was reached, as one integer, higher is better.
+ * Peak rank and how much slower than the calendar allowed it was reached, as
+ * one integer, higher is better.
  *
- * `rank * (L + 1) - age` with `L` the longest lifespan in content, so no age
- * can ever reach across a rank boundary and the order is exactly "higher rank
- * first, then sooner". One integer rather than a pair because Cliff's delta
- * wants a scalar and the existing `stats.ts` already computes it.
+ * `rank * (L + 1) - excess` with `L` the longest lifespan in content and
+ * `excess` the months beyond that rank's floor for this creature's arrival, so
+ * no excess can reach across a rank boundary and the order is exactly "higher
+ * rank first, then closer to the calendar's floor".
+ *
+ * Excess rather than raw age because a creature whose parent died three months
+ * early arrives out of phase with the ladder and cannot reach `A` as young,
+ * however strong it is. Scoring raw age makes that phase shift look like a
+ * ratchet regression; scoring excess measures the thing the design actually
+ * claims, which is that later creatures climb as well as the ladder permits.
+ * One integer rather than a pair because Cliff's delta wants a scalar.
  */
-export function climbKey(peakRank: number, monthsToPeak: number, content: Content): number {
+export function climbKey(peakRank: number, excessMonths: number, content: Content): number {
   const longest = Math.max(...content.breeds.map((breed) => breed.lifespanMonths));
-  return peakRank * (longest + 1) - monthsToPeak;
+  return peakRank * (longest + 1) - excessMonths;
 }
 
 /**
@@ -144,6 +163,10 @@ function observe(
 
   const peakRank = rankIndex(state.creature.rank);
   const topAge = promotionAge[TOP_RANK];
+  const floor = perfectClimbAgeFor(state.creature.rank, arrivalMonth, content);
+  // The floor is the fastest the calendar allows, so this cannot go negative;
+  // the clamp is against a content change making it lie, not against arithmetic.
+  const monthsBeyondFloor = Math.max(0, monthsToPeak - floor);
 
   return {
     result: {
@@ -151,8 +174,9 @@ function observe(
       lifetimeMonths: state.month - arrivalMonth,
       peakRank,
       monthsToPeak,
+      monthsBeyondFloor,
       promotionAge,
-      climbOrder: climbKey(peakRank, monthsToPeak, content),
+      climbOrder: climbKey(peakRank, monthsBeyondFloor, content),
       finalStatTotal: statTotal(state.creature.stats),
       finalMoney: state.money,
       farmMonthAtDeath: state.month,

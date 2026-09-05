@@ -232,6 +232,7 @@ interface GenerationSample {
   readonly lifetimeMonths: number[];
   readonly peakRank: number[];
   readonly monthsToPeak: number[];
+  readonly monthsBeyondFloor: number[];
   readonly climbOrder: number[];
   readonly finalStatTotal: number[];
   readonly finalMoney: number[];
@@ -254,6 +255,8 @@ interface GenerationSummaries {
   readonly lifetimeMonths: Summary;
   readonly peakRank: Summary;
   readonly monthsToPeak: Summary;
+  /** Months past the calendar's floor for that peak rank. 0 is a perfect climb. */
+  readonly monthsBeyondFloor: Summary;
   readonly finalStatTotal: Summary;
   readonly finalMoney: Summary;
   readonly coachesAtArrival: Summary;
@@ -301,6 +304,7 @@ function emptyGenerationSample(): GenerationSample {
     lifetimeMonths: [],
     peakRank: [],
     monthsToPeak: [],
+    monthsBeyondFloor: [],
     climbOrder: [],
     finalStatTotal: [],
     finalMoney: [],
@@ -316,6 +320,7 @@ function record(into: GenerationSample, result: GenerationResult): void {
   into.lifetimeMonths.push(result.lifetimeMonths);
   into.peakRank.push(result.peakRank);
   into.monthsToPeak.push(result.monthsToPeak);
+  into.monthsBeyondFloor.push(result.monthsBeyondFloor);
   into.climbOrder.push(result.climbOrder);
   into.finalStatTotal.push(result.finalStatTotal);
   into.finalMoney.push(result.finalMoney);
@@ -376,6 +381,7 @@ function summarizeGeneration(taken: GenerationSample): GenerationSummaries {
     lifetimeMonths: summarize(taken.lifetimeMonths),
     peakRank: summarize(taken.peakRank),
     monthsToPeak: summarize(taken.monthsToPeak),
+    monthsBeyondFloor: summarize(taken.monthsBeyondFloor),
     finalStatTotal: summarize(taken.finalStatTotal),
     finalMoney: summarize(taken.finalMoney),
     coachesAtArrival: summarize(taken.coachesAtArrival),

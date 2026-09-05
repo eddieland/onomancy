@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STAT_IDS } from '@content/schema/index';
 import type { Action, State } from '@sim/index';
-import { isApplicable, offspringStats, reduce, statTotal } from '@sim/index';
+import { creatureAge, isApplicable, offspringStats, reduce, statTotal } from '@sim/index';
 import {
   content,
   defaultBreed,
@@ -169,16 +169,34 @@ describe('the roster after a succession', () => {
 });
 
 describe('a succession costs nothing but a generation', () => {
-  it('leaves the month, the purse, the RNG, and the ledger where they were', () => {
+  it('leaves the month, the RNG, and the ledger where they were', () => {
     for (const action of [asCoach, asOffspring, released]) {
       const before = { ...dead(), month: 40, money: 555 };
       const after = reduce(before, action, content);
 
       expect(after.month).toBe(before.month);
-      expect(after.money).toBe(before.money);
       expect(after.rng).toEqual(before.rng);
       expect(after.ledger).toEqual(before.ledger);
       expect(after.generation).toBe(before.generation + 1);
+    }
+  });
+
+  it('starts the successor on its own clock', () => {
+    for (const action of [asCoach, asOffspring, released]) {
+      const before = { ...dead(), month: 40, arrival: 0 };
+      const after = reduce(before, action, content);
+
+      expect(after.arrival).toBe(before.month);
+      expect(creatureAge(after)).toBe(0);
+    }
+  });
+
+  it('gives the successor the same stake every generation, rich parent or broke', () => {
+    // The purse used to carry over, and a creature that spent its winnings
+    // stranded its successor below the entry fees (ADR 0009).
+    for (const money of [0, 55, 5000]) {
+      const after = reduce({ ...dead(), money }, asCoach, content);
+      expect(after.money).toBe(tuning.money.initial);
     }
   });
 

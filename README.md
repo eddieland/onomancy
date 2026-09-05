@@ -73,8 +73,7 @@ with ages from its own arrival, and a per-generation table closes the run.
 `pnpm harness` runs both modes: 5000 lifecycles per raising policy into
 `snapshots/raising-loop.json`, then 2000 nine-generation farms per disposition
 into `snapshots/generations/chained-runs.json`. It exits non-zero if a design
-assertion in either fails, and it currently does -- see "Current status". The
-whole thing takes about eleven seconds.
+assertion in either fails. The whole thing takes about eleven seconds.
 
 ## Current status
 
@@ -99,49 +98,54 @@ design: `balanced` still outlives and outgrows the other policies, and the
 rank E and D brackets are soft enough that every policy is rank C by month 2,
 so the ladder only starts biting at C. Both wait on a real tuning pass.
 
-### The chained harness is red, and that is the finding
+### What the chained harness found, and what it cost to fix
 
-`pnpm harness` exits non-zero. Seven of the ten chained assertions pass; three
-fail, and `snapshots/generations/chained-runs.json` is committed with
-`passed: false` on each rather than with a threshold moved to hide it:
+The first chained run failed three of its ten assertions, and none of them
+because the prestige ratchet does not work:
 
-- **`control-is-flat`**: observed 17, threshold 10. Under `no-ratchet` the
-  farm keeps nothing, so every generation should end where generation 0 did.
-  It does not: generation 0's median final stat total is 554 and generation
-  1's is 571.
-- **`ratchet-climbs`**: observed -835, threshold 0. Under
-  `coach-then-combine`, generation 3 climbs *worse* than generation 2 even
-  though it is 171 stat points stronger.
-- **`ratchet-does-not-regress`**: observed -56, threshold -10. Under
-  `always-coach`, generation 2's median stat total is 56 points below
-  generation 1's.
+| Assertion | Observed | Threshold |
+| --- | --- | --- |
+| `control-is-flat` | 17 | 10 |
+| `ratchet-climbs` | -835 | 0 |
+| `ratchet-does-not-regress` | -56 | -10 |
 
-All three have one cause, and it is not the ratchet. **A farm's month counter
-never resets, and two things are phased off it.** The reference raising policy
-picks its drill by how many training months have already happened *on the
-farm*, so generation 1 starts its life on the fourth drill rather than the
-first; different early stats mean different early meets, which is the
-17-point control drift and, through it, the `always-coach` regression (its
-generation 2 reaches rank A, and so spends about three more months of its
-life competing and two fewer training). And the calendar has the same problem from
-the other end: a strong creature enters more meets, pays for them in fatigue,
-and dies at 69 months instead of 72, so its successor arrives three months
-out of phase with the ladder and its perfect-climb age goes from 4 to 7. That
-is the -835.
+One root cause, in three places. **A farm's month counter never resets**, so
+once the farm outlived the creature, `state.month` stopped being any
+creature's age, and three quantities were still reading it as though it were.
 
-The design anticipated the second half of this ("it will drift the day
-lifetimes stop dividing the calendar year, which is a confound worth failing
-on") and the control assertion exists to catch exactly this class of thing.
-It caught it.
+- The reference raising policy counted the training months already spent *on
+  the farm*, so generation 1 opened its life on the fourth drill rather than
+  the first, grew a different early stat profile, and won different early
+  meets. That is the 17-point control drift.
+- The climb order scored the raw age at which a peak rank was held. But the
+  calendar's floor depends on the arrival month, and a creature that climbs
+  higher competes more, pays for it in fatigue, dies at 69 months instead of
+  72, and hands its successor an out-of-phase arrival. The successor was then
+  scored against a floor that had moved. That is the -835.
+- The purse carried over, and `money.initial` is small next to the entry fees.
+  A creature that spent its winnings left its successor unable to pay the D or
+  C meet, so the successor stalled a rank below through no decision of the
+  player's. Rank A reach under the control climbed from 134 runs in 800 at
+  generation 0 to 335 at generation 4 on this alone: a hidden ratchet and a
+  poverty trap at once.
 
-It cannot be fixed from `tuning.json`. The control never coaches and never
-combines, so `coach.*` and `combine.*` -- the only keys this change was
-allowed to move -- cannot touch it at all; loosening the coach caps was tried
-and made things worse, breaking `combining-leads-somewhere` while leaving all
-three failures in place. The fix is to phase the cadence off each creature's
-own arrival rather than off the farm's clock, and that needs the arrival month
-in the state, which is a design decision (`openspec/`, D1) and a separate
-change. Until then CI's harness step stays red.
+[ADR 0009](docs/decisions/0009-the-farm-remembers-an-arrival.md) fixes all
+three by giving the farm an `arrival` month, phasing the cadence off it,
+measuring the climb against each creature's own floor, and resetting the purse
+at every succession. All ten assertions now pass, no threshold moved, and no
+tuning key moved.
+
+Two things are worth knowing about the result. `snapshots/raising-loop.json`
+is **byte-identical** across the whole ratchet feature: the farm's first
+creature arrives in month 0, so every rebased quantity reads as it always did,
+and the coach term is zero with an empty roster. And the control disposition,
+which keeps nothing and exists only to prove the generation index alone moves
+nothing, is what caught all of this on its first run. It was worth building.
+
+What the snapshot says is still open: by generation 2 every creature under
+`coach-then-combine` sits at the calendar's floor, so rank stops carrying
+information and the ladder wants to be taller. The perfect-climb share in the
+snapshot is what makes that legible.
 
 ## Roadmap
 
@@ -155,10 +159,9 @@ change. Until then CI's harness step stays red.
    resolver, a twelve-meet calendar, entry fees and prizes, and the E-to-A
    ladder. Techniques and targeting are not in it.
 5. ~~The prestige ratchet: coaching, combining, and a farm that outlives its
-   creature.~~ Mechanically done and measured. Three of the chained
-   assertions fail on a confound the control caught; see "Current status".
-6. Take the farm clock out of the reference policy's cadence, so the chained
-   assertions measure the ratchet and not the calendar.
+   creature.~~ Done and measured: all ten chained assertions pass.
+6. A taller ladder. By generation 2 every creature is at the calendar's floor
+   and rank stops telling the generations apart.
 7. Ugly text/web UI over the CLI API.
 8. Content scale-up.
 

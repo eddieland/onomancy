@@ -14,10 +14,18 @@
  * slot, so the cadence is run over the months the ladder leaves alone --
  * otherwise a meet would silently eat a rest and the two policies would stop
  * differing only in cadence.
+ *
+ * "Already happened" means to *this creature*, not on this farm. Every phase
+ * here is measured from `state.arrival`, so a generation-3 creature starts its
+ * rotation on the same drill the first one did. Phasing off the farm clock is
+ * what made the chained control drift 17 points and cost the ratchet its climb
+ * assertion (ADR 0009); with the farm's first creature arriving in month 0 the
+ * two readings coincide, which is why the single-lifecycle snapshot did not
+ * move when this was fixed.
  */
 import type { Content, Intensity, Tournament } from '@content/schema/index.ts';
 import type { Action, State } from '@sim/index.ts';
-import { isApplicable } from '@sim/index.ts';
+import { creatureAge, isApplicable } from '@sim/index.ts';
 
 export interface Cadence {
   /** Length of the repeating pattern, in months. */
@@ -43,16 +51,27 @@ function meetThisMonth(state: State, content: Content): Tournament | undefined {
 }
 
 /**
- * Months before `month` that the ladder claimed at this rank. The calendar
- * repeats every year, so this is arithmetic rather than a replay: whole years
- * times the meets in a year, plus the meets already past this year.
+ * Months of *this creature's* life that the ladder claimed at this rank. The
+ * calendar repeats every year, so the whole years are arithmetic; only the
+ * part-year tail needs walking, and it is shorter than a year.
+ *
+ * Counting from the creature's arrival rather than from farm month 0 is what
+ * keeps the phase per creature. A creature arriving mid-year is not credited
+ * with the meets its predecessors sat.
  */
 function meetsBefore(state: State, content: Content): number {
   const monthsPerYear = content.tuning.calendar.monthsPerYear;
   const own = content.tournaments.filter((t) => t.rank === state.creature.rank);
-  const years = Math.floor(state.month / monthsPerYear);
-  const soFarThisYear = own.filter((t) => t.monthOfYear < state.month % monthsPerYear).length;
-  return years * own.length + soFarThisYear;
+  const months = new Set(own.map((t) => t.monthOfYear));
+
+  const age = creatureAge(state);
+  const wholeYears = Math.floor(age / monthsPerYear);
+
+  let tail = 0;
+  for (let month = state.arrival + wholeYears * monthsPerYear; month < state.month; month += 1) {
+    if (months.has(month % monthsPerYear)) tail += 1;
+  }
+  return wholeYears * months.size + tail;
 }
 
 function isRestMonth(cadence: Cadence, phase: number): boolean {
@@ -81,7 +100,7 @@ export function cadencePolicy(cadence: Cadence) {
       const meet = meetThisMonth(state, content);
       if (meet !== undefined) return { type: 'enter_tournament', tournament: meet.id };
 
-      const phase = state.month - meetsBefore(state, content);
+      const phase = creatureAge(state) - meetsBefore(state, content);
       if (isRestMonth(cadence, phase)) return { type: 'rest' };
       const index = trainingsBefore(cadence, phase) % content.drills.length;
       const drill = content.drills[index];

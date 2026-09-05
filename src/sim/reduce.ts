@@ -71,6 +71,16 @@ function enterTournament(state: State, action: EnterTournamentAction, content: C
  * roster entry or the surplus its offspring inherited (ADR 0008), and the
  * ledger is already clear because `advance_month` is the only writer of
  * lifespan 0 and it clears the ledger last.
+ *
+ * `arrival` moves to the current month: the successor's own clock starts here,
+ * and everything that reasons about a creature's age reads it (ADR 0009).
+ *
+ * The purse resets to `money.initial`. It used to carry over, which sounds
+ * generous and played as a poverty trap: a creature that spent its winnings
+ * left its successor unable to pay an entry fee, so the successor stalled a
+ * rank below through no decision of the player's, and the farm oscillated
+ * between rich and broke generations. Money is now per creature, and the
+ * ratchet is coaches and offspring alone (ADR 0009).
  */
 function succeed(state: State, action: SucceedAction, content: Content): State {
   const breed = findBreed(content, action.breed);
@@ -94,6 +104,8 @@ function succeed(state: State, action: SucceedAction, content: Content): State {
 
   return {
     ...state,
+    arrival: state.month,
+    money: content.tuning.money.initial,
     generation: state.generation + 1,
     creature: newborn(breed, content, stats),
     coaches,

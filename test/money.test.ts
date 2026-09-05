@@ -46,12 +46,14 @@ describe('money stays bounded across generations', () => {
     );
   });
 
-  it('is untouched by the succession itself', () => {
-    const start = deadFarmArbitrary(content);
+  it('resets to the starting stake at every succession', () => {
+    // Each creature's economy is its own; the purse is not a hidden ratchet,
+    // and a spent-out parent no longer strands its successor (ADR 0009).
     fc.assert(
-      fc.property(start, (state) => {
+      fc.property(deadFarmArbitrary(content), (state) => {
         const after = reduce(state, { type: 'succeed', legacy: 'none', breed: state.creature.breed }, content);
-        expect(after.money).toBe(state.money);
+        expect(after.money).toBe(tuning.money.initial);
+        expectBounded(after);
       }),
       { numRuns: 30 },
     );

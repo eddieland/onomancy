@@ -19,6 +19,11 @@ Competing is not a cadence month. The cadence phase counts only the months the
 ladder leaves alone, so a meet never silently eats a rest and the three
 policies stay comparable.
 
+Every phase is measured from the creature's own arrival (`month - arrival`),
+never from the farm's clock. A generation-3 creature opens its rotation on the
+same drill the first one did. Phasing off the farm clock is what made the
+chained control drift 17 stat points, and it is the bug ADR 0009 records.
+
 | Policy | Cadence | Intent |
 | --- | --- | --- |
 | `train-heavy` | Rests 1 month in 4 | Finds the fatigue cliff and what it costs in months. |

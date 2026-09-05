@@ -8,6 +8,7 @@ export { replay, replayFrom } from './replay.ts';
 export { isApplicable } from './actions.ts';
 export {
   STATE_VERSION,
+  creatureAge,
   defaultBreedId,
   initialState,
   isAlive,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { climbKey, perfectClimbAge, runFarm } from '@harness/generations';
+import { climbKey, perfectClimbAge, perfectClimbAgeFor, runFarm } from '@harness/generations';
 import { chain, dispositionNames, dispositions, policies } from '@policies/index';
 import { content, tuning } from './helpers.ts';
 
@@ -32,21 +32,46 @@ describe('the perfect-climb age', () => {
 });
 
 describe('the climb order', () => {
-  it('ranks a higher peak above a faster one', () => {
-    // b peaked at A after 20 months, a peaked at B after 3. b climbed better.
-    const a = climbKey(3, 3, content);
-    const b = climbKey(4, 20, content);
-    expect(b).toBeGreaterThan(a);
+  it('ranks a higher peak above a closer-to-the-floor one', () => {
+    // b peaked at A 20 months past its floor, a peaked at B on its floor.
+    expect(climbKey(4, 20, content)).toBeGreaterThan(climbKey(3, 0, content));
   });
 
-  it('breaks a tie in rank on the earlier age', () => {
-    expect(climbKey(4, 4, content)).toBeGreaterThan(climbKey(4, 7, content));
+  it('breaks a tie in rank on the smaller excess over the floor', () => {
+    expect(climbKey(4, 0, content)).toBeGreaterThan(climbKey(4, 3, content));
   });
 
-  it('cannot let an age reach across a rank boundary', () => {
+  it('cannot let an excess reach across a rank boundary', () => {
     const longest = Math.max(...content.breeds.map((breed) => breed.lifespanMonths));
     expect(climbKey(2, 0, content)).toBeGreaterThan(climbKey(1, 0, content));
     expect(climbKey(2, longest, content)).toBeGreaterThan(climbKey(1, 0, content));
+  });
+
+  it('scores two creatures at their own floors equally, whatever their arrival', () => {
+    // The point of measuring excess rather than raw age. A creature whose
+    // parent died three months early arrives out of phase and cannot reach A
+    // as young; it still climbed as well as the ladder let it.
+    const onPhase = perfectClimbAgeFor('A', 0, content);
+    const offPhase = perfectClimbAgeFor('A', 9, content);
+    expect(offPhase).toBeGreaterThan(onPhase);
+
+    // Same rank, different raw ages, both exactly at their own floor.
+    expect(climbKey(4, onPhase - onPhase, content)).toBe(climbKey(4, offPhase - offPhase, content));
+    // Scored on raw age instead, the out-of-phase one would look worse.
+    expect(climbKey(4, offPhase, content)).toBeLessThan(climbKey(4, onPhase, content));
+  });
+});
+
+describe('the per-rank floor', () => {
+  it('is 0 for the rank every creature starts at', () => {
+    expect(perfectClimbAgeFor('E', 0, content)).toBe(0);
+    expect(perfectClimbAgeFor('E', 7, content)).toBe(0);
+  });
+
+  it('rises as the ladder does', () => {
+    const floors = (['D', 'C', 'B', 'A'] as const).map((rank) => perfectClimbAgeFor(rank, 0, content));
+    expect(floors).toEqual([...floors].sort((a, b) => a - b));
+    expect(floors[floors.length - 1]).toBe(perfectClimbAge(0, content));
   });
 });
 
@@ -97,7 +122,9 @@ describe('runFarm', () => {
 
   it('agrees with the climb key it reports', () => {
     for (const record of farm('coach-then-combine')) {
-      expect(record.climbOrder).toBe(climbKey(record.peakRank, record.monthsToPeak, content));
+      expect(record.climbOrder).toBe(climbKey(record.peakRank, record.monthsBeyondFloor, content));
+      expect(record.monthsBeyondFloor).toBeGreaterThanOrEqual(0);
+      expect(record.monthsBeyondFloor).toBeLessThanOrEqual(record.monthsToPeak);
     }
   });
 
