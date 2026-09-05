@@ -3,8 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CLIMBABLE_RANKS, runLifecycle } from '@harness/run';
 import { runFarm } from '@harness/generations';
+import { REFERENCE_KEYWORD } from '@harness/reference';
 import { chain, dispositions, policies } from '@policies/index';
-import { RANK_IDS } from '@sim/index';
+import { consultShrine, RANK_IDS } from '@sim/index';
 import { content } from './helpers.ts';
 
 const TSX = join(process.cwd(), 'node_modules', '.bin', 'tsx');
@@ -28,7 +29,7 @@ describe('pnpm sim', () => {
     const lastMonth = lines[lines.length - 2];
     expect(lastMonth).toMatch(/life\s+0 /);
 
-    const expected = runLifecycle(policies.balanced, 42, content, 'balanced');
+    const expected = runLifecycle(policies.balanced, 42, REFERENCE_KEYWORD, content, 'balanced');
     const promotions = CLIMBABLE_RANKS.map(
       (rank) =>
         `${rank} ${expected.promotionMonth[rank] === null ? '-' : String(expected.promotionMonth[rank])}`,
@@ -85,7 +86,9 @@ describe('pnpm sim', () => {
       '--json',
     ]);
     const run = JSON.parse(stdout) as { summary: { lifetimeMonths: number } };
-    expect(run.summary.lifetimeMonths).toBe(runLifecycle(policies.balanced, 1, content).lifetimeMonths);
+    expect(run.summary.lifetimeMonths).toBe(
+      runLifecycle(policies.balanced, 1, REFERENCE_KEYWORD, content).lifetimeMonths,
+    );
   });
 
   it('emits the same month data in --json as in the text form', () => {
@@ -93,12 +96,14 @@ describe('pnpm sim', () => {
     const run = JSON.parse(stdout) as {
       seed: number;
       policy: string;
-      breed: string;
+      keyword: string;
+      origin: { keyword: string; breed: string };
       months: { month: number; regimen: string; food: string | null; lifespan: number }[];
     };
     expect(run.seed).toBe(9);
     expect(run.policy).toBe('rest-heavy');
-    expect(run.breed).toBe(content.breeds[0]?.id);
+    expect(run.keyword).toBe(REFERENCE_KEYWORD);
+    expect(run.origin).toEqual(consultShrine(REFERENCE_KEYWORD, content));
     expect(run.months.map((m) => m.month)).toEqual([...Array(12).keys()]);
     expect(run.months.every((m) => m.food === content.foods[0]?.id)).toBe(true);
   });
@@ -165,6 +170,7 @@ describe('pnpm sim --generations', () => {
     const chained = runFarm(
       chain(policies.balanced, dispositions['coach-then-combine']),
       42,
+      REFERENCE_KEYWORD,
       content,
       3,
       'coach-then-combine',
@@ -244,5 +250,78 @@ describe('pnpm sim --generations', () => {
       out.split('\n').filter((line) => line.startsWith('month ') || line.startsWith('summary:'));
     expect(body(chained)).toEqual(body(plain));
     expect(body(plain).length).toBeGreaterThan(1);
+  });
+});
+
+describe('the keyword is the creature', () => {
+  it('prints an origin line naming the reference keyword by default', () => {
+    const { stdout, status } = sim(['--seed', '42', '--policy', 'balanced', '--until-death']);
+    expect(status).toBe(0);
+
+    const origin = stdout.split('\n')[1] ?? '';
+    const expected = consultShrine(REFERENCE_KEYWORD, content);
+    expect(origin).toMatch(/^origin: keyword "reference"/);
+    expect(origin).toContain(`breed ${expected.breed}`);
+    expect(origin).toContain(`lifespan ${String(expected.lifespanMonths)}`);
+    expect(origin).toContain(`shrine ${String(expected.version)}`);
+  });
+
+  it('prints a different origin line for a keyword that reads differently', () => {
+    const readings = ['reference', 'fable'].map((keyword) => ({
+      keyword,
+      origin: consultShrine(keyword, content),
+      line:
+        sim(['--seed', '42', '--policy', 'balanced', '--keyword', keyword, '--until-death']).stdout.split(
+          '\n',
+        )[1] ?? '',
+    }));
+
+    expect(readings[0]?.origin.breed).not.toBe(readings[1]?.origin.breed);
+    expect(readings[0]?.line).not.toBe(readings[1]?.line);
+    for (const reading of readings) {
+      expect(reading.line).toContain(`keyword ${JSON.stringify(reading.keyword)}`);
+      expect(reading.line).toContain(`breed ${reading.origin.breed}`);
+      expect(reading.line).toContain(`lifespan ${String(reading.origin.lifespanMonths)}`);
+    }
+  });
+
+  it('accepts the empty string as a keyword', () => {
+    const { stdout, status } = sim(['--seed', '3', '--policy', 'balanced', '--keyword', '', '--years', '1']);
+    expect(status).toBe(0);
+    expect(stdout.split('\n')[1]).toMatch(/^origin: keyword ""/);
+  });
+
+  it('carries the origin into --json, and the keyword onto every succession line', () => {
+    const { stdout } = sim([
+      '--seed',
+      '42',
+      '--policy',
+      'balanced',
+      '--keyword',
+      'fable',
+      '--generations',
+      '3',
+      '--json',
+    ]);
+    const farm = JSON.parse(stdout) as {
+      keyword: string;
+      origin: unknown;
+      successions: { keyword: string; breed: string }[];
+      generations: { origin: { keyword: string } }[];
+    };
+
+    expect(farm.keyword).toBe('fable');
+    expect(farm.origin).toEqual(consultShrine('fable', content));
+    expect(farm.successions).toHaveLength(2);
+    for (const succession of farm.successions) expect(succession.keyword).toBe('fable');
+    for (const generation of farm.generations) expect(generation.origin.keyword).toBe('fable');
+  });
+
+  it('prints byte-identical output for two identical runs, with or without --keyword', () => {
+    const args = ['--seed', '5', '--policy', 'balanced', '--keyword', 'ember', '--years', '2'];
+    expect(sim(args).stdout).toBe(sim(args).stdout);
+
+    const chained = ['--seed', '5', '--policy', 'balanced', '--generations', '2'];
+    expect(sim(chained).stdout).toBe(sim(chained).stdout);
   });
 });

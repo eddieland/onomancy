@@ -9,7 +9,7 @@
 import type { Content, Intensity } from '@content/schema/index.ts';
 import { rankIndex } from '@content/schema/index.ts';
 import type { State } from './state.ts';
-import { findBreed, findDrill, findFood, findTournament, isAlive } from './state.ts';
+import { findDrill, findFood, findTournament, isAlive } from './state.ts';
 
 export interface TrainAction {
   readonly type: 'train';
@@ -39,14 +39,17 @@ export interface AdvanceMonthAction {
 export type Legacy = 'coach' | 'offspring' | 'none';
 
 /**
- * Retire the dead creature and seat its successor, in one action. `replace`
- * names the roster slot to overwrite and belongs only to legacy `coach` with
- * a full roster.
+ * Retire the dead creature and seat its successor, in one action. The
+ * successor is the shrine's reading of `keyword`: breed choice at succession
+ * is keyword choice, because the shrine is the only door into the game.
+ * `replace` names the roster slot to overwrite and belongs only to legacy
+ * `coach` with a full roster.
  */
 export interface SucceedAction {
   readonly type: 'succeed';
   readonly legacy: Legacy;
-  readonly breed: string;
+  /** Any string. The shrine reads it; nothing compares it against a literal. */
+  readonly keyword: string;
   readonly replace?: number;
 }
 
@@ -76,11 +79,15 @@ function canEnter(state: State, tournamentId: string, content: Content): boolean
  * Succession is the one action a dead creature admits, and the only action a
  * living one refuses (ADR 0008). `replace` is meaningful for legacy `coach`
  * alone: given anywhere else it is a mistake, not a field to ignore, so it
- * makes the action inapplicable rather than being silently dropped.
+ * makes the action inapplicable rather than being silently dropped. The
+ * keyword never makes it inapplicable.
  */
 function canSucceed(state: State, action: SucceedAction, content: Content): boolean {
   if (isAlive(state)) return false;
-  if (findBreed(content, action.breed) === undefined) return false;
+  // Every string is a keyword, so the "unknown breed" identity case is gone.
+  // What remains is content with nothing for the shrine to choose from, which
+  // no loadable file can be: the guard keeps `reduce` total anyway.
+  if (content.breeds.length === 0) return false;
 
   if (action.legacy !== 'coach') return action.replace === undefined;
 

@@ -23,12 +23,12 @@ describe('the action arbitrary', () => {
     ]);
   });
 
-  it('names only breeds content has, with a replacement index or none', () => {
-    const ids = new Set(content.breeds.map((breed) => breed.id));
+  it('names a keyword, a legacy, and a replacement index or none', () => {
     fc.assert(
       fc.property(actionArbitrary(content), (action) => {
         if (action.type !== 'succeed') return;
-        expect(ids.has(action.breed)).toBe(true);
+        // Any string is a keyword: there is nothing to check but the type.
+        expect(typeof action.keyword).toBe('string');
         expect(['coach', 'offspring', 'none']).toContain(action.legacy);
         if (action.replace !== undefined) expect(Number.isInteger(action.replace)).toBe(true);
       }),

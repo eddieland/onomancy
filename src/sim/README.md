@@ -13,8 +13,13 @@ Rules (enforced by ESLint and dependency-cruiser, restated in AGENTS.md):
   is threaded through state.
 - Integer or fixed-point arithmetic only. `Math.pow`, `Math.exp`, `Math.log`
   and trig are banned because they are not bit-identical across engines.
-- No numeric literals. Every balance constant lives in
-  `src/content/data/tuning.json` and arrives as an argument.
+- No numeric literals, with exactly one exception: `hash.ts`, whose constants
+  are the frozen shrine hash's algorithm and not balance (ADR 0010). Every
+  balance constant lives in `src/content/data/tuning.json` and arrives as an
+  argument.
+- **Do not edit `hash.ts`.** The shrine hash is frozen. A different hash is a
+  new exported function with a new `SHRINE_VERSION` beside it, never an edit
+  to the one that shipped: every keyword a player has shared depends on it.
 
 Public surface for clients is `index.ts`. `src/web` may import nothing else
 from here.
@@ -23,10 +28,11 @@ from here.
 | --- | --- |
 | `rng.ts` | Seeded PRNG wrapper over pure-rand. Pure functions: `(rng) -> [value, rng]`. |
 | `math.ts` | Integer division and clamping. The whole of the fixed-point toolkit. |
-| `state.ts` | The `State` type and `Coach`. Serializable, versioned, plain data. `newborn` builds an arriving creature; `initialState` and every succession use it. |
+| `hash.ts` | The shrine's frozen digest: `keywordDigest`, the lane expander, and the map from a lane onto a band. Never edited (ADR 0010). |
+| `state.ts` | The `State` type, `Coach`, and the re-exported `Origin`. Serializable, versioned, plain data. `newborn` builds an arriving creature from its origin; `initialState` and every succession use it. |
 | `actions.ts` | The `Action` union. Everything the player, a policy, or the clock can do. |
 | `reduce.ts` | `reduce(state, action, content)`. Total: an inapplicable action returns the input state by reference. Dispatches to `systems/`. |
-| `replay.ts` | `replay(seed, actions)`. Folds `reduce` over an action log. |
+| `replay.ts` | `replay(seed, keyword, actions)`. Folds `reduce` over an action log. |
 | `systems/` | One module per mechanic. Pure functions on state slices. |
 
 Inside `systems/`, `battle.ts` resolves one battle between two stat blocks
@@ -41,6 +47,21 @@ counter, an `arrival` month, and a `coaches` roster alongside the single
 retires that creature and seats its successor in one step, at no month and no
 RNG draw. Death stays absorbing for a creature -- nothing revives one -- and
 stops being absorbing for a farm.
+
+**The shrine is the only door.** Every creature the sim seats comes from
+`consultShrine(keyword, content)`: `initialState(seed, keyword, content)` for
+the first and `succeed(legacy, keyword)` for every one after it. There is no
+entry point that takes a breed id or a caller-supplied origin, because either
+would make the shrine a suggestion. The keyword decides who arrives and the
+seed decides how the dice fall -- the shrine touches no RNG, so those two
+inputs stay independent and the stream is still the seed's alone.
+
+A creature carries its whole reading in `creature.origin`: the shrine version,
+the keyword, the breed id, its own base stats and affinities, and its starting
+lifespan. Training reads that affinity, `combine` reads that base, and a
+disposition policy reads that keyword to name the successor -- a policy is a
+pure function of the state, so anything it cannot read from the state it
+cannot know (ADR 0009).
 
 **`month` is the farm's clock and `month - arrival` is the creature's age.**
 They are the same number only for the farm's first creature, and confusing

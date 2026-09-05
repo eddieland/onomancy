@@ -4,6 +4,7 @@
  */
 import { cliffsDelta, summarize } from './stats.ts';
 import {
+  chiSquareCriticalMilli,
   RANK_A_REACH_MAX,
   RANK_A_REACH_MIN,
   RATCHET_CAP_HIT_MAX,
@@ -13,6 +14,9 @@ import {
   RATCHET_GENERATIONS,
   RATCHET_MIN_LEAD,
   RATCHET_SLACK,
+  SHRINE_CONTRARIAN_SHARE,
+  SHRINE_FLOOR_SHARE,
+  SHRINE_SPREAD_SHARE,
   TRADE_OFF_EFFECT_SIZE,
 } from './targets.ts';
 
@@ -423,6 +427,138 @@ export function chainedMoneyBoundAssertions(money: ChainedMoneyBoundInput): read
       passed: money.worstOverrun <= money.initial,
       observed: money.worstOverrun,
       threshold: money.initial,
+    },
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// The sweep design assertions: how much of a game does a keyword decide?
+// Everything below takes counts and shares and nothing else, so a test can
+// feed it a biased hash or a population that plays identically.
+// ---------------------------------------------------------------------------
+
+/** One breed-count sample and its statistic. */
+export interface UniformitySample {
+  /** `hash` or `short`. Named in the assertion id, so both rows read apart. */
+  readonly name: string;
+  readonly size: number;
+  /** Counts per breed, in content order. */
+  readonly counts: readonly number[];
+  /** `floor(1000 * X)` for the chi-square statistic `X`. */
+  readonly chiSquareMilli: number;
+}
+
+/**
+ * Design assertion 1: the digest spreads keywords evenly over the breeds.
+ *
+ * Not tunable, and not a balance row. The hash is frozen, so a failure here is
+ * a bug in `src/sim/hash.ts` -- and once that file has landed, the only honest
+ * response is a new shrine version (ADR 0010, design D17). It is asserted
+ * twice because short, similar keywords are where a weak hash shows first and
+ * a random sample would drown them.
+ *
+ * Both samples are fixed by the seed, so the test is deterministic: a fair
+ * hash fails a fixed sample at 0.01 with probability 0.01, once, at
+ * implementation time, and then never again.
+ */
+export function uniformityAssertions(samples: readonly UniformitySample[]): readonly AssertionResult[] {
+  return samples.map((sample) => {
+    const degrees = Math.max(1, sample.counts.length - 1);
+    const threshold = chiSquareCriticalMilli(degrees);
+    return {
+      id: `shrine-breeds-are-uniform-${sample.name}`,
+      passed: sample.chiSquareMilli <= threshold,
+      observed: sample.chiSquareMilli,
+      threshold,
+    };
+  });
+}
+
+/** A keyword or a breed corner, and the share of its runs that reached the floor. */
+export interface FloorShare {
+  /** The keyword, or the breed whose corner this is. Named in the snapshot. */
+  readonly label: string;
+  /** Share of its `balanced` runs reaching the floor rank, in thousandths. */
+  readonly share: number;
+}
+
+/**
+ * Design assertion 2: no dead draws.
+ *
+ * Asserted twice. Over the sampled keywords, which is what the request asked
+ * for; and over each breed's floor corner, which is what covers the four
+ * billion keywords nobody sampled. Rank is not strictly monotone in stats -- a
+ * lopsided build can beat a lopsided opponent -- so the corner is a strong
+ * check and not a proof.
+ *
+ * "Cannot reach" is read as "the typical run does not", because a keyword
+ * whose creature reaches the floor rank once in forty seeds is dead for the
+ * player holding it.
+ */
+export function floorShareAssertions(
+  overSample: readonly FloorShare[],
+  overCorners: readonly FloorShare[],
+): readonly AssertionResult[] {
+  return [
+    { id: 'shrine-no-dead-keywords', shares: overSample },
+    { id: 'shrine-no-dead-corners', shares: overCorners },
+  ].map(({ id, shares }) => {
+    const worst = weakest(shares);
+    return {
+      id,
+      passed: worst >= SHRINE_FLOOR_SHARE,
+      observed: worst,
+      threshold: SHRINE_FLOOR_SHARE,
+    };
+  });
+}
+
+/** The lowest share in a list. An empty list has nothing alive in it. */
+function weakest(shares: readonly FloorShare[]): number {
+  if (shares.length === 0) return 0;
+  let lowest = Number.POSITIVE_INFINITY;
+  for (const entry of shares) {
+    if (entry.share < lowest) lowest = entry.share;
+  }
+  return lowest;
+}
+
+/**
+ * Design assertion 3, first row: different keywords climb differently.
+ *
+ * `share` is the fraction of unordered keyword pairs whose climb orders differ
+ * at the effect size, in thousandths. If this fails, every creature reaches
+ * the same ceiling and the breed and base bands decided nothing.
+ */
+export function ceilingSpreadAssertions(share: number): readonly AssertionResult[] {
+  return [
+    {
+      id: 'shrine-ceilings-differ',
+      passed: share >= SHRINE_SPREAD_SHARE,
+      observed: share,
+      threshold: SHRINE_SPREAD_SHARE,
+    },
+  ];
+}
+
+/**
+ * Design assertion 3, second row: different keywords play differently.
+ *
+ * `share` is the fraction of *all* sampled keywords whose decided best drill
+ * differs from the modal one. This is the row that says whether the shrine is
+ * decorative: the affinity band is exactly a statement about which drill grows
+ * this creature fastest, so if the band is live, drill preference is where it
+ * shows. Undecided keywords count against and never for, so a sample in which
+ * nothing is decided fails outright, which is the right reading of "every
+ * creature plays the same".
+ */
+export function contrarianShareAssertions(share: number): readonly AssertionResult[] {
+  return [
+    {
+      id: 'shrine-play-differs',
+      passed: share >= SHRINE_CONTRARIAN_SHARE,
+      observed: share,
+      threshold: SHRINE_CONTRARIAN_SHARE,
     },
   ];
 }

@@ -9,7 +9,11 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import fc from 'fast-check';
 import { keywordDigest, SHRINE_VERSION } from '@sim/hash';
+import { consultShrine, laneCount, lanes, readOrigin } from '@sim/index';
+import { keywordArbitrary } from './arbitraries.ts';
+import { content, zeroBandContent } from './helpers.ts';
 import vectors from './fixtures/shrine-vectors.json';
 
 /**
@@ -48,5 +52,77 @@ describe('the pinned vectors', () => {
     for (const entry of vectors.entries) {
       expect(keywordDigest(entry.keyword)).toEqual(entry.digest);
     }
+  });
+
+  it('hold against the committed content and tuning', () => {
+    for (const entry of vectors.entries) {
+      expect(consultShrine(entry.keyword, content)).toEqual(entry.origin);
+    }
+  });
+
+  // Moving a band moves the fixture, so a remap is a deliberate act and never
+  // a side effect: the digests stand and at least one origin fails.
+  it('moves when a band moves', () => {
+    const widened = {
+      ...content,
+      tuning: {
+        ...content.tuning,
+        shrine: { ...content.tuning.shrine, base: { spread: content.tuning.shrine.base.spread + 1 } },
+      },
+    };
+    const moved = vectors.entries.filter(
+      (entry) => JSON.stringify(consultShrine(entry.keyword, widened)) !== JSON.stringify(entry.origin),
+    );
+    expect(moved.length).toBeGreaterThan(0);
+    for (const entry of vectors.entries) {
+      expect(keywordDigest(entry.keyword)).toEqual(entry.digest);
+    }
+  });
+});
+
+describe('the reading', () => {
+  it('is deterministic', () => {
+    fc.assert(
+      fc.property(keywordArbitrary, (keyword) => {
+        expect(consultShrine(keyword, content)).toEqual(consultShrine(keyword, content));
+      }),
+      { numRuns: 500 },
+    );
+  });
+
+  // The reading is a function of the digest and content alone: `consultShrine`
+  // is exactly the composition, with nothing of its own in between.
+  it('is the composition of the digest, the lanes, and the bands', () => {
+    fc.assert(
+      fc.property(keywordArbitrary, (keyword) => {
+        expect(consultShrine(keyword, content)).toEqual(
+          readOrigin(keyword, lanes(keywordDigest(keyword), laneCount(content)), content),
+        );
+      }),
+      { numRuns: 500 },
+    );
+  });
+
+  it('consumes one lane for the breed, two per stat, and one for lifespan', () => {
+    expect(laneCount(content)).toBe(2 + 2 * 6);
+    expect(lanes(keywordDigest('reference'), 4)).toHaveLength(4);
+  });
+
+  // At zero bands the shrine is the breed and only the breed varies with the
+  // keyword. This is what makes the bands a rescaling of the game rather than
+  // a replacement of it.
+  it("reads the breed's centre when every band is 0", () => {
+    fc.assert(
+      fc.property(keywordArbitrary, (keyword) => {
+        const origin = consultShrine(keyword, zeroBandContent);
+        const breed = zeroBandContent.breeds.find((candidate) => candidate.id === origin.breed);
+        if (breed === undefined) throw new Error('the shrine named a breed content does not have');
+
+        expect(origin.base).toEqual({ ...breed.baseStats });
+        expect(origin.affinity).toEqual({ ...breed.affinity });
+        expect(origin.lifespanMonths).toBe(breed.lifespanMonths);
+      }),
+      { numRuns: 500 },
+    );
   });
 });

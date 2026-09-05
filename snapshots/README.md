@@ -6,8 +6,9 @@ diff of the game's balance.
 
 | File | Contents |
 | --- | --- |
-| `raising-loop.json` | Version 2. Lifetime, peak-rank, final-money, and final-stat-total distributions per raising policy, a `promotion` block per policy, the train-heavy vs rest-heavy comparison, and the design assertions. One creature per run. |
-| `generations/chained-runs.json` | Version 1. The same kind of distributions per *disposition* and per generation, plus increments, cross-disposition comparisons, and the ten chained assertions. 2000 farms of 9 creatures each, all under `balanced`. |
+| `raising-loop.json` | Version 3. Lifetime, peak-rank, final-money, and final-stat-total distributions per raising policy, a `promotion` block per policy, the train-heavy vs rest-heavy comparison, and the design assertions. One creature per run, all on the reference keyword. |
+| `generations/chained-runs.json` | Version 2. The same kind of distributions per *disposition* and per generation, plus increments, cross-disposition comparisons, and the ten chained assertions. 2000 farms of 9 creatures each, all under `balanced`, all on the reference keyword. |
+| `shrine/keyword-sweep.json` | Version 1. A hundred sampled keywords rather than one: breed uniformity over two hash samples, an `origins` summary, one compact row per keyword, both corners of every breed, the ceiling spread, the play blocks, and the six sweep assertions. |
 
 Rules:
 
@@ -15,12 +16,18 @@ Rules:
 - No tuning change lands without regenerating these and committing the diff.
 - CI runs `pnpm harness` and fails if the working tree is dirty afterward.
 
-The committed files are 5000 runs per policy and 2000 farms per disposition,
-both at seed 1, which takes about eleven seconds together. If that ever makes
-CI uncomfortable, pass `--runs` and `--chain-runs` there and keep the
-committed values here -- but then the CI dirty-tree check has to go, because
-a different run count is a different file. `--chain-runs` is the knob that
-matters: the chained mode is about nine of the eleven seconds.
+The committed files are 5000 runs per policy, 2000 farms per disposition, and
+100 keywords at 40 seeds over seven policies, all at seed 1, which takes about
+fourteen seconds together. If that ever makes CI uncomfortable, pass `--runs`,
+`--chain-runs`, and `--keywords` there and keep the committed values here --
+but then the CI dirty-tree check has to go, because a different run count is a
+different file. `--chain-runs` is the knob that matters: the chained mode is
+about nine of the fourteen seconds and the sweep about three.
+
+The first two files are the **reference keyword**'s creature and say so in
+their headers. `--keyword <s>` runs another one, and like `--policy <name>` it
+prints and writes nothing: a committed snapshot is always the reference
+creature's (design D8).
 
 Reading it: percentiles are nearest-rank, so every one of them is a value the
 harness actually observed. `meanMilli` is the mean times 1000. The
@@ -89,3 +96,49 @@ downstream training roll. Battles draw once per action and the count varies
 with the fight, so a change to `battle.*` or to an opponent moves the RNG for
 everything that happens afterwards. Rows unrelated to the ladder will wobble
 slightly on those diffs, and that is the mechanism, not a bug.
+
+## Reading the sweep file
+
+This is the only file that is about a *population* of creatures rather than
+one. Its question is whether the shrine decides a game or a costume.
+
+`uniformity` is the frozen digest's own row and is not tunable: chi-square on
+breed counts over 100,000 random keywords and over all 702 one- and
+two-letter keywords, in thousandths, against the critical value at 0.01. Short
+keywords get their own sample because that is where a weak hash shows first.
+A failure here is a bug in `src/sim/hash.ts` (ADR 0010), not a balance
+finding.
+
+`keywordRows` holds one row per sampled keyword, in sample order, so a tuning
+diff reads as changed numbers and never as moved rows. Per-keyword rows are
+new for a snapshot, which have been aggregates until now; they are here
+because "what does a dead draw look like" has no aggregate answer. (The spec
+calls both this array and the header's sample count `keywords`; the header
+keeps that name because it is the `--keywords` flag, and the array is
+`keywordRows`.)
+
+`corners` is what covers the four billion keywords nobody sampled. A breed's
+**floor corner** is the pointwise weakest creature its bands allow -- every
+offset at its lower bound -- and its ceiling corner the strongest. No keyword
+reads to either; the harness assembles them by handing `readOrigin` lanes no
+digest produces. The floor corners are asserted on the same floor share the
+sampled keywords are, because a band that kills the weakest reading of a breed
+kills keywords nobody drew. Rank is not strictly monotone in stats, so this is
+a strong check and not a proof.
+
+`spread.pairShare` is the fraction of keyword pairs whose climb orders differ
+at Cliff's delta 0.33. `spread.noiseFloor` is the same statistic computed
+*within* each keyword, its even seeds against its odd ones, and is reported
+beside it: it is what tells a real spread from a sample too small to see one.
+On the committed tuning they read 0.789 and 0.040.
+
+`play` asks the sharper question. For each keyword the four drill-focus
+policies race on the climb order over paired seeds, and the keyword's best
+drill is *decided* only if it beats the runner-up at the effect size. The
+**contrarian share** is the fraction of all sampled keywords whose decided
+best is not the population's modal best -- undecided keywords count against it
+and never for it, so a sample in which nothing is decided fails outright,
+which is the right reading of "every creature plays the same". That row is the
+one that says whether the affinity band decided anything that matters. The
+same statistics over the three cadences are reported and not asserted: a
+cadence monoculture would be a raising-loop finding, not a shrine one.

@@ -5,11 +5,13 @@ import {
   coachThenCombine,
   dispositionNames,
   dispositions,
+  focus,
+  focusName,
   policies,
   policyNames,
   weakestCoach,
 } from '@policies/index';
-import { content, deadFarm, defaultBreed, flatCoach, freshState, tuning, withFarm } from './helpers.ts';
+import { content, deadFarm, flatCoach, freshState, tuning, withFarm } from './helpers.ts';
 
 /**
  * The same content with the ladder taken away. The cadence is defined over
@@ -178,7 +180,12 @@ describe('disposition policies', () => {
     const state = withFarm(deadFarm(3), { coaches: [strong, weak] });
 
     const action = dispositions['always-coach'](state, content);
-    expect(action).toEqual({ type: 'succeed', legacy: 'coach', breed: defaultBreed.id, replace: 1 });
+    expect(action).toEqual({
+      type: 'succeed',
+      legacy: 'coach',
+      keyword: state.creature.origin.keyword,
+      replace: 1,
+    });
     expect(weakestCoach(withFarm(state, { coaches: [weak, strong] }), content)).toBe(0);
   });
 
@@ -254,6 +261,85 @@ describe('chained policies', () => {
     for (const name of ['always-coach', 'always-combine', 'coach-then-combine'] as const) {
       const climbed = totals.get(name) ?? [];
       expect(climbed[GENERATIONS - 1]).toBeGreaterThan(control[GENERATIONS - 1] ?? 0);
+    }
+  });
+});
+
+describe('focus policies', () => {
+  const drills = content.drills;
+
+  // A focus policy is the `balanced` cadence with the rotation replaced by one
+  // drill. Two keywords and three seeds because the point of the policy is to
+  // be run against several creatures, and a policy that stalls on one of them
+  // is a policy that cannot measure anything.
+  it('trains its own drill and nothing else, from every seed and keyword', () => {
+    for (const [index, drill] of drills.entries()) {
+      const policy = focus(index);
+      for (const keyword of ['reference', 'fable']) {
+        for (const seed of [1, 2, 3]) {
+          let state = freshState(seed, keyword);
+          let trained = 0;
+
+          while (state.creature.lifespan > 0) {
+            const action = policy(state, content);
+            if (action.type === 'train') {
+              expect(action.drill).toBe(drill.id);
+              expect(action.intensity).toBe('normal');
+              trained += 1;
+            }
+            const next = reduce(state, action, content);
+            // No emitted action is a no-op while the creature is alive.
+            expect(next).not.toBe(state);
+            state = next;
+          }
+
+          expect(trained).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('alternates training and rest over the months the ladder leaves alone', () => {
+    const policy = focus(0);
+    let state = freshState(4);
+    const regimens: string[] = [];
+
+    for (let month = 0; month < 12; month += 1) {
+      while (state.ledger.regimen === 'none' || !state.ledger.fed) {
+        state = reduce(state, policy(state, noLadder), noLadder);
+      }
+      regimens.push(state.ledger.regimen);
+      state = reduce(state, { type: 'advance_month' }, noLadder);
+    }
+
+    expect(regimens).toEqual(
+      Array.from({ length: 12 }, (_value, month) => (month % 2 === 0 ? 'train' : 'rest')),
+    );
+  });
+
+  // A measurement instrument, not a way to play: single mode and the CLI's
+  // policy list must not grow four rows because the sweep exists.
+  it('is not a registered policy', () => {
+    expect(policyNames.some((name) => name.startsWith('focus:'))).toBe(false);
+    expect(focusName('stone-haul')).toBe('focus:stone-haul');
+  });
+});
+
+describe('a line keeps its name', () => {
+  // Every disposition names `state.creature.origin.keyword`. Naming a literal
+  // would make generation 1 a different creature and confound every chained
+  // assertion, the control's included.
+  it("hands the successor the dead creature's own origin, under every disposition", () => {
+    for (const keyword of ['reference', 'fable']) {
+      const state = deadFarm(9, 0, 'coach', keyword);
+      for (const name of dispositionNames) {
+        const action = dispositions[name](state, content);
+        expect(action).toMatchObject({ type: 'succeed', keyword: state.creature.origin.keyword });
+
+        const after = reduce(state, action, content);
+        expect(after).not.toBe(state);
+        expect(after.creature.origin).toEqual(state.creature.origin);
+      }
     }
   });
 });

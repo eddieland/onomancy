@@ -11,8 +11,13 @@ the farm keeps its purse, its clock, and its coaches, and only the creature
 is replaced.
 
 Creatures originate at a shrine by entering a keyword. The keyword hashes
-deterministically to a breed and starting characteristics. That is a pure
-hash, not a language model call, so it is free, offline, and replayable.
+deterministically to a breed and starting characteristics -- its own base
+stats, its own training affinities, its own lifespan. That is a pure hash, not
+a language model call, so it is free, offline, and replayable, and the same
+word always names the same creature. The hash is frozen and versioned
+([ADR 0010](docs/decisions/0010-the-shrine-hash-is-frozen.md)); the bands it is
+mapped through are tuning. No keyword is special: there is no lookup table, no
+reserved word, and no curated result.
 
 ## Architecture in brief
 
@@ -23,7 +28,7 @@ The short version:
    (pure-rand). No wall clock, no `Math.random`, integer math. Time is an
    input.
 2. **Everything is an action.** The game is `reduce(state, action)`. A replay
-   is `(seed, Action[]) -> State` and must be bit-identical.
+   is `(seed, keyword, Action[]) -> State` and must be bit-identical.
 3. **Content is data.** Breeds, techniques, tournaments are JSON validated by
    zod. Every balance constant is in one `tuning.json`.
 4. **The balance harness is the real test suite.** Monte Carlo over
@@ -50,11 +55,14 @@ Requires Node 22 and pnpm (`corepack enable` picks up the pinned version).
 pnpm install
 
 pnpm sim --seed 42 --policy balanced --until-death   # one lifecycle, headless
+pnpm sim --seed 42 --keyword "morning tide" \
+         --policy balanced --until-death             # another creature, same dice
 pnpm sim --seed 42 --policy train-heavy --years 6    # capped at six years
 pnpm sim --seed 42 --generations 3 \
          --disposition coach-then-combine            # three creatures, one farm
 pnpm harness                                         # Monte Carlo, writes snapshots/
 pnpm harness --mode single                           # one creature per run only
+pnpm harness --mode sweep                            # a hundred keywords, no writes elsewhere
 
 pnpm typecheck
 pnpm lint          # includes the src/sim purity rules
@@ -66,34 +74,81 @@ pnpm coverage      # vitest + v8, report only, never a gate
 pnpm check         # every gate above plus spec validation
 ```
 
-`pnpm sim` prints one line per month -- regimen, tournament result, food, the
-six stats, the meters, lifespan, rank, and money -- then a summary with the
+`pnpm sim` prints an `origin:` line -- the keyword, the shrine version that
+read it, the breed, the base stats, the affinities, the starting lifespan --
+then one line per month -- regimen, tournament result, food, the six stats,
+the meters, lifespan, rank, and money -- then a summary with the
 lifetime, the peak rank, the month each rank was first held, the final purse,
 and the final stat total. With `--generations` it drives a whole farm: a
 `succession:` line marks each retirement, every creature gets its own summary
 with ages from its own arrival, and a per-generation table closes the run.
 
-`pnpm harness` runs both modes: 5000 lifecycles per raising policy into
-`snapshots/raising-loop.json`, then 2000 nine-generation farms per disposition
-into `snapshots/generations/chained-runs.json`. It exits non-zero if a design
-assertion in either fails. The whole thing takes about eleven seconds.
+`pnpm harness` runs all three modes: 5000 lifecycles per raising policy into
+`snapshots/raising-loop.json`, 2000 nine-generation farms per disposition into
+`snapshots/generations/chained-runs.json`, and 100 sampled keywords under
+seven policies into `snapshots/shrine/keyword-sweep.json`. It exits non-zero if
+a design assertion in any of them fails. The whole thing takes about fourteen
+seconds. The first two modes run on a fixed reference keyword and say so in
+their headers; `--keyword <s>` runs another creature and, like
+`--policy <name>`, prints its summaries and writes nothing.
 
 ## Current status
 
-The raising loop, the tournament ladder, and the generational ratchet are in:
-one farm, six actions (`train`, `rest`, `feed`, `enter_tournament`, `succeed`,
-`advance_month`), training and fatigue and aging systems, a deterministic
-stat-based battle resolver, a fixed calendar of ranked meets with entry fees
-and prizes, money, a five-step rank ladder from E to A, a coach roster and
-offspring inheritance, three scripted raising policies and four dispositions,
-the balance harness in two modes, and the headless CLI. No techniques or
-targeting, no UI.
+The raising loop, the tournament ladder, the generational ratchet, and the
+shrine are in: one farm, six actions (`train`, `rest`, `feed`,
+`enter_tournament`, `succeed`, `advance_month`), training and fatigue and
+aging systems, a deterministic stat-based battle resolver, a fixed calendar of
+ranked meets with entry fees and prizes, money, a five-step rank ladder from E
+to A, a coach roster and offspring inheritance, a frozen keyword hash that
+seats every creature in the game, three scripted raising policies and four
+dispositions, the balance harness in three modes, and the headless CLI. No
+techniques or targeting, no UI.
 
 Rank, not the stat sum, is the harness's primary measure of a build. The
 single-lifecycle mode asserts five things: train-heavy lives shorter, climbs
 higher, and ends stronger than rest-heavy, all at Cliff's delta 0.33; between
 5% and 40% of `balanced` runs reach rank A; and no run's purse outruns
 invariant 4's curve. All five pass on the committed tuning.
+
+### What the shrine sweep found
+
+The shrine is not decorative. All six sweep assertions pass on the committed
+bands, on the first run and with no tuning pass:
+
+| Assertion | Observed | Threshold |
+| --- | --- | --- |
+| `shrine-breeds-are-uniform-hash` | 0.788 | <= 9.210 |
+| `shrine-breeds-are-uniform-short` | 3.239 | <= 9.210 |
+| `shrine-no-dead-keywords` | 1.000 | >= 0.5 |
+| `shrine-no-dead-corners` | 1.000 | >= 0.5 |
+| `shrine-ceilings-differ` | 0.789 | >= 0.25 |
+| `shrine-play-differs` | 0.290 | >= 0.2 |
+
+The two that were the real questions are the last two. **Ceilings differ**: 79%
+of sampled keyword pairs are separated on the climb order at Cliff's delta
+0.33, against a noise floor of 4% -- the same statistic computed within each
+keyword, its even seeds against its odd ones. **Play differs**: 75% of sampled
+keywords have a decided best drill, and 29% of *all* of them prefer a drill
+that is not the population's modal one. Undecided keywords count against that
+share and never for it, so it cannot be inflated by noise.
+
+The regression proof is worth naming separately. With every `shrine.*.spread`
+temporarily 0 the shrine collapses to the breed exactly, and a keyword that
+reads to the first breed reproduces the pre-shrine
+`snapshots/raising-loop.json` summary for every policy, number for number.
+The shrine changed nothing about the raising game itself; it changed who plays
+it.
+
+Two things moved that are worth knowing. The reference keyword's creature is
+not the old default breed -- it is a loam-strider read 8 months short of its
+breed's lifespan -- so both existing snapshots regenerated once. Every
+existing assertion still passes on it with no threshold and no tuning key
+moved; `balanced-reaches-rank-a` fell from 0.17 to 0.097 against a range of
+0.05 to 0.40. And the cadence axis, which is reported and not asserted, splits
+evenly: 37 keywords prefer `balanced` and 37 prefer `train-heavy`, where the
+single-lifecycle snapshot on one creature says `balanced` outlives and
+outgrows the rest. Which cadence suits you is a keyword-level question, and
+nothing before this could ask it.
 
 Every battle, tournament, and money constant shipped here is a starting
 guess, and the snapshot says as much. Two things in it are findings, not
@@ -163,10 +218,15 @@ snapshot is what makes that legible.
    ladder. Techniques and targeting are not in it.
 5. ~~The prestige ratchet: coaching, combining, and a farm that outlives its
    creature.~~ Done and measured: all ten chained assertions pass.
-6. A taller ladder. By generation 2 every creature is at the calendar's floor
-   and rank stops telling the generations apart.
-7. Ugly text/web UI over the CLI API.
-8. Content scale-up.
+6. ~~The shrine: a frozen keyword hash, bounded bands, and a sweep that can
+   say whether a keyword decides a game.~~ Done and measured: all six sweep
+   assertions pass, and the ceiling and play rows say the shrine is not
+   decorative.
+7. A taller ladder. By generation 2 every creature is at the calendar's floor
+   and rank stops telling the generations apart -- and the sweep's play row
+   would say more on a ladder that could tell drills apart at higher ranks.
+8. Ugly text/web UI over the CLI API.
+9. Content scale-up.
 
 ## Working on it
 

@@ -5,7 +5,7 @@
 import type { Content, RankId } from '@content/schema/index.ts';
 import type { Policy } from '@policies/index.ts';
 import type { State } from '@sim/index.ts';
-import { defaultBreedId, initialState, RANK_IDS, rankIndex, reduce, statTotal } from '@sim/index.ts';
+import { initialState, RANK_IDS, rankIndex, reduce, statTotal } from '@sim/index.ts';
 
 /** Every rank a creature can be promoted to: the ladder minus its bottom rung. */
 export const CLIMBABLE_RANKS: readonly RankId[] = RANK_IDS.slice(1);
@@ -40,14 +40,31 @@ function assertProgress(before: State, after: State, policyName: string): void {
   }
 }
 
-/** Drives `policy` from a newborn of the default breed until lifespan hits 0. */
+/** Drives `policy` from the creature `keyword` reads to until lifespan hits 0. */
 export function runLifecycle(
   policy: Policy,
   seed: number,
+  keyword: string,
   content: Content,
   policyName = 'anonymous',
 ): RunResult {
-  let state = initialState(seed, defaultBreedId(content), content);
+  return runLifecycleFrom(policy, initialState(seed, keyword, content), content, policyName);
+}
+
+/**
+ * The same, from a state the caller already has. The sweep's corners are the
+ * reason it exists: a corner is a creature no keyword reads to, so the harness
+ * assembles its farm from plain data rather than asking the sim for an entry
+ * point that would let any client seat any creature and make the shrine a
+ * suggestion.
+ */
+export function runLifecycleFrom(
+  policy: Policy,
+  start: State,
+  content: Content,
+  policyName = 'anonymous',
+): RunResult {
+  let state = start;
 
   // Rank is observed between reductions rather than reconstructed afterwards:
   // the state carries the rank a creature holds, not the month it earned it.

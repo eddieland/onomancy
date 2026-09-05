@@ -9,13 +9,17 @@ export { isApplicable } from './actions.ts';
 export {
   STATE_VERSION,
   creatureAge,
-  defaultBreedId,
   initialState,
   isAlive,
   newborn,
   startingRank,
   statTotal,
 } from './state.ts';
+// The shrine. The frozen digest and the content-driven reading are both here
+// so the harness, the CLI, and the tests read the same function the reducer
+// does rather than reimplementing it.
+export { LANE_MAX, SHRINE_VERSION, keywordDigest } from './hash.ts';
+export { consultShrine, laneCount, lanes, readOrigin } from './systems/shrine.ts';
 // The ratchet's derived numbers. Exported so a disposition policy and the CLI
 // read the same coach bonus the trainer does, rather than reimplementing it.
 export { coachBonus, contribution, contributionTotal } from './systems/coaching.ts';
@@ -38,7 +42,8 @@ export type {
   SucceedAction,
   TrainAction,
 } from './actions.ts';
-export type { Coach, Creature, Ledger, Regimen, State, Stats, TournamentResult } from './state.ts';
+export type { Coach, Creature, Ledger, Origin, Regimen, State, Stats, TournamentResult } from './state.ts';
+export type { Digest } from './hash.ts';
 export type { RngState } from './rng.ts';
 export type { BattleOutcome, BattleWinner, Combatant } from './systems/battle.ts';
 

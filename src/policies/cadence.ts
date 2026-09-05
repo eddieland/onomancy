@@ -32,6 +32,13 @@ export interface Cadence {
   readonly period: number;
   /** Phases within the period spent resting. Everything else is training. */
   readonly restPhases: readonly number[];
+  /**
+   * Index in content order of the one drill to train. Absent means the
+   * rotation: every drill in turn, which is what the three cadence policies
+   * do. Present makes the policy a focus policy, which is how the sweep asks
+   * whether two keywords want to be trained differently.
+   */
+  readonly drill?: number;
 }
 
 const TRAINING_INTENSITY: Intensity = 'normal';
@@ -102,7 +109,7 @@ export function cadencePolicy(cadence: Cadence) {
 
       const phase = creatureAge(state) - meetsBefore(state, content);
       if (isRestMonth(cadence, phase)) return { type: 'rest' };
-      const index = trainingsBefore(cadence, phase) % content.drills.length;
+      const index = cadence.drill ?? trainingsBefore(cadence, phase) % content.drills.length;
       const drill = content.drills[index];
       // Content guarantees at least one drill; resting is the honest fallback.
       if (drill === undefined) return { type: 'rest' };

@@ -108,6 +108,13 @@ pass on the committed tuning. They did not on the first run: three failed on a
 confound the control disposition caught, which ADR 0009 fixed without moving a
 threshold or a tuning key.
 
+The eight shrine rows are the keyword sweep's, and they are what say whether a
+keyword decides a game or a costume. The uniformity row is not tunable: the
+hash is frozen (ADR 0010), so a failure there is a bug in `src/sim/hash.ts`
+and not a balance finding. The other asserted rows respond to the `shrine.*`
+bands and to nothing else. All six sweep assertions pass on the committed
+tuning, on the first run and with no tuning pass.
+
 Rows marked "reported" are read off the committed snapshot and are not
 gates. They move with any tuning change; they are here so a later pass has a
 starting point, not because the current value is right.
@@ -132,6 +139,14 @@ starting point, not because the current value is right.
 | Ratchet decay, second half of the chain over the first (final stat total) | <= 0.5 | asserted |
 | Ratchet slack (points) | 10 | asserted |
 | Ratchet cap-hit fraction, any generation | <= 0.05 | asserted |
+| Shrine breed uniformity (chi-square significance, hash and short samples) | 0.01 | asserted |
+| Shrine floor rank | C | asserted |
+| Shrine floor share (a keyword's balanced runs reaching the floor rank, minimum over keywords and over breed floor corners) | >= 0.5 | asserted |
+| Shrine effect size (Cliff's delta for two keywords or two policies to count as different) | 0.33 | asserted |
+| Shrine ceiling spread (share of keyword pairs differing on the climb order, balanced) | >= 0.25 | asserted |
+| Shrine contrarian share (keywords whose decided best drill is not the modal one) | >= 0.2 | asserted |
+| Shrine noise floor (keywords whose own even and odd seed halves differ at the effect size) | 0.04, against a 0.79 pair share | reported, not asserted |
+| Shrine cadence preference (decided share, and contrarian share against the modal cadence) | 0.74 decided, 0.37 contrarian | reported, not asserted |
 
 ## What NOT to build (YAGNI)
 

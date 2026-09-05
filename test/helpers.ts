@@ -1,7 +1,8 @@
 /** Shared fixtures. The committed content is the fixture; there is no mock sim. */
 import { loadContent } from '@content/validate';
-import type { Coach, Creature, Stats, State } from '@sim/index';
-import { defaultBreedId, initialState, reduce } from '@sim/index';
+import type { Breed } from '@content/schema/index';
+import type { Coach, Creature, Origin, Stats, State } from '@sim/index';
+import { consultShrine, initialState, reduce, SHRINE_VERSION } from '@sim/index';
 import { STAT_IDS } from '@content/schema/index';
 import { balanced } from '@policies/index';
 
@@ -17,8 +18,18 @@ export const firstDrill = required(content.drills[0], 'drills');
 export const firstFood = required(content.foods[0], 'foods');
 export const defaultBreed = required(content.breeds[0], 'breeds');
 
-export function freshState(seed = 1): State {
-  return initialState(seed, defaultBreedId(content), content);
+/**
+ * The keyword the fixtures are seated from. The harness's reference keyword,
+ * so a test and a snapshot row describe the same creature. Fixed blind, and
+ * not to be changed on account of what it reads to (design D8).
+ */
+export const FIXTURE_KEYWORD = 'reference';
+
+/** What `FIXTURE_KEYWORD` reads to under the committed content and tuning. */
+export const fixtureOrigin = consultShrine(FIXTURE_KEYWORD, content);
+
+export function freshState(seed = 1, keyword = FIXTURE_KEYWORD): State {
+  return initialState(seed, keyword, content);
 }
 
 /** A state with some creature fields overridden. Handy for edge conditions. */
@@ -34,12 +45,38 @@ export function withFarm(
   return { ...state, ...patch };
 }
 
+/**
+ * The origin a breed's centre is: what every reading of that breed reduces to
+ * when the shrine's bands are 0. No keyword produces it under the committed
+ * bands, which is the point -- a test that wants to reason about a breed
+ * rather than about a reading says so here.
+ */
+export function centreOrigin(breed: Breed, keyword = breed.id): Origin {
+  return {
+    version: SHRINE_VERSION,
+    keyword,
+    breed: breed.id,
+    base: { ...breed.baseStats },
+    affinity: { ...breed.affinity },
+    lifespanMonths: breed.lifespanMonths,
+  };
+}
+
+/** Content with every shrine band at 0: the shrine reduced to the breed. */
+export const zeroBandContent = {
+  ...content,
+  tuning: {
+    ...tuning,
+    shrine: { base: { spread: 0 }, affinity: { spread: 0 }, lifespan: { spread: 0 } },
+  },
+};
+
 /** A stat block with every stat at `value`. The simplest coach to reason about. */
 export function flatStats(value: number): Stats {
   return Object.fromEntries(STAT_IDS.map((stat) => [stat, value])) as unknown as Stats;
 }
 
-/** A coach of the default breed whose six stats are all `value`. */
+/** A coach of the first breed in content whose six stats are all `value`. */
 export function flatCoach(value: number, breed = defaultBreed.id): Coach {
   return { breed, stats: flatStats(value) };
 }
@@ -54,8 +91,9 @@ export function deadFarm(
   seed: number,
   successions = 0,
   legacy: 'coach' | 'offspring' | 'none' = 'coach',
+  keyword = FIXTURE_KEYWORD,
 ): State {
-  let state = freshState(seed);
+  let state = freshState(seed, keyword);
   for (let done = 0; ;) {
     while (state.creature.lifespan > 0) {
       state = reduce(state, balanced(state, content), content);
@@ -65,8 +103,8 @@ export function deadFarm(
     state = reduce(
       state,
       full
-        ? { type: 'succeed', legacy: 'coach', breed: state.creature.breed, replace: 0 }
-        : { type: 'succeed', legacy, breed: state.creature.breed },
+        ? { type: 'succeed', legacy: 'coach', keyword: state.creature.origin.keyword, replace: 0 }
+        : { type: 'succeed', legacy, keyword: state.creature.origin.keyword },
       content,
     );
     done += 1;

@@ -30,39 +30,70 @@ import {
   policies,
   policyNames,
 } from '@policies/index.ts';
-import { rankIndex } from '@sim/index.ts';
+import { consultShrine, rankIndex, SHRINE_VERSION } from '@sim/index.ts';
 
 import type { AssertionResult, ChainedSamples, GenerationDistributions } from './assertions.ts';
+import type { FloorShare, UniformitySample } from './assertions.ts';
 import {
+  ceilingSpreadAssertions,
   chainedMoneyBoundAssertions,
+  contrarianShareAssertions,
   controlAssertions,
   decelerationAssertions,
   dominanceAssertions,
   moneyBoundAssertions,
   rankProgressionAssertions,
+  floorShareAssertions,
   ratchetClimbAssertions,
   tradeOffAssertions,
+  uniformityAssertions,
 } from './assertions.ts';
 import type { GenerationResult } from './generations.ts';
 import { runFarm } from './generations.ts';
+import { REFERENCE_KEYWORD } from './reference.ts';
 import { CLIMBABLE_RANKS, runLifecycle } from './run.ts';
 import type { Summary } from './stats.ts';
 import { cliffsDelta, summarize } from './stats.ts';
+import type { Corner, KeywordRuns, PlayBlock } from './sweep.ts';
+import {
+  breedCounts,
+  CADENCES,
+  chiSquareMilli,
+  decidedBest,
+  floorShare,
+  focusNames,
+  hashSample,
+  noiseFloor,
+  originSummary,
+  pairShare,
+  playBlock,
+  REFERENCE_CADENCE,
+  runCorners,
+  runKeyword,
+  shortSample,
+  sweepPolicies,
+  sweepSample,
+} from './sweep.ts';
 
-const SNAPSHOT_VERSION = 2;
+const SNAPSHOT_VERSION = 3;
 const SNAPSHOT_FILE = 'raising-loop.json';
-const CHAINED_SNAPSHOT_VERSION = 1;
+const CHAINED_SNAPSHOT_VERSION = 2;
 const CHAINED_SNAPSHOT_FILE = join('generations', 'chained-runs.json');
+const SWEEP_SNAPSHOT_VERSION = 1;
+const SWEEP_SNAPSHOT_FILE = join('shrine', 'keyword-sweep.json');
 const DEFAULT_RUNS = 5000;
 const DEFAULT_CHAIN_RUNS = 2000;
 const DEFAULT_GENERATIONS = 9;
+const DEFAULT_KEYWORDS = 100;
+const DEFAULT_KEYWORD_RUNS = 40;
+const DEFAULT_HASH_SAMPLES = 100000;
 const DEFAULT_SEED = 1;
 const MILLI = 1000;
 
 /** The raising policy every chained farm is driven by. */
 const CHAINED_RAISING_POLICY: PolicyName = 'balanced';
 
-const MODES = ['single', 'chained', 'all'] as const;
+const MODES = ['single', 'chained', 'sweep', 'all'] as const;
 type Mode = (typeof MODES)[number];
 
 function isMode(name: string): name is Mode {
@@ -95,13 +126,22 @@ interface Snapshot {
   readonly version: number;
   readonly seed: number;
   readonly runs: number;
+  /** The keyword every run in this file was seated from. */
+  readonly keyword: string;
+  readonly shrineVersion: number;
   readonly tuningVersion: number;
   readonly policies: Record<string, MetricSummaries>;
   readonly comparisons: Record<string, Record<string, number>>;
   readonly assertions: readonly AssertionResult[];
 }
 
-function sample(name: PolicyName, seed: number, runs: number, content: Content): PolicySample {
+function sample(
+  name: PolicyName,
+  seed: number,
+  keyword: string,
+  runs: number,
+  content: Content,
+): PolicySample {
   const lifetimeMonths: number[] = [];
   const peakRank: number[] = [];
   const finalMoney: number[] = [];
@@ -111,7 +151,7 @@ function sample(name: PolicyName, seed: number, runs: number, content: Content):
   let worstOverrun = Number.NEGATIVE_INFINITY;
 
   for (let i = 0; i < runs; i += 1) {
-    const result = runLifecycle(policies[name], seed + i, content, name);
+    const result = runLifecycle(policies[name], seed + i, keyword, content, name);
     lifetimeMonths.push(result.lifetimeMonths);
     peakRank.push(result.peakRank);
     finalMoney.push(result.finalMoney);
@@ -176,6 +216,7 @@ function reachedTopRank(taken: PolicySample): number {
 function buildSnapshot(
   seed: number,
   runs: number,
+  keyword: string,
   content: Content,
   samples: ReadonlyMap<PolicyName, PolicySample>,
 ): Snapshot {
@@ -205,6 +246,8 @@ function buildSnapshot(
     version: SNAPSHOT_VERSION,
     seed,
     runs,
+    keyword,
+    shrineVersion: SHRINE_VERSION,
     tuningVersion: content.tuning.version,
     policies: summaries,
     comparisons: {
@@ -291,6 +334,9 @@ interface ChainedSnapshot {
   readonly chainRuns: number;
   readonly generations: number;
   readonly raisingPolicy: string;
+  /** The keyword every farm in this file was seated from. */
+  readonly keyword: string;
+  readonly shrineVersion: number;
   readonly tuningVersion: number;
   readonly dispositions: Record<
     string,
@@ -345,6 +391,7 @@ function record(into: GenerationSample, result: GenerationResult): void {
 function sampleChained(
   name: DispositionName,
   seed: number,
+  keyword: string,
   chainRuns: number,
   generations: number,
   content: Content,
@@ -354,7 +401,7 @@ function sampleChained(
   let worstOverrun = Number.NEGATIVE_INFINITY;
 
   for (let run = 0; run < chainRuns; run += 1) {
-    for (const result of runFarm(policy, seed + run, content, generations, name)) {
+    for (const result of runFarm(policy, seed + run, keyword, content, generations, name)) {
       const into = perGeneration[result.generation];
       if (into === undefined) continue;
       record(into, result);
@@ -453,6 +500,7 @@ function buildChainedSnapshot(
   seed: number,
   chainRuns: number,
   generations: number,
+  keyword: string,
   content: Content,
   samples: ReadonlyMap<DispositionName, DispositionSample>,
 ): ChainedSnapshot {
@@ -489,6 +537,8 @@ function buildChainedSnapshot(
     chainRuns,
     generations,
     raisingPolicy: CHAINED_RAISING_POLICY,
+    keyword,
+    shrineVersion: SHRINE_VERSION,
     tuningVersion: content.tuning.version,
     dispositions: perDisposition,
     comparisons,
@@ -524,11 +574,11 @@ function report(label: string, assertions: readonly AssertionResult[]): boolean 
   return passed;
 }
 
-function runSingle(seed: number, runs: number, out: string, content: Content): boolean {
+function runSingle(seed: number, runs: number, keyword: string, out: string, content: Content): boolean {
   const samples = new Map<PolicyName, PolicySample>();
-  for (const name of policyNames) samples.set(name, sample(name, seed, runs, content));
+  for (const name of policyNames) samples.set(name, sample(name, seed, keyword, runs, content));
 
-  const snapshot = buildSnapshot(seed, runs, content, samples);
+  const snapshot = buildSnapshot(seed, runs, keyword, content, samples);
   const path = join(out, SNAPSHOT_FILE);
   writeSnapshot(path, snapshot);
 
@@ -540,15 +590,16 @@ function runChained(
   seed: number,
   chainRuns: number,
   generations: number,
+  keyword: string,
   out: string,
   content: Content,
 ): boolean {
   const samples = new Map<DispositionName, DispositionSample>();
   for (const name of dispositionNames) {
-    samples.set(name, sampleChained(name, seed, chainRuns, generations, content));
+    samples.set(name, sampleChained(name, seed, keyword, chainRuns, generations, content));
   }
 
-  const snapshot = buildChainedSnapshot(seed, chainRuns, generations, content, samples);
+  const snapshot = buildChainedSnapshot(seed, chainRuns, generations, keyword, content, samples);
   const path = join(out, CHAINED_SNAPSHOT_FILE);
   writeChainedSnapshot(path, snapshot);
 
@@ -556,6 +607,233 @@ function runChained(
     `harness: ${String(chainRuns)} farms x ${String(generations)} generations per disposition, seed ${String(seed)} -> ${path}`,
   );
   return report('chained', snapshot.assertions);
+}
+
+// ---------------------------------------------------------------------------
+// Sweep mode: a hundred keywords, seven policies, one question. Does the
+// shrine decide a game, or a costume?
+// ---------------------------------------------------------------------------
+
+/** One sampled keyword's row in the snapshot. Ten integers and three strings. */
+interface KeywordRow {
+  readonly keyword: string;
+  readonly breed: string;
+  readonly lifespanMonths: number;
+  readonly baseTotal: number;
+  readonly affinityTotal: number;
+  /** Share of its `balanced` runs reaching the floor rank, in thousandths. */
+  readonly floorShare: number;
+  readonly p50ClimbOrder: number;
+  readonly p50PeakRank: number;
+  readonly bestCadence: string | null;
+  readonly bestDrill: string | null;
+}
+
+interface CornerRow {
+  readonly breed: string;
+  readonly baseTotal: number;
+  readonly affinityTotal: number;
+  readonly lifespanMonths: number;
+  readonly floorShare: number;
+  readonly p50ClimbOrder: number;
+}
+
+interface SweepSnapshot {
+  readonly version: number;
+  readonly seed: number;
+  readonly keywords: number;
+  readonly keywordRuns: number;
+  readonly hashSamples: number;
+  readonly shrineVersion: number;
+  readonly tuningVersion: number;
+  readonly uniformity: Record<
+    string,
+    { size: number; counts: Record<string, number>; chiSquareMilli: number }
+  >;
+  readonly origins: {
+    readonly baseTotal: Summary;
+    readonly affinityTotal: Summary;
+    readonly lifespanMonths: Summary;
+    readonly breeds: Record<string, number>;
+  };
+  readonly keywordRows: readonly KeywordRow[];
+  readonly corners: Record<string, { floor: CornerRow; ceiling: CornerRow }>;
+  readonly spread: {
+    readonly pairShare: number;
+    readonly noiseFloor: number;
+    readonly p50ClimbOrder: Summary;
+  };
+  readonly play: { readonly drill: PlayBlock; readonly cadence: PlayBlock };
+  readonly assertions: readonly AssertionResult[];
+}
+
+/** Breed counts keyed by breed id, in content order, for the snapshot. */
+function countsByBreed(counts: readonly number[], content: Content): Record<string, number> {
+  const keyed: Record<string, number> = {};
+  for (const [index, breed] of content.breeds.entries()) keyed[breed.id] = counts[index] ?? 0;
+  return keyed;
+}
+
+function uniformityOf(name: string, keywords: readonly string[], content: Content): UniformitySample {
+  const counts = breedCounts(
+    keywords.map((keyword) => consultShrine(keyword, content).breed),
+    content,
+  );
+  return { name, size: keywords.length, counts, chiSquareMilli: chiSquareMilli(counts, keywords.length) };
+}
+
+function cornerRow(corner: Corner): CornerRow {
+  const summary = originSummary(corner.origin);
+  return {
+    breed: corner.breed,
+    baseTotal: summary.baseTotal,
+    affinityTotal: summary.affinityTotal,
+    lifespanMonths: summary.lifespanMonths,
+    floorShare: floorShare(corner.runs),
+    p50ClimbOrder: summarize(corner.runs.climbOrder).p50,
+  };
+}
+
+function keywordRow(runs: KeywordRuns, content: Content): KeywordRow {
+  const summary = originSummary(runs.origin);
+  const reference = runs.byPolicy[REFERENCE_CADENCE];
+  if (reference === undefined) throw new Error('harness: the sweep needs the reference cadence');
+
+  return {
+    keyword: runs.keyword,
+    breed: runs.origin.breed,
+    lifespanMonths: summary.lifespanMonths,
+    baseTotal: summary.baseTotal,
+    affinityTotal: summary.affinityTotal,
+    floorShare: floorShare(reference),
+    p50ClimbOrder: summarize(reference.climbOrder).p50,
+    p50PeakRank: summarize(reference.peakRank).p50,
+    bestCadence: decidedBest(runs.byPolicy, CADENCES),
+    bestDrill: decidedBest(runs.byPolicy, focusNames(content)),
+  };
+}
+
+/** Keys are written in a fixed order so the diff reads the same way every time. */
+function buildSweepSnapshot(
+  seed: number,
+  keywordRuns: number,
+  hashSamples: number,
+  content: Content,
+  sampled: readonly KeywordRuns[],
+  floors: readonly Corner[],
+  ceilings: readonly Corner[],
+  hashKeywords: readonly string[],
+): SweepSnapshot {
+  const rows = sampled.map((runs) => keywordRow(runs, content));
+  const uniformity = [
+    uniformityOf('hash', hashKeywords, content),
+    uniformityOf('short', shortSample(), content),
+  ];
+
+  const balanced = sampled.map((runs) => runs.byPolicy[REFERENCE_CADENCE]?.climbOrder ?? []);
+  const drill = playBlock(
+    rows.map((row) => row.bestDrill),
+    focusNames(content),
+  );
+  const cadence = playBlock(
+    rows.map((row) => row.bestCadence),
+    CADENCES,
+  );
+
+  const corners: Record<string, { floor: CornerRow; ceiling: CornerRow }> = {};
+  for (const [index, breed] of content.breeds.entries()) {
+    const floor = floors[index];
+    const ceiling = ceilings[index];
+    if (floor === undefined || ceiling === undefined) continue;
+    corners[breed.id] = { floor: cornerRow(floor), ceiling: cornerRow(ceiling) };
+  }
+
+  return {
+    version: SWEEP_SNAPSHOT_VERSION,
+    seed,
+    keywords: sampled.length,
+    keywordRuns,
+    hashSamples,
+    shrineVersion: SHRINE_VERSION,
+    tuningVersion: content.tuning.version,
+    uniformity: Object.fromEntries(
+      uniformity.map((sample) => [
+        sample.name,
+        {
+          size: sample.size,
+          counts: countsByBreed(sample.counts, content),
+          chiSquareMilli: sample.chiSquareMilli,
+        },
+      ]),
+    ),
+    origins: {
+      baseTotal: summarize(rows.map((row) => row.baseTotal)),
+      affinityTotal: summarize(rows.map((row) => row.affinityTotal)),
+      lifespanMonths: summarize(rows.map((row) => row.lifespanMonths)),
+      breeds: countsByBreed(
+        breedCounts(
+          sampled.map((runs) => runs.origin.breed),
+          content,
+        ),
+        content,
+      ),
+    },
+    keywordRows: rows,
+    corners,
+    spread: {
+      pairShare: pairShare(balanced),
+      noiseFloor: noiseFloor(balanced),
+      p50ClimbOrder: summarize(rows.map((row) => row.p50ClimbOrder)),
+    },
+    play: { drill, cadence },
+    assertions: [
+      ...uniformityAssertions(uniformity),
+      ...floorShareAssertions(
+        rows.map((row): FloorShare => ({ label: row.keyword, share: row.floorShare })),
+        Object.entries(corners).map(([breed, both]): FloorShare => ({
+          label: breed,
+          share: both.floor.floorShare,
+        })),
+      ),
+      ...ceilingSpreadAssertions(pairShare(balanced)),
+      ...contrarianShareAssertions(drill.contrarianShare),
+    ],
+  };
+}
+
+function runSweep(
+  seed: number,
+  keywords: number,
+  keywordRuns: number,
+  hashSamples: number,
+  out: string,
+  content: Content,
+): boolean {
+  const built = sweepPolicies(content);
+  const sampled = sweepSample(seed, keywords).map((keyword) =>
+    runKeyword(keyword, seed, keywordRuns, content, built, consultShrine(keyword, content)),
+  );
+  const floors = runCorners(seed, keywordRuns, content, false);
+  const ceilings = runCorners(seed, keywordRuns, content, true);
+
+  const snapshot = buildSweepSnapshot(
+    seed,
+    keywordRuns,
+    hashSamples,
+    content,
+    sampled,
+    floors,
+    ceilings,
+    hashSample(seed, hashSamples),
+  );
+  const path = join(out, SWEEP_SNAPSHOT_FILE);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
+
+  console.log(
+    `harness: ${String(keywords)} keywords x ${String(built.size)} policies x ${String(keywordRuns)} seeds, seed ${String(seed)} -> ${path}`,
+  );
+  return report('sweep', snapshot.assertions);
 }
 
 function main(): number {
@@ -566,6 +844,10 @@ function main(): number {
       runs: { type: 'string', default: String(DEFAULT_RUNS) },
       'chain-runs': { type: 'string', default: String(DEFAULT_CHAIN_RUNS) },
       generations: { type: 'string', default: String(DEFAULT_GENERATIONS) },
+      keywords: { type: 'string', default: String(DEFAULT_KEYWORDS) },
+      'keyword-runs': { type: 'string', default: String(DEFAULT_KEYWORD_RUNS) },
+      'hash-samples': { type: 'string', default: String(DEFAULT_HASH_SAMPLES) },
+      keyword: { type: 'string' },
       seed: { type: 'string', default: String(DEFAULT_SEED) },
       out: { type: 'string', default: 'snapshots' },
     },
@@ -574,6 +856,9 @@ function main(): number {
   const runs = positiveInt(values.runs, 'runs');
   const chainRuns = positiveInt(values['chain-runs'], 'chain-runs');
   const generations = positiveInt(values.generations, 'generations');
+  const keywords = positiveInt(values.keywords, 'keywords');
+  const keywordRuns = positiveInt(values['keyword-runs'], 'keyword-runs');
+  const hashSamples = positiveInt(values['hash-samples'], 'hash-samples');
   const seed = integer(values.seed, 'seed');
 
   if (!isMode(values.mode)) {
@@ -590,17 +875,46 @@ function main(): number {
   // A subset run is for eyeballing one policy; it cannot answer the design
   // assertions, so it prints and leaves the committed snapshots alone.
   if (values.policy !== 'all') {
-    const taken = sample(values.policy, seed, runs, content);
+    const taken = sample(values.policy, seed, values.keyword ?? REFERENCE_KEYWORD, runs, content);
     console.log(JSON.stringify({ policy: values.policy, ...summarizePolicy(taken) }, null, 2));
     return 0;
   }
 
+  // So is a run on another keyword. A committed snapshot is always the
+  // reference creature's, so naming a keyword prints and writes nothing --
+  // the same rule `--policy` has, for the same reason (design D8).
+  if (values.keyword !== undefined) {
+    return reportKeyword(seed, runs, values.keyword, content);
+  }
+
   let passed = true;
-  if (values.mode !== 'chained') passed = runSingle(seed, runs, values.out, content) && passed;
-  if (values.mode !== 'single')
-    passed = runChained(seed, chainRuns, generations, values.out, content) && passed;
+  if (values.mode === 'single' || values.mode === 'all') {
+    passed = runSingle(seed, runs, REFERENCE_KEYWORD, values.out, content) && passed;
+  }
+  if (values.mode === 'chained' || values.mode === 'all') {
+    passed = runChained(seed, chainRuns, generations, REFERENCE_KEYWORD, values.out, content) && passed;
+  }
+  if (values.mode === 'sweep' || values.mode === 'all') {
+    passed = runSweep(seed, keywords, keywordRuns, hashSamples, values.out, content) && passed;
+  }
 
   return passed ? 0 : 1;
+}
+
+/**
+ * One keyword's creature under every raising policy, printed and not written.
+ * What `--keyword` is for: reading a sweep row by hand without touching a
+ * committed file.
+ */
+function reportKeyword(seed: number, runs: number, keyword: string, content: Content): number {
+  const summaries: Record<string, MetricSummaries> = {};
+  for (const name of policyNames) {
+    summaries[name] = summarizePolicy(sample(name, seed, keyword, runs, content));
+  }
+  console.log(
+    JSON.stringify({ keyword, origin: consultShrine(keyword, content), policies: summaries }, null, 2),
+  );
+  return 0;
 }
 
 try {

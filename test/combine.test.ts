@@ -3,10 +3,16 @@ import fc from 'fast-check';
 import { STAT_IDS } from '@content/schema/index';
 import { offspringStats } from '@sim/index';
 import { idiv } from '@sim/math';
-import { content, defaultBreed, flatStats, tuning } from './helpers.ts';
+import { centreOrigin, content, defaultBreed, flatStats, tuning } from './helpers.ts';
 
 const otherBreed = content.breeds[1];
 if (otherBreed === undefined) throw new Error('content has fewer than two breeds');
+
+// The surplus is measured over an origin's base and lands on an origin's base.
+// These two are breed centres, so every expectation below reads as it did
+// before origins existed and the arithmetic is unchanged.
+const parentOrigin = centreOrigin(defaultBreed);
+const otherOrigin = centreOrigin(otherBreed);
 
 /** A stat block drawn over the whole legal range, so surpluses go both ways. */
 const statsArbitrary = fc
@@ -16,7 +22,7 @@ const statsArbitrary = fc
 describe('offspring inherit a fraction of surplus', () => {
   it('takes the inherited share of a same-breed parent surplus', () => {
     const parent = flatStats(200);
-    const child = offspringStats(parent, defaultBreed, defaultBreed, tuning);
+    const child = offspringStats(parent, parentOrigin, parentOrigin, tuning);
 
     for (const stat of STAT_IDS) {
       const surplus = parent[stat] - defaultBreed.baseStats[stat];
@@ -26,9 +32,9 @@ describe('offspring inherit a fraction of surplus', () => {
     }
   });
 
-  it('measures the surplus against the parent breed and the base against the child breed', () => {
+  it('measures the surplus against the parent origin and the base against the child origin', () => {
     const parent = flatStats(200);
-    const child = offspringStats(parent, defaultBreed, otherBreed, tuning);
+    const child = offspringStats(parent, parentOrigin, otherOrigin, tuning);
 
     for (const stat of STAT_IDS) {
       const surplus = parent[stat] - defaultBreed.baseStats[stat];
@@ -39,28 +45,28 @@ describe('offspring inherit a fraction of surplus', () => {
   });
 
   it('gives an untrained parent a plain newborn', () => {
-    const child = offspringStats(defaultBreed.baseStats, defaultBreed, defaultBreed, tuning);
+    const child = offspringStats(defaultBreed.baseStats, parentOrigin, parentOrigin, tuning);
     expect(child).toEqual({ ...defaultBreed.baseStats });
   });
 
   it('floors a deficit at zero rather than passing it on', () => {
     const stunted = flatStats(0);
-    const child = offspringStats(stunted, defaultBreed, defaultBreed, tuning);
+    const child = offspringStats(stunted, parentOrigin, parentOrigin, tuning);
     expect(child).toEqual({ ...defaultBreed.baseStats });
   });
 
   it('clamps at the stat cap', () => {
-    const capped = offspringStats(flatStats(tuning.stats.cap), defaultBreed, defaultBreed, tuning);
+    const capped = offspringStats(flatStats(tuning.stats.cap), parentOrigin, parentOrigin, tuning);
     for (const stat of STAT_IDS) expect(capped[stat]).toBeLessThanOrEqual(tuning.stats.cap);
   });
 
   it('never keeps the whole surplus, over random parents and both breeds', () => {
     fc.assert(
-      fc.property(statsArbitrary, fc.constantFrom(defaultBreed, otherBreed), (parent, breed) => {
-        const child = offspringStats(parent, defaultBreed, breed, tuning);
+      fc.property(statsArbitrary, fc.constantFrom(parentOrigin, otherOrigin), (parent, origin) => {
+        const child = offspringStats(parent, parentOrigin, origin, tuning);
         for (const stat of STAT_IDS) {
-          const surplus = Math.max(0, parent[stat] - defaultBreed.baseStats[stat]);
-          const inherited = child[stat] - breed.baseStats[stat];
+          const surplus = Math.max(0, parent[stat] - parentOrigin.base[stat]);
+          const inherited = child[stat] - origin.base[stat];
           expect(inherited).toBeLessThanOrEqual(surplus);
           if (surplus > 0) expect(inherited).toBeLessThan(surplus);
         }
@@ -80,7 +86,7 @@ describe('offspring inherit a fraction of surplus', () => {
       const trained = Object.fromEntries(
         STAT_IDS.map((stat) => [stat, Math.min(tuning.stats.cap, stats[stat] + gain)]),
       ) as unknown as typeof stats;
-      stats = { ...offspringStats(trained, defaultBreed, defaultBreed, tuning) };
+      stats = { ...offspringStats(trained, parentOrigin, parentOrigin, tuning) };
 
       const surplus = stats.might - defaultBreed.baseStats.might;
       expect(surplus).toBeGreaterThanOrEqual(previousSurplus);

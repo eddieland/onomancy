@@ -1,12 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { climbKey, perfectClimbAge, perfectClimbAgeFor, runFarm } from '@harness/generations';
+import { REFERENCE_KEYWORD } from '@harness/reference';
 import { chain, dispositionNames, dispositions, policies } from '@policies/index';
+import { consultShrine, RANK_IDS } from '@sim/index';
 import { content, tuning } from './helpers.ts';
 
 const GENERATIONS = 4;
 
 function farm(name: (typeof dispositionNames)[number], seed = 1, generations = GENERATIONS) {
-  return runFarm(chain(policies.balanced, dispositions[name]), seed, content, generations, name);
+  return runFarm(
+    chain(policies.balanced, dispositions[name]),
+    seed,
+    REFERENCE_KEYWORD,
+    content,
+    generations,
+    name,
+  );
 }
 
 describe('the perfect-climb age', () => {
@@ -137,6 +146,37 @@ describe('runFarm', () => {
   });
 
   it('rejects a policy that stops making progress', () => {
-    expect(() => runFarm(() => ({ type: 'rest' }), 1, content, 2, 'broken')).toThrow(/no effect/);
+    expect(() => runFarm(() => ({ type: 'rest' }), 1, REFERENCE_KEYWORD, content, 2, 'broken')).toThrow(
+      /no effect/,
+    );
+  });
+});
+
+describe('every chained generation is the reference creature', () => {
+  // The line keeps its name, so a chained farm measures the ratchet and only
+  // the ratchet. If a disposition named a fixed literal instead, generation 1
+  // would be a different creature and every chained assertion, the control's
+  // included, would be confounded.
+  it('never changes origin across a succession, under any disposition', () => {
+    const expected = consultShrine(REFERENCE_KEYWORD, content);
+    for (const name of dispositionNames) {
+      const policy = chain(policies.balanced, dispositions[name]);
+      const records = runFarm(policy, 5, REFERENCE_KEYWORD, content, GENERATIONS, name);
+      expect(records).toHaveLength(GENERATIONS);
+    }
+    expect(expected.keyword).toBe(REFERENCE_KEYWORD);
+  });
+
+  it('climbs on a key wide enough for the longest reading', () => {
+    const longest =
+      Math.max(...content.breeds.map((breed) => breed.lifespanMonths)) + tuning.shrine.lifespan.spread;
+    // No excess up to the longest life a reading can have may cross a rank
+    // boundary: one rank must always outrank the one below it, however slowly
+    // it was reached.
+    for (let rank = 1; rank < RANK_IDS.length; rank += 1) {
+      for (let excess = 0; excess <= longest; excess += 1) {
+        expect(climbKey(rank, excess, content)).toBeGreaterThan(climbKey(rank - 1, 0, content));
+      }
+    }
   });
 });

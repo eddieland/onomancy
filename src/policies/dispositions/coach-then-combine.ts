@@ -8,10 +8,17 @@
  */
 import type { Content } from '@content/schema/index.ts';
 import type { Action, State } from '@sim/index.ts';
-import { defaultBreedId } from '@sim/index.ts';
 
-export function coachThenCombine(state: State, content: Content): Action {
-  const breed = defaultBreedId(content);
-  if (state.coaches.length === 0) return { type: 'succeed', legacy: 'coach', breed };
-  return { type: 'succeed', legacy: 'offspring', breed };
+/**
+ * The line keeps the name it started with: every disposition names
+ * `state.creature.origin.keyword`, so a chained farm is one shrine creature
+ * across every generation plus whatever the ratchet added. Naming a fixed
+ * literal instead would make generation 1 a different creature and confound
+ * every chained assertion, the control's included (ADR 0009's lesson, applied
+ * to the shrine).
+ */
+export function coachThenCombine(state: State, _content: Content): Action {
+  const keyword = state.creature.origin.keyword;
+  if (state.coaches.length === 0) return { type: 'succeed', legacy: 'coach', keyword };
+  return { type: 'succeed', legacy: 'offspring', keyword };
 }

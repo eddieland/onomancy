@@ -11,16 +11,7 @@ import type { Content, RankId } from '@content/schema/index.ts';
 import { STAT_IDS } from '@content/schema/index.ts';
 import type { Policy } from '@policies/index.ts';
 import type { State } from '@sim/index.ts';
-import {
-  defaultBreedId,
-  initialState,
-  nextRank,
-  RANK_IDS,
-  rankIndex,
-  reduce,
-  startingRank,
-  statTotal,
-} from '@sim/index.ts';
+import { initialState, nextRank, RANK_IDS, rankIndex, reduce, startingRank, statTotal } from '@sim/index.ts';
 
 import { CLIMBABLE_RANKS } from './run.ts';
 
@@ -102,10 +93,11 @@ export function perfectClimbAge(arrivalMonth: number, content: Content): number 
  * Peak rank and how much slower than the calendar allowed it was reached, as
  * one integer, higher is better.
  *
- * `rank * (L + 1) - excess` with `L` the longest lifespan in content and
+ * `rank * (L + 1) - excess` with `L` the longest lifespan any reading can
+ * have -- the longest breed's, widened by `shrine.lifespan.spread` -- and
  * `excess` the months beyond that rank's floor for this creature's arrival, so
- * no excess can reach across a rank boundary and the order is exactly "higher
- * rank first, then closer to the calendar's floor".
+ * no excess can reach across a rank boundary for any keyword and the order is
+ * exactly "higher rank first, then closer to the calendar's floor".
  *
  * Excess rather than raw age because a creature whose parent died three months
  * early arrives out of phase with the ladder and cannot reach `A` as young,
@@ -115,7 +107,8 @@ export function perfectClimbAge(arrivalMonth: number, content: Content): number 
  * One integer rather than a pair because Cliff's delta wants a scalar.
  */
 export function climbKey(peakRank: number, excessMonths: number, content: Content): number {
-  const longest = Math.max(...content.breeds.map((breed) => breed.lifespanMonths));
+  const longest =
+    Math.max(...content.breeds.map((breed) => breed.lifespanMonths)) + content.tuning.shrine.lifespan.spread;
   return peakRank * (longest + 1) - excessMonths;
 }
 
@@ -198,11 +191,12 @@ function observe(
 export function runFarm(
   policy: Policy,
   seed: number,
+  keyword: string,
   content: Content,
   generations: number,
   policyName = 'anonymous',
 ): readonly GenerationResult[] {
-  let state = initialState(seed, defaultBreedId(content), content);
+  let state = initialState(seed, keyword, content);
   const results: GenerationResult[] = [];
   let offspring = false;
 

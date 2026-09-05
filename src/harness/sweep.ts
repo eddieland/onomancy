@@ -1,0 +1,521 @@
+/**
+ * The keyword sweep: how much of a game does a keyword decide?
+ *
+ * Everything else the harness does asks about one creature. This asks about
+ * the population of them, and it is the only mode that can answer the
+ * question the shrine exists to raise: do different keywords produce
+ * different games, or is the shrine a costume on the same creature?
+ *
+ * Four statistics, three of them asserted, all of them read off paired seeds
+ * so a comparison between two keywords or two policies isolates that and
+ * nothing else:
+ *
+ * - **Uniformity.** Chi-square on breed counts over two samples. Not tunable:
+ *   a non-uniform hash is a bug in a frozen file.
+ * - **Floor share.** Does every keyword's typical run reach the floor rank?
+ *   Read over the sampled keywords and over each breed's floor corner, which
+ *   is what covers the four billion keywords nobody sampled.
+ * - **Ceiling spread.** Do two keywords climb differently?
+ * - **Contrarian share.** Do two keywords want to be *trained* differently?
+ *   This is the row that says whether the shrine is decorative: if every
+ *   creature has the same best drill, the affinity band decided nothing that
+ *   matters.
+ *
+ * Nothing here is a word list and nothing here is curated. The samples are
+ * derived from the harness seed, and a keyword is never named in code.
+ */
+import { uniformInt } from 'pure-rand/distribution/uniformInt';
+import { xoroshiro128plus } from 'pure-rand/generator/xoroshiro128plus';
+
+import type { Content } from '@content/schema/index.ts';
+import type { Policy, PolicyName } from '@policies/index.ts';
+import { focus, focusName, policies } from '@policies/index.ts';
+import type { Origin, State } from '@sim/index.ts';
+import { initialState, LANE_MAX, laneCount, newborn, rankIndex, readOrigin, statTotal } from '@sim/index.ts';
+
+import { climbKey, perfectClimbAgeFor } from './generations.ts';
+import type { RunResult } from './run.ts';
+import { CLIMBABLE_RANKS, runLifecycle, runLifecycleFrom } from './run.ts';
+import type { Summary } from './stats.ts';
+import { cliffsDelta, summarize } from './stats.ts';
+import { SHRINE_EFFECT_SIZE, SHRINE_FLOOR_RANK } from './targets.ts';
+
+const MILLI = 1000;
+
+/** The three cadence policies, in the order the sweep reports them. */
+const CADENCES: readonly PolicyName[] = ['balanced', 'train-heavy', 'rest-heavy'];
+
+/** The cadence every asserted row is read under. */
+const REFERENCE_CADENCE: PolicyName = 'balanced';
+
+/**
+ * The sweep sample's alphabet: what players type. Lowercase letters and the
+ * space, nothing else, because a keyword drawn from the whole of Unicode is
+ * not a keyword anybody would enter at a shrine.
+ */
+const SWEEP_ALPHABET = Array.from('abcdefghijklmnopqrstuvwxyz ');
+const SWEEP_MIN_LENGTH = 1;
+const SWEEP_MAX_LENGTH = 12;
+
+/**
+ * The hash sample's alphabet: wider, so the code-point path is exercised. The
+ * astral code point at the end is the one that would catch a digest that read
+ * UTF-16 code units instead.
+ */
+const HASH_ALPHABET = [
+  ...Array.from("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -'"),
+  'á',
+  'é',
+  'ö',
+  'ß',
+  'ñ',
+  'ç',
+  'ø',
+  'å',
+  'ж',
+  'δ',
+  'ア',
+  '中',
+  '\u{1F300}',
+];
+const HASH_MIN_LENGTH = 1;
+const HASH_MAX_LENGTH = 16;
+
+/** The short sample's alphabet, enumerated rather than drawn. */
+const SHORT_ALPHABET = Array.from('abcdefghijklmnopqrstuvwxyz');
+
+/** One keyword's runs under one policy: what every statistic is computed from. */
+export interface PolicyRuns {
+  /** Peak rank as an ordinal, one entry per seed. */
+  readonly peakRank: readonly number[];
+  /** Peak rank and speed as one integer per seed, higher is better. */
+  readonly climbOrder: readonly number[];
+  readonly finalStatTotal: readonly number[];
+}
+
+/** Everything the sweep measured about one keyword. */
+export interface KeywordRuns {
+  readonly keyword: string;
+  readonly origin: Origin;
+  /** Runs under each sweep policy, keyed by policy name. */
+  readonly byPolicy: Readonly<Record<string, PolicyRuns>>;
+}
+
+/** A breed's weakest or strongest reading, and how it ran. */
+export interface Corner {
+  readonly breed: string;
+  readonly origin: Origin;
+  readonly runs: PolicyRuns;
+}
+
+// ---------------------------------------------------------------------------
+// Sampling. Three samples, all derived from the harness seed, none from a
+// word list.
+// ---------------------------------------------------------------------------
+
+/** pure-rand's generator, which the harness threads rather than the sim. */
+type Generator = ReturnType<typeof xoroshiro128plus>;
+
+function drawKeyword(
+  generator: Generator,
+  alphabet: readonly string[],
+  minLength: number,
+  maxLength: number,
+): string {
+  const length = uniformInt(generator, minLength, maxLength);
+  let keyword = '';
+  for (let index = 0; index < length; index += 1) {
+    keyword += alphabet[uniformInt(generator, 0, alphabet.length - 1)] ?? '';
+  }
+  return keyword;
+}
+
+/**
+ * `count` distinct keywords a player might type. Duplicates are redrawn
+ * rather than tolerated: two identical rows would double-count a keyword in
+ * every pair share.
+ */
+export function sweepSample(seed: number, count: number): readonly string[] {
+  const generator = xoroshiro128plus(seed);
+  const seen = new Set<string>();
+  const drawn: string[] = [];
+  // Redraws are rare (26^1..26^12 against a hundred draws) but a broken
+  // alphabet would spin here, so the attempt budget is finite.
+  const attempts = count * MILLI;
+  for (let attempt = 0; drawn.length < count && attempt < attempts; attempt += 1) {
+    const keyword = drawKeyword(generator, SWEEP_ALPHABET, SWEEP_MIN_LENGTH, SWEEP_MAX_LENGTH);
+    if (seen.has(keyword)) continue;
+    seen.add(keyword);
+    drawn.push(keyword);
+  }
+  return drawn;
+}
+
+/** `count` keywords for the uniformity test alone. Hashed, never simulated. */
+export function hashSample(seed: number, count: number): readonly string[] {
+  // A stream of its own, so changing `--keywords` does not move the hash
+  // sample and changing `--hash-samples` does not move the sweep sample.
+  const generator = xoroshiro128plus(seed + 1);
+  const drawn: string[] = [];
+  for (let index = 0; index < count; index += 1) {
+    drawn.push(drawKeyword(generator, HASH_ALPHABET, HASH_MIN_LENGTH, HASH_MAX_LENGTH));
+  }
+  return drawn;
+}
+
+/**
+ * Every string of one or two lowercase letters: 702 of them, enumerated. Short,
+ * similar keywords are where a weak hash shows first.
+ */
+export function shortSample(): readonly string[] {
+  const keywords: string[] = [];
+  for (const first of SHORT_ALPHABET) keywords.push(first);
+  for (const first of SHORT_ALPHABET) {
+    for (const second of SHORT_ALPHABET) keywords.push(first + second);
+  }
+  return keywords;
+}
+
+// ---------------------------------------------------------------------------
+// Running. Every keyword, every policy, the same seeds.
+// ---------------------------------------------------------------------------
+
+/** The seven policies the sweep runs: three cadences and one focus per drill. */
+export function sweepPolicies(content: Content): ReadonlyMap<string, Policy> {
+  const built = new Map<string, Policy>();
+  for (const name of CADENCES) built.set(name, policies[name]);
+  for (const [index, drill] of content.drills.entries()) built.set(focusName(drill.id), focus(index));
+  return built;
+}
+
+/** The names of those policies, in report order. */
+export function sweepPolicyNames(content: Content): readonly string[] {
+  return [...sweepPolicies(content).keys()];
+}
+
+/** The focus policy names alone, in content order. */
+export function focusNames(content: Content): readonly string[] {
+  return content.drills.map((drill) => focusName(drill.id));
+}
+
+/**
+ * The climb order of one lifecycle. The sweep's creatures all arrive at farm
+ * month 0, so the calendar's floor is computed once for that arrival and the
+ * comparison is the chained snapshot's, on a population of keywords instead of
+ * a line of generations.
+ */
+function climbOrderOf(peakRank: number, monthsToPeak: number, content: Content): number {
+  const rank = CLIMBABLE_RANKS[peakRank - 1];
+  const floor = rank === undefined ? 0 : perfectClimbAgeFor(rank, 0, content);
+  return climbKey(peakRank, Math.max(0, monthsToPeak - floor), content);
+}
+
+/** One keyword (or corner) under one policy, over `runs` paired seeds. */
+function runPolicy(
+  start: (seed: number) => RunResult,
+  seed: number,
+  runs: number,
+  content: Content,
+): PolicyRuns {
+  const peakRank: number[] = [];
+  const climbOrder: number[] = [];
+  const finalStatTotal: number[] = [];
+
+  for (let index = 0; index < runs; index += 1) {
+    const result = start(seed + index);
+    const rank = CLIMBABLE_RANKS[result.peakRank - 1];
+    const monthsToPeak = rank === undefined ? 0 : (result.promotionMonth[rank] ?? 0);
+    peakRank.push(result.peakRank);
+    climbOrder.push(climbOrderOf(result.peakRank, monthsToPeak, content));
+    finalStatTotal.push(result.finalStatTotal);
+  }
+
+  return { peakRank, climbOrder, finalStatTotal };
+}
+
+/** One keyword under all seven policies, on the same seed set for each. */
+export function runKeyword(
+  keyword: string,
+  seed: number,
+  runs: number,
+  content: Content,
+  built: ReadonlyMap<string, Policy>,
+  origin: Origin,
+): KeywordRuns {
+  const byPolicy: Record<string, PolicyRuns> = {};
+  for (const [name, policy] of built) {
+    byPolicy[name] = runPolicy(
+      (runSeed) => runLifecycle(policy, runSeed, keyword, content, name),
+      seed,
+      runs,
+      content,
+    );
+  }
+  return { keyword, origin, byPolicy };
+}
+
+/**
+ * A breed's corner: the pointwise weakest (`floor`) or strongest (`ceiling`)
+ * creature the bands allow for it, read by handing `readOrigin` lanes no
+ * keyword may ever produce.
+ *
+ * Sampling a hundred keywords does not cover the other four billion. The floor
+ * corners are what does: rank is not strictly monotone in stats, so a corner is
+ * a strong check rather than a proof, but a band that kills the weakest
+ * reading of a breed kills keywords nobody drew.
+ */
+export function cornerOrigin(breedIndex: number, breed: string, ceiling: boolean, content: Content): Origin {
+  const count = laneCount(content);
+  const drawn: number[] = [];
+  for (let index = 0; index < count; index += 1) drawn.push(ceiling ? LANE_MAX : 0);
+  // Lane 0 chooses the breed, so it is the one lane that is not a corner.
+  drawn[0] = breedLane(breedIndex, content);
+  return readOrigin(`corner:${ceiling ? 'ceiling' : 'floor'}:${breed}`, drawn, content);
+}
+
+/**
+ * The lowest lane that selects `breedIndex` under `laneToRange(lane, 0, k - 1)`,
+ * so the choice is exact rather than approximate.
+ */
+function breedLane(breedIndex: number, content: Content): number {
+  const breeds = content.breeds.length;
+  return Math.ceil((breedIndex * (LANE_MAX + 1)) / breeds);
+}
+
+/**
+ * A farm seated with a corner. No keyword reads to a corner, and the sim
+ * offers no entry point that seats one -- the shrine is the only door, which
+ * is exactly the rule this is not allowed to break. So the harness assembles
+ * the state itself, from plain data: a normal farm with its creature replaced
+ * by the corner's newborn. Nothing about the sim's surface moves for it.
+ */
+function cornerState(origin: Origin, seed: number, content: Content): State {
+  const start = initialState(seed, origin.keyword, content);
+  return { ...start, creature: newborn(origin, content) };
+}
+
+/** Both corners of every breed, under the reference cadence, on the same seeds. */
+export function runCorners(
+  seed: number,
+  runs: number,
+  content: Content,
+  ceiling: boolean,
+): readonly Corner[] {
+  const policy = policies[REFERENCE_CADENCE];
+  return content.breeds.map((breed, index) => {
+    const origin = cornerOrigin(index, breed.id, ceiling, content);
+    const runsOf = runPolicy(
+      (runSeed) =>
+        runLifecycleFrom(policy, cornerState(origin, runSeed, content), content, REFERENCE_CADENCE),
+      seed,
+      runs,
+      content,
+    );
+    return { breed: breed.id, origin, runs: runsOf };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Statistics. Every one of these takes arrays and returns integers, so a test
+// can feed it synthetic input and the snapshot can carry the result.
+// ---------------------------------------------------------------------------
+
+/** Breed counts over a sample of keywords, in content order. */
+export function breedCounts(origins: readonly string[], content: Content): readonly number[] {
+  const counts = content.breeds.map(() => 0);
+  const index = new Map(content.breeds.map((breed, at) => [breed.id, at]));
+  for (const breed of origins) {
+    const at = index.get(breed);
+    if (at === undefined) continue;
+    counts[at] = (counts[at] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/**
+ * `X = sum (k * O_i - N)^2 / (k * N)`, the chi-square statistic with
+ * `E = N / k` written so the numerator is an integer, reported in thousandths.
+ */
+export function chiSquareMilli(counts: readonly number[], size: number): number {
+  if (size === 0 || counts.length === 0) return 0;
+  const breeds = counts.length;
+  let total = 0;
+  for (const observed of counts) {
+    const deviation = breeds * observed - size;
+    total += (deviation * deviation) / (breeds * size);
+  }
+  return Math.floor(MILLI * total);
+}
+
+/** Share of runs whose peak rank is at or above the floor rank, in thousandths. */
+export function floorShare(runs: PolicyRuns): number {
+  if (runs.peakRank.length === 0) return 0;
+  const floor = rankIndex(SHRINE_FLOOR_RANK);
+  const reached = runs.peakRank.filter((rank) => rank >= floor).length;
+  return Math.trunc((reached * MILLI) / runs.peakRank.length);
+}
+
+/**
+ * Share of unordered pairs of keywords whose climb orders differ at the effect
+ * size, in thousandths.
+ *
+ * A pair share rather than the extremes: the best and worst keyword are noisier
+ * at the same cost, and this reads as "how often two players comparing keywords
+ * have a real difference to talk about".
+ */
+export function pairShare(distributions: readonly (readonly number[])[]): number {
+  let pairs = 0;
+  let differing = 0;
+  for (let left = 0; left < distributions.length; left += 1) {
+    for (let right = left + 1; right < distributions.length; right += 1) {
+      const a = distributions[left];
+      const b = distributions[right];
+      if (a === undefined || b === undefined || a.length === 0 || b.length === 0) continue;
+      pairs += 1;
+      if (Math.abs(cliffsDelta(a, b)) >= SHRINE_EFFECT_SIZE) differing += 1;
+    }
+  }
+  return pairs === 0 ? 0 : Math.trunc((differing * MILLI) / pairs);
+}
+
+/**
+ * The noise floor: the share of keywords whose own even-seed and odd-seed
+ * halves differ at the effect size. Reported beside the pair share so a reader
+ * can tell a real spread from a sample too small to see one.
+ */
+export function noiseFloor(distributions: readonly (readonly number[])[]): number {
+  let counted = 0;
+  let differing = 0;
+  for (const distribution of distributions) {
+    const even = distribution.filter((_value, index) => index % 2 === 0);
+    const odd = distribution.filter((_value, index) => index % 2 === 1);
+    if (even.length === 0 || odd.length === 0) continue;
+    counted += 1;
+    if (Math.abs(cliffsDelta(even, odd)) >= SHRINE_EFFECT_SIZE) differing += 1;
+  }
+  return counted === 0 ? 0 : Math.trunc((differing * MILLI) / counted);
+}
+
+/**
+ * The keyword's best policy among `names`, or `null` when nothing is decided.
+ *
+ * Decided means the best beats the runner-up at the effect size on the climb
+ * order. Ties on the climb order break on final stat total, then on the order
+ * the names were given, which is content order.
+ *
+ * Undecided returns `null` and counts against diversity, never for it: a noisy
+ * comparison cannot inflate the contrarian share, and a sample in which
+ * nothing is decided fails the assertion outright, which is the right reading
+ * of "every creature plays the same".
+ */
+export function decidedBest(
+  runs: Readonly<Record<string, PolicyRuns>>,
+  names: readonly string[],
+): string | null {
+  const present = names.filter((name) => (runs[name]?.climbOrder.length ?? 0) > 0);
+  if (present.length < 2) return null;
+
+  // Ordered on a total order so the answer does not depend on the sort's
+  // internals: Cliff's delta is not transitive, and a comparator built out of
+  // it can hand back a different "best" for a different initial arrangement.
+  // Medians first, then means, both in the climb order; ties break on final
+  // stat total the same way, and then on the order the names were given,
+  // which is content order.
+  const ordered = [...present].sort((left, right) => {
+    const a = runs[left];
+    const b = runs[right];
+    if (a === undefined || b === undefined) return 0;
+    const byClimb = summarize(b.climbOrder).p50 - summarize(a.climbOrder).p50;
+    if (byClimb !== 0) return byClimb;
+    const byClimbMean = summarize(b.climbOrder).meanMilli - summarize(a.climbOrder).meanMilli;
+    if (byClimbMean !== 0) return byClimbMean;
+    const byStrength = summarize(b.finalStatTotal).p50 - summarize(a.finalStatTotal).p50;
+    if (byStrength !== 0) return byStrength;
+    const byStrengthMean = summarize(b.finalStatTotal).meanMilli - summarize(a.finalStatTotal).meanMilli;
+    if (byStrengthMean !== 0) return byStrengthMean;
+    return names.indexOf(left) - names.indexOf(right);
+  });
+
+  const best = ordered[0];
+  const runnerUp = ordered[1];
+  if (best === undefined || runnerUp === undefined) return null;
+
+  const bestRuns = runs[best];
+  const runnerUpRuns = runs[runnerUp];
+  if (bestRuns === undefined || runnerUpRuns === undefined) return null;
+
+  const margin = cliffsDelta(bestRuns.climbOrder, runnerUpRuns.climbOrder);
+  return margin >= SHRINE_EFFECT_SIZE ? best : null;
+}
+
+/** How one axis of play is distributed over the sample. */
+export interface PlayBlock {
+  /** Share of keywords whose best is decided at the effect size, in thousandths. */
+  readonly decidedShare: number;
+  /** Count per policy of the decided bests, in the order the names were given. */
+  readonly histogram: Readonly<Record<string, number>>;
+  /** The most common decided best, first in the given order on a tie. */
+  readonly modal: string | null;
+  /** Share of *all* keywords whose decided best is not the modal one. */
+  readonly contrarianShare: number;
+}
+
+/**
+ * The play block for one axis: which policy each keyword prefers, how often
+ * that preference is decided, and how many keywords disagree with the crowd.
+ *
+ * The contrarian share is over all sampled keywords and not over the decided
+ * ones. An undecided keyword is not evidence that keywords play differently,
+ * so it belongs in the denominator.
+ */
+export function playBlock(bests: readonly (string | null)[], names: readonly string[]): PlayBlock {
+  const histogram: Record<string, number> = {};
+  for (const name of names) histogram[name] = 0;
+
+  let decided = 0;
+  for (const best of bests) {
+    if (best === null) continue;
+    decided += 1;
+    histogram[best] = (histogram[best] ?? 0) + 1;
+  }
+
+  let modal: string | null = null;
+  let highest = 0;
+  for (const name of names) {
+    const count = histogram[name] ?? 0;
+    if (count > highest) {
+      highest = count;
+      modal = name;
+    }
+  }
+
+  const contrarian = bests.filter((best) => best !== null && best !== modal).length;
+  const total = bests.length;
+
+  return {
+    decidedShare: total === 0 ? 0 : Math.trunc((decided * MILLI) / total),
+    histogram,
+    modal,
+    contrarianShare: total === 0 ? 0 : Math.trunc((contrarian * MILLI) / total),
+  };
+}
+
+/** Base total, affinity total, and lifespan of an origin: the snapshot's shorthand. */
+export function originSummary(origin: Origin): {
+  readonly baseTotal: number;
+  readonly affinityTotal: number;
+  readonly lifespanMonths: number;
+} {
+  return {
+    baseTotal: statTotal(origin.base),
+    affinityTotal: statTotal(origin.affinity),
+    lifespanMonths: origin.lifespanMonths,
+  };
+}
+
+/** Summaries of a set of values, or `null` when there is nothing to summarize. */
+export function summaryOrNull(values: readonly number[]): Summary | null {
+  return values.length === 0 ? null : summarize(values);
+}
+
+export { CADENCES, REFERENCE_CADENCE };

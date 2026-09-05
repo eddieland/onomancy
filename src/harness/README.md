@@ -2,7 +2,7 @@
 
 The Monte Carlo balance harness. This is the real test suite (ADR 0004).
 
-It has two modes, both on by default (`--mode single | chained | all`):
+It has three modes, all on by default (`--mode single | chained | sweep | all`):
 
 - **single** runs `--runs` lifecycles per raising policy (default 5000) over
   the same seed set and writes `snapshots/raising-loop.json`. One creature per
@@ -11,17 +11,31 @@ It has two modes, both on by default (`--mode single | chained | all`):
   raising `--generations` creatures (default 9) in a line under `balanced`,
   and writes `snapshots/generations/chained-runs.json`. This is the mode that
   can say whether run N+1 is actually better than run N.
+- **sweep** runs `--keywords` sampled keywords (default 100) under seven
+  policies over `--keyword-runs` paired seeds (default 40), hashes
+  `--hash-samples` more for the uniformity test alone (default 100000), and
+  writes `snapshots/shrine/keyword-sweep.json`. This is the mode that can say
+  whether a keyword decides a game or a costume.
 
-Both collect the distributions the sim can currently produce, assert on those
-distributions, and write committed JSON snapshots to `snapshots/` that are
-diffed on every change. The exit code is the verdict across both files.
+All three collect the distributions the sim can currently produce, assert on
+those distributions, and write committed JSON snapshots to `snapshots/` that
+are diffed on every change. The exit code is the verdict across all three
+files.
+
+Single and chained mode run on the **reference keyword**, because the shrine
+is the only door and a fixture is therefore a keyword rather than a breed id.
+`--keyword <s>` runs another one and, like `--policy <name>`, prints its
+summaries and writes nothing: a committed snapshot is always the reference
+creature's (design D8).
 
 The agent cannot see or feel the game (ADR 0005). Every balance judgment has
 to be a number in that snapshot.
 
 | File | Responsibility |
 | --- | --- |
-| `run.ts` | One lifecycle to `{ lifetimeMonths, peakRank, promotionMonth, finalMoney, finalStatTotal }`. |
+| `run.ts` | One lifecycle to `{ lifetimeMonths, peakRank, promotionMonth, finalMoney, finalStatTotal }`, from a keyword or from a state the caller already has. |
+| `reference.ts` | `REFERENCE_KEYWORD`. The one fixture single mode, chained mode, and the CLI share. Fixed blind and not to be changed on account of what it reads to. |
+| `sweep.ts` | The three keyword samples, the per-keyword runs, the breed corners, and every statistic the sweep snapshot carries. |
 | `generations.ts` | One farm, several creatures: per-creature records dated from each arrival, the climb order, and the calendar's floor on the climb. |
 | `stats.ts` | Nearest-rank percentile summaries and Cliff's delta. Integers only. |
 | `targets.ts` | Assertion thresholds, mirrored from the AGENTS.md balance targets table. |
@@ -36,7 +50,8 @@ Ages in chained mode are per creature, measured from its own arrival: the
 farm's month counter never resets, so a generation-3 creature promoted in farm
 month 220 has not taken 220 months to do it. The **climb order** folds peak
 rank and that age into one integer, `rank * (L + 1) - age` with `L` the
-longest lifespan in content, so Cliff's delta applies to "higher rank, sooner"
+longest lifespan any *reading* can have -- the longest breed's, widened by
+`shrine.lifespan.spread` -- so Cliff's delta applies to "higher rank, sooner"
 unchanged. The **perfect-climb age** is read off the calendar alone: the age at
 which a creature arriving in a given farm month would hold rank `A` if it won
 the first meet at its own rank every month. Once a generation sits at that
@@ -44,6 +59,15 @@ floor its climb order cannot improve, which is why the climb assertion has a
 ceiling clause.
 
 Single-threaded on purpose: the single mode's 15000 lifecycles finish in about
-two seconds and the chained mode's 72000 in about nine, so `worker_threads`
-would be complexity bought with nothing (AGENTS.md, "What NOT to build"). If
-that ever gets uncomfortable, `--chain-runs` is the knob.
+two seconds, the chained mode's 72000 in about nine, and the sweep's 28000 in
+about three, so `worker_threads` would be complexity bought with nothing
+(AGENTS.md, "What NOT to build"). If that ever gets uncomfortable,
+`--chain-runs` and `--keywords` are the knobs.
+
+The sweep's **corners** are the one place the harness assembles a state rather
+than asking the sim for one. A corner is the pointwise weakest or strongest
+creature a breed's bands allow, which is a creature no keyword reads to; the
+sim deliberately offers no entry point that would seat one, because that would
+let any client seat any creature and make the shrine a suggestion. A state is
+plain data, so `sweep.ts` builds the farm itself and `runLifecycleFrom` drives
+it.

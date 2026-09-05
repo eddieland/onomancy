@@ -53,7 +53,7 @@ describe('money stays bounded across generations', () => {
       fc.property(deadFarmArbitrary(content), (state) => {
         const after = reduce(
           state,
-          { type: 'succeed', legacy: 'none', breed: state.creature.breed },
+          { type: 'succeed', legacy: 'none', keyword: state.creature.origin.keyword },
           content,
         );
         expect(after.money).toBe(tuning.money.initial);
