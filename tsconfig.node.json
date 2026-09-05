@@ -1,0 +1,20 @@
+{
+  // Node target: sim, content, policies, harness, cli, tools, tests.
+  // src/sim gets Node types only because Vitest and tsx run there; the sim
+  // itself must not use them (enforced by ESLint and dependency-cruiser).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": [
+    "src/sim",
+    "src/content",
+    "src/policies",
+    "src/harness",
+    "src/cli",
+    "test",
+    "tools",
+    "*.ts"
+  ],
+  "exclude": ["src/web"]
+}

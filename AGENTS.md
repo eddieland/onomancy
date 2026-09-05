@@ -1,0 +1,91 @@
+# AGENTS.md
+
+Constraints for anyone, human or agent, working in this repo. Short on
+purpose. The README has the prose; the ADRs in `docs/decisions/` have the
+reasoning.
+
+## Invariants
+
+These must hold for every state reachable by any action sequence. They are
+(or will be) property tests and harness assertions, not guidelines.
+
+1. **Replay determinism.** `replay(seed, actions)` is bit-identical across
+   runs and machines.
+2. **Lifespan is monotonically decreasing.** No action, item, or system may
+   increase a creature's remaining lifespan.
+3. **Stats never exceed their cap.** Caps come from `tuning.json`.
+4. **No unbounded currency growth.** Money over time is bounded by a curve
+   defined in `tuning.json`; the harness asserts it.
+
+## Boundary rules
+
+Enforced by `pnpm lint` and `pnpm boundaries`. If you need to break one,
+the rule is wrong; change the rule in a separate commit with an ADR.
+
+- `src/sim` imports only from `src/sim`, `src/content`, and `pure-rand`.
+- `src/sim` does no I/O. No `Date`, `Date.now`, `performance.now`,
+  `Math.random`, `crypto`, `console`, `process`, `fetch`, timers, or `async`.
+  Time is an input to the reducer.
+- `src/sim` uses integer or fixed-point math. `Math.pow`, `Math.exp`,
+  `Math.log`, and trig are banned: they are not bit-identical across engines.
+- No numeric literals in `src/sim` other than -1, 0, 1, 2. Every balance
+  constant lives in `src/content/data/tuning.json` and arrives as an argument.
+- No game logic in `src/web`. The web client dispatches actions and renders
+  state. It imports the sim only through `src/sim/index.ts`.
+- `src/content` imports nothing from the rest of `src/`.
+- Layering is `web -> cli -> harness -> policies -> sim -> content`. Lower
+  never imports higher.
+
+## Workflow rules
+
+- **No tuning change lands without running the balance harness and
+  committing the updated snapshot diff.** The snapshot is the review.
+- Run `pnpm check` before pushing. CI runs the same four steps.
+- Do not edit `docs/design.md`. It is human-written.
+- Do not edit files in `snapshots/` by hand.
+- No Tecmo names, assets, breeds, or terms. All content is original.
+
+## Specs: what goes where
+
+- **OpenSpec** (`openspec/`, `/opsx:propose`) for feature-shaped work with a
+  clear done condition: battle resolver, combine system, save migration.
+  OpenSpec reads this file; keep it current.
+- **`docs/design.md`**, hand-written, for vision and feel. Not
+  agent-managed.
+- **Balance changes get no spec.** They get a `tuning.json` diff plus a
+  harness snapshot diff.
+- **ADRs** (`docs/decisions/`) for architectural decisions. Short.
+
+## Balance targets
+
+All TBD until the sim exists. Each range becomes a harness assertion on the
+distribution across policies, and this table is the source of truth for
+those assertions.
+
+| Metric | Target range | Status |
+| --- | --- | --- |
+| Lifespan (months), balanced policy, run 1 | TBD | not asserted |
+| Lifespan (months), spread across policies | TBD | not asserted |
+| Months to first tournament win, run 1 | TBD | not asserted |
+| Run N+1 speedup over run N (via coach/combine) | TBD | not asserted |
+| Peak stat as fraction of cap, run 1 | TBD | not asserted |
+| Money at end of run, as multiple of starting money | TBD | not asserted |
+| Fraction of runs ending in bankruptcy, cautious policy | TBD | not asserted |
+| Greedy policy lifespan penalty vs. balanced | TBD | not asserted |
+
+## What NOT to build (YAGNI)
+
+- **No monorepo.** No pnpm workspaces, project references, or per-package
+  tsconfigs. Directories plus dependency-cruiser are the boundary.
+- **No big-number library** until f64 actually overflows in the harness.
+- **No web UI** until the harness is green.
+- **No LLM at runtime.** It breaks determinism, replay, and the cost model.
+  The shrine is a hash.
+- **No multiplayer.**
+- **No save-format speculation** beyond a `version` field on state and
+  content.
+
+## Toolchain
+
+TypeScript strict, Node 22, pnpm (no workspaces), Vitest, fast-check, zod,
+pure-rand, dependency-cruiser, ESLint. Web later: Vite + React + Tailwind.

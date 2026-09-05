@@ -1,0 +1,46 @@
+{
+  "name": "onomancy",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An incremental creature-raising sim with a deterministic headless core and a Monte Carlo balance harness.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "lint": "eslint .",
+    "boundaries": "depcruise src --config .dependency-cruiser.cjs",
+    "boundaries:graph": "depcruise src --config .dependency-cruiser.cjs --output-type dot",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "sim": "tsx src/cli/index.ts",
+    "harness": "tsx src/harness/index.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm test && pnpm specs",
+    "specs": "openspec validate --all --no-interactive"
+  },
+  "dependencies": {
+    "pure-rand": "^8.4.2",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fission-ai/openspec": "^1.12.0",
+    "@types/node": "^22.20.1",
+    "dependency-cruiser": "^18.2.0",
+    "eslint": "^10.10.0",
+    "fast-check": "^4.9.0",
+    "globals": "^17.12.0",
+    "tsx": "^4.23.13",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.69.0",
+    "vitest": "^5.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
