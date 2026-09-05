@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { isApplicable, reduce } from '@sim/index';
-import { policies, policyNames } from '@policies/index';
-import { content, freshState } from './helpers.ts';
+import { isApplicable, reduce, statTotal } from '@sim/index';
+import {
+  chain,
+  coachThenCombine,
+  dispositionNames,
+  dispositions,
+  policies,
+  policyNames,
+  weakestCoach,
+} from '@policies/index';
+import { content, deadFarm, defaultBreed, flatCoach, freshState, tuning, withFarm } from './helpers.ts';
 
 /**
  * The same content with the ladder taken away. The cadence is defined over
@@ -140,6 +148,112 @@ describe('policies work the ladder', () => {
         }
         state = reduce(state, action, content);
       }
+    }
+  });
+});
+
+describe('disposition policies', () => {
+  it('returns deeply equal succeed actions for deeply equal dead states', () => {
+    for (const name of dispositionNames) {
+      const a = deadFarm(5);
+      const b = JSON.parse(JSON.stringify(a)) as typeof a;
+      const action = dispositions[name](a, content);
+      expect(action).toEqual(dispositions[name](b, content));
+      expect(action.type).toBe('succeed');
+    }
+  });
+
+  it('emits an applicable succession from every dead farm it is handed', () => {
+    for (const name of dispositionNames) {
+      for (const successions of [0, 1, 2]) {
+        const state = deadFarm(7, successions);
+        expect(isApplicable(state, dispositions[name](state, content), content)).toBe(true);
+      }
+    }
+  });
+
+  it('names the weakest coach once the roster is full', () => {
+    const weak = flatCoach(1);
+    const strong = flatCoach(tuning.stats.cap);
+    const state = withFarm(deadFarm(3), { coaches: [strong, weak] });
+
+    const action = dispositions['always-coach'](state, content);
+    expect(action).toEqual({ type: 'succeed', legacy: 'coach', breed: defaultBreed.id, replace: 1 });
+    expect(weakestCoach(withFarm(state, { coaches: [weak, strong] }), content)).toBe(0);
+  });
+
+  it('breaks a tie on the lowest index', () => {
+    const same = flatCoach(40);
+    const state = withFarm(deadFarm(3), { coaches: [same, same] });
+    expect(weakestCoach(state, content)).toBe(0);
+  });
+
+  it('seats one coach and then combines forever under coach-then-combine', () => {
+    const empty = deadFarm(3);
+    expect(coachThenCombine(empty, content).legacy).toBe('coach');
+    const seated = withFarm(empty, { coaches: [flatCoach(50)] });
+    expect(coachThenCombine(seated, content).legacy).toBe('offspring');
+  });
+});
+
+describe('chained policies', () => {
+  const GENERATIONS = 3;
+
+  it('drives three generations from three seeds without ever stalling', () => {
+    for (const name of dispositionNames) {
+      for (const seed of [1, 42, 1000]) {
+        const policy = chain(policies.balanced, dispositions[name]);
+        let state = freshState(seed);
+        let raisedWhileDead = 0;
+
+        for (let generation = 0; generation < GENERATIONS; generation += 1) {
+          while (state.creature.lifespan > 0) {
+            const action = policy(state, content);
+            expect(isApplicable(state, action, content)).toBe(true);
+            const next = reduce(state, action, content);
+            expect(next).not.toBe(state);
+            state = next;
+          }
+          expect(state.generation).toBe(generation);
+          if (generation === GENERATIONS - 1) break;
+
+          // While dead, the raising policy must not be consulted: every action
+          // it can emit is inapplicable, so a stall would prove it was.
+          if (isApplicable(state, policies.balanced(state, content), content)) raisedWhileDead += 1;
+
+          const succession = policy(state, content);
+          expect(succession.type).toBe('succeed');
+          const next = reduce(state, succession, content);
+          expect(next).not.toBe(state);
+          state = next;
+        }
+
+        expect(raisedWhileDead).toBe(0);
+        expect(state.generation).toBe(GENERATIONS - 1);
+      }
+    }
+  });
+
+  it('leaves the control flat and lets the ratcheting ones climb', () => {
+    const totals = new Map<string, number[]>();
+
+    for (const name of dispositionNames) {
+      const policy = chain(policies.balanced, dispositions[name]);
+      const perGeneration: number[] = [];
+      let state = freshState(11);
+
+      for (let generation = 0; generation < GENERATIONS; generation += 1) {
+        while (state.creature.lifespan > 0) state = reduce(state, policy(state, content), content);
+        perGeneration.push(statTotal(state.creature.stats));
+        if (generation < GENERATIONS - 1) state = reduce(state, policy(state, content), content);
+      }
+      totals.set(name, perGeneration);
+    }
+
+    const control = totals.get('no-ratchet') ?? [];
+    for (const name of ['always-coach', 'always-combine', 'coach-then-combine'] as const) {
+      const climbed = totals.get(name) ?? [];
+      expect(climbed[GENERATIONS - 1]).toBeGreaterThan(control[GENERATIONS - 1] ?? 0);
     }
   });
 });
