@@ -12,7 +12,9 @@ These must hold for every state reachable by any action sequence. They are
 1. **Replay determinism.** `replay(seed, actions)` is bit-identical across
    runs and machines.
 2. **Lifespan is monotonically decreasing.** No action, item, or system may
-   increase a creature's remaining lifespan.
+   increase a creature's remaining lifespan. Stated per creature: the
+   property compares consecutive states whose `generation` is equal, and a
+   successor starts at its own breed's `lifespanMonths` (ADR 0008).
 3. **Stats never exceed their cap.** Caps come from `tuning.json`.
 4. **No unbounded currency growth.** Money is bounded by a curve defined in
    `tuning.json`: every reachable state satisfies
@@ -23,8 +25,18 @@ These must hold for every state reachable by any action sequence. They are
 5. **The reducer is total.** Every `(state, action)` yields a state.
    `reduce` never throws; an inapplicable action returns the input state by
    reference.
-6. **Death is absorbing.** Once lifespan reaches 0, every action is the
-   identity, `advance_month` included.
+6. **Death is absorbing.** Once a creature's lifespan reaches 0, every
+   action other than `succeed` is the identity, `advance_month` included.
+   `succeed` replaces the dead creature and never revives it: no reachable
+   state holds a creature whose lifespan rose from 0, and the dead creature
+   persists only as an immutable coach entry or as the surplus its offspring
+   inherited (ADR 0008).
+7. **The ratchet is bounded.** The coach bonus on any stat never exceeds
+   `coach.totalCap`, and an offspring's surplus over its breed base never
+   exceeds its parent's surplus over the parent's. Content validation
+   rejects `combine.inheritance >= scale` and `coach.totalCap > scale`,
+   property tests check both bounds over random states, and the harness
+   asserts that the generational curve decelerates.
 
 ## Boundary rules
 
