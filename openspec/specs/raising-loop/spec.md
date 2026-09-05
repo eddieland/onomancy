@@ -14,38 +14,49 @@ designed values.
 
 ### Requirement: Single-creature state
 `State` SHALL be plain, serializable data containing: `version`, `seed`,
-the RNG state, `month` (months elapsed), `money`, a `creature` slice (breed
-id, six stats, `fatigue`, `stress`, `fullness`, `weight`, `lifespan` in
-remaining months, `rank`), and a per-month ledger (`regimen`: `none`,
-`train`, `rest`, or `compete`; `fed`: boolean; `tournament`: `null` or
-`{ id, roundsWon, won }`). Aliveness is derived: alive iff `lifespan > 0`.
+the RNG state, `month` (months elapsed on the farm, never reset), `arrival`
+(the farm month the current creature arrived in, 0 for the first), `money`,
+`generation`, a `creature` slice (breed id, six stats, `fatigue`, `stress`,
+`fullness`, `weight`, `lifespan` in remaining months, `rank`), a `coaches`
+roster (each entry a breed id and six stats), and a per-month ledger
+(`regimen`: `none`, `train`, `rest`, or `compete`; `fed`: boolean;
+`tournament`: `null` or `{ id, roundsWon, won }`). There is always exactly
+one creature. Aliveness is derived: alive iff `lifespan > 0`.
 
 #### Scenario: Initial state from a breed
 - **WHEN** `initialState(seed, breedId, content)` is called
-- **THEN** stats equal the breed's `baseStats`, `lifespan` equals the breed's `lifespanMonths`, `fatigue` and `stress` are 0, `fullness` equals `fullness.initial`, `weight` equals the breed's `baseWeight`, `rank` is `E`, `money` equals `money.initial`, `month` is 0, `regimen` is `none`, `fed` is false, `tournament` is `null`, and the RNG state is derived from `seed` alone
+- **THEN** stats equal the breed's `baseStats`, `lifespan` equals the breed's `lifespanMonths`, `fatigue` and `stress` are 0, `fullness` equals `fullness.initial`, `weight` equals the breed's `baseWeight`, `rank` is `E`, `money` equals `money.initial`, `month` is 0, `arrival` is 0, `generation` is 0, `coaches` is empty, `regimen` is `none`, `fed` is false, `tournament` is `null`, and the RNG state is derived from `seed` alone
+
+#### Scenario: A creature's age is its own
+- **WHEN** a creature arrives at farm month `m0` and `k` months pass
+- **THEN** `arrival` is `m0`, `month` is `m0 + k`, and `creatureAge(state)` is `k`, whatever the generation
 
 #### Scenario: State round-trips through JSON
-- **WHEN** any reachable state is serialized with `JSON.stringify` and parsed back
+- **WHEN** any reachable state, including one produced by `succeed`, is serialized with `JSON.stringify` and parsed back
 - **THEN** the result is deeply equal to the original and `reduce` on it yields identical results
 
-### Requirement: Five actions
+### Requirement: Six actions
 The `Action` union SHALL be exactly: `train(drill, intensity)`, `rest`,
-`feed(food)`, `enter_tournament(tournament)`, `advance_month`. `drill`,
-`food`, and `tournament` are content ids; `intensity` is one of the keys of
-`tuning.intensity`.
+`feed(food)`, `enter_tournament(tournament)`, `succeed(legacy, breed, replace?)`,
+`advance_month`. `drill`, `food`, `tournament`, and `breed` are content
+ids; `intensity` is one of the keys of `tuning.intensity`; `legacy` is one
+of `coach`, `offspring`, `none`; `replace` is an optional roster index.
 
 #### Scenario: Action set is closed
-- **WHEN** a value whose `type` is not one of the five is passed to `reduce`
+- **WHEN** a value whose `type` is not one of the six is passed to `reduce`
 - **THEN** the type checker rejects it (exhaustive switch)
 
 ### Requirement: The reducer is total and invalid actions are the identity
 `reduce(state, action, content)` SHALL never throw. An action that is not
 applicable in the current state SHALL return the same state (reference
-equal). Not applicable means: any action while dead; `train`, `rest`, or
-`enter_tournament` when `regimen` is not `none`; `feed` when `fed` is true;
-`train`, `feed`, or `enter_tournament` with an id not in content;
+equal). Not applicable means: any action other than `succeed` while dead;
+`succeed` while alive; `train`, `rest`, or `enter_tournament` when
+`regimen` is not `none`; `feed` when `fed` is true; `train`, `feed`,
+`enter_tournament`, or `succeed` with an id not in content;
 `enter_tournament` outside the tournament's month, below its rank, or
-without the entry fee.
+without the entry fee; `succeed` with a `replace` index that names no
+roster entry, with legacy `coach` and a full roster and no `replace`, or
+with `replace` given alongside legacy `offspring` or `none`.
 
 #### Scenario: Second regimen action in one month
 - **WHEN** `regimen` is `train` and a `rest`, `train`, or `enter_tournament` action is reduced
@@ -56,24 +67,38 @@ without the entry fee.
 - **THEN** the returned state is the input state
 
 #### Scenario: Unknown content id
-- **WHEN** `train` names a drill id absent from content, or `enter_tournament` names an unknown tournament
+- **WHEN** `train` names a drill id absent from content, `enter_tournament` names an unknown tournament, or `succeed` names an unknown breed
+- **THEN** the returned state is the input state
+
+#### Scenario: Succession while alive
+- **WHEN** `succeed` is reduced against a creature whose lifespan is above 0
 - **THEN** the returned state is the input state
 
 ### Requirement: Death is absorbing
-Once `lifespan` is 0, every action SHALL be the identity, including
-`advance_month`.
+Once `lifespan` is 0, every action other than `succeed` SHALL be the
+identity, `advance_month` included. `succeed` SHALL replace the dead
+creature with a new one and SHALL NOT revive it: no reachable state holds
+a creature whose lifespan rose from 0, and the dead creature persists only
+as an immutable coach entry or as the surplus its offspring inherited.
 
 #### Scenario: Actions after death
-- **WHEN** `lifespan` is 0 and any action is reduced
+- **WHEN** `lifespan` is 0 and any action other than `succeed` is reduced
 - **THEN** the returned state is the input state and `month` does not advance
+
+#### Scenario: Succession does not revive
+- **WHEN** `lifespan` is 0 and an applicable `succeed` is reduced
+- **THEN** `generation` has increased by 1, the new creature's lifespan equals its breed's `lifespanMonths`, and no field of the dead creature is reachable except through `coaches` or the successor's inherited stats
 
 ### Requirement: Training raises stats
 `train(drill, intensity)` SHALL, for each stat, add
-`floor(drill.gains[stat] × intensity.gain × breed.affinity[stat] × penalty × jitter / scale^4)`
-where `penalty` is `fatigue.trainingPenaltyMultiplier` when `fatigue ≥
-fatigue.trainingPenaltyThreshold` and `scale` otherwise, and `jitter` is one
+`floor((N + floor(N / scale) × B[stat]) / scale^4)` where
+`N = drill.gains[stat] × intensity.gain × breed.affinity[stat] × penalty × jitter`,
+`penalty` is `fatigue.trainingPenaltyMultiplier` when `fatigue ≥
+fatigue.trainingPenaltyThreshold` and `scale` otherwise, `jitter` is one
 seeded uniform integer draw in `[scale − training.jitter, scale + training.jitter]`
-made once per `train` action (not per stat). It SHALL then add
+made once per `train` action (not per stat), and `B[stat]` is the farm's
+coach bonus per the generational-ratchet spec (0 with an empty roster, in
+which case the gain is `floor(N / scale^4)` exactly). It SHALL then add
 `floor(drill.fatigue × intensity.fatigue / scale)` to fatigue and
 `floor(drill.stress × intensity.stress / scale)` to stress, set `regimen` to
 `train`, and advance the RNG state. All results are clamped to
@@ -84,7 +109,7 @@ made once per `train` action (not per stat). It SHALL then add
 - **THEN** every stat with a non-zero drill gain increases, no other stat changes, fatigue and stress increase by the drill costs scaled by the intensity, and `regimen` is `train`
 
 #### Scenario: Stat cap holds
-- **WHEN** a stat is within one gain of `stats.cap` and the creature trains
+- **WHEN** a stat is within one gain of `stats.cap` and the creature trains, with or without coaches
 - **THEN** the stat equals `stats.cap` after the action
 
 #### Scenario: Fatigue penalty
@@ -93,7 +118,11 @@ made once per `train` action (not per stat). It SHALL then add
 
 #### Scenario: Training consumes exactly one RNG draw
 - **WHEN** a `train` action is reduced
-- **THEN** the RNG state advances by exactly one draw; `rest`, `feed`, and `advance_month` do not advance it; `enter_tournament` advances it by the number of battle actions taken, per the battle-resolution spec
+- **THEN** the RNG state advances by exactly one draw; `rest`, `feed`, `succeed`, and `advance_month` do not advance it; `enter_tournament` advances it by the number of battle actions taken, per the battle-resolution spec
+
+#### Scenario: Coach term is additive on the numerator
+- **WHEN** a creature trains with a roster whose bonus on the drilled stat is `B`
+- **THEN** the gain equals `floor((N + floor(N / scale) × B) / scale^4)` for the drawn jitter, and the RNG advances by exactly one draw
 
 ### Requirement: Rest recovers meters
 `rest` SHALL subtract `fatigue.restRecovery` from fatigue and
@@ -146,12 +175,18 @@ extra effect. `money` and `rank` SHALL NOT change.
 - **THEN** lifespan is 0, not negative, and the creature is dead
 
 ### Requirement: Lifespan never increases
-No action SHALL produce a state whose `lifespan` exceeds the input state's
-`lifespan`.
+Within a generation, no action SHALL produce a state whose `lifespan`
+exceeds the input state's `lifespan`. Across a succession the successor's
+lifespan is its breed's `lifespanMonths`, and the dead creature's lifespan
+is never observed again.
 
 #### Scenario: Monotone over random action sequences
-- **WHEN** an arbitrary action sequence is folded through `reduce` from any seed
-- **THEN** `lifespan` is non-increasing across every consecutive pair of states (fast-check property)
+- **WHEN** an arbitrary action sequence is folded through `reduce` from any seed, including sequences that cross a succession
+- **THEN** `lifespan` is non-increasing across every consecutive pair of states whose `generation` is equal (fast-check property)
+
+#### Scenario: Successor starts at its breed's lifespan
+- **WHEN** a succession occurs
+- **THEN** the successor's lifespan equals its breed's `lifespanMonths` and every later month within that generation only lowers it
 
 ### Requirement: Stats and meters stay within bounds
 After any action, every stat SHALL be in `[0, stats.cap]`, and fatigue,
@@ -178,13 +213,15 @@ Content SHALL be JSON under `src/content/data` validated by zod:
 `stress`), `foods.json` (3 foods: `id`, `name`, `fullness`, `weight`,
 `stress`), `tournaments.json` (per the tournament-ladder spec), and
 `tuning.json` (every constant named in any spec, including the `battle`,
-`money`, and `calendar` blocks). All names are original. Validation SHALL
-fail on an unknown key, a missing stat, or an unrecognized id.
+`money`, `calendar`, `coach`, and `combine` blocks). All names are
+original. Validation SHALL fail on an unknown key, a missing stat, an
+unrecognized id, `combine.inheritance >= scale`, `coach.totalCap > scale`,
+`coach.perStatCap > coach.totalCap`, or `coach.slots < 1`.
 
 #### Scenario: Shipped content validates
 - **WHEN** `loadContent()` is called on the committed data
-- **THEN** it returns typed content with 3 breeds, 4 drills, 3 foods, at least one tournament per rank, and every tuning key the sim reads
+- **THEN** it returns typed content with 3 breeds, 4 drills, 3 foods, at least one tournament per rank, a `coach` block, a `combine` block, and every tuning key the sim reads
 
 #### Scenario: Bad content is rejected
-- **WHEN** a breed omits one of the six stats, or tuning has an extra key, or an opponent omits a stat
+- **WHEN** a breed omits one of the six stats, or tuning has an extra key, or an opponent omits a stat, or `combine.inheritance` equals `scale`
 - **THEN** `loadContent()` throws
