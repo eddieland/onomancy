@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CLIMBABLE_RANKS, runLifecycle } from '@harness/run';
-import { policies } from '@policies/index';
+import { runFarm } from '@harness/generations';
+import { chain, dispositions, policies } from '@policies/index';
 import { RANK_IDS } from '@sim/index';
 import { content } from './helpers.ts';
 
@@ -101,5 +102,98 @@ describe('pnpm sim', () => {
     expect(sim(['--seed', 'twelve']).status).not.toBe(0);
     expect(sim(['--years', '0']).status).not.toBe(0);
     expect(sim(['--nonsense']).status).not.toBe(0);
+  });
+});
+
+describe('pnpm sim --generations', () => {
+  it('runs three generations and prints one succession line between each pair', () => {
+    const { stdout, status } = sim([
+      '--seed', '42', '--policy', 'balanced', '--disposition', 'coach-then-combine', '--generations', '3',
+    ]);
+    expect(status).toBe(0);
+
+    const successions = stdout.split('\n').filter((line) => line.startsWith('succession:'));
+    expect(successions).toHaveLength(2);
+    expect(successions[0]).toContain('legacy coach');
+    expect(successions[0]).toContain('generation 1');
+    expect(successions[1]).toContain('legacy offspring');
+    expect(successions[1]).toContain('generation 2');
+    // The coached successor is a plain newborn; the offspring is not.
+    expect(successions[0]).toContain('offspring false');
+    expect(successions[1]).toContain('offspring true');
+
+    expect(stdout.split('\n').filter((line) => line.startsWith('summary:'))).toHaveLength(3);
+    expect(stdout.split('\n').filter((line) => line.startsWith('generation '))).toHaveLength(3);
+  });
+
+  it('agrees with the harness on generation 2 for seed 42', () => {
+    const { stdout } = sim([
+      '--seed', '42', '--policy', 'balanced', '--disposition', 'coach-then-combine',
+      '--generations', '3', '--json',
+    ]);
+    const farm = JSON.parse(stdout) as {
+      generations: { generation: number; summary: { peakRank: string; promotionMonth: Record<string, number | null> } }[];
+    };
+
+    const chained = runFarm(
+      chain(policies.balanced, dispositions['coach-then-combine']),
+      42,
+      content,
+      3,
+      'coach-then-combine',
+    );
+
+    for (const record of chained) {
+      const printed = farm.generations[record.generation];
+      expect(printed).toBeDefined();
+      expect(printed?.summary.peakRank).toBe(RANK_IDS[record.peakRank]);
+      const ageAtPeak = printed?.summary.promotionMonth[printed.summary.peakRank] ?? 0;
+      expect(ageAtPeak).toBe(record.monthsToPeak);
+    }
+  });
+
+  it('dates each generation summary from its own arrival', () => {
+    const { stdout } = sim(['--seed', '42', '--generations', '3', '--json']);
+    const farm = JSON.parse(stdout) as {
+      generations: { arrivedAtMonth: number; months: { month: number }[]; summary: { lifetimeMonths: number } }[];
+    };
+
+    let arrival = 0;
+    for (const generation of farm.generations) {
+      expect(generation.arrivedAtMonth).toBe(arrival);
+      // Month labels stay on the farm's clock; the summary's ages do not.
+      expect(generation.months[0]?.month).toBe(arrival);
+      expect(generation.summary.lifetimeMonths).toBe(generation.months.length);
+      arrival += generation.summary.lifetimeMonths;
+    }
+    expect(farm.generations[1]?.arrivedAtMonth).toBeGreaterThan(0);
+  });
+
+  it('lists the dispositions and exits non-zero on an unknown one', () => {
+    const { stdout, status } = sim(['--disposition', 'nope', '--generations', '2']);
+    expect(status).not.toBe(0);
+    expect(stdout).not.toContain('succession:');
+  });
+
+  it('exits non-zero on a generation count below one', () => {
+    expect(sim(['--generations', '0']).status).not.toBe(0);
+    expect(sim(['--generations', 'two']).status).not.toBe(0);
+  });
+
+  it('prints byte-identical output for the same chained command twice', () => {
+    const args = ['--seed', '7', '--policy', 'balanced', '--disposition', 'always-coach', '--generations', '3'];
+    expect(sim(args).stdout).toBe(sim(args).stdout);
+  });
+
+  it('leaves a single-creature run untouched', () => {
+    const plain = sim(['--seed', '42', '--policy', 'balanced', '--until-death']).stdout;
+    const chained = sim(['--seed', '42', '--policy', 'balanced', '--disposition', 'no-ratchet', '--generations', '1']).stdout;
+
+    // Same months and the same summary. The chained form adds a disposition to
+    // the header and one table row at the end; the run itself is untouched.
+    const body = (out: string) =>
+      out.split('\n').filter((line) => line.startsWith('month ') || line.startsWith('summary:'));
+    expect(body(chained)).toEqual(body(plain));
+    expect(body(plain).length).toBeGreaterThan(1);
   });
 });

@@ -3,14 +3,28 @@
  *
  * Dispatches actions and prints state, month by month. No game logic lives
  * here: every number on the page came out of `reduce`.
+ *
+ * With `--generations` it drives a whole farm rather than one creature: each
+ * creature runs to death, a disposition policy retires it, and the next one
+ * arrives in the same month. Months stay on the farm's clock, so a succession
+ * line is the only marker between one creature and the next; the per-creature
+ * summaries date their ages from each arrival.
  */
 import { parseArgs } from 'node:util';
 
 import { loadContent } from '@content/validate.ts';
 import type { Content, RankId, StatId } from '@content/schema/index.ts';
 import { STAT_IDS } from '@content/schema/index.ts';
-import { isPolicyName, policies, policyNames } from '@policies/index.ts';
-import type { Policy } from '@policies/index.ts';
+import {
+  chain,
+  dispositionNames,
+  dispositions,
+  isDispositionName,
+  isPolicyName,
+  policies,
+  policyNames,
+} from '@policies/index.ts';
+import type { DispositionName, Policy } from '@policies/index.ts';
 import type { Regimen, State, TournamentResult } from '@sim/index.ts';
 import { defaultBreedId, initialState, RANK_IDS, reduce, statTotal } from '@sim/index.ts';
 
@@ -35,10 +49,28 @@ interface MonthRecord {
 interface Summary {
   readonly lifetimeMonths: number;
   readonly peakRank: RankId;
-  /** Month each rank above `E` was first held, or null for one never reached. */
+  /** Age each rank above `E` was first held, or null for one never reached. */
   readonly promotionMonth: Readonly<Record<string, number | null>>;
   readonly finalMoney: number;
   readonly finalStatTotal: number;
+}
+
+/** What one succession did. Printed between two creatures' month lines. */
+interface Succession {
+  readonly generation: number;
+  readonly legacy: string;
+  readonly breed: string;
+  readonly offspring: boolean;
+  readonly startingStatTotal: number;
+  readonly coaches: number;
+}
+
+/** One creature's run within a farm. Ages are from its own arrival. */
+interface Generation {
+  readonly generation: number;
+  readonly arrivedAtMonth: number;
+  readonly months: readonly MonthRecord[];
+  readonly summary: Summary;
 }
 
 interface Lifecycle {
@@ -47,6 +79,9 @@ interface Lifecycle {
   readonly breed: string;
   readonly months: readonly MonthRecord[];
   readonly summary: Summary;
+  readonly disposition?: string;
+  readonly successions?: readonly Succession[];
+  readonly generations?: readonly Generation[];
 }
 
 /**
@@ -73,19 +108,22 @@ function snapshotMonth(before: State, after: State, food: string | null): MonthR
 }
 
 /**
- * Runs the policy month by month, recording the state at each month's end --
+ * Runs one creature month by month, recording the state at each month's end --
  * after the regimen and the meal, before the calendar turns over -- so the
  * printed line describes the month it is labelled with.
+ *
+ * Month labels are the farm's clock; the summary's ages are this creature's
+ * own. For the farm's first creature the two coincide, which is why a
+ * single-creature run reads exactly as it did before farms existed.
  */
-function drive(
+function driveCreature(
+  start: State,
   policy: Policy,
-  policyName: string,
-  seed: number,
   maxMonths: number,
   content: Content,
-): Lifecycle {
-  const breed = defaultBreedId(content);
-  let state = initialState(seed, breed, content);
+): { readonly generation: Generation; readonly state: State } {
+  const arrivedAtMonth = start.month;
+  let state = start;
   const months: MonthRecord[] = [];
   let food: string | null = null;
 
@@ -94,7 +132,7 @@ function drive(
   const promotionMonth: Record<string, number | null> = {};
   for (const rank of CLIMBABLE_RANKS) promotionMonth[rank] = null;
 
-  while (state.creature.lifespan > 0 && state.month < maxMonths) {
+  while (state.creature.lifespan > 0 && state.month - arrivedAtMonth < maxMonths) {
     const action = policy(state, content);
     if (action.type === 'feed') food = action.food;
 
@@ -103,7 +141,7 @@ function drive(
       throw new Error(`sim: policy stalled at month ${String(state.month)}`);
     }
     if (next.creature.rank !== state.creature.rank) {
-      promotionMonth[next.creature.rank] = next.month;
+      promotionMonth[next.creature.rank] = next.month - arrivedAtMonth;
     }
 
     if (action.type === 'advance_month') {
@@ -114,17 +152,98 @@ function drive(
   }
 
   return {
+    generation: {
+      generation: start.generation,
+      arrivedAtMonth,
+      months,
+      summary: {
+        lifetimeMonths: state.month - arrivedAtMonth,
+        peakRank: state.creature.rank,
+        promotionMonth,
+        finalMoney: state.money,
+        finalStatTotal: statTotal(state.creature.stats),
+      },
+    },
+    state,
+  };
+}
+
+/** One creature, from the shrine to its death or to `maxMonths`. */
+function drive(
+  policy: Policy,
+  policyName: string,
+  seed: number,
+  maxMonths: number,
+  content: Content,
+): Lifecycle {
+  const breed = defaultBreedId(content);
+  const { generation } = driveCreature(initialState(seed, breed, content), policy, maxMonths, content);
+
+  return {
     seed,
     policy: policyName,
     breed,
+    months: generation.months,
+    summary: generation.summary,
+  };
+}
+
+/**
+ * A whole farm: `count` creatures in a line, each run to death, each but the
+ * last succeeded by the disposition. `--years` and `--until-death` do not
+ * apply -- a chain is defined by its creatures, not by its calendar.
+ */
+function driveFarm(
+  raisingName: string,
+  dispositionName: DispositionName,
+  seed: number,
+  count: number,
+  content: Content,
+): Lifecycle {
+  const breed = defaultBreedId(content);
+  const raising = policies[raisingName as keyof typeof policies];
+  const policy = chain(raising, dispositions[dispositionName]);
+
+  let state = initialState(seed, breed, content);
+  const generations: Generation[] = [];
+  const successions: Succession[] = [];
+  const months: MonthRecord[] = [];
+
+  for (let index = 0; index < count; index += 1) {
+    const run = driveCreature(state, policy, Number.POSITIVE_INFINITY, content);
+    generations.push(run.generation);
+    months.push(...run.generation.months);
+    state = run.state;
+    if (index === count - 1) break;
+
+    const action = policy(state, content);
+    const next = reduce(state, action, content);
+    if (next === state || action.type !== 'succeed') {
+      throw new Error(`sim: disposition stalled at month ${String(state.month)}`);
+    }
+    state = next;
+    successions.push({
+      generation: state.generation,
+      legacy: action.legacy,
+      breed: state.creature.breed,
+      offspring: action.legacy === 'offspring',
+      startingStatTotal: statTotal(state.creature.stats),
+      coaches: state.coaches.length,
+    });
+  }
+
+  const last = generations[generations.length - 1];
+  if (last === undefined) throw new Error('sim: --generations must be at least 1');
+
+  return {
+    seed,
+    policy: raisingName,
+    breed,
+    disposition: dispositionName,
     months,
-    summary: {
-      lifetimeMonths: state.month,
-      peakRank: state.creature.rank,
-      promotionMonth,
-      finalMoney: state.money,
-      finalStatTotal: statTotal(state.creature.stats),
-    },
+    summary: last.summary,
+    successions,
+    generations,
   };
 }
 
@@ -165,12 +284,70 @@ function formatSummary(summary: Summary): string {
   ].join('  ');
 }
 
+/**
+ * The line between two creatures: what the farm kept, what arrived, and what
+ * it arrived with. The only marker in the month lines that a creature changed.
+ */
+function formatSuccession(succession: Succession): string {
+  return [
+    `succession: generation ${String(succession.generation)}`,
+    `legacy ${succession.legacy}`,
+    `breed ${succession.breed}`,
+    `offspring ${String(succession.offspring)}`,
+    `startingStatTotal ${String(succession.startingStatTotal)}`,
+    `coaches ${String(succession.coaches)}`,
+  ].join('  ');
+}
+
+/** One row per creature: how high it got, how fast, and how strong it ended. */
+function formatGenerationRow(generation: Generation): string {
+  const summary = generation.summary;
+  const ageAtPeak = summary.promotionMonth[summary.peakRank];
+  return [
+    `generation ${String(generation.generation)}`,
+    `arrived ${String(generation.arrivedAtMonth)}`,
+    `peakRank ${summary.peakRank}`,
+    `ageAtPeak ${ageAtPeak === null || ageAtPeak === undefined ? '0' : String(ageAtPeak)}`,
+    `finalStatTotal ${String(summary.finalStatTotal)}`,
+  ].join('  ');
+}
+
 function integer(raw: string, label: string): number {
   const value = Number(raw);
   if (!Number.isSafeInteger(value)) {
     throw new Error(`sim: --${label} must be an integer, got '${raw}'`);
   }
   return value;
+}
+
+/** The month lines, the summary, and nothing else: a single-creature run. */
+function printLifecycle(lifecycle: Lifecycle): void {
+  console.log(`seed ${String(lifecycle.seed)}  policy ${lifecycle.policy}  breed ${lifecycle.breed}`);
+  for (const record of lifecycle.months) console.log(formatMonth(record));
+  console.log(formatSummary(lifecycle.summary));
+}
+
+/**
+ * The same, generation by generation: each creature's months, then its own
+ * summary, with a succession line where one creature gave way to the next,
+ * and a table of the whole line at the end.
+ */
+function printFarm(lifecycle: Lifecycle): void {
+  const generations = lifecycle.generations ?? [];
+  const successions = lifecycle.successions ?? [];
+
+  console.log(
+    `seed ${String(lifecycle.seed)}  policy ${lifecycle.policy}  disposition ${lifecycle.disposition ?? '-'}  breed ${lifecycle.breed}`,
+  );
+
+  for (const [index, generation] of generations.entries()) {
+    for (const record of generation.months) console.log(formatMonth(record));
+    console.log(formatSummary(generation.summary));
+    const succession = successions[index];
+    if (succession !== undefined) console.log(formatSuccession(succession));
+  }
+
+  for (const generation of generations) console.log(formatGenerationRow(generation));
 }
 
 function main(): number {
@@ -180,6 +357,8 @@ function main(): number {
       policy: { type: 'string', default: 'balanced' },
       years: { type: 'string', default: '6' },
       'until-death': { type: 'boolean', default: false },
+      generations: { type: 'string' },
+      disposition: { type: 'string', default: 'coach-then-combine' },
       json: { type: 'boolean', default: false },
     },
   });
@@ -188,12 +367,33 @@ function main(): number {
     console.error(`sim: unknown policy '${values.policy}'. Available: ${policyNames.join(', ')}`);
     return 1;
   }
+  if (!isDispositionName(values.disposition)) {
+    console.error(
+      `sim: unknown disposition '${values.disposition}'. Available: ${dispositionNames.join(', ')}`,
+    );
+    return 1;
+  }
 
   const seed = integer(values.seed, 'seed');
+  const content = loadContent();
+
+  // A chain is defined by its creatures, so --years and --until-death have
+  // nothing to say about it and are ignored rather than reinterpreted.
+  if (values.generations !== undefined) {
+    const count = integer(values.generations, 'generations');
+    if (count < 1) throw new Error(`sim: --generations must be at least 1, got '${values.generations}'`);
+
+    const farm = driveFarm(values.policy, values.disposition, seed, count, content);
+    if (values.json) {
+      console.log(JSON.stringify(farm, null, 2));
+      return 0;
+    }
+    printFarm(farm);
+    return 0;
+  }
+
   const years = integer(values.years, 'years');
   if (years <= 0) throw new Error(`sim: --years must be positive, got '${values.years}'`);
-
-  const content = loadContent();
 
   // --until-death wins if both are given.
   const maxMonths = values['until-death']
@@ -207,11 +407,7 @@ function main(): number {
     return 0;
   }
 
-  console.log(`seed ${String(lifecycle.seed)}  policy ${lifecycle.policy}  breed ${lifecycle.breed}`);
-  for (const record of lifecycle.months) {
-    console.log(formatMonth(record));
-  }
-  console.log(formatSummary(lifecycle.summary));
+  printLifecycle(lifecycle);
   return 0;
 }
 
