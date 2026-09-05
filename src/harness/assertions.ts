@@ -391,7 +391,9 @@ export function dominanceAssertions(samples: ChainedSamples): readonly Assertion
  */
 export function controlAssertions(samples: ChainedSamples): readonly AssertionResult[] {
   const line = generationsOf(samples, CONTROL);
-  const first = medianStatTotal(line[0] ?? { climbOrder: [], finalStatTotal: [0], perfectClimb: 0, capHit: 0 });
+  const first = medianStatTotal(
+    line[0] ?? { climbOrder: [], finalStatTotal: [0], perfectClimb: 0, capHit: 0 },
+  );
 
   let worstDrift = 0;
   for (const generation of line) {

@@ -27,7 +27,9 @@ function succeedArbitrary(content: Content): fc.Arbitrary<SucceedAction> {
       replace: fc.option(fc.integer({ min: 0, max: slots }), { nil: undefined }),
     })
     .map(({ legacy, breed, replace }): SucceedAction =>
-      replace === undefined ? { type: 'succeed', legacy, breed } : { type: 'succeed', legacy, breed, replace },
+      replace === undefined
+        ? { type: 'succeed', legacy, breed }
+        : { type: 'succeed', legacy, breed, replace },
     );
 }
 

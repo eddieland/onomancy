@@ -51,12 +51,7 @@ export interface SucceedAction {
 }
 
 export type Action =
-  | TrainAction
-  | RestAction
-  | FeedAction
-  | EnterTournamentAction
-  | SucceedAction
-  | AdvanceMonthAction;
+  TrainAction | RestAction | FeedAction | EnterTournamentAction | SucceedAction | AdvanceMonthAction;
 
 /**
  * A tournament is enterable only in its month, at or above its rank, and

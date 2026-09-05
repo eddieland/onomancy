@@ -28,7 +28,8 @@ describe('the battle event log', () => {
   });
 
   it('names no presentation concept', () => {
-    const banned = /\b(?:time|timing|frame|frames|duration|ms|seconds|position|x|y|colour|color|animation|sprite|pixel)\b/i;
+    const banned =
+      /\b(?:time|timing|frame|frames|duration|ms|seconds|position|x|y|colour|color|animation|sprite|pixel)\b/i;
     expect(declarations(BATTLE)).not.toMatch(banned);
   });
 

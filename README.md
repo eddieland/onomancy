@@ -60,7 +60,10 @@ pnpm typecheck
 pnpm lint          # includes the src/sim purity rules
 pnpm boundaries    # dependency-cruiser
 pnpm test          # vitest + fast-check
-pnpm check         # all of the above plus spec validation
+pnpm format        # prettier, writes
+pnpm format:check  # prettier, the gate
+pnpm coverage      # vitest + v8, report only, never a gate
+pnpm check         # every gate above plus spec validation
 ```
 
 `pnpm sim` prints one line per month -- regimen, tournament result, food, the

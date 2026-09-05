@@ -183,7 +183,8 @@ function observe(
       capHit: STAT_IDS.some((stat) => state.creature.stats[stat] >= content.tuning.stats.cap),
       offspring,
       coachesAtArrival,
-      perfectClimb: topAge !== null && topAge !== undefined && topAge <= perfectClimbAge(arrivalMonth, content),
+      perfectClimb:
+        topAge !== null && topAge !== undefined && topAge <= perfectClimbAge(arrivalMonth, content),
     },
     state,
   };

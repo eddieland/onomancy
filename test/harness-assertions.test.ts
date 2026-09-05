@@ -209,22 +209,45 @@ function observedOf(assertions: readonly { id: string; observed: number }[], id:
  * both, every line decelerates, and the control does nothing.
  */
 const CLIMBING = line([
-  [500, 200], [900, 400], [1200, 600], [1400, 800], [1550, 1000],
-  [1660, 1200], [1740, 1400], [1790, 1600], [1820, 1800],
+  [500, 200],
+  [900, 400],
+  [1200, 600],
+  [1400, 800],
+  [1550, 1000],
+  [1660, 1200],
+  [1740, 1400],
+  [1790, 1600],
+  [1820, 1800],
 ]);
 
 const SATURATING = line([
-  [500, 200], [800, 300], [830, 400], [845, 500], [852, 600],
-  [856, 700], [858, 800], [859, 900], [860, 1000],
+  [500, 200],
+  [800, 300],
+  [830, 400],
+  [845, 500],
+  [852, 600],
+  [856, 700],
+  [858, 800],
+  [859, 900],
+  [860, 1000],
 ]);
 
 const OVERTAKING = line([
-  [500, 200], [700, 300], [810, 400], [880, 500], [920, 600],
-  [942, 700], [953, 800], [958, 900], [961, 1000],
+  [500, 200],
+  [700, 300],
+  [810, 400],
+  [880, 500],
+  [920, 600],
+  [942, 700],
+  [953, 800],
+  [958, 900],
+  [961, 1000],
 ]);
 
 /** A sample where every chained assertion passes. Perturbed per test. */
-function healthy(overrides: Partial<Record<string, readonly GenerationDistributions[]>> = {}): ChainedSamples {
+function healthy(
+  overrides: Partial<Record<string, readonly GenerationDistributions[]>> = {},
+): ChainedSamples {
   return {
     'no-ratchet': flat(9),
     'always-coach': SATURATING,
@@ -255,21 +278,27 @@ describe('the ratchet-climbs assertion', () => {
     for (let index = RATCHET_GENERATIONS; index < stalled.length; index += 1) {
       stalled[index] = stalled[RATCHET_GENERATIONS - 1] ?? generation(500, 200);
     }
-    expect(verdictsOf(ratchetClimbAssertions(healthy({ 'coach-then-combine': stalled })))['ratchet-climbs']).toBe(true);
+    expect(
+      verdictsOf(ratchetClimbAssertions(healthy({ 'coach-then-combine': stalled })))['ratchet-climbs'],
+    ).toBe(true);
   });
 
   it('lets a generation at the calendar floor hold rather than improve', () => {
     const atCeiling = CLIMBING.map((g) => ({ ...g, perfectClimb: RATCHET_CEILING_SHARE }));
     const held = [...atCeiling];
     held[2] = { ...(atCeiling[1] ?? generation(500, 200)), perfectClimb: RATCHET_CEILING_SHARE };
-    expect(verdictsOf(ratchetClimbAssertions(healthy({ 'coach-then-combine': held })))['ratchet-climbs']).toBe(true);
+    expect(
+      verdictsOf(ratchetClimbAssertions(healthy({ 'coach-then-combine': held })))['ratchet-climbs'],
+    ).toBe(true);
   });
 
   it('still fails a generation that regresses at the ceiling', () => {
     const atCeiling = CLIMBING.map((g) => ({ ...g, perfectClimb: 1000 }));
     const slipped = [...atCeiling];
     slipped[2] = generation(900, 100, { perfectClimb: 1000 });
-    expect(verdictsOf(ratchetClimbAssertions(healthy({ 'coach-then-combine': slipped })))['ratchet-climbs']).toBe(false);
+    expect(
+      verdictsOf(ratchetClimbAssertions(healthy({ 'coach-then-combine': slipped })))['ratchet-climbs'],
+    ).toBe(false);
   });
 
   it('fails the secondary on consistent but tiny stat gains', () => {
@@ -300,8 +329,15 @@ describe('the deceleration assertions', () => {
 
   it('fails when the second half gains more than the first', () => {
     const compounding = line([
-      [500, 200], [510, 210], [520, 220], [540, 230], [560, 240],
-      [620, 250], [700, 260], [820, 270], [980, 280],
+      [500, 200],
+      [510, 210],
+      [520, 220],
+      [540, 230],
+      [560, 240],
+      [620, 250],
+      [700, 260],
+      [820, 270],
+      [980, 280],
     ]);
     const result = decelerationAssertions(healthy({ 'always-combine': compounding }));
     expect(verdictsOf(result)['ratchet-decelerates']).toBe(false);
@@ -352,7 +388,9 @@ describe('the no-dominant-disposition assertions', () => {
 
   it('fails when coaching leads or ties at every generation', () => {
     const weak = flat(9, 400);
-    expect(verdictsOf(dominanceAssertions(healthy({ 'always-combine': weak })))['combining-leads-somewhere']).toBe(false);
+    expect(
+      verdictsOf(dominanceAssertions(healthy({ 'always-combine': weak })))['combining-leads-somewhere'],
+    ).toBe(false);
   });
 
   it('fails when mixing ends within the minimum lead of a pure option', () => {

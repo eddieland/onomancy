@@ -24,11 +24,7 @@ export function applyTrainingCost(
       0,
       tuning.fatigue.cap,
     ),
-    stress: clamp(
-      creature.stress + idiv(drill.stress * scaled.stress, tuning.scale),
-      0,
-      tuning.stress.cap,
-    ),
+    stress: clamp(creature.stress + idiv(drill.stress * scaled.stress, tuning.scale), 0, tuning.stress.cap),
   };
 }
 

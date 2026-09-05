@@ -2,6 +2,7 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import vitest from '@vitest/eslint-plugin';
 
 /**
  * Things the sim core may never touch. Each entry is a source of
@@ -11,7 +12,11 @@ import tseslint from 'typescript-eslint';
 const simBannedProperties = [
   { object: 'Math', property: 'random', message: 'Use the seeded RNG from @sim/rng.' },
   { object: 'Date', property: 'now', message: 'Wall-clock time is forbidden in the sim. Time is an input.' },
-  { object: 'performance', property: 'now', message: 'Wall-clock time is forbidden in the sim. Time is an input.' },
+  {
+    object: 'performance',
+    property: 'now',
+    message: 'Wall-clock time is forbidden in the sim. Time is an input.',
+  },
   { object: 'crypto', property: 'randomUUID', message: 'Use the seeded RNG from @sim/rng.' },
   { object: 'crypto', property: 'getRandomValues', message: 'Use the seeded RNG from @sim/rng.' },
   // Not bit-identical across JS engines; replay tests would become machine-dependent.
@@ -79,7 +84,10 @@ export default tseslint.config(
         { selector: 'AwaitExpression', message: 'The sim is synchronous.' },
         { selector: 'FunctionDeclaration[async=true]', message: 'The sim is synchronous.' },
         { selector: 'ArrowFunctionExpression[async=true]', message: 'The sim is synchronous.' },
-        { selector: 'NewExpression[callee.name="Date"]', message: 'Wall-clock time is forbidden in the sim.' },
+        {
+          selector: 'NewExpression[callee.name="Date"]',
+          message: 'Wall-clock time is forbidden in the sim.',
+        },
       ],
       // "A numeric literal in src/sim is a bug." Every balance constant
       // belongs in src/content/data/tuning.json (ADR 0003).
@@ -105,6 +113,22 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
     rules: {
       'no-console': 'off',
+    },
+  },
+
+  // ---------------------------------------------------------------------
+  // Test files, scoped to match `include` in vitest.config.ts. The suite is
+  // what enforces the invariants in AGENTS.md, and a focused test reduces
+  // it to a fraction of itself while every other gate still reports green.
+  // Two rules, named explicitly rather than pulled from the plugin's
+  // recommended preset, so a version bump cannot widen the set.
+  // ---------------------------------------------------------------------
+  {
+    files: ['test/**/*.ts', 'src/**/*.test.ts'],
+    plugins: { vitest },
+    rules: {
+      'vitest/no-focused-tests': 'error',
+      'vitest/no-disabled-tests': 'error',
     },
   },
 

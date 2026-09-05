@@ -44,9 +44,7 @@ describe('a coach is worth its stats', () => {
     };
     const per = contribution(lopsided, tuning);
     expect(per.might).toBeGreaterThan(per.guard);
-    expect(contributionTotal(lopsided, tuning)).toBe(
-      STAT_IDS.reduce((total, stat) => total + per[stat], 0),
-    );
+    expect(contributionTotal(lopsided, tuning)).toBe(STAT_IDS.reduce((total, stat) => total + per[stat], 0));
   });
 });
 
@@ -115,7 +113,11 @@ describe('coaches raise training gains', () => {
 
         for (const stat of STAT_IDS) {
           const numerator =
-            drill.gains[stat] * tuning.intensity[intensity].gain * defaultBreed.affinity[stat] * tuning.scale * jitter;
+            drill.gains[stat] *
+            tuning.intensity[intensity].gain *
+            defaultBreed.affinity[stat] *
+            tuning.scale *
+            jitter;
           const expected =
             before.creature.stats[stat] + (drill.gains[stat] === 0 ? 0 : idiv(numerator, denominator));
           expect(after.creature.stats[stat]).toBe(expected);
@@ -144,7 +146,11 @@ describe('coaches raise training gains', () => {
   it('is the specified double floor on the numerator', () => {
     const coaches = [flatCoach(AT_PER_STAT_CAP)];
     const before = withFarm(freshState(7), { coaches });
-    const [jitter] = nextInt(before.rng, tuning.scale - tuning.training.jitter, tuning.scale + tuning.training.jitter);
+    const [jitter] = nextInt(
+      before.rng,
+      tuning.scale - tuning.training.jitter,
+      tuning.scale + tuning.training.jitter,
+    );
     const after = reduce(before, train, content);
     const denominator = tuning.scale * tuning.scale * tuning.scale * tuning.scale;
     const bonus = coachBonus(coaches, tuning);
@@ -152,7 +158,11 @@ describe('coaches raise training gains', () => {
     for (const stat of STAT_IDS) {
       if (firstDrill.gains[stat] === 0) continue;
       const numerator =
-        firstDrill.gains[stat] * tuning.intensity.normal.gain * defaultBreed.affinity[stat] * tuning.scale * jitter;
+        firstDrill.gains[stat] *
+        tuning.intensity.normal.gain *
+        defaultBreed.affinity[stat] *
+        tuning.scale *
+        jitter;
       const coached = numerator + idiv(numerator, tuning.scale) * bonus[stat];
       expect(after.creature.stats[stat]).toBe(before.creature.stats[stat] + idiv(coached, denominator));
     }
@@ -168,10 +178,9 @@ describe('coaches raise training gains', () => {
   });
 
   it('still holds the stat cap', () => {
-    const nearCap = withFarm(
-      withCreature(freshState(7), { stats: flatStats(tuning.stats.cap - 1) }),
-      { coaches: [flatCoach(tuning.stats.cap), flatCoach(tuning.stats.cap)] },
-    );
+    const nearCap = withFarm(withCreature(freshState(7), { stats: flatStats(tuning.stats.cap - 1) }), {
+      coaches: [flatCoach(tuning.stats.cap), flatCoach(tuning.stats.cap)],
+    });
     const after = reduce(nearCap, train, content);
     for (const stat of STAT_IDS) {
       expect(after.creature.stats[stat]).toBeLessThanOrEqual(tuning.stats.cap);

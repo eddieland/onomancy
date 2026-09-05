@@ -12,7 +12,9 @@ const TSX = join(process.cwd(), 'node_modules', '.bin', 'tsx');
 const HARNESS = join('src', 'harness', 'index.ts');
 const temp = mkdtempSync(join(tmpdir(), 'onomancy-harness-'));
 
-afterAll(() => { rmSync(temp, { recursive: true, force: true }); });
+afterAll(() => {
+  rmSync(temp, { recursive: true, force: true });
+});
 
 function harness(args: readonly string[]): { stdout: string; status: number } {
   try {
@@ -49,9 +51,13 @@ describe('runLifecycle', () => {
 
     // The CLI drives the same lifecycle; the two must agree month for month.
     const TSX_CLI = join('src', 'cli', 'index.ts');
-    const stdout = execFileSync(TSX, [TSX_CLI, '--seed', '42', '--policy', 'balanced', '--until-death', '--json'], {
-      encoding: 'utf8',
-    });
+    const stdout = execFileSync(
+      TSX,
+      [TSX_CLI, '--seed', '42', '--policy', 'balanced', '--until-death', '--json'],
+      {
+        encoding: 'utf8',
+      },
+    );
     const run = JSON.parse(stdout) as {
       summary: {
         lifetimeMonths: number;
@@ -139,7 +145,16 @@ describe('the harness entry point', () => {
       runs: number;
     };
     const out = join(temp, 'committed');
-    harness(['--mode', 'single', '--runs', String(committed.runs), '--seed', String(committed.seed), '--out', out]);
+    harness([
+      '--mode',
+      'single',
+      '--runs',
+      String(committed.runs),
+      '--seed',
+      String(committed.seed),
+      '--out',
+      out,
+    ]);
     expect(readFileSync(join(out, 'raising-loop.json'), 'utf8')).toBe(
       readFileSync(join('snapshots', 'raising-loop.json'), 'utf8'),
     );
@@ -189,7 +204,10 @@ describe('chained mode', () => {
       generations: number;
       raisingPolicy: string;
       tuningVersion: number;
-      dispositions: Record<string, { generations: { count: number; offspring: number }[]; increments: unknown[] }>;
+      dispositions: Record<
+        string,
+        { generations: { count: number; offspring: number }[]; increments: unknown[] }
+      >;
       comparisons: Record<string, unknown[]>;
       assertions: { id: string; passed: boolean }[];
     };
@@ -239,18 +257,25 @@ describe('chained mode', () => {
   });
 
   it('matches the committed chained snapshot when run with its own settings', () => {
-    const committed = JSON.parse(readFileSync(join('snapshots', 'generations', 'chained-runs.json'), 'utf8')) as {
+    const committed = JSON.parse(
+      readFileSync(join('snapshots', 'generations', 'chained-runs.json'), 'utf8'),
+    ) as {
       seed: number;
       chainRuns: number;
       generations: number;
     };
     const out = join(temp, 'chained-committed');
     harness([
-      '--mode', 'chained',
-      '--chain-runs', String(committed.chainRuns),
-      '--generations', String(committed.generations),
-      '--seed', String(committed.seed),
-      '--out', out,
+      '--mode',
+      'chained',
+      '--chain-runs',
+      String(committed.chainRuns),
+      '--generations',
+      String(committed.generations),
+      '--seed',
+      String(committed.seed),
+      '--out',
+      out,
     ]);
     expect(readFileSync(join(out, CHAINED), 'utf8')).toBe(
       readFileSync(join('snapshots', 'generations', 'chained-runs.json'), 'utf8'),

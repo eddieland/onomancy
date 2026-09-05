@@ -123,11 +123,7 @@ type Attack = readonly [Fighter, Fighter, BattleWinner];
  * faster side swings first, and the challenger takes an exact tie. Each side
  * acts at most once per tick however far past the threshold its tempo ran.
  */
-function attacksThisTick(
-  challenger: Fighter,
-  opponent: Fighter,
-  threshold: number,
-): readonly Attack[] {
+function attacksThisTick(challenger: Fighter, opponent: Fighter, threshold: number): readonly Attack[] {
   const byChallenger: Attack = [challenger, opponent, 'challenger'];
   const byOpponent: Attack = [opponent, challenger, 'opponent'];
   const challengerReady = challenger.tempo >= threshold;

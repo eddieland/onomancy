@@ -4,13 +4,7 @@ import type { StatId } from '@content/schema/index';
 import { STAT_IDS } from '@content/schema/index';
 import type { Stats } from '@sim/index';
 import type { Combatant } from '@sim/systems/battle';
-import {
-  damageAgainst,
-  effectiveStats,
-  hitChance,
-  hitPoints,
-  resolveBattle,
-} from '@sim/systems/battle';
+import { damageAgainst, effectiveStats, hitChance, hitPoints, resolveBattle } from '@sim/systems/battle';
 import type { RngState } from '@sim/rng';
 import { nextInt, seedRng } from '@sim/rng';
 import { tuning } from './helpers.ts';
@@ -82,7 +76,9 @@ describe('derived battle values', () => {
 
   it('floors damage against a guard wall', () => {
     expect(damageAgainst(stats({ might: 10 }), stats({ guard: 999 }), tuning)).toBe(battle.damage.min);
-    expect(damageAgainst(stats({ might: 999 }), stats({ guard: 0 }), tuning)).toBeGreaterThan(battle.damage.min);
+    expect(damageAgainst(stats({ might: 999 }), stats({ guard: 0 }), tuning)).toBeGreaterThan(
+      battle.damage.min,
+    );
   });
 
   it('clamps hit chance at both ends', () => {
@@ -135,15 +131,13 @@ describe('resolving a battle', () => {
   it('lets a fatigued challenger lose a battle its fresh twin wins', () => {
     const rng = seedRng(11);
     const build = stats({ might: 60, guard: 40, pace: 40, wit: 60, grit: 40, poise: 40 });
-    const foe: Combatant = { stats: stats({ might: 50, guard: 40, pace: 38, wit: 50, grit: 40, poise: 40 }), fatigue: 0 };
+    const foe: Combatant = {
+      stats: stats({ might: 50, guard: 40, pace: 38, wit: 50, grit: 40, poise: 40 }),
+      fatigue: 0,
+    };
 
     const rested = resolveBattle({ stats: build, fatigue: 0 }, foe, tuning, rng);
-    const tired = resolveBattle(
-      { stats: build, fatigue: battle.fatiguePenalty.threshold },
-      foe,
-      tuning,
-      rng,
-    );
+    const tired = resolveBattle({ stats: build, fatigue: battle.fatiguePenalty.threshold }, foe, tuning, rng);
 
     expect(rested.winner).toBe('challenger');
     expect(tired.winner).toBe('opponent');
