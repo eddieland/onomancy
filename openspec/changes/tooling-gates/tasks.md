@@ -29,12 +29,12 @@
 
 ## 5. Reformat
 
-- [ ] 5.1 In a commit containing nothing else, run `pnpm format` and commit the result; verify `git diff --stat` on that commit shows only `src/**/*.ts`, `test/**/*.ts`, and root config files, and that `pnpm format:check` then passes
-- [ ] 5.2 Verify the reformat is whitespace-only in effect: run `pnpm harness` and confirm `git diff --exit-code snapshots/` is clean, so `snapshots/raising-loop.json` and `snapshots/generations/chained-runs.json` are byte-identical
-- [ ] 5.3 Verify the reformat did not silence anything: confirm `pnpm test` still collects 267 tests across 26 files
+- [x] 5.1 In a commit containing nothing else, run `pnpm format` and commit the result; verify `git diff --stat` on that commit shows only `src/**/*.ts`, `test/**/*.ts`, and root config files, and that `pnpm format:check` then passes
+- [x] 5.2 Verify the reformat is whitespace-only in effect: run `pnpm harness` and confirm `git diff --exit-code snapshots/` is clean, so `snapshots/raising-loop.json` and `snapshots/generations/chained-runs.json` are byte-identical
+- [x] 5.3 Verify the reformat did not silence anything: confirm `pnpm test` still collects 267 tests across 26 files
 
 ## 6. Verification
 
-- [ ] 6.1 Verify the commit sequence is as designed: configuration and gates first, reformat second, with the reformat commit containing only formatter output
-- [ ] 6.2 Confirm no runtime dependency was added and `src/` gained no import, by checking that `dependencies` in `package.json` is unchanged and `pnpm boundaries` reports no violation
-- [ ] 6.3 `pnpm check` passes; if `tuning.json` changed, regenerate and commit `snapshots/`
+- [x] 6.1 Verify the commit sequence is as designed: configuration and gates first, reformat second, with the reformat commit containing only formatter output
+- [x] 6.2 Confirm no runtime dependency was added and `src/` gained no import, by checking that `dependencies` in `package.json` is unchanged and `pnpm boundaries` reports no violation
+- [x] 6.3 `pnpm check` passes; if `tuning.json` changed, regenerate and commit `snapshots/`
