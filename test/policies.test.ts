@@ -190,9 +190,9 @@ describe('disposition policies', () => {
 
   it('seats one coach and then combines forever under coach-then-combine', () => {
     const empty = deadFarm(3);
-    expect(coachThenCombine(empty, content).legacy).toBe('coach');
+    expect(coachThenCombine(empty, content)).toMatchObject({ type: 'succeed', legacy: 'coach' });
     const seated = withFarm(empty, { coaches: [flatCoach(50)] });
-    expect(coachThenCombine(seated, content).legacy).toBe('offspring');
+    expect(coachThenCombine(seated, content)).toMatchObject({ type: 'succeed', legacy: 'offspring' });
   });
 });
 

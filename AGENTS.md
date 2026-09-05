@@ -90,6 +90,11 @@ train/rest trade-off, in Cliff's delta of train-heavy against rest-heavy.
 measure of a build and the final stat total is secondary: a stat sum cannot
 tell whether 700 pace and 200 might beats the reverse, and rank can.
 
+The seven ratchet rows are the chained harness's, and three of the
+assertions they gate do not pass on the committed tuning. See the README's
+"Current status" for what fails and why; the finding is the deliverable, and
+no threshold here moved to hide it.
+
 Rows marked "reported" are read off the committed snapshot and are not
 gates. They move with any tuning change; they are here so a later pass has a
 starting point, not because the current value is right.
@@ -99,7 +104,7 @@ starting point, not because the current value is right.
 | Lifespan (months), balanced policy, run 1 | TBD | not asserted |
 | Lifespan (months), spread across policies | TBD | not asserted |
 | Months to first tournament win, run 1 | 1, every policy | reported, not asserted |
-| Run N+1 speedup over run N (via coach/combine) | TBD | not asserted |
+| Run N+1 speedup over run N (Cliff's delta, climb order, coach-then-combine) | >= +0.33 | asserted |
 | Peak stat as fraction of cap, run 1 | TBD | not asserted |
 | Money at end of run, as multiple of starting money | 0.0 to 28.7, median 0.2 (balanced) | reported, not asserted |
 | Fraction of runs ending in bankruptcy, cautious policy | TBD | not asserted |
@@ -108,6 +113,12 @@ starting point, not because the current value is right.
 | Train/rest trade-off effect size, lifetime (Cliff's delta, train-heavy vs. rest-heavy) | <= -0.33 | asserted |
 | Train/rest trade-off effect size, peak rank (Cliff's delta, train-heavy vs. rest-heavy), primary | >= +0.33 | asserted |
 | Train/rest trade-off effect size, final stat total (Cliff's delta, train-heavy vs. rest-heavy), secondary | >= +0.33 | asserted |
+| Ratchet generations (the climb assertion covers generations 0 to G-1) | 6 | asserted |
+| Ratchet ceiling share (perfect-climb share at which "improve" becomes "hold") | 0.9 | asserted |
+| Ratchet minimum lead (final stat total, median, points) | 25 | asserted |
+| Ratchet decay, second half of the chain over the first (final stat total) | <= 0.5 | asserted |
+| Ratchet slack (points) | 10 | asserted |
+| Ratchet cap-hit fraction, any generation | <= 0.05 | asserted |
 
 ## What NOT to build (YAGNI)
 
