@@ -9,12 +9,15 @@ reasoning.
 These must hold for every state reachable by any action sequence. They are
 (or will be) property tests and harness assertions, not guidelines.
 
-1. **Replay determinism.** `replay(seed, actions)` is bit-identical across
-   runs and machines.
+1. **Replay determinism.** `replay(seed, keyword, actions)` is bit-identical
+   across runs and machines. The shrine is an integer function of the keyword
+   and content and never touches the RNG, so the stream is still the seed's
+   alone (ADR 0010).
 2. **Lifespan is monotonically decreasing.** No action, item, or system may
    increase a creature's remaining lifespan. Stated per creature: the
    property compares consecutive states whose `generation` is equal, and a
-   successor starts at its own breed's `lifespanMonths` (ADR 0008).
+   successor starts at its own origin's `lifespanMonths` -- its breed's plus
+   the shrine's offset (ADR 0008, ADR 0010).
    A creature's age is `month - arrival`, never `month` (ADR 0009).
 3. **Stats never exceed their cap.** Caps come from `tuning.json`.
 4. **No unbounded currency growth.** Money is bounded by a curve defined in
@@ -33,8 +36,8 @@ These must hold for every state reachable by any action sequence. They are
    persists only as an immutable coach entry or as the surplus its offspring
    inherited (ADR 0008).
 7. **The ratchet is bounded.** The coach bonus on any stat never exceeds
-   `coach.totalCap`, and an offspring's surplus over its breed base never
-   exceeds its parent's surplus over the parent's. Content validation
+   `coach.totalCap`, and an offspring's surplus over its own base never
+   exceeds its parent's surplus over the parent's own base. Content validation
    rejects `combine.inheritance >= scale` and `coach.totalCap > scale`,
    property tests check both bounds over random states, and the harness
    asserts that the generational curve decelerates.
@@ -50,8 +53,10 @@ the rule is wrong; change the rule in a separate commit with an ADR.
   Time is an input to the reducer.
 - `src/sim` uses integer or fixed-point math. `Math.pow`, `Math.exp`,
   `Math.log`, and trig are banned: they are not bit-identical across engines.
-- No numeric literals in `src/sim` other than -1, 0, 1, 2. Every balance
-  constant lives in `src/content/data/tuning.json` and arrives as an argument.
+- No numeric literals in `src/sim` other than -1, 0, 1, 2, with exactly one
+  exception: `src/sim/hash.ts`, whose constants are the frozen shrine hash's
+  algorithm and not balance (ADR 0010). Every balance constant lives in
+  `src/content/data/tuning.json` and arrives as an argument.
 - No game logic in `src/web`. The web client dispatches actions and renders
   state. It imports the sim only through `src/sim/index.ts`.
 - `src/content` imports nothing from the rest of `src/`.
@@ -69,6 +74,8 @@ the rule is wrong; change the rule in a separate commit with an ADR.
   files is a bad local default; you run it deliberately when tuning changes,
   per the rule above. A new gate goes in both sets or neither.
 - Do not edit `docs/design.md`. It is human-written.
+- Do not edit `src/sim/hash.ts`; the shrine hash is frozen (ADR 0010), a
+  new hash is a new version beside it.
 - Do not edit files in `snapshots/` by hand.
 - No Tecmo names, assets, breeds, or terms. All content is original.
 

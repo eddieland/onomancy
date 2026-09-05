@@ -107,6 +107,21 @@ export default tseslint.config(
     },
   },
 
+  // ---------------------------------------------------------------------
+  // The one exception to the numeric-literal rule, scoped to exactly one
+  // file. `src/sim/hash.ts` holds the frozen shrine hash, whose mixing
+  // constants are the algorithm and not balance (ADR 0010). Every other
+  // src/sim rule -- no I/O, no floats, no Math.pow -- still applies to it,
+  // because the block above still matches it and this one turns off nothing
+  // else.
+  // ---------------------------------------------------------------------
+  {
+    files: ['src/sim/hash.ts'],
+    rules: {
+      '@typescript-eslint/no-magic-numbers': 'off',
+    },
+  },
+
   // Everything outside the sim runs on Node and may do I/O.
   {
     files: ['src/cli/**/*.ts', 'src/harness/**/*.ts', 'tools/**/*.ts', 'test/**/*.ts'],
