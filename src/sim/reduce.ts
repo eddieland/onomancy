@@ -8,12 +8,13 @@
  * and a replay of a nonsense log still terminates (ADR 0002).
  */
 import type { Content } from '@content/schema/index.ts';
-import type { Action, FeedAction, TrainAction } from './actions.ts';
+import type { Action, EnterTournamentAction, FeedAction, TrainAction } from './actions.ts';
 import { isApplicable } from './actions.ts';
 import type { State } from './state.ts';
-import { findBreed, findDrill, findFood } from './state.ts';
+import { findBreed, findDrill, findFood, findTournament } from './state.ts';
 import { applyAging } from './systems/aging.ts';
 import { applyFeed, applyPassiveStep, applyRest, applyTrainingCost } from './systems/fatigue.ts';
+import { runTournament } from './systems/tournament.ts';
 import { trainStats } from './systems/training.ts';
 
 function train(state: State, action: TrainAction, content: Content): State {
@@ -52,6 +53,12 @@ function feed(state: State, action: FeedAction, content: Content): State {
   };
 }
 
+function enterTournament(state: State, action: EnterTournamentAction, content: Content): State {
+  const tournament = findTournament(content, action.tournament);
+  if (tournament === undefined) return state;
+  return runTournament(state, tournament, content);
+}
+
 /**
  * The month boundary, in the order the spec fixes: meters drift, then the
  * month is charged against lifespan, then the calendar and the ledger turn
@@ -66,7 +73,7 @@ function advanceMonth(state: State, content: Content): State {
     ...state,
     month: state.month + 1,
     creature: aged,
-    ledger: { regimen: 'none', fed: false },
+    ledger: { regimen: 'none', fed: false, tournament: null },
   };
 }
 
@@ -80,6 +87,8 @@ export function reduce(state: State, action: Action, content: Content): State {
       return rest(state, content);
     case 'feed':
       return feed(state, action, content);
+    case 'enter_tournament':
+      return enterTournament(state, action, content);
     case 'advance_month':
       return advanceMonth(state, content);
   }

@@ -11,6 +11,7 @@ import type { Action } from '@sim/index';
 export function actionArbitrary(content: Content): fc.Arbitrary<Action> {
   const drillIds = content.drills.map((drill) => drill.id);
   const foodIds = content.foods.map((food) => food.id);
+  const tournamentIds = content.tournaments.map((tournament) => tournament.id);
 
   return fc.oneof(
     fc.record({
@@ -20,6 +21,10 @@ export function actionArbitrary(content: Content): fc.Arbitrary<Action> {
     }),
     fc.constant({ type: 'rest' as const }),
     fc.record({ type: fc.constant('feed' as const), food: fc.constantFrom(...foodIds) }),
+    fc.record({
+      type: fc.constant('enter_tournament' as const),
+      tournament: fc.constantFrom(...tournamentIds),
+    }),
     fc.constant({ type: 'advance_month' as const }),
   );
 }

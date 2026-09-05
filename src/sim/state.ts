@@ -5,22 +5,30 @@
  * Nothing here is a class and nothing holds a reference to content. A state
  * is exactly what `JSON.stringify` says it is.
  */
-import type { Content, StatId } from '@content/schema/index.ts';
-import { STAT_IDS } from '@content/schema/index.ts';
+import type { Content, RankId, StatId } from '@content/schema/index.ts';
+import { RANK_IDS, STAT_IDS } from '@content/schema/index.ts';
 import type { RngState } from './rng.ts';
 import { seedRng } from './rng.ts';
 
 /** Bumped when the shape changes in a way a saved state would notice. */
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 
 export type Stats = Readonly<Record<StatId, number>>;
 
 /** What the player did with this month. Cleared by `advance_month`. */
-export type Regimen = 'none' | 'train' | 'rest';
+export type Regimen = 'none' | 'train' | 'rest' | 'compete';
+
+/** How this month's tournament went. Transient: the ledger clears it. */
+export interface TournamentResult {
+  readonly id: string;
+  readonly roundsWon: number;
+  readonly won: boolean;
+}
 
 export interface Ledger {
   readonly regimen: Regimen;
   readonly fed: boolean;
+  readonly tournament: TournamentResult | null;
 }
 
 export interface Creature {
@@ -32,6 +40,8 @@ export interface Creature {
   readonly weight: number;
   /** Months left to live. Only ever spent. */
   readonly lifespan: number;
+  /** Position on the ladder. Only ever climbed. */
+  readonly rank: RankId;
 }
 
 export interface State {
@@ -40,6 +50,8 @@ export interface State {
   readonly rng: RngState;
   /** Months elapsed since the creature arrived. */
   readonly month: number;
+  /** The farm's purse. Belongs to the farm, not the creature. */
+  readonly money: number;
   readonly creature: Creature;
   readonly ledger: Ledger;
 }
@@ -76,6 +88,15 @@ export function findFood(content: Content, foodId: string) {
   return content.foods.find((food) => food.id === foodId);
 }
 
+export function findTournament(content: Content, tournamentId: string) {
+  return content.tournaments.find((tournament) => tournament.id === tournamentId);
+}
+
+/** The rank every creature starts at: the bottom of the ladder. */
+export function startingRank(): RankId {
+  return RANK_IDS[0];
+}
+
 /**
  * A newborn creature of `breedId` under `seed`. The RNG state is derived from
  * the seed alone, so two runs of the same seed start bit-identical.
@@ -89,6 +110,7 @@ export function initialState(seed: number, breedId: string, content: Content): S
     seed,
     rng: seedRng(seed),
     month: 0,
+    money: content.tuning.money.initial,
     creature: {
       breed: breed.id,
       stats: { ...breed.baseStats },
@@ -97,7 +119,8 @@ export function initialState(seed: number, breedId: string, content: Content): S
       fullness: content.tuning.fullness.initial,
       weight: breed.baseWeight,
       lifespan: breed.lifespanMonths,
+      rank: startingRank(),
     },
-    ledger: { regimen: 'none', fed: false },
+    ledger: { regimen: 'none', fed: false, tournament: null },
   };
 }

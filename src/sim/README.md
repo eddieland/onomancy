@@ -28,3 +28,8 @@ from here.
 | `reduce.ts` | `reduce(state, action, content)`. Total: an inapplicable action returns the input state by reference. Dispatches to `systems/`. |
 | `replay.ts` | `replay(seed, actions)`. Folds `reduce` over an action log. |
 | `systems/` | One module per mechanic. Pure functions on state slices. |
+
+Inside `systems/`, `battle.ts` resolves one battle between two stat blocks
+from the RNG state and returns a winner; `tournament.ts` runs a bracket,
+charges the fee, pays the prize, and promotes. `coaching.ts` and `combine.ts`
+are still placeholders.

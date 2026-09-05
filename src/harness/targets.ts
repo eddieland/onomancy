@@ -14,3 +14,11 @@
  * "medium" effect size.
  */
 export const TRADE_OFF_EFFECT_SIZE = 330;
+
+/**
+ * The share of `balanced` runs whose peak rank is `A`, in thousandths. Two
+ * sided on purpose: a floor alone would pass a ladder every run climbs, and
+ * "reachable but not guaranteed" is the design claim being asserted.
+ */
+export const RANK_A_REACH_MIN = 50;
+export const RANK_A_REACH_MAX = 400;

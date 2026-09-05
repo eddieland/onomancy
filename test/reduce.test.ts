@@ -68,10 +68,10 @@ describe('the month ledger', () => {
   it('resets when the month advances', () => {
     let state = reduce(freshState(), train, content);
     state = reduce(state, feed, content);
-    expect(state.ledger).toEqual({ regimen: 'train', fed: true });
+    expect(state.ledger).toEqual({ regimen: 'train', fed: true, tournament: null });
 
     const next = reduce(state, advance, content);
-    expect(next.ledger).toEqual({ regimen: 'none', fed: false });
+    expect(next.ledger).toEqual({ regimen: 'none', fed: false, tournament: null });
     expect(next.month).toBe(state.month + 1);
   });
 

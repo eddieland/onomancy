@@ -12,7 +12,7 @@ to be a number in that snapshot.
 
 | File | Responsibility |
 | --- | --- |
-| `run.ts` | One lifecycle to `{ lifetimeMonths, finalStatTotal }`. |
+| `run.ts` | One lifecycle to `{ lifetimeMonths, peakRank, promotionMonth, finalMoney, finalStatTotal }`. |
 | `stats.ts` | Nearest-rank percentile summaries and Cliff's delta. Integers only. |
 | `targets.ts` | Assertion thresholds, mirrored from the AGENTS.md balance targets table. |
 | `assertions.ts` | The design assertions themselves. |

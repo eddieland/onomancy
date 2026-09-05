@@ -14,8 +14,10 @@ describe('initial state', () => {
     expect(state.creature.stress).toBe(0);
     expect(state.creature.fullness).toBe(tuning.fullness.initial);
     expect(state.creature.weight).toBe(defaultBreed.baseWeight);
+    expect(state.creature.rank).toBe('E');
+    expect(state.money).toBe(tuning.money.initial);
     expect(state.month).toBe(0);
-    expect(state.ledger).toEqual({ regimen: 'none', fed: false });
+    expect(state.ledger).toEqual({ regimen: 'none', fed: false, tournament: null });
     expect(state.rng).toEqual(seedRng(4));
     expect(isAlive(state)).toBe(true);
   });

@@ -3,11 +3,17 @@ import { crossCheck, loadContent } from '@content/validate';
 import {
   breedsFileSchema,
   foodsFileSchema,
+  nextRank,
+  RANK_IDS,
+  rankIndex,
   STAT_IDS,
+  tournamentSchema,
+  tournamentsFileSchema,
   trainingFileSchema,
   tuningSchema,
 } from '@content/schema/index';
 import breedsData from '@content/data/breeds.json';
+import tournamentsData from '@content/data/tournaments.json';
 import tuningData from '@content/data/tuning.json';
 
 describe('content', () => {
@@ -16,7 +22,8 @@ describe('content', () => {
     expect(content.breeds).toHaveLength(3);
     expect(content.drills).toHaveLength(4);
     expect(content.foods).toHaveLength(3);
-    expect(content.tuning.version).toBe(1);
+    expect(content.tournaments).toHaveLength(content.tuning.calendar.monthsPerYear);
+    expect(content.tuning.version).toBe(2);
   });
 
   it('exposes exactly six stats on every breed and drill', () => {
@@ -37,6 +44,10 @@ describe('content', () => {
     expect(tuning.scale).toBeGreaterThan(0);
     expect(tuning.stats.cap).toBeGreaterThan(0);
     expect(tuning.mistreatment.fatigue.threshold).toBeGreaterThan(0);
+    expect(tuning.calendar.monthsPerYear).toBeGreaterThan(0);
+    expect(tuning.money.boundPerMonth).toBeGreaterThan(0);
+    expect(tuning.battle.tempo.threshold).toBeGreaterThan(0);
+    expect(tuning.battle.maxActions).toBeGreaterThan(0);
   });
 
   it('rejects a breed missing a stat', () => {
@@ -77,5 +88,95 @@ describe('content', () => {
       stress: 1,
     };
     expect(() => { crossCheck({ ...content, drills: [inert] }); }).toThrow(/raises no stat/);
+  });
+});
+
+describe('the rank ladder', () => {
+  it('runs E to A with no demotion step', () => {
+    expect([...RANK_IDS]).toEqual(['E', 'D', 'C', 'B', 'A']);
+    expect(RANK_IDS.map(rankIndex)).toEqual([0, 1, 2, 3, 4]);
+    expect(RANK_IDS.map(nextRank)).toEqual(['D', 'C', 'B', 'A', 'A']);
+  });
+});
+
+describe('tournament content', () => {
+  const shipped = tournamentsData.tournaments[0];
+  if (shipped === undefined) throw new Error('fixture has no tournaments');
+
+  it('parses the committed file against its schema', () => {
+    expect(() => tournamentsFileSchema.parse(tournamentsData)).not.toThrow();
+  });
+
+  it('parses a valid tournament', () => {
+    const parsed = tournamentSchema.parse(structuredClone(shipped));
+    expect(parsed.opponents.length).toBeGreaterThan(0);
+    expect(RANK_IDS).toContain(parsed.rank);
+  });
+
+  it('rejects an opponent missing a stat', () => {
+    const broken = structuredClone(shipped) as { opponents: { stats: Record<string, number> }[] };
+    const first = broken.opponents[0];
+    if (first === undefined) throw new Error('fixture has no opponents');
+    delete first.stats['poise'];
+    expect(() => tournamentSchema.parse(broken)).toThrow();
+  });
+
+  it('rejects an opponent that would never act', () => {
+    const still = structuredClone(shipped) as { opponents: { stats: Record<string, number> }[] };
+    const first = still.opponents[0];
+    if (first === undefined) throw new Error('fixture has no opponents');
+    first.stats['pace'] = 0;
+    expect(() => tournamentSchema.parse(still)).toThrow();
+  });
+
+  it('gives every rank a tournament and every prize a ceiling', () => {
+    const content = loadContent();
+    for (const rank of RANK_IDS) {
+      expect(content.tournaments.some((t) => t.rank === rank)).toBe(true);
+    }
+    for (const tournament of content.tournaments) {
+      expect(tournament.prize).toBeLessThanOrEqual(content.tuning.money.boundPerMonth);
+      expect(tournament.monthOfYear).toBeLessThan(content.tuning.calendar.monthsPerYear);
+    }
+  });
+
+  it('rejects a ladder with a rank nothing can be promoted to', () => {
+    const content = loadContent();
+    const withoutB = content.tournaments.filter((t) => t.rank !== 'B');
+    expect(() => { crossCheck({ ...content, tournaments: withoutB }); }).toThrow(/rank 'B' has no tournament/);
+  });
+
+  it('rejects a meet outside the calendar and a prize above the money bound', () => {
+    const content = loadContent();
+    const first = content.tournaments[0];
+    if (first === undefined) throw new Error('content has no tournaments');
+    const offCalendar = { ...first, monthOfYear: content.tuning.calendar.monthsPerYear };
+    expect(() => { crossCheck({ ...content, tournaments: [offCalendar] }); }).toThrow(/falls on month/);
+
+    const overpaid = { ...first, prize: content.tuning.money.boundPerMonth + 1 };
+    expect(() => { crossCheck({ ...content, tournaments: [overpaid] }); }).toThrow(/money.boundPerMonth/);
+  });
+
+  it('rejects one bracket listing the same opponent twice', () => {
+    const content = loadContent();
+    const first = content.tournaments[0];
+    const opponent = first?.opponents[0];
+    if (first === undefined || opponent === undefined) throw new Error('content has no opponents');
+    const doubled = { ...first, opponents: [opponent, opponent] };
+    expect(() => { crossCheck({ ...content, tournaments: [doubled] }); }).toThrow(/twice/);
+  });
+});
+
+describe('the tuning file', () => {
+  it('rejects a file with no battle block', () => {
+    const { battle: _battle, ...withoutBattle } = tuningData;
+    expect(() => tuningSchema.parse(withoutBattle)).toThrow();
+  });
+
+  it('rejects a file with no calendar or money block', () => {
+    const { calendar: _calendar, ...withoutCalendar } = tuningData;
+    expect(() => tuningSchema.parse(withoutCalendar)).toThrow();
+    const { money: _money, ...withoutMoney } = tuningData;
+    expect(() => tuningSchema.parse(withoutMoney)).toThrow();
   });
 });

@@ -58,32 +58,46 @@ pnpm test          # vitest + fast-check
 pnpm check         # all of the above plus spec validation
 ```
 
-`pnpm sim` prints one line per month and a summary. `pnpm harness` runs 5000
-lifecycles per policy, writes `snapshots/raising-loop.json`, and exits
-non-zero if a design assertion fails.
+`pnpm sim` prints one line per month -- regimen, tournament result, food, the
+six stats, the meters, lifespan, rank, and money -- then a summary with the
+lifetime, the peak rank, the month each rank was first held, the final purse,
+and the final stat total. `pnpm harness` runs 5000 lifecycles per policy,
+writes `snapshots/raising-loop.json`, and exits non-zero if a design
+assertion fails. It takes about two seconds.
 
 ## Current status
 
-The core raising loop is in: one creature, four actions (`train`, `rest`,
-`feed`, `advance_month`), training and fatigue and aging systems, three
-scripted policies, the balance harness, and the headless CLI. No battles, no
-tournaments, no money, no coaching or combining, no UI.
+The raising loop and the tournament ladder are in: one creature, five actions
+(`train`, `rest`, `feed`, `enter_tournament`, `advance_month`), training and
+fatigue and aging systems, a deterministic stat-based battle resolver, a fixed
+calendar of ranked meets with entry fees and prizes, money, a five-step rank
+ladder from E to A, three scripted policies, the balance harness, and the
+headless CLI. No techniques or targeting, no coaching or combining, no UI.
 
-The shipped `tuning.json` is a set of starting guesses that satisfies the one
-design assertion the harness makes -- training buys stats with months -- and
-nothing more. The snapshot already shows `balanced` outliving and outgrowing
-both other policies, which is a real balance finding waiting on a real
-tuning pass.
+Rank, not the stat sum, is now the harness's primary measure of a build. The
+harness asserts five things: train-heavy lives shorter, climbs higher, and
+ends stronger than rest-heavy, all at Cliff's delta 0.33; between 5% and 40%
+of `balanced` runs reach rank A; and no run's purse outruns invariant 4's
+curve. All five pass on the committed tuning.
+
+Every battle, tournament, and money constant shipped here is a starting
+guess, and the snapshot says as much. Two things in it are findings, not
+design: `balanced` still outlives and outgrows the other policies, and the
+rank E and D brackets are soft enough that every policy is rank C by month 2,
+so the ladder only starts biting at C. Both wait on a real tuning pass.
 
 ## Roadmap
 
 1. ~~Sim core + deterministic replay + seeded RNG. No UI.~~ Done for the
-   raising loop; battles, money, and the prestige ratchet are not in it yet.
-2. ~~Content schema + validator.~~ Done for breeds, drills, foods, and
-   tuning. Techniques and tournaments are still empty.
+   raising loop and the tournament ladder; the prestige ratchet is not in it
+   yet.
+2. ~~Content schema + validator.~~ Done for breeds, drills, foods,
+   tournaments, and tuning. Techniques are still empty.
 3. ~~Balance harness with three player policies and distribution assertions,
    wired into CI before there is a playable game.~~ Done.
-4. Battles, tournaments, money, and rank.
+4. ~~Battles, tournaments, money, and rank.~~ Done: a stat-based battle
+   resolver, a twelve-meet calendar, entry fees and prizes, and the E-to-A
+   ladder. Techniques and targeting are not in it.
 5. Ugly text/web UI over the CLI API.
 6. Content scale-up.
 

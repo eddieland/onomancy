@@ -78,15 +78,15 @@ Together these assert that the two policies differ on both axes and that
 neither dominates when scored on rank. If rest-heavy both lives longer and
 climbs higher, or train-heavy does, the harness exits non-zero.
 
-#### Scenario: Rest-heavy dominates on rank
+#### Scenario: Rest-heavy dominates
 - **WHEN** rest-heavy has both a longer lifetime and a higher peak rank than train-heavy at effect size τ
 - **THEN** the peak-rank assertion fails and the harness exits non-zero, whatever the stat-total delta says
 
-#### Scenario: Policies are indistinguishable on rank
+#### Scenario: Policies are indistinguishable
 - **WHEN** the peak-rank delta is inside `(−τ, +τ)`
 - **THEN** the peak-rank assertion fails and the harness exits non-zero
 
-#### Scenario: Trade-off holds on rank
+#### Scenario: Trade-off holds
 - **WHEN** train-heavy is shorter-lived and climbs higher, each at effect size τ or more
 - **THEN** the lifetime and peak-rank assertions pass
 

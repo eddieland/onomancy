@@ -7,8 +7,9 @@
  * emitting no-ops rather than discovering them afterwards.
  */
 import type { Content, Intensity } from '@content/schema/index.ts';
+import { rankIndex } from '@content/schema/index.ts';
 import type { State } from './state.ts';
-import { findDrill, findFood, isAlive } from './state.ts';
+import { findDrill, findFood, findTournament, isAlive } from './state.ts';
 
 export interface TrainAction {
   readonly type: 'train';
@@ -25,11 +26,40 @@ export interface FeedAction {
   readonly food: string;
 }
 
+export interface EnterTournamentAction {
+  readonly type: 'enter_tournament';
+  readonly tournament: string;
+}
+
 export interface AdvanceMonthAction {
   readonly type: 'advance_month';
 }
 
-export type Action = TrainAction | RestAction | FeedAction | AdvanceMonthAction;
+export type Action =
+  | TrainAction
+  | RestAction
+  | FeedAction
+  | EnterTournamentAction
+  | AdvanceMonthAction;
+
+/**
+ * A tournament is enterable only in its month, at or above its rank, and
+ * with the fee in hand. The month check is against the calendar year, so
+ * every meet comes round again as long as the creature lives.
+ */
+function canEnter(state: State, tournamentId: string, content: Content): boolean {
+  if (state.ledger.regimen !== 'none') return false;
+
+  const tournament = findTournament(content, tournamentId);
+  if (tournament === undefined) return false;
+
+  const monthOfYear = state.month % content.tuning.calendar.monthsPerYear;
+  return (
+    monthOfYear === tournament.monthOfYear &&
+    rankIndex(state.creature.rank) >= rankIndex(tournament.rank) &&
+    state.money >= tournament.entryFee
+  );
+}
 
 /**
  * False when `reduce` would return the input state untouched: the creature is
@@ -46,6 +76,8 @@ export function isApplicable(state: State, action: Action, content: Content): bo
       return state.ledger.regimen === 'none';
     case 'feed':
       return !state.ledger.fed && findFood(content, action.food) !== undefined;
+    case 'enter_tournament':
+      return canEnter(state, action.tournament, content);
     case 'advance_month':
       return true;
   }
