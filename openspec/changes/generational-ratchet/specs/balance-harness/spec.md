@@ -41,15 +41,23 @@ is not succeeded. Per creature it SHALL record, with ages measured in
 months from its own arrival: lifetime; peak rank as an ordinal; for each
 rank above `E`, the age at which it was first held, or none; the age at
 which the peak rank was first held (0 if the creature never promoted);
-final stat total; the farm's money at its death; whether any stat equalled
+final stat total; the months by which its peak rank fell short of that rank's
+perfect-climb age; the farm's money at its death; whether any stat equalled
 `stats.cap` at death; whether it was an offspring; the roster length at its
 arrival; and whether it held rank `A` at its perfect-climb age.
 
-The perfect-climb age for a creature arriving at farm month `m0` SHALL be
-computed from the calendar alone: the age at which it would hold rank `A`
-if it won the first meet at its own rank in every month from `m0` on, at
-most one meet per month. It is the calendar's floor on the climb, not a
-tuning value.
+The perfect-climb age for a rank and a creature arriving at farm month `m0`
+SHALL be computed from the calendar alone: the age at which it would first
+hold that rank if it won the first meet at its own rank in every month from
+`m0` on, at most one meet per month. It is the calendar's floor on the climb,
+not a tuning value, and it is 0 for the rank every creature starts at.
+
+The floor is **not** the same number for every creature. A creature arriving
+on a year boundary may reach rank `A` by age 4 where one arriving three months
+out of phase cannot before age 7, and a creature whose parent died early
+arrives out of phase precisely because it was strong enough to compete more.
+Ages are therefore compared against each creature's own floor and never
+against each other's raw values (ADR 0009).
 
 #### Scenario: Chained snapshot is reproducible
 - **WHEN** chained mode is run twice with the same arguments, content, and tuning
@@ -87,18 +95,28 @@ each ratcheting disposition against `no-ratchet`, on both orders; and an
 every assertion below. Keys SHALL be emitted in a stable order. The file
 SHALL be written even when an assertion fails.
 
-The climb order ranks a creature first by peak rank, higher first, then by
-the age its peak rank was first held, earlier first. Cliff's delta on the
+The climb order ranks a creature first by peak rank, higher first, then by how
+far past that rank's perfect-climb age it was first held, closer to the floor
+first. It SHALL be `rank × (L + 1) − excess` with `L` the longest lifespan in
+content, so no excess can reach across a rank boundary. Cliff's delta on the
 climb order is `P(a climbs better than b) − P(a climbs worse than b)` over
 all pairs, in thousandths.
+
+Excess rather than raw age, because raw age scores a creature against a floor
+its arrival month moved, which reads a calendar phase shift as a ratchet
+regression (ADR 0009).
 
 #### Scenario: Snapshot written on assertion failure
 - **WHEN** a chained assertion fails
 - **THEN** the file is still written, the failing entry has `passed: false`, and the process exits non-zero
 
 #### Scenario: Climb order is lexicographic
-- **WHEN** creature `a` peaked at `B` at age 3 and creature `b` peaked at `A` at age 20
-- **THEN** `b` climbs better than `a`; and when both peaked at `A`, the one with the smaller age climbs better
+- **WHEN** creature `a` peaked at `B` on its floor and creature `b` peaked at `A` twenty months past its own
+- **THEN** `b` climbs better than `a`; and when both peaked at `A`, the one closer to its own floor climbs better
+
+#### Scenario: The floor moves with the arrival month
+- **WHEN** two creatures both reach rank `A` exactly at their own perfect-climb age, one arriving on a year boundary and one arriving out of phase
+- **THEN** their climb orders are equal, though their raw ages differ
 
 ### Requirement: Harness modes
 `pnpm harness` SHALL accept `--mode single | chained | all` (default
@@ -231,7 +249,9 @@ other chained assertion is confounded until it is explained.
 For every creature in every chained farm, the harness SHALL assert
 `money at death ≤ money.initial + farmMonthAtDeath × money.boundPerMonth`,
 reporting the largest observed overrun against `money.initial`, as the
-single-lifecycle assertion does.
+single-lifecycle assertion does. The purse resets at every succession, so the
+bound is slack across generations; it is asserted anyway, because the invariant
+is about what the reducer can reach and not about what the ratchet does.
 
 #### Scenario: Bound holds across generations
 - **WHEN** chained mode runs the committed content

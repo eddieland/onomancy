@@ -3,13 +3,16 @@
  * function from state to the next action; it never reads the RNG and never
  * remembers anything the state does not already say.
  */
-import type { Content } from '@content/schema/index.ts';
-import type { Action, State } from '@sim/index.ts';
 import { balanced } from './balanced.ts';
 import { restHeavy } from './rest-heavy.ts';
 import { trainHeavy } from './train-heavy.ts';
+import { alwaysCoach } from './dispositions/always-coach.ts';
+import { alwaysCombine } from './dispositions/always-combine.ts';
+import { coachThenCombine } from './dispositions/coach-then-combine.ts';
+import { noRatchet } from './dispositions/no-ratchet.ts';
+import type { Disposition, Policy } from './types.ts';
 
-export type Policy = (state: State, content: Content) => Action;
+export type { Disposition, Policy } from './types.ts';
 
 /** Insertion order is the order the harness reports and the CLI lists. */
 export const policies = {
@@ -26,4 +29,27 @@ export function isPolicyName(name: string): name is PolicyName {
   return Object.hasOwn(policies, name);
 }
 
+/**
+ * What a policy does with a creature that has died. Insertion order is the
+ * order the chained harness reports and the CLI lists; `no-ratchet` is first
+ * because it is the control every other row is read against.
+ */
+export const dispositions = {
+  'no-ratchet': noRatchet,
+  'always-coach': alwaysCoach,
+  'always-combine': alwaysCombine,
+  'coach-then-combine': coachThenCombine,
+} as const satisfies Record<string, Disposition>;
+
+export type DispositionName = keyof typeof dispositions;
+
+export const dispositionNames = Object.keys(dispositions) as readonly DispositionName[];
+
+export function isDispositionName(name: string): name is DispositionName {
+  return Object.hasOwn(dispositions, name);
+}
+
 export { balanced, restHeavy, trainHeavy };
+export { alwaysCoach, alwaysCombine, coachThenCombine, noRatchet };
+export { weakestCoach } from './dispositions/always-coach.ts';
+export { chain } from './chain.ts';

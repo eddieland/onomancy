@@ -1,7 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import type { TradeOffInput } from '@harness/assertions';
-import { moneyBoundAssertions, rankProgressionAssertions, tradeOffAssertions } from '@harness/assertions';
-import { RANK_A_REACH_MAX, RANK_A_REACH_MIN, TRADE_OFF_EFFECT_SIZE } from '@harness/targets';
+import type { ChainedSamples, GenerationDistributions, TradeOffInput } from '@harness/assertions';
+import {
+  chainedMoneyBoundAssertions,
+  controlAssertions,
+  decelerationAssertions,
+  dominanceAssertions,
+  moneyBoundAssertions,
+  rankProgressionAssertions,
+  ratchetClimbAssertions,
+  tradeOffAssertions,
+} from '@harness/assertions';
+import {
+  RANK_A_REACH_MAX,
+  RANK_A_REACH_MIN,
+  RATCHET_CAP_HIT_MAX,
+  RATCHET_CEILING_SHARE,
+  RATCHET_EFFECT_SIZE,
+  RATCHET_GENERATIONS,
+  RATCHET_MIN_LEAD,
+  RATCHET_SLACK,
+  TRADE_OFF_EFFECT_SIZE,
+} from '@harness/targets';
 
 const tau = TRADE_OFF_EFFECT_SIZE;
 
@@ -100,5 +119,278 @@ describe('the money bound assertion', () => {
 
   it('fails on a run that outruns it', () => {
     expect(moneyBoundAssertions({ worstOverrun: 101, initial: 100 })[0]?.passed).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The chained design assertions, fed synthetic per-generation distributions.
+// Nothing here runs the sim: the point is that the assertion says what the
+// spec says it says, for shapes a real run may never produce.
+// ---------------------------------------------------------------------------
+
+const SPREAD = 40;
+
+/**
+ * A generation whose stat totals sit around `centre` and whose climb orders sit
+ * around `climb`. The spread is wide enough that Cliff's delta is not saturated
+ * by a one-point shift, which is what makes the median-lead gate meaningful.
+ */
+function generation(
+  centre: number,
+  climb: number,
+  extra: { perfectClimb?: number; capHit?: number } = {},
+): GenerationDistributions {
+  const finalStatTotal: number[] = [];
+  const climbOrder: number[] = [];
+  for (let step = -SPREAD; step <= SPREAD; step += 1) {
+    finalStatTotal.push(centre + step);
+    climbOrder.push(climb + step);
+  }
+  return {
+    climbOrder,
+    finalStatTotal,
+    perfectClimb: extra.perfectClimb ?? 0,
+    capHit: extra.capHit ?? 0,
+  };
+}
+
+/** A line of generations from a list of `[statCentre, climbCentre]` pairs. */
+function line(
+  points: readonly (readonly [number, number])[],
+  extra: { perfectClimb?: number; capHit?: number } = {},
+): readonly GenerationDistributions[] {
+  return points.map(([stat, climb]) => generation(stat, climb, extra));
+}
+
+/** A flat line of `length` generations, all at the same centre. */
+function flat(length: number, stat = 500, climb = 200): readonly GenerationDistributions[] {
+  return line(Array.from({ length }, () => [stat, climb] as const));
+}
+
+/** A climbing line: each generation `step` points and `climbStep` ahead. */
+function rising(
+  length: number,
+  step: number,
+  climbStep: number,
+  extra: { perfectClimb?: number; capHit?: number } = {},
+): readonly GenerationDistributions[] {
+  return line(
+    Array.from({ length }, (_unused, index) => [500 + index * step, 200 + index * climbStep] as const),
+    extra,
+  );
+}
+
+/** A decelerating line: gains halve each generation, which is the target shape. */
+function decelerating(length: number, first: number): readonly GenerationDistributions[] {
+  const points: (readonly [number, number])[] = [];
+  let stat = 500;
+  let gain = first;
+  for (let index = 0; index < length; index += 1) {
+    points.push([stat, 200 + index * 100] as const);
+    stat += Math.round(gain);
+    gain /= 2;
+  }
+  return line(points);
+}
+
+function verdictsOf(assertions: readonly { id: string; passed: boolean }[]) {
+  return Object.fromEntries(assertions.map((a) => [a.id, a.passed]));
+}
+
+function observedOf(assertions: readonly { id: string; observed: number }[], id: string): number {
+  const found = assertions.find((a) => a.id === id);
+  if (found === undefined) throw new Error(`no assertion '${id}'`);
+  return found.observed;
+}
+
+/**
+ * The shape the design claims, written out: coaching leads early and
+ * saturates, combining starts slower and overtakes, the mix ends ahead of
+ * both, every line decelerates, and the control does nothing.
+ */
+const CLIMBING = line([
+  [500, 200], [900, 400], [1200, 600], [1400, 800], [1550, 1000],
+  [1660, 1200], [1740, 1400], [1790, 1600], [1820, 1800],
+]);
+
+const SATURATING = line([
+  [500, 200], [800, 300], [830, 400], [845, 500], [852, 600],
+  [856, 700], [858, 800], [859, 900], [860, 1000],
+]);
+
+const OVERTAKING = line([
+  [500, 200], [700, 300], [810, 400], [880, 500], [920, 600],
+  [942, 700], [953, 800], [958, 900], [961, 1000],
+]);
+
+/** A sample where every chained assertion passes. Perturbed per test. */
+function healthy(overrides: Partial<Record<string, readonly GenerationDistributions[]>> = {}): ChainedSamples {
+  return {
+    'no-ratchet': flat(9),
+    'always-coach': SATURATING,
+    'always-combine': OVERTAKING,
+    'coach-then-combine': CLIMBING,
+    ...overrides,
+  };
+}
+
+describe('the ratchet-climbs assertion', () => {
+  it('passes when every generation out-climbs the one before it', () => {
+    expect(verdictsOf(ratchetClimbAssertions(healthy()))).toEqual({
+      'ratchet-climbs': true,
+      'ratchet-strengthens': true,
+    });
+  });
+
+  it('fails on a flat generation inside the covered range', () => {
+    const stalled = [...CLIMBING];
+    stalled[2] = stalled[1] ?? generation(500, 200);
+    const result = ratchetClimbAssertions(healthy({ 'coach-then-combine': stalled }));
+    expect(verdictsOf(result)['ratchet-climbs']).toBe(false);
+    expect(observedOf(result, 'ratchet-climbs')).toBeLessThan(RATCHET_EFFECT_SIZE);
+  });
+
+  it('ignores a flat generation past the covered range', () => {
+    const stalled = [...CLIMBING];
+    for (let index = RATCHET_GENERATIONS; index < stalled.length; index += 1) {
+      stalled[index] = stalled[RATCHET_GENERATIONS - 1] ?? generation(500, 200);
+    }
+    expect(verdictsOf(ratchetClimbAssertions(healthy({ 'coach-then-combine': stalled })))['ratchet-climbs']).toBe(true);
+  });
+
+  it('lets a generation at the calendar floor hold rather than improve', () => {
+    const atCeiling = CLIMBING.map((g) => ({ ...g, perfectClimb: RATCHET_CEILING_SHARE }));
+    const held = [...atCeiling];
+    held[2] = { ...(atCeiling[1] ?? generation(500, 200)), perfectClimb: RATCHET_CEILING_SHARE };
+    expect(verdictsOf(ratchetClimbAssertions(healthy({ 'coach-then-combine': held })))['ratchet-climbs']).toBe(true);
+  });
+
+  it('still fails a generation that regresses at the ceiling', () => {
+    const atCeiling = CLIMBING.map((g) => ({ ...g, perfectClimb: 1000 }));
+    const slipped = [...atCeiling];
+    slipped[2] = generation(900, 100, { perfectClimb: 1000 });
+    expect(verdictsOf(ratchetClimbAssertions(healthy({ 'coach-then-combine': slipped })))['ratchet-climbs']).toBe(false);
+  });
+
+  it('fails the secondary on consistent but tiny stat gains', () => {
+    // Every generation is ahead, and by enough to clear the effect size, but
+    // by less than the minimum median lead. The gate reports the lead.
+    const creeping = rising(9, RATCHET_MIN_LEAD - 1, 200);
+    const result = ratchetClimbAssertions(healthy({ 'coach-then-combine': creeping }));
+    expect(verdictsOf(result)['ratchet-strengthens']).toBe(false);
+    expect(observedOf(result, 'ratchet-strengthens')).toBe(RATCHET_MIN_LEAD - 1);
+  });
+});
+
+describe('the deceleration assertions', () => {
+  it('passes a geometric approach with nothing pinned at the cap', () => {
+    const shape = decelerating(9, 400);
+    expect(
+      verdictsOf(
+        decelerationAssertions(
+          healthy({ 'always-coach': shape, 'always-combine': shape, 'coach-then-combine': shape }),
+        ),
+      ),
+    ).toEqual({
+      'ratchet-does-not-regress': true,
+      'ratchet-decelerates': true,
+      'ratchet-stays-under-the-cap': true,
+    });
+  });
+
+  it('fails when the second half gains more than the first', () => {
+    const compounding = line([
+      [500, 200], [510, 210], [520, 220], [540, 230], [560, 240],
+      [620, 250], [700, 260], [820, 270], [980, 280],
+    ]);
+    const result = decelerationAssertions(healthy({ 'always-combine': compounding }));
+    expect(verdictsOf(result)['ratchet-decelerates']).toBe(false);
+  });
+
+  it('fails a flat second half that the stat cap produced', () => {
+    const clamped = decelerating(9, 400).map((g, index) =>
+      index >= 4 ? { ...g, capHit: RATCHET_CAP_HIT_MAX + 1 } : g,
+    );
+    const result = decelerationAssertions(healthy({ 'always-coach': clamped }));
+    expect(verdictsOf(result)['ratchet-stays-under-the-cap']).toBe(false);
+    expect(observedOf(result, 'ratchet-stays-under-the-cap')).toBe(RATCHET_CAP_HIT_MAX + 1);
+  });
+
+  it('fails a generation that gives back more than the slack', () => {
+    const dipping = [...decelerating(9, 400)];
+    dipping[5] = generation(300, 400);
+    const result = decelerationAssertions(healthy({ 'coach-then-combine': dipping }));
+    expect(verdictsOf(result)['ratchet-does-not-regress']).toBe(false);
+    expect(observedOf(result, 'ratchet-does-not-regress')).toBeLessThan(-RATCHET_SLACK);
+  });
+
+  it('tolerates a wobble no deeper than the slack', () => {
+    const wobbling = [...SATURATING];
+    const before = wobbling[4];
+    if (before === undefined) throw new Error('fixture lost a generation');
+    wobbling[5] = generation((before.finalStatTotal[SPREAD] ?? 0) - RATCHET_SLACK, 700);
+    expect(
+      verdictsOf(decelerationAssertions(healthy({ 'always-coach': wobbling })))['ratchet-does-not-regress'],
+    ).toBe(true);
+  });
+});
+
+describe('the no-dominant-disposition assertions', () => {
+  it('passes when each option leads somewhere and the mix beats both', () => {
+    expect(verdictsOf(dominanceAssertions(healthy()))).toEqual({
+      'coaching-leads-somewhere': true,
+      'combining-leads-somewhere': true,
+      'both-beat-either': true,
+    });
+  });
+
+  it('fails when combining leads or ties at every generation', () => {
+    const dominant = rising(9, 400, 100);
+    const result = dominanceAssertions(healthy({ 'always-combine': dominant }));
+    expect(verdictsOf(result)['coaching-leads-somewhere']).toBe(false);
+  });
+
+  it('fails when coaching leads or ties at every generation', () => {
+    const weak = flat(9, 400);
+    expect(verdictsOf(dominanceAssertions(healthy({ 'always-combine': weak })))['combining-leads-somewhere']).toBe(false);
+  });
+
+  it('fails when mixing ends within the minimum lead of a pure option', () => {
+    const rival = healthy()['coach-then-combine'];
+    if (rival === undefined) throw new Error('fixture lost a disposition');
+    const close = rival.map((g) => generation(g.finalStatTotal[SPREAD] ?? 0, g.climbOrder[SPREAD] ?? 0));
+    const result = dominanceAssertions(healthy({ 'always-combine': close }));
+    expect(verdictsOf(result)['both-beat-either']).toBe(false);
+  });
+});
+
+describe('the control assertion', () => {
+  it('passes when every generation is within the slack of the first', () => {
+    expect(verdictsOf(controlAssertions(healthy()))).toEqual({ 'control-is-flat': true });
+  });
+
+  it('fails when the control drifts, and reports the drift', () => {
+    const drifting = [...flat(9)];
+    drifting[4] = generation(500 + RATCHET_SLACK + 7, 200);
+    const result = controlAssertions(healthy({ 'no-ratchet': drifting }));
+    expect(verdictsOf(result)['control-is-flat']).toBe(false);
+    expect(observedOf(result, 'control-is-flat')).toBe(RATCHET_SLACK + 7);
+  });
+
+  it('fails on a drift in either direction', () => {
+    const sagging = [...flat(9)];
+    sagging[7] = generation(500 - RATCHET_SLACK - 1, 200);
+    expect(verdictsOf(controlAssertions(healthy({ 'no-ratchet': sagging })))['control-is-flat']).toBe(false);
+  });
+});
+
+describe('the chained money bound', () => {
+  it('passes while no farm outruns the curve by more than its whole allowance', () => {
+    expect(chainedMoneyBoundAssertions({ worstOverrun: -500, initial: 100 })[0]?.passed).toBe(true);
+    expect(chainedMoneyBoundAssertions({ worstOverrun: 100, initial: 100 })[0]?.passed).toBe(true);
+  });
+
+  it('fails the moment one does', () => {
+    expect(chainedMoneyBoundAssertions({ worstOverrun: 101, initial: 100 })[0]?.passed).toBe(false);
   });
 });

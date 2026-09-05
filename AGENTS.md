@@ -12,7 +12,10 @@ These must hold for every state reachable by any action sequence. They are
 1. **Replay determinism.** `replay(seed, actions)` is bit-identical across
    runs and machines.
 2. **Lifespan is monotonically decreasing.** No action, item, or system may
-   increase a creature's remaining lifespan.
+   increase a creature's remaining lifespan. Stated per creature: the
+   property compares consecutive states whose `generation` is equal, and a
+   successor starts at its own breed's `lifespanMonths` (ADR 0008).
+   A creature's age is `month - arrival`, never `month` (ADR 0009).
 3. **Stats never exceed their cap.** Caps come from `tuning.json`.
 4. **No unbounded currency growth.** Money is bounded by a curve defined in
    `tuning.json`: every reachable state satisfies
@@ -23,8 +26,18 @@ These must hold for every state reachable by any action sequence. They are
 5. **The reducer is total.** Every `(state, action)` yields a state.
    `reduce` never throws; an inapplicable action returns the input state by
    reference.
-6. **Death is absorbing.** Once lifespan reaches 0, every action is the
-   identity, `advance_month` included.
+6. **Death is absorbing.** Once a creature's lifespan reaches 0, every
+   action other than `succeed` is the identity, `advance_month` included.
+   `succeed` replaces the dead creature and never revives it: no reachable
+   state holds a creature whose lifespan rose from 0, and the dead creature
+   persists only as an immutable coach entry or as the surplus its offspring
+   inherited (ADR 0008).
+7. **The ratchet is bounded.** The coach bonus on any stat never exceeds
+   `coach.totalCap`, and an offspring's surplus over its breed base never
+   exceeds its parent's surplus over the parent's. Content validation
+   rejects `combine.inheritance >= scale` and `coach.totalCap > scale`,
+   property tests check both bounds over random states, and the harness
+   asserts that the generational curve decelerates.
 
 ## Boundary rules
 
@@ -78,6 +91,11 @@ train/rest trade-off, in Cliff's delta of train-heavy against rest-heavy.
 measure of a build and the final stat total is secondary: a stat sum cannot
 tell whether 700 pace and 200 might beats the reverse, and rank can.
 
+The seven ratchet rows are the chained harness's. All ten chained assertions
+pass on the committed tuning. They did not on the first run: three failed on a
+confound the control disposition caught, which ADR 0009 fixed without moving a
+threshold or a tuning key.
+
 Rows marked "reported" are read off the committed snapshot and are not
 gates. They move with any tuning change; they are here so a later pass has a
 starting point, not because the current value is right.
@@ -87,7 +105,7 @@ starting point, not because the current value is right.
 | Lifespan (months), balanced policy, run 1 | TBD | not asserted |
 | Lifespan (months), spread across policies | TBD | not asserted |
 | Months to first tournament win, run 1 | 1, every policy | reported, not asserted |
-| Run N+1 speedup over run N (via coach/combine) | TBD | not asserted |
+| Run N+1 speedup over run N (Cliff's delta, climb order, coach-then-combine) | >= +0.33 | asserted |
 | Peak stat as fraction of cap, run 1 | TBD | not asserted |
 | Money at end of run, as multiple of starting money | 0.0 to 28.7, median 0.2 (balanced) | reported, not asserted |
 | Fraction of runs ending in bankruptcy, cautious policy | TBD | not asserted |
@@ -96,6 +114,12 @@ starting point, not because the current value is right.
 | Train/rest trade-off effect size, lifetime (Cliff's delta, train-heavy vs. rest-heavy) | <= -0.33 | asserted |
 | Train/rest trade-off effect size, peak rank (Cliff's delta, train-heavy vs. rest-heavy), primary | >= +0.33 | asserted |
 | Train/rest trade-off effect size, final stat total (Cliff's delta, train-heavy vs. rest-heavy), secondary | >= +0.33 | asserted |
+| Ratchet generations (the climb assertion covers generations 0 to G-1) | 6 | asserted |
+| Ratchet ceiling share (perfect-climb share at which "improve" becomes "hold") | 0.9 | asserted |
+| Ratchet minimum lead (final stat total, median, points) | 25 | asserted |
+| Ratchet decay, second half of the chain over the first (final stat total) | <= 0.5 | asserted |
+| Ratchet slack (points) | 10 | asserted |
+| Ratchet cap-hit fraction, any generation | <= 0.05 | asserted |
 
 ## What NOT to build (YAGNI)
 

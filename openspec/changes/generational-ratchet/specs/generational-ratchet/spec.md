@@ -13,11 +13,18 @@ values are guesses to be read against the harness, not designed values.
 
 ### Requirement: The farm persists across creatures
 `State` SHALL carry `generation` (0 for the first creature, incremented by
-each `succeed`) and `coaches`, an ordered list of at most `coach.slots`
-entries, each holding the breed id and the six stats a retired creature had
-at death. `money`, `month`, the RNG state, and `coaches` SHALL survive a
-succession unchanged except where `succeed` says otherwise below. A coach
-entry, once written, SHALL never change.
+each `succeed`), `arrival` (the farm month the current creature arrived in),
+and `coaches`, an ordered list of at most `coach.slots` entries, each holding
+the breed id and the six stats a retired creature had at death. `month`, the
+RNG state, and `coaches` SHALL survive a succession unchanged except where
+`succeed` says otherwise below. A coach entry, once written, SHALL never
+change.
+
+The purse SHALL NOT survive a succession: `money` resets to `money.initial`,
+so each creature's economy is its own and the ratchet is coaches and offspring
+alone. Carrying the purse over made it both a hidden ratchet and a poverty
+trap, since a creature that spent its winnings left its successor below the
+entry fees (ADR 0009).
 
 #### Scenario: Newborn farm
 - **WHEN** `initialState(seed, breedId, content)` is called
@@ -25,7 +32,11 @@ entry, once written, SHALL never change.
 
 #### Scenario: Farm state survives succession
 - **WHEN** a dead creature is succeeded with any legacy
-- **THEN** `month`, `money`, and the RNG state are unchanged, `generation` has increased by exactly 1, and every coach entry present before is present and deeply equal after, except the one named by `replace`
+- **THEN** `month` and the RNG state are unchanged, `generation` has increased by exactly 1, `arrival` equals `month`, `money` equals `money.initial`, and every coach entry present before is present and deeply equal after, except the one named by `replace`
+
+#### Scenario: Every creature gets the same stake
+- **WHEN** a dead creature whose farm holds any amount of money, rich or broke, is succeeded
+- **THEN** the successor's farm holds exactly `money.initial`
 
 #### Scenario: Coaches are immutable
 - **WHEN** an arbitrary action sequence is folded through `reduce` from any seed
@@ -66,7 +77,7 @@ and rank `E`. A succession SHALL consume no RNG draw.
 
 #### Scenario: Succession takes no time and no draw
 - **WHEN** any applicable `succeed` is reduced
-- **THEN** `month` and the RNG state equal their values before the action
+- **THEN** `month` and the RNG state equal their values before the action, and `arrival` equals `month`
 
 ### Requirement: Retiring as a coach
 `succeed(coach, breed, replace?)` SHALL append an entry `{ breed, stats }`

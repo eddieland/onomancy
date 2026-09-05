@@ -3,18 +3,29 @@
  *
  * The gain for one stat is
  *
- *   floor(gain x intensity x affinity x penalty x jitter / scale^4)
+ *   floor((N + floor(N / scale) x B) / scale^4)
  *
- * with the four multipliers in `tuning.scale` units. `jitter` is drawn once
- * per action, not once per stat, so a lucky month is lucky across the board
- * and the RNG advances exactly one step per `train`.
+ * where N is `gain x intensity x affinity x penalty x jitter`, the four
+ * multipliers in `tuning.scale` units, and B is the farm's coach bonus on
+ * that stat (also in scale units, 0 with an empty roster -- in which case the
+ * expression is `floor(N / scale^4)` bit for bit).
+ *
+ * N is divided by `scale` before it meets B because the five-factor numerator
+ * already runs to about 3.5e13 at the shipped drills, and multiplying that by
+ * `scale + B` would leave 2^53 behind. Dividing first drops less than one
+ * part in 1e10 and keeps the worst case near 7e13. The double floor is
+ * specified, not incidental.
+ *
+ * `jitter` is drawn once per action, not once per stat, so a lucky month is
+ * lucky across the board and the RNG advances exactly one step per `train`.
  */
 import type { Breed, Drill, Intensity, StatId, Tuning } from '@content/schema/index.ts';
 import { STAT_IDS } from '@content/schema/index.ts';
 import { clamp, idiv } from '../math.ts';
 import type { RngState } from '../rng.ts';
 import { nextInt } from '../rng.ts';
-import type { Creature, Stats } from '../state.ts';
+import type { Coach, Creature, Stats } from '../state.ts';
+import { coachBonus } from './coaching.ts';
 
 export interface TrainingOutcome {
   readonly stats: Stats;
@@ -37,6 +48,7 @@ export function trainStats(
   breed: Breed,
   drill: Drill,
   intensity: Intensity,
+  coaches: readonly Coach[],
   tuning: Tuning,
   rng: RngState,
 ): TrainingOutcome {
@@ -46,13 +58,15 @@ export function trainStats(
   const gainMultiplier = tuning.intensity[intensity].gain;
   const penalty = fatiguePenalty(creature.fatigue, tuning);
   const denominator = scale * scale * scale * scale;
+  const bonus = coachBonus(coaches, tuning);
 
   const stats: Record<StatId, number> = { ...creature.stats };
   for (const stat of STAT_IDS) {
     const base = drill.gains[stat];
     if (base === 0) continue;
     const numerator = base * gainMultiplier * breed.affinity[stat] * penalty * jitter;
-    stats[stat] = clamp(creature.stats[stat] + idiv(numerator, denominator), 0, tuning.stats.cap);
+    const coached = numerator + idiv(numerator, scale) * bonus[stat];
+    stats[stat] = clamp(creature.stats[stat] + idiv(coached, denominator), 0, tuning.stats.cap);
   }
 
   return { stats, rng: nextRng };

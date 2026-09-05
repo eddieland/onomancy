@@ -2,7 +2,7 @@
   "version": 2,
   "seed": 1,
   "runs": 5000,
-  "tuningVersion": 2,
+  "tuningVersion": 3,
   "policies": {
     "balanced": {
       "lifetimeMonths": {
