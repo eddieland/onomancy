@@ -1,0 +1,14 @@
+# Architecture decision records
+
+Short. One decision per file, numbered, never edited after acceptance
+(supersede instead). Format: Context, Decision, Consequences.
+
+| # | Decision |
+| --- | --- |
+| [0001](0001-deterministic-headless-sim-core.md) | Deterministic headless sim core |
+| [0002](0002-everything-is-an-action.md) | Everything is an action |
+| [0003](0003-content-is-data.md) | Content is data, not code |
+| [0004](0004-balance-harness-is-the-test-suite.md) | The balance harness is the real test suite |
+| [0005](0005-agent-cannot-see-the-game.md) | The agent cannot see or feel the game |
+| [0006](0006-single-package.md) | Single package, not a monorepo |
+| [0007](0007-shrine-is-a-hash.md) | The shrine is a hash, not a model |

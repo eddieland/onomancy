@@ -1,0 +1,4 @@
+{
+  "version": 1,
+  "_comment": "Every balance constant in the game lives here. A numeric literal in src/sim is a bug. No tuning change lands without a harness run and a committed snapshot diff."
+}

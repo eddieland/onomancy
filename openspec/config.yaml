@@ -1,0 +1,47 @@
+schema: spec-driven
+
+# Injected into every OpenSpec artifact prompt (proposal, specs, design,
+# tasks). Keep this a pointer, not a copy: AGENTS.md is the source of truth.
+context: |
+  Read AGENTS.md at the repo root before writing any artifact. Its invariants
+  (replay determinism, monotone lifespan, stat caps, bounded currency) and
+  boundary rules (src/sim is pure and imports only src/content; no I/O, Date,
+  or Math.random in the sim; no balance constants outside tuning.json; no game
+  logic in src/web) are non-negotiable and every design must show how it
+  preserves them.
+
+  Project: Onomancy, an incremental creature-raising sim. Deterministic
+  headless sim core, reduce(state, action), content as zod-validated JSON,
+  Monte Carlo balance harness as the real test suite. Single package,
+  boundaries enforced by dependency-cruiser. TypeScript strict, Node 22,
+  pnpm, Vitest, fast-check, zod, pure-rand.
+
+  What gets a spec: feature-shaped work with a clear done condition (battle
+  resolver, combine system, save migration). What does not: balance changes
+  (tuning.json diff plus harness snapshot diff only) and vision or feel
+  (docs/design.md, human-written, never edited by agents).
+
+  Original IP only. No names, assets, breeds, or terms from the game this is
+  a spiritual successor to.
+
+rules:
+  proposal:
+    - Include a "Non-goals" section
+    - State which AGENTS.md invariants the change touches and how each is preserved
+  specs:
+    - Every requirement must be expressible as a deterministic test over reduce(state, action)
+    - Any new number is a tuning.json key, never a literal in the spec
+  design:
+    - Name the new Action types and the state slices they touch
+    - Say which src/sim/systems module owns the logic
+  tasks:
+    - The last task is always "pnpm check passes; if tuning.json changed, regenerate and commit snapshots/"
+
+operations:
+  apply:
+    guidance:
+      - Run pnpm check before reporting a task complete
+      - Never add a numeric literal to src/sim; add a tuning.json key
+  archive:
+    guidance:
+      - Confirm pnpm check is green on the final state before archiving
