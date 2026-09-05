@@ -38,6 +38,12 @@ jobs:
       - name: test
         run: pnpm test
 
+      - name: format
+        run: pnpm format:check
+
+      - name: specs
+        run: pnpm specs
+
       - name: harness
         run: pnpm harness
 

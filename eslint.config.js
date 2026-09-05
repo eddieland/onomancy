@@ -2,6 +2,7 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import vitest from '@vitest/eslint-plugin';
 
 /**
  * Things the sim core may never touch. Each entry is a source of
@@ -105,6 +106,22 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
     rules: {
       'no-console': 'off',
+    },
+  },
+
+  // ---------------------------------------------------------------------
+  // Test files, scoped to match `include` in vitest.config.ts. The suite is
+  // what enforces the invariants in AGENTS.md, and a focused test reduces
+  // it to a fraction of itself while every other gate still reports green.
+  // Two rules, named explicitly rather than pulled from the plugin's
+  // recommended preset, so a version bump cannot widen the set.
+  // ---------------------------------------------------------------------
+  {
+    files: ['test/**/*.ts', 'src/**/*.test.ts'],
+    plugins: { vitest },
+    rules: {
+      'vitest/no-focused-tests': 'error',
+      'vitest/no-disabled-tests': 'error',
     },
   },
 

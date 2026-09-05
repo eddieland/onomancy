@@ -62,7 +62,12 @@ the rule is wrong; change the rule in a separate commit with an ADR.
 
 - **No tuning change lands without running the balance harness and
   committing the updated snapshot diff.** The snapshot is the review.
-- Run `pnpm check` before pushing. CI runs the same four steps.
+- Run `pnpm check` before pushing. CI runs every gate `pnpm check` runs, in
+  the same order, and then the balance harness and the check that the
+  harness left `snapshots/` clean. Those last are CI-only because
+  `pnpm harness` writes to the working tree, and a gate that edits tracked
+  files is a bad local default; you run it deliberately when tuning changes,
+  per the rule above. A new gate goes in both sets or neither.
 - Do not edit `docs/design.md`. It is human-written.
 - Do not edit files in `snapshots/` by hand.
 - No Tecmo names, assets, breeds, or terms. All content is original.
