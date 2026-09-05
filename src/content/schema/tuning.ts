@@ -127,6 +127,29 @@ export const tuningSchema = z.strictObject({
     /** Ceiling on the whole roster's bonus to one stat, in scale units. */
     totalCap: z.int().nonnegative(),
   }),
+  /**
+   * The shrine's bands: how far a keyword's reading may sit from its breed's
+   * centre on each axis. One symmetric `spread` per axis, in the axis's own
+   * unit, so a reading is `breed value + offset` with the offset drawn from
+   * `[-spread, +spread]` by the digest (never by the RNG).
+   *
+   * These are balance and they live here; the hash that picks the offset is
+   * the algorithm and lives frozen in `src/sim/hash.ts` (ADR 0010). A spread
+   * of 0 on every axis reduces the shrine to the breed exactly.
+   *
+   * Cross-checked in `validate.ts` against every breed, so no band can read a
+   * base stat outside `[0, stats.cap]`, an affinity below 1, or a lifespan
+   * below 1. That is what makes every reading a valid creature before any
+   * action is reduced.
+   */
+  shrine: z.strictObject({
+    /** Half-width of the base-stat band, in stat points. */
+    base: z.strictObject({ spread: z.int().nonnegative() }),
+    /** Half-width of the affinity band, in scale units. */
+    affinity: z.strictObject({ spread: z.int().nonnegative() }),
+    /** Half-width of the starting-lifespan band, in months. */
+    lifespan: z.strictObject({ spread: z.int().nonnegative() }),
+  }),
   /** Offspring. One key, and it is the one that makes the ratchet converge. */
   combine: z.strictObject({
     /**

@@ -23,7 +23,7 @@ describe('content', () => {
     expect(content.drills).toHaveLength(4);
     expect(content.foods).toHaveLength(3);
     expect(content.tournaments).toHaveLength(content.tuning.calendar.monthsPerYear);
-    expect(content.tuning.version).toBe(3);
+    expect(content.tuning.version).toBe(4);
   });
 
   it('exposes exactly six stats on every breed and drill', () => {
@@ -51,6 +51,9 @@ describe('content', () => {
     expect(tuning.coach.slots).toBeGreaterThan(0);
     expect(tuning.coach.perPoint).toBeGreaterThanOrEqual(0);
     expect(tuning.combine.inheritance).toBeLessThan(tuning.scale);
+    expect(tuning.shrine.base.spread).toBeGreaterThanOrEqual(0);
+    expect(tuning.shrine.affinity.spread).toBeGreaterThanOrEqual(0);
+    expect(tuning.shrine.lifespan.spread).toBeGreaterThanOrEqual(0);
   });
 
   it('rejects a breed missing a stat', () => {
@@ -250,5 +253,96 @@ describe('the tuning file', () => {
     expect(() => tuningSchema.parse(withoutCalendar)).toThrow();
     const { money: _money, ...withoutMoney } = tuningData;
     expect(() => tuningSchema.parse(withoutMoney)).toThrow();
+  });
+});
+
+describe('the shrine block', () => {
+  it('ships bands every breed clears on all four checks', () => {
+    const content = loadContent();
+    const { shrine, stats } = content.tuning;
+    for (const breed of content.breeds) {
+      for (const stat of STAT_IDS) {
+        expect(breed.baseStats[stat] - shrine.base.spread).toBeGreaterThanOrEqual(0);
+        expect(breed.baseStats[stat] + shrine.base.spread).toBeLessThanOrEqual(stats.cap);
+        expect(breed.affinity[stat] - shrine.affinity.spread).toBeGreaterThanOrEqual(1);
+      }
+      expect(breed.lifespanMonths - shrine.lifespan.spread).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('rejects a file missing the shrine block', () => {
+    const { shrine: _shrine, ...withoutShrine } = tuningData;
+    expect(() => tuningSchema.parse(withoutShrine)).toThrow();
+  });
+
+  it('rejects a negative spread', () => {
+    expect(() =>
+      tuningSchema.parse({
+        ...tuningData,
+        shrine: { ...tuningData.shrine, base: { spread: -1 } },
+      }),
+    ).toThrow();
+  });
+
+  // Ashvane's poise is the tightest base stat in content at 16, so a spread
+  // above it is the first band that can read a creature below zero.
+  it('rejects a base spread that can read below zero', () => {
+    const content = loadContent();
+    const lowest = Math.min(
+      ...content.breeds.flatMap((breed) => STAT_IDS.map((stat) => breed.baseStats[stat])),
+    );
+    const tuning = {
+      ...content.tuning,
+      shrine: { ...content.tuning.shrine, base: { spread: lowest + 1 } },
+    };
+    expect(() => {
+      crossCheck({ ...content, tuning });
+    }).toThrow(/below 0/);
+  });
+
+  it('rejects a base spread that can read above the cap', () => {
+    const content = loadContent();
+    const first = content.breeds[0];
+    if (first === undefined) throw new Error('content has no breeds');
+    // A breed sitting exactly on the cap: any spread at all reads above it,
+    // and none of the other three checks can fire first.
+    const atTheCap = {
+      ...first,
+      baseStats: Object.fromEntries(
+        STAT_IDS.map((stat) => [stat, content.tuning.stats.cap]),
+      ) as typeof first.baseStats,
+    };
+    const tuning = {
+      ...content.tuning,
+      shrine: { ...content.tuning.shrine, base: { spread: 1 } },
+    };
+    expect(() => {
+      crossCheck({ ...content, breeds: [atTheCap], tuning });
+    }).toThrow(/above stats.cap/);
+  });
+
+  // Ashvane's poise affinity is 700: a spread of 700 reads it to exactly 0,
+  // and a creature that cannot train a stat at all is not a valid reading.
+  it('rejects an affinity spread that can zero a stat', () => {
+    const content = loadContent();
+    const tuning = {
+      ...content.tuning,
+      shrine: { ...content.tuning.shrine, affinity: { spread: 700 } },
+    };
+    expect(() => {
+      crossCheck({ ...content, tuning });
+    }).toThrow(/zero breed/);
+  });
+
+  // Ashvane lives 60 months: a spread of 60 reads a newborn dead on arrival.
+  it('rejects a lifespan spread that can kill a newborn', () => {
+    const content = loadContent();
+    const tuning = {
+      ...content.tuning,
+      shrine: { ...content.tuning.shrine, lifespan: { spread: 60 } },
+    };
+    expect(() => {
+      crossCheck({ ...content, tuning });
+    }).toThrow(/dead on arrival/);
   });
 });

@@ -1,0 +1,89 @@
+{
+  "shrineVersion": 1,
+  "entries": [
+    {
+      "keyword": "",
+      "digest": {
+        "hi": 3770482475,
+        "lo": 920564995
+      }
+    },
+    {
+      "keyword": "a",
+      "digest": {
+        "hi": 3873127206,
+        "lo": 3713212349
+      }
+    },
+    {
+      "keyword": "reference",
+      "digest": {
+        "hi": 3664152912,
+        "lo": 3707528466
+      }
+    },
+    {
+      "keyword": "morning tide",
+      "digest": {
+        "hi": 3904631206,
+        "lo": 642391611
+      }
+    },
+    {
+      "keyword": "fable",
+      "digest": {
+        "hi": 3234484660,
+        "lo": 2149539775
+      }
+    },
+    {
+      "keyword": "Fable",
+      "digest": {
+        "hi": 202273339,
+        "lo": 3341253691
+      }
+    },
+    {
+      "keyword": "fable ",
+      "digest": {
+        "hi": 414002094,
+        "lo": 3065478925
+      }
+    },
+    {
+      "keyword": "ember",
+      "digest": {
+        "hi": 2537325355,
+        "lo": 586531756
+      }
+    },
+    {
+      "keyword": "ash-lantern",
+      "digest": {
+        "hi": 3404312159,
+        "lo": 1165215407
+      }
+    },
+    {
+      "keyword": "gänseblümchen",
+      "digest": {
+        "hi": 2276654652,
+        "lo": 1484394911
+      }
+    },
+    {
+      "keyword": "sun🌀rise",
+      "digest": {
+        "hi": 3951963362,
+        "lo": 542125409
+      }
+    },
+    {
+      "keyword": "the quick brown fox jumps over the lazy dog",
+      "digest": {
+        "hi": 3918562088,
+        "lo": 3634234845
+      }
+    }
+  ]
+}

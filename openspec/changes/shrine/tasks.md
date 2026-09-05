@@ -5,16 +5,16 @@
 
 ## 1. Content and schemas
 
-- [ ] 1.1 Extend `schema/tuning.ts` with the `shrine` block (`base.spread`, `affinity.spread`, `lifespan.spread`, all non-negative integers); verify the schema rejects a file missing `shrine`
-- [ ] 1.2 Add the block to `data/tuning.json` with the D16 values and bump `tuning.version` to 4; verify the file parses in the content unit test
-- [ ] 1.3 Extend `validate.ts` with the four band cross-checks from the shrine spec; verify a test shows the shipped data loads and that a base spread above Ashvane's poise, an affinity spread of 700, and a lifespan spread of 60 each throw
+- [x] 1.1 Extend `schema/tuning.ts` with the `shrine` block (`base.spread`, `affinity.spread`, `lifespan.spread`, all non-negative integers); verify the schema rejects a file missing `shrine`
+- [x] 1.2 Add the block to `data/tuning.json` with the D16 values and bump `tuning.version` to 4; verify the file parses in the content unit test
+- [x] 1.3 Extend `validate.ts` with the four band cross-checks from the shrine spec; verify a test shows the shipped data loads and that a base spread above Ashvane's poise, an affinity spread of 700, and a lifespan spread of 60 each throw
 
 ## 2. The frozen hash
 
-- [ ] 2.1 Implement `src/sim/hash.ts` per design D3 and D4 (`SHRINE_VERSION`, `keywordDigest`, `lane`, `laneToRange`, `LANE_MAX`) over code points via `for...of`, with a header comment stating the file is frozen and pointing at ADR 0010; verify `pnpm lint` passes and no other `src/sim` file gained a numeric literal
-- [ ] 2.2 Add `test/hash.test.ts`: same keyword same digest, `fable`/`Fable`/`fable ` distinct, empty string defined, an astral code point hashes as one code point (differs from the code-unit digest), `laneToRange` stays in `[lo, hi]`, is monotone in the lane, and is monotone in the spread per the two shrine-spec properties (fast-check, `numRuns: 1000`); verify all pass
-- [ ] 2.3 Before freezing, run the uniformity statistic as a unit test: chi-square at 0.01 over 20000 seeded keywords from the hash-sample alphabet and over the 702 short keywords, breed index by `laneToRange(lane_0, 0, 2)`; if either fails, change the constants now and record why in the file header, since this is the last moment that is allowed
-- [ ] 2.4 Compute and commit `test/fixtures/shrine-vectors.json` with at least the twelve entries the shrine spec lists, digests only for now; add the digest half of `test/shrine.test.ts`; verify it passes
+- [x] 2.1 Implement `src/sim/hash.ts` per design D3 and D4 (`SHRINE_VERSION`, `keywordDigest`, `lane`, `laneToRange`, `LANE_MAX`) over code points via `for...of`, with a header comment stating the file is frozen and pointing at ADR 0010; verify `pnpm lint` passes and no other `src/sim` file gained a numeric literal
+- [x] 2.2 Add `test/hash.test.ts`: same keyword same digest, `fable`/`Fable`/`fable ` distinct, empty string defined, an astral code point hashes as one code point (differs from the code-unit digest), `laneToRange` stays in `[lo, hi]`, is monotone in the lane, and is monotone in the spread per the two shrine-spec properties (fast-check, `numRuns: 1000`); verify all pass
+- [x] 2.3 Before freezing, run the uniformity statistic as a unit test: chi-square at 0.01 over 20000 seeded keywords from the hash-sample alphabet and over the 702 short keywords, breed index by `laneToRange(lane_0, 0, 2)`; if either fails, change the constants now and record why in the file header, since this is the last moment that is allowed
+- [x] 2.4 Compute and commit `test/fixtures/shrine-vectors.json` with at least the twelve entries the shrine spec lists, digests only for now; add the digest half of `test/shrine.test.ts`; verify it passes
 
 ## 3. Reading, state, actions, and the reducer
 
