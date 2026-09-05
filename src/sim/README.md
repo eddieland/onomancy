@@ -22,8 +22,9 @@ from here.
 | File | Responsibility |
 | --- | --- |
 | `rng.ts` | Seeded PRNG wrapper over pure-rand. Pure functions: `(rng) -> [value, rng]`. |
+| `math.ts` | Integer division and clamping. The whole of the fixed-point toolkit. |
 | `state.ts` | The `State` type. Serializable, versioned, plain data. |
 | `actions.ts` | The `Action` union. Everything the player, a policy, or the clock can do. |
-| `reduce.ts` | `reduce(state, action)`. Dispatches to `systems/`. |
+| `reduce.ts` | `reduce(state, action, content)`. Total: an inapplicable action returns the input state by reference. Dispatches to `systems/`. |
 | `replay.ts` | `replay(seed, actions)`. Folds `reduce` over an action log. |
 | `systems/` | One module per mechanic. Pure functions on state slices. |

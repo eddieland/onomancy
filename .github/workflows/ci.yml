@@ -37,3 +37,11 @@ jobs:
 
       - name: test
         run: pnpm test
+
+      - name: harness
+        run: pnpm harness
+
+      # The snapshot is the review. A tuning change without a regenerated
+      # snapshot leaves the tree dirty here, and that is the failure.
+      - name: snapshot is current
+        run: git diff --exit-code snapshots/

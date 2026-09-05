@@ -16,6 +16,11 @@ These must hold for every state reachable by any action sequence. They are
 3. **Stats never exceed their cap.** Caps come from `tuning.json`.
 4. **No unbounded currency growth.** Money over time is bounded by a curve
    defined in `tuning.json`; the harness asserts it.
+5. **The reducer is total.** Every `(state, action)` yields a state.
+   `reduce` never throws; an inapplicable action returns the input state by
+   reference.
+6. **Death is absorbing.** Once lifespan reaches 0, every action is the
+   identity, `advance_month` included.
 
 ## Boundary rules
 
@@ -58,9 +63,14 @@ the rule is wrong; change the rule in a separate commit with an ADR.
 
 ## Balance targets
 
-All TBD until the sim exists. Each range becomes a harness assertion on the
-distribution across policies, and this table is the source of truth for
-those assertions.
+Each range becomes a harness assertion on the distribution across policies,
+and this table is the source of truth for those assertions. Thresholds that
+are asserted are mirrored in `src/harness/targets.ts`; change them together.
+
+Most rows are still TBD: they need mechanics that do not exist yet (money,
+tournaments, coaching) or a real tuning pass. The two asserted rows are the
+train/rest trade-off, in Cliff's delta of train-heavy against rest-heavy.
+0.33 is the conventional medium effect size.
 
 | Metric | Target range | Status |
 | --- | --- | --- |
@@ -72,6 +82,8 @@ those assertions.
 | Money at end of run, as multiple of starting money | TBD | not asserted |
 | Fraction of runs ending in bankruptcy, cautious policy | TBD | not asserted |
 | Greedy policy lifespan penalty vs. balanced | TBD | not asserted |
+| Train/rest trade-off effect size, lifetime (Cliff's delta, train-heavy vs. rest-heavy) | <= -0.33 | asserted |
+| Train/rest trade-off effect size, final stat total (Cliff's delta, train-heavy vs. rest-heavy) | >= +0.33 | asserted |
 
 ## What NOT to build (YAGNI)
 
