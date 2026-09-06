@@ -30,8 +30,15 @@ import {
 } from '@policies/index.ts';
 import type { DispositionName, Policy } from '@policies/index.ts';
 import { REFERENCE_KEYWORD } from '@harness/reference.ts';
-import type { Origin, Regimen, State, TournamentResult } from '@sim/index.ts';
-import { initialState, RANK_IDS, reduce, statTotal } from '@sim/index.ts';
+import type { BattleLog, Origin, Regimen, State, TournamentResult } from '@sim/index.ts';
+import {
+  initialState,
+  innateTechniques,
+  narrateTournament,
+  RANK_IDS,
+  reduce,
+  statTotal,
+} from '@sim/index.ts';
 
 /** Every rank a creature can be promoted to: the ladder minus its bottom rung. */
 const CLIMBABLE_RANKS: readonly RankId[] = RANK_IDS.slice(1);
@@ -49,6 +56,16 @@ interface MonthRecord {
   readonly lifespan: number;
   readonly rank: RankId;
   readonly money: number;
+  /** Technique ids this month taught, in the order they were learned. */
+  readonly learned: readonly string[];
+  /**
+   * The narrated logs of a competing month's battles, one per battle fought.
+   *
+   * Derived on demand from the state the meet was entered from, never stored
+   * (ADR 0011), and carried in `--json` alone: the text output prints no beat,
+   * because the CLI is not a renderer.
+   */
+  readonly battles: readonly BattleLog[];
 }
 
 interface Summary {
@@ -58,6 +75,8 @@ interface Summary {
   readonly promotionMonth: Readonly<Record<string, number | null>>;
   readonly finalMoney: number;
   readonly finalStatTotal: number;
+  /** The technique ids it knew at death, in the order it came to know them. */
+  readonly techniques: readonly string[];
 }
 
 /** What one succession did. Printed between two creatures' month lines. */
@@ -98,7 +117,13 @@ interface Lifecycle {
  * the creature post-aging is what makes the last line of a run read
  * `lifespan 0`.
  */
-function snapshotMonth(before: State, after: State, food: string | null): MonthRecord {
+function snapshotMonth(
+  before: State,
+  after: State,
+  food: string | null,
+  learned: readonly string[],
+  battles: readonly BattleLog[],
+): MonthRecord {
   return {
     month: before.month,
     regimen: before.ledger.regimen,
@@ -112,6 +137,8 @@ function snapshotMonth(before: State, after: State, food: string | null): MonthR
     lifespan: after.creature.lifespan,
     rank: after.creature.rank,
     money: after.money,
+    learned,
+    battles,
   };
 }
 
@@ -134,6 +161,8 @@ function driveCreature(
   let state = start;
   const months: MonthRecord[] = [];
   let food: string | null = null;
+  let learned: string[] = [];
+  let battles: readonly BattleLog[] = [];
 
   // Rank is watched between reductions: the state says which rank a creature
   // holds, never the month it earned it.
@@ -143,6 +172,9 @@ function driveCreature(
   while (state.creature.lifespan > 0 && state.month - arrivedAtMonth < maxMonths) {
     const action = policy(state, content);
     if (action.type === 'feed') food = action.food;
+    // Narrated from the state the meet is entered from, and before it is:
+    // the log is a function of that state and this action (ADR 0011).
+    if (action.type === 'enter_tournament') battles = narrateTournament(state, action, content);
 
     const next = reduce(state, action, content);
     if (next === state) {
@@ -151,10 +183,17 @@ function driveCreature(
     if (next.creature.rank !== state.creature.rank) {
       promotionMonth[next.creature.rank] = next.month - arrivedAtMonth;
     }
+    // What the month taught is the difference between the two lists, which
+    // the CLI observes the same way it observes a promotion.
+    if (next.creature.techniques.length > state.creature.techniques.length) {
+      learned = [...learned, ...next.creature.techniques.slice(state.creature.techniques.length)];
+    }
 
     if (action.type === 'advance_month') {
-      months.push(snapshotMonth(state, next, food));
+      months.push(snapshotMonth(state, next, food, learned, battles));
       food = null;
+      learned = [];
+      battles = [];
     }
     state = next;
   }
@@ -171,6 +210,7 @@ function driveCreature(
         promotionMonth,
         finalMoney: state.money,
         finalStatTotal: statTotal(state.creature.stats),
+        techniques: state.creature.techniques,
       },
     },
     state,
@@ -267,11 +307,21 @@ function formatResult(result: TournamentResult | null): string {
   return `${result.won ? 'won' : 'lost'} ${String(result.roundsWon)}`;
 }
 
+/**
+ * `compete:ward` on a month spent in the ring, and the bare regimen on any
+ * other. The stance is what the creature fought in; nothing else about the
+ * battle reaches the text output.
+ */
+function formatRegimen(record: MonthRecord): string {
+  const stance = record.tournament?.stance;
+  return stance === undefined ? record.regimen : `${record.regimen}:${stance}`;
+}
+
 function formatMonth(record: MonthRecord): string {
   const stats = STAT_IDS.map((stat) => `${stat} ${String(record.stats[stat]).padStart(3)}`).join('  ');
   return [
     `month ${String(record.month).padStart(3)}`,
-    record.regimen.padEnd(7),
+    formatRegimen(record).padEnd(14),
     formatResult(record.tournament).padEnd(6),
     (record.food ?? '-').padEnd(12),
     stats,
@@ -282,6 +332,7 @@ function formatMonth(record: MonthRecord): string {
     `life ${String(record.lifespan).padStart(3)}`,
     `rank ${record.rank}`,
     `money ${String(record.money).padStart(5)}`,
+    `learned ${record.learned.length === 0 ? '-' : record.learned.join(',')}`,
   ].join('  ');
 }
 
@@ -295,6 +346,7 @@ function formatSummary(summary: Summary): string {
     `promoted ${promotions}`,
     `finalMoney ${String(summary.finalMoney)}`,
     `finalStatTotal ${String(summary.finalStatTotal)}`,
+    `techniques ${summary.techniques.length === 0 ? '-' : summary.techniques.join(',')}`,
   ].join('  ');
 }
 
@@ -344,7 +396,8 @@ function integer(raw: string, label: string): number {
  * keyword of only whitespace all read as themselves. They are all admissible,
  * and they are all different creatures.
  */
-function formatOrigin(origin: Origin): string {
+function formatOrigin(origin: Origin, content: Content): string {
+  const innate = innateTechniques(origin.breed, content);
   const base = STAT_IDS.map((stat) => `${stat} ${String(origin.base[stat])}`).join(' ');
   const affinity = STAT_IDS.map((stat) => `${stat} ${String(origin.affinity[stat])}`).join(' ');
   return [
@@ -354,13 +407,14 @@ function formatOrigin(origin: Origin): string {
     `base [${base}]`,
     `affinity [${affinity}]`,
     `lifespan ${String(origin.lifespanMonths)}`,
+    `techniques ${innate.length === 0 ? '-' : innate.join(',')}`,
   ].join('  ');
 }
 
 /** The month lines, the summary, and nothing else: a single-creature run. */
-function printLifecycle(lifecycle: Lifecycle): void {
+function printLifecycle(lifecycle: Lifecycle, content: Content): void {
   console.log(`seed ${String(lifecycle.seed)}  policy ${lifecycle.policy}`);
-  console.log(formatOrigin(lifecycle.origin));
+  console.log(formatOrigin(lifecycle.origin, content));
   for (const record of lifecycle.months) console.log(formatMonth(record));
   console.log(formatSummary(lifecycle.summary));
 }
@@ -370,14 +424,14 @@ function printLifecycle(lifecycle: Lifecycle): void {
  * summary, with a succession line where one creature gave way to the next,
  * and a table of the whole line at the end.
  */
-function printFarm(lifecycle: Lifecycle): void {
+function printFarm(lifecycle: Lifecycle, content: Content): void {
   const generations = lifecycle.generations ?? [];
   const successions = lifecycle.successions ?? [];
 
   console.log(
     `seed ${String(lifecycle.seed)}  policy ${lifecycle.policy}  disposition ${lifecycle.disposition ?? '-'}`,
   );
-  console.log(formatOrigin(lifecycle.origin));
+  console.log(formatOrigin(lifecycle.origin, content));
 
   for (const [index, generation] of generations.entries()) {
     for (const record of generation.months) console.log(formatMonth(record));
@@ -431,7 +485,7 @@ function main(): number {
       console.log(JSON.stringify(farm, null, 2));
       return 0;
     }
-    printFarm(farm);
+    printFarm(farm, content);
     return 0;
   }
 
@@ -450,7 +504,7 @@ function main(): number {
     return 0;
   }
 
-  printLifecycle(lifecycle);
+  printLifecycle(lifecycle, content);
   return 0;
 }
 

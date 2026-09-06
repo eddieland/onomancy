@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { ChainedSamples, GenerationDistributions, TradeOffInput } from '@harness/assertions';
 import {
+  accessDifferentiationAssertions,
   chainedMoneyBoundAssertions,
+  classLivenessAssertions,
   controlAssertions,
   decelerationAssertions,
   dominanceAssertions,
@@ -19,6 +21,8 @@ import {
   RATCHET_GENERATIONS,
   RATCHET_MIN_LEAD,
   RATCHET_SLACK,
+  TECHNIQUE_ACCESS_EFFECT_SIZE,
+  TECHNIQUE_CLASS_LIVENESS,
   TRADE_OFF_EFFECT_SIZE,
 } from '@harness/targets';
 
@@ -430,5 +434,120 @@ describe('the chained money bound', () => {
 
   it('fails the moment one does', () => {
     expect(chainedMoneyBoundAssertions({ worstOverrun: 101, initial: 100 })[0]?.passed).toBe(false);
+  });
+});
+
+describe('the technique class liveness assertion', () => {
+  const live = [
+    { className: 'strike', share: 400 },
+    { className: 'feint', share: 350 },
+    { className: 'ward', share: 150 },
+  ];
+
+  it('passes when every class is the decided best for enough keywords', () => {
+    const result = classLivenessAssertions(live);
+    expect(result[0]?.passed).toBe(true);
+    // `observed` is the minimum, which is the class the row is really about.
+    expect(result[0]?.observed).toBe(150);
+    expect(result[0]?.threshold).toBe(TECHNIQUE_CLASS_LIVENESS);
+  });
+
+  it('fails when one class sweeps, and reports the class that was swept', () => {
+    const swept = [
+      { className: 'strike', share: 800 },
+      { className: 'feint', share: 150 },
+      { className: 'ward', share: 20 },
+    ];
+    const result = classLivenessAssertions(swept);
+    expect(result[0]?.passed).toBe(false);
+    expect(result[0]?.observed).toBe(20);
+  });
+
+  it('fails outright when a single class is best for every decided keyword', () => {
+    const only = [
+      { className: 'strike', share: 1000 },
+      { className: 'feint', share: 0 },
+      { className: 'ward', share: 0 },
+    ];
+    expect(classLivenessAssertions(only)[0]?.passed).toBe(false);
+  });
+
+  // Undecided keywords count against every class and for none, so a sample
+  // in which nothing is decided reads 0 for all three: noise is not liveness.
+  it('fails when nothing is decided, however the argmaxes fell', () => {
+    const undecided = [
+      { className: 'strike', share: 0 },
+      { className: 'feint', share: 0 },
+      { className: 'ward', share: 0 },
+    ];
+    const result = classLivenessAssertions(undecided);
+    expect(result[0]?.passed).toBe(false);
+    expect(result[0]?.observed).toBe(0);
+  });
+
+  it('fails on an empty sample rather than passing vacuously', () => {
+    expect(classLivenessAssertions([])[0]?.passed).toBe(false);
+  });
+
+  it('passes exactly at the threshold', () => {
+    const edge = [
+      { className: 'strike', share: TECHNIQUE_CLASS_LIVENESS },
+      { className: 'feint', share: 500 },
+      { className: 'ward', share: 400 },
+    ];
+    expect(classLivenessAssertions(edge)[0]?.passed).toBe(true);
+    expect(
+      classLivenessAssertions([{ className: 'strike', share: TECHNIQUE_CLASS_LIVENESS - 1 }])[0]?.passed,
+    ).toBe(false);
+  });
+});
+
+describe('the technique access assertion', () => {
+  it("passes when every breed's list moves its own reading", () => {
+    const moved = [
+      { breed: 'loam-strider', delta: 500 },
+      { breed: 'ashvane', delta: 420 },
+      { breed: 'mirefox', delta: 380 },
+    ];
+    const result = accessDifferentiationAssertions(moved);
+    expect(result[0]?.passed).toBe(true);
+    expect(result[0]?.observed).toBe(380);
+    expect(result[0]?.threshold).toBe(TECHNIQUE_ACCESS_EFFECT_SIZE);
+  });
+
+  it("fails when one breed's list changes nothing, and reports that breed", () => {
+    const costume = [
+      { breed: 'loam-strider', delta: 500 },
+      { breed: 'ashvane', delta: 12 },
+      { breed: 'mirefox', delta: 380 },
+    ];
+    const result = accessDifferentiationAssertions(costume);
+    expect(result[0]?.passed).toBe(false);
+    expect(result[0]?.observed).toBe(12);
+  });
+
+  // A per-breed minimum, not an average: one list that decides nothing is the
+  // finding, however far the other two move.
+  it('is not rescued by the other breeds', () => {
+    expect(
+      accessDifferentiationAssertions([
+        { breed: 'a', delta: 1000 },
+        { breed: 'b', delta: 1000 },
+        { breed: 'c', delta: 0 },
+      ])[0]?.passed,
+    ).toBe(false);
+  });
+
+  it('fails on an empty experiment rather than passing vacuously', () => {
+    expect(accessDifferentiationAssertions([])[0]?.passed).toBe(false);
+  });
+
+  it('passes exactly at the threshold', () => {
+    expect(
+      accessDifferentiationAssertions([{ breed: 'a', delta: TECHNIQUE_ACCESS_EFFECT_SIZE }])[0]?.passed,
+    ).toBe(true);
+    expect(
+      accessDifferentiationAssertions([{ breed: 'a', delta: TECHNIQUE_ACCESS_EFFECT_SIZE - 1 }])[0]?.passed,
+    ).toBe(false);
   });
 });

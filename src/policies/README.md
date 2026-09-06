@@ -34,6 +34,14 @@ All three train at `normal` intensity, rotate through the drills in content
 order, feed the first food in content order, and enter every meet at their own
 rank that they can afford.
 
+They all fight in stance `strike`. Entering names a stance, so a policy has
+to name one, and `strike` is the innate class: a creature that learned
+nothing fights in it whatever it names, so it is the stance under which
+"learned nothing" and "named nothing" coincide -- the closest thing to
+neutral a required payload has. The cost is that the reference player uses
+its learned strikes and never its learned wards or feints; the stance
+policies below are what exercise the other two.
+
 ## Focus policies
 
 `focus(drillIndex)` is the `balanced` cadence with the rotation replaced by a
@@ -47,6 +55,20 @@ order.
 They are deliberately **not** in the `policies` map. Single mode, the CLI's
 `--policy` list, and every committed snapshot but the sweep's are untouched by
 their existence: they are a measurement instrument, not a way to play.
+
+## Stance policies
+
+`stance(class)` is the `balanced` cadence with a fixed entry stance, built one
+per technique class in canonical order and named `stance:<class>`. They exist
+for the techniques change's question: does any class sweep? A stance is the
+only lever a policy has over *how* its creature fights, so if one class is
+best for every creature, this is where it shows. The sweep races all three
+against each other per keyword, on paired seeds, on the climb order, and the
+liveness assertion reads the result.
+
+`stance('strike')` is `balanced` action for action, because `strike` is what
+the reference cadence already enters in; a test says so. They are not in the
+`policies` map either, for the same reason the focus policies are not.
 
 ## Dispositions
 

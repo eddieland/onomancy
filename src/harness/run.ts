@@ -24,6 +24,8 @@ export interface RunResult {
   readonly finalMoney: number;
   /** Sum of the six stats at death. Secondary to rank. */
   readonly finalStatTotal: number;
+  /** The technique ids it knew at death, in the order it came to know them. */
+  readonly techniquesKnown: readonly string[];
 }
 
 /**
@@ -86,5 +88,6 @@ export function runLifecycleFrom(
     promotionMonth,
     finalMoney: state.money,
     finalStatTotal: statTotal(state.creature.stats),
+    techniquesKnown: state.creature.techniques,
   };
 }

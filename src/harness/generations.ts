@@ -37,6 +37,8 @@ export interface GenerationResult {
   /** Peak rank and speed as one total order, higher is better. See `climbKey`. */
   readonly climbOrder: number;
   readonly finalStatTotal: number;
+  /** The technique ids it knew at death, in the order it came to know them. */
+  readonly techniquesKnown: readonly string[];
   /** The farm's purse when this creature died. It belongs to the farm, not to it. */
   readonly finalMoney: number;
   /** Farm month at this creature's death. What the money bound is read against. */
@@ -171,6 +173,7 @@ function observe(
       promotionAge,
       climbOrder: climbKey(peakRank, monthsBeyondFloor, content),
       finalStatTotal: statTotal(state.creature.stats),
+      techniquesKnown: state.creature.techniques,
       finalMoney: state.money,
       farmMonthAtDeath: state.month,
       capHit: STAT_IDS.some((stat) => state.creature.stats[stat] >= content.tuning.stats.cap),

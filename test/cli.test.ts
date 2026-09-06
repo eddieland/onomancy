@@ -5,7 +5,7 @@ import { CLIMBABLE_RANKS, runLifecycle } from '@harness/run';
 import { runFarm } from '@harness/generations';
 import { REFERENCE_KEYWORD } from '@harness/reference';
 import { chain, dispositions, policies } from '@policies/index';
-import { consultShrine, RANK_IDS } from '@sim/index';
+import { consultShrine, innateTechniques, RANK_IDS } from '@sim/index';
 import { content } from './helpers.ts';
 
 const TSX = join(process.cwd(), 'node_modules', '.bin', 'tsx');
@@ -41,8 +41,32 @@ describe('pnpm sim', () => {
         `promoted ${promotions}`,
         `finalMoney ${String(expected.finalMoney)}`,
         `finalStatTotal ${String(expected.finalStatTotal)}`,
+        `techniques ${expected.techniquesKnown.join(',')}`,
       ].join('  '),
     );
+  });
+
+  it('names the innate techniques on the origin line', () => {
+    const { stdout } = sim(['--seed', '42', '--policy', 'balanced', '--years', '1']);
+    const origin = stdout.split('\n')[1] ?? '';
+    const innate = innateTechniques(consultShrine(REFERENCE_KEYWORD, content).breed, content);
+    expect(origin).toContain(`techniques ${innate.join(',')}`);
+  });
+
+  it('names each technique in the month it was learned, and never again', () => {
+    const { stdout } = sim(['--seed', '42', '--policy', 'balanced', '--until-death']);
+    const months = stdout.split('\n').filter((line) => line.startsWith('month'));
+    const learned = months.flatMap((line) => {
+      const named = /learned (\S+)$/.exec(line)?.[1] ?? '-';
+      return named === '-' ? [] : named.split(',');
+    });
+
+    expect(learned.length).toBeGreaterThan(0);
+    // Each id appears on exactly one month line, and every one of them is in
+    // the summary's list.
+    expect(new Set(learned).size).toBe(learned.length);
+    const summary = stdout.trimEnd().split('\n').at(-1) ?? '';
+    for (const id of learned) expect(summary).toContain(id);
   });
 
   it('shows the months spent competing and what came of them', () => {
@@ -50,9 +74,46 @@ describe('pnpm sim', () => {
     const competed = stdout.split('\n').filter((line) => line.includes('compete'));
     expect(competed.length).toBeGreaterThan(0);
     for (const line of competed) {
-      expect(line).toMatch(/compete\s+(?:won|lost) \d/);
+      // The regimen carries the stance the creature fought in.
+      expect(line).toMatch(/compete:(?:strike|feint|ward)\s+(?:won|lost) \d/);
       expect(line).toMatch(/rank [EDCBA]/);
       expect(line).toMatch(/money\s+\d/);
+    }
+  });
+
+  // The CLI is not a renderer: a beat name never reaches the text output.
+  it('prints no battle log in the text form', () => {
+    const { stdout } = sim(['--seed', '42', '--policy', 'balanced', '--until-death']);
+    for (const beat of ['wind_up', 'impact', 'reaction', 'staggered', 'glancing', 'evaded', 'countered']) {
+      expect(stdout).not.toContain(beat);
+    }
+  });
+
+  it('carries one narrated log per battle fought into --json, and nowhere else', () => {
+    const { stdout } = sim(['--seed', '42', '--policy', 'balanced', '--until-death', '--json']);
+    const run = JSON.parse(stdout) as {
+      months: {
+        regimen: string;
+        tournament: { stance: string; roundsWon: number; won: boolean } | null;
+        battles: { winner: string; events: { beat: string }[] }[];
+      }[];
+    };
+
+    const competed = run.months.filter((month) => month.regimen === 'compete');
+    expect(competed.length).toBeGreaterThan(0);
+    for (const month of competed) {
+      const result = month.tournament;
+      if (result === null) throw new Error('a competing month has a result');
+      // One log per battle fought: every round won, plus the one that was
+      // lost when the bracket did not go all the way.
+      const fought = result.won ? result.roundsWon : result.roundsWon + 1;
+      expect(month.battles).toHaveLength(fought);
+      expect(month.battles.filter((log) => log.winner === 'self')).toHaveLength(result.roundsWon);
+      for (const log of month.battles) expect(log.events.length).toBeGreaterThan(0);
+    }
+    // A month that did not compete narrates nothing.
+    for (const month of run.months) {
+      if (month.regimen !== 'compete') expect(month.battles).toEqual([]);
     }
   });
 

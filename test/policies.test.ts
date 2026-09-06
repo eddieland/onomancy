@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TECHNIQUE_CLASSES } from '@content/schema/index';
 import { isApplicable, reduce, statTotal } from '@sim/index';
 import {
   chain,
@@ -9,6 +10,9 @@ import {
   focusName,
   policies,
   policyNames,
+  REFERENCE_STANCE,
+  stance,
+  stanceName,
   weakestCoach,
 } from '@policies/index';
 import { content, deadFarm, flatCoach, freshState, tuning, withFarm } from './helpers.ts';
@@ -325,6 +329,60 @@ describe('focus policies', () => {
   it('is not a registered policy', () => {
     expect(policyNames.some((name) => name.startsWith('focus:'))).toBe(false);
     expect(focusName('stone-haul')).toBe('focus:stone-haul');
+  });
+});
+
+describe('stance policies', () => {
+  // A stance policy is the `balanced` cadence with a fixed entry stance. Two
+  // keywords and three seeds for the same reason the focus policies get
+  // them: a policy that stalls on one creature cannot measure anything.
+  it('fights in its own class, from every seed and keyword', () => {
+    for (const className of TECHNIQUE_CLASSES) {
+      const policy = stance(className);
+      for (const keyword of ['reference', 'fable']) {
+        for (const seed of [1, 2, 3]) {
+          let state = freshState(seed, keyword);
+          let entered = 0;
+
+          while (state.creature.lifespan > 0) {
+            const action = policy(state, content);
+            if (action.type === 'enter_tournament') {
+              expect(action.stance).toBe(className);
+              entered += 1;
+            }
+            const next = reduce(state, action, content);
+            // No emitted action is a no-op while the creature is alive.
+            expect(next).not.toBe(state);
+            state = next;
+          }
+
+          expect(entered).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  // `strike` is the innate class and the one a creature that learned nothing
+  // fights in whatever it names, so it is the closest thing to neutral a
+  // required payload has -- and it is what the reference cadence enters in.
+  it('is the reference policy exactly, in the reference stance', () => {
+    const striking = stance(REFERENCE_STANCE);
+    for (const seed of [1, 42]) {
+      let state = freshState(seed);
+      while (state.creature.lifespan > 0) {
+        const action = striking(state, content);
+        expect(action).toEqual(policies.balanced(JSON.parse(JSON.stringify(state)) as typeof state, content));
+        state = reduce(state, action, content);
+      }
+    }
+  });
+
+  // A measurement instrument, not a way to play: single mode and the CLI's
+  // policy list must not grow three rows because the sweep exists.
+  it('is not a registered policy', () => {
+    expect(policyNames.some((name) => name.startsWith('stance:'))).toBe(false);
+    expect(stanceName('ward')).toBe('stance:ward');
+    expect(TECHNIQUE_CLASSES.map(stanceName)).toEqual(['stance:strike', 'stance:feint', 'stance:ward']);
   });
 });
 

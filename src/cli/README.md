@@ -24,10 +24,23 @@ canonicalisation rather than the sim's.
 
 Before the first month line the run prints one `origin:` line -- the keyword,
 the shrine version that read it, the breed, the six base stats, the six
-affinities, and the starting lifespan. Every line after it follows from that
-one. The keyword is JSON-quoted, so a trailing space, an empty keyword, and a
-keyword of only whitespace all read as themselves; they are three different
-creatures.
+affinities, the starting lifespan, and the innate techniques the breed
+arrives knowing. Every line after it follows from that one. The keyword is
+JSON-quoted, so a trailing space, an empty keyword, and a keyword of only
+whitespace all read as themselves; they are three different creatures.
+
+A month line reads `compete:<stance>` when the month was spent in the ring,
+so the class the creature fought in is on the page beside the result, and it
+ends with `learned <ids>` naming whatever that month's training taught (`-`
+for a month that taught nothing). The `summary:` line ends with the
+techniques the creature knew at death.
+
+The text output prints **no battle log**: the CLI is not a renderer, and a
+beat name never reaches it. `--json` carries one, in a `battles` array on
+each competing month's record -- the narrated log of every battle that meet
+fought, in bracket order, derived from the state the meet was entered from
+and stored nowhere (ADR 0011). Each month record also carries `learned`, and
+each summary a `techniques` array.
 
 `pnpm sim --seed 42 --policy balanced --keyword "morning tide" --until-death`
 

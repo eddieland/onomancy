@@ -21,15 +21,25 @@
  *   creature has the same best drill, the affinity band decided nothing that
  *   matters.
  *
+ * The techniques change adds two more, and they are questions about the
+ * techniques rather than about the shrine, asked on the same population:
+ *
+ * - **Class liveness.** Is every technique class the best stance for
+ *   somebody, or does one of them sweep?
+ * - **Access differentiation.** Holding a breed's stats still and handing it
+ *   another breed's technique list, does anything change? If not, a breed's
+ *   list is a costume on its stat block.
+ *
  * Nothing here is a word list and nothing here is curated. The samples are
  * derived from the harness seed, and a keyword is never named in code.
  */
 import { uniformInt } from 'pure-rand/distribution/uniformInt';
 import { xoroshiro128plus } from 'pure-rand/generator/xoroshiro128plus';
 
-import type { Content } from '@content/schema/index.ts';
+import type { Content, TechniqueClass } from '@content/schema/index.ts';
+import { TECHNIQUE_CLASSES } from '@content/schema/index.ts';
 import type { Policy, PolicyName } from '@policies/index.ts';
-import { focus, focusName, policies } from '@policies/index.ts';
+import { focus, focusName, policies, stance, stanceName } from '@policies/index.ts';
 import type { Origin, State } from '@sim/index.ts';
 import { initialState, LANE_MAX, laneCount, newborn, rankIndex, readOrigin, statTotal } from '@sim/index.ts';
 
@@ -44,6 +54,17 @@ const MILLI = 1000;
 
 /** The three cadence policies, in the order the sweep reports them. */
 const CADENCES: readonly PolicyName[] = ['balanced', 'train-heavy', 'rest-heavy'];
+
+/**
+ * The lane that reads to offset 0 on every axis, for any spread.
+ *
+ * `laneToRange(lane, -spread, +spread)` is `-spread + floor(lane * span / 2^32)`
+ * with `span = 2 * spread + 1`. At the midpoint that product is
+ * `spread * 2^32 + 2^31`, which floors to `spread` and so cancels the offset,
+ * whatever the band's width. A corner is the pointwise extreme of a breed;
+ * this is its centre, and it is the breed itself.
+ */
+const CENTRE_LANE = (LANE_MAX + 1) / 2;
 
 /** The cadence every asserted row is read under. */
 const REFERENCE_CADENCE: PolicyName = 'balanced';
@@ -91,6 +112,10 @@ export interface PolicyRuns {
   /** Peak rank and speed as one integer per seed, higher is better. */
   readonly climbOrder: readonly number[];
   readonly finalStatTotal: readonly number[];
+  /** How many techniques it knew at death, one entry per seed. */
+  readonly techniquesKnown: readonly number[];
+  /** 1 per run that knew a technique it was not born with, 0 otherwise. */
+  readonly learnedAny: readonly number[];
 }
 
 /** Everything the sweep measured about one keyword. */
@@ -106,6 +131,21 @@ export interface Corner {
   readonly breed: string;
   readonly origin: Origin;
   readonly runs: PolicyRuns;
+}
+
+/**
+ * One cell of the access experiment: breed `b`'s centre reading run under
+ * breed `a`'s technique access, under each stance policy on paired seeds.
+ *
+ * `b` decides the stats, the affinities, and the lifespan; `a` decides the
+ * innate list and what training may teach. The diagonal cell is a breed under
+ * its own access and is the control every other cell in its row is read
+ * against.
+ */
+export interface AccessCell {
+  readonly stats: string;
+  readonly access: string;
+  readonly byPolicy: Readonly<Record<string, PolicyRuns>>;
 }
 
 // ---------------------------------------------------------------------------
@@ -180,11 +220,16 @@ export function shortSample(): readonly string[] {
 // Running. Every keyword, every policy, the same seeds.
 // ---------------------------------------------------------------------------
 
-/** The seven policies the sweep runs: three cadences and one focus per drill. */
+/**
+ * The ten policies the sweep runs: three cadences, one focus per drill, and
+ * one stance per technique class. The focus policies ask which drill a
+ * creature wants; the stance policies ask which class it wants to fight in.
+ */
 export function sweepPolicies(content: Content): ReadonlyMap<string, Policy> {
   const built = new Map<string, Policy>();
   for (const name of CADENCES) built.set(name, policies[name]);
   for (const [index, drill] of content.drills.entries()) built.set(focusName(drill.id), focus(index));
+  for (const className of TECHNIQUE_CLASSES) built.set(stanceName(className), stance(className));
   return built;
 }
 
@@ -196,6 +241,16 @@ export function sweepPolicyNames(content: Content): readonly string[] {
 /** The focus policy names alone, in content order. */
 export function focusNames(content: Content): readonly string[] {
   return content.drills.map((drill) => focusName(drill.id));
+}
+
+/** The stance policy names alone, in canonical class order. */
+export function stanceNames(): readonly string[] {
+  return TECHNIQUE_CLASSES.map(stanceName);
+}
+
+/** The class a stance policy name belongs to. */
+export function classOfStanceName(name: string): TechniqueClass | null {
+  return TECHNIQUE_CLASSES.find((className) => stanceName(className) === name) ?? null;
 }
 
 /**
@@ -210,7 +265,7 @@ function climbOrderOf(peakRank: number, monthsToPeak: number, content: Content):
   return climbKey(peakRank, Math.max(0, monthsToPeak - floor), content);
 }
 
-/** One keyword (or corner) under one policy, over `runs` paired seeds. */
+/** One keyword (or corner, or access cell) under one policy, over `runs` paired seeds. */
 function runPolicy(
   start: (seed: number) => RunResult,
   seed: number,
@@ -220,6 +275,11 @@ function runPolicy(
   const peakRank: number[] = [];
   const climbOrder: number[] = [];
   const finalStatTotal: number[] = [];
+  const techniquesKnown: number[] = [];
+  const learnedAny: number[] = [];
+  const taught = new Set(
+    content.techniques.filter((technique) => !technique.innate).map((technique) => technique.id),
+  );
 
   for (let index = 0; index < runs; index += 1) {
     const result = start(seed + index);
@@ -228,12 +288,14 @@ function runPolicy(
     peakRank.push(result.peakRank);
     climbOrder.push(climbOrderOf(result.peakRank, monthsToPeak, content));
     finalStatTotal.push(result.finalStatTotal);
+    techniquesKnown.push(result.techniquesKnown.length);
+    learnedAny.push(result.techniquesKnown.some((id) => taught.has(id)) ? 1 : 0);
   }
 
-  return { peakRank, climbOrder, finalStatTotal };
+  return { peakRank, climbOrder, finalStatTotal, techniquesKnown, learnedAny };
 }
 
-/** One keyword under all seven policies, on the same seed set for each. */
+/** One keyword under all ten policies, on the same seed set for each. */
 export function runKeyword(
   keyword: string,
   seed: number,
@@ -283,6 +345,25 @@ function breedLane(breedIndex: number, content: Content): number {
 }
 
 /**
+ * A breed's centre reading: `readOrigin` with every offset lane at the
+ * midpoint, which cancels the offset on every axis for any spread, and the
+ * breed lane set to that breed.
+ *
+ * No keyword reads to it under positive bands, which is the point: a test or
+ * an experiment that wants to reason about a *breed* rather than about a
+ * reading says so here, and gets the breed's own base, affinity, and lifespan
+ * back whatever the bands are.
+ */
+export function centreOrigin(breedIndex: number, breed: string, content: Content): Origin {
+  const count = laneCount(content);
+  const drawn: number[] = [];
+  for (let index = 0; index < count; index += 1) drawn.push(CENTRE_LANE);
+  // Lane 0 chooses the breed, so it is the one lane that is not a centre.
+  drawn[0] = breedLane(breedIndex, content);
+  return readOrigin(`centre:${breed}`, drawn, content);
+}
+
+/**
  * A farm seated with a corner. No keyword reads to a corner, and the sim
  * offers no entry point that seats one -- the shrine is the only door, which
  * is exactly the rule this is not allowed to break. So the harness assembles
@@ -290,6 +371,30 @@ function breedLane(breedIndex: number, content: Content): number {
  * by the corner's newborn. Nothing about the sim's surface moves for it.
  */
 function cornerState(origin: Origin, seed: number, content: Content): State {
+  const start = initialState(seed, origin.keyword, content);
+  return { ...start, creature: newborn(origin, content) };
+}
+
+/**
+ * One cell of the access experiment: breed `b`'s centre reading with its
+ * `breed` field replaced by `a`.
+ *
+ * `newborn` reads the stats, the affinity, and the lifespan off the origin
+ * and the weight and the innate techniques off the breed, so this hands the
+ * creature `b`'s numbers and `a`'s technique access. Weight comes from `a`
+ * too and has no gameplay effect. Everything else about the two states is
+ * identical, which is what "the stats are held still" means: any difference
+ * in how the cell climbs is the technique list and nothing else.
+ */
+export function accessState(
+  statsBreed: number,
+  statsBreedId: string,
+  accessBreedId: string,
+  seed: number,
+  content: Content,
+): State {
+  const centre = centreOrigin(statsBreed, statsBreedId, content);
+  const origin: Origin = { ...centre, breed: accessBreedId };
   const start = initialState(seed, origin.keyword, content);
   return { ...start, creature: newborn(origin, content) };
 }
@@ -313,6 +418,42 @@ export function runCorners(
     );
     return { breed: breed.id, origin, runs: runsOf };
   });
+}
+
+/**
+ * Every ordered pair of breeds, each cell run under the three stance policies
+ * on the same seed set as everything else in the sweep.
+ *
+ * `k` breeds give `k x k` cells, and the diagonal is the control: a breed
+ * under its own access. Three breeds, three stances, forty seeds is about a
+ * thousand lifecycles, which is nothing beside the keyword grid.
+ */
+export function runAccessCells(seed: number, runs: number, content: Content): readonly AccessCell[] {
+  const cells: AccessCell[] = [];
+  const stances = TECHNIQUE_CLASSES.map((className) => [stanceName(className), stance(className)] as const);
+
+  for (const [index, statsBreed] of content.breeds.entries()) {
+    for (const accessBreed of content.breeds) {
+      const byPolicy: Record<string, PolicyRuns> = {};
+      for (const [name, policy] of stances) {
+        byPolicy[name] = runPolicy(
+          (runSeed) =>
+            runLifecycleFrom(
+              policy,
+              accessState(index, statsBreed.id, accessBreed.id, runSeed, content),
+              content,
+              name,
+            ),
+          seed,
+          runs,
+          content,
+        );
+      }
+      cells.push({ stats: statsBreed.id, access: accessBreed.id, byPolicy });
+    }
+  }
+
+  return cells;
 }
 
 // ---------------------------------------------------------------------------
@@ -408,20 +549,19 @@ export function noiseFloor(distributions: readonly (readonly number[])[]): numbe
  * nothing is decided fails the assertion outright, which is the right reading
  * of "every creature plays the same".
  */
-export function decidedBest(
+export function orderedByClimb(
   runs: Readonly<Record<string, PolicyRuns>>,
   names: readonly string[],
-): string | null {
+): readonly string[] {
   const present = names.filter((name) => (runs[name]?.climbOrder.length ?? 0) > 0);
-  if (present.length < 2) return null;
 
   // Ordered on a total order so the answer does not depend on the sort's
   // internals: Cliff's delta is not transitive, and a comparator built out of
   // it can hand back a different "best" for a different initial arrangement.
   // Medians first, then means, both in the climb order; ties break on final
   // stat total the same way, and then on the order the names were given,
-  // which is content order.
-  const ordered = [...present].sort((left, right) => {
+  // which is content order for a drill and canonical class order for a stance.
+  return [...present].sort((left, right) => {
     const a = runs[left];
     const b = runs[right];
     if (a === undefined || b === undefined) return 0;
@@ -435,7 +575,13 @@ export function decidedBest(
     if (byStrengthMean !== 0) return byStrengthMean;
     return names.indexOf(left) - names.indexOf(right);
   });
+}
 
+export function decidedBest(
+  runs: Readonly<Record<string, PolicyRuns>>,
+  names: readonly string[],
+): string | null {
+  const ordered = orderedByClimb(runs, names);
   const best = ordered[0];
   const runnerUp = ordered[1];
   if (best === undefined || runnerUp === undefined) return null;
@@ -446,6 +592,24 @@ export function decidedBest(
 
   const margin = cliffsDelta(bestRuns.climbOrder, runnerUpRuns.climbOrder);
   return margin >= SHRINE_EFFECT_SIZE ? best : null;
+}
+
+/**
+ * The policy an access cell is scored under: its decided best stance when it
+ * has one, and otherwise the first in the tie-broken order.
+ *
+ * A cell has to be scored under *something* -- the claim is about the climb,
+ * not about whether the cell's own stance race happened to be decided -- and
+ * the tie-broken order is the same total order `decidedBest` reads, so the
+ * fallback is the same answer with the margin requirement dropped.
+ */
+export function bestOrFirst(
+  runs: Readonly<Record<string, PolicyRuns>>,
+  names: readonly string[],
+): { readonly name: string | null; readonly decided: boolean } {
+  const decided = decidedBest(runs, names);
+  if (decided !== null) return { name: decided, decided: true };
+  return { name: orderedByClimb(runs, names)[0] ?? null, decided: false };
 }
 
 /** How one axis of play is distributed over the sample. */

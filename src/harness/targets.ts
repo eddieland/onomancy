@@ -121,6 +121,33 @@ export const SHRINE_SPREAD_SHARE = 250;
  */
 export const SHRINE_CONTRARIAN_SHARE = 200;
 
+// ---------------------------------------------------------------------------
+// Techniques. Same rule again: the AGENTS.md balance targets table is the
+// source of truth and these mirror it. Both rows are read on the sweep's
+// stance policies rather than on the reference creature, because "no class
+// sweeps" and "no breed's list is a costume" are claims about the population
+// of creatures and not about one of them (design D13, D16).
+// ---------------------------------------------------------------------------
+
+/**
+ * Share of *all* sampled keywords whose decided best stance is each class, in
+ * thousandths, minimised over the three classes.
+ *
+ * A minimum share rather than a cap on the modal class: a cap passes a sample
+ * in which two classes split everything and the third never wins, which is a
+ * dominance finding about the third class. Undecided keywords count against
+ * every class and for none, so noise cannot pass it.
+ */
+export const TECHNIQUE_CLASS_LIVENESS = 100;
+
+/**
+ * Cliff's delta on the climb order, in thousandths, at which one breed's
+ * technique access counts as changing another breed's game. Equal to
+ * `SHRINE_EFFECT_SIZE` today and separate so the two can move apart: they
+ * measure different claims.
+ */
+export const TECHNIQUE_ACCESS_EFFECT_SIZE = 330;
+
 /**
  * Chi-square critical values at significance 0.01, in thousandths, indexed by
  * degrees of freedom minus one (so index 1 is two degrees of freedom, which is
