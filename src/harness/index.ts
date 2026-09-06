@@ -51,7 +51,7 @@ import {
   uniformityAssertions,
 } from './assertions.ts';
 import type { GenerationResult } from './generations.ts';
-import { runFarm } from './generations.ts';
+import { farmStartMonth, runFarm } from './generations.ts';
 import { REFERENCE_KEYWORD } from './reference.ts';
 import { CLIMBABLE_RANKS, runLifecycle } from './run.ts';
 import type { Summary } from './stats.ts';
@@ -453,7 +453,21 @@ function sampleChained(
   let worstOverrun = Number.NEGATIVE_INFINITY;
 
   for (let run = 0; run < chainRuns; run += 1) {
-    for (const result of runFarm(policy, seed + run, keyword, content, generations, name)) {
+    // Each farm opens in the month its seed puts it in. A creature outlives
+    // the year by a few months, so a chain started in a fixed month puts
+    // every generation N at the same calendar phase in every farm, and the
+    // phase then reads as a ratchet effect. Spreading the sample decorrelates
+    // the two (ADR 0012).
+    const line = runFarm(
+      policy,
+      seed + run,
+      keyword,
+      content,
+      generations,
+      name,
+      farmStartMonth(seed + run, content),
+    );
+    for (const result of line) {
       const into = perGeneration[result.generation];
       if (into === undefined) continue;
       record(into, result);
@@ -678,6 +692,10 @@ interface KeywordRow {
   /** Share of its `balanced` runs reaching the floor rank, in thousandths. */
   readonly floorShare: number;
   readonly p50ClimbOrder: number;
+  /** Median share of bracket rounds won under `balanced`, in thousandths. */
+  readonly p50RoundWins: number;
+  /** Median bracket rounds fought under `balanced`, over the whole life. */
+  readonly p50RoundsFought: number;
   readonly p50PeakRank: number;
   /** Median techniques known at death under `balanced`. */
   readonly p50TechniquesKnown: number;
@@ -696,6 +714,10 @@ interface AccessRow {
   readonly access: string;
   readonly bestStance: string | null;
   readonly p50ClimbOrder: number;
+  /** Median share of bracket rounds won, in thousandths. What the row is read on. */
+  readonly p50RoundWins: number;
+  /** Median bracket rounds fought. The number that shows the purse ran out. */
+  readonly p50RoundsFought: number;
   /** Share of its runs that knew a non-innate technique at death, in thousandths. */
   readonly learnedShare: number;
 }
@@ -705,7 +727,7 @@ interface AccessBreedRow {
   readonly breed: string;
   /** The access breed whose list moved it furthest. */
   readonly furthest: string | null;
-  /** `max over a != b of |delta(C_b,b, C_b,a)|`, in thousandths. */
+  /** `max over a != b of |delta(C_b,b, C_b,a)|` on rounds won, in thousandths. */
   readonly delta: number;
 }
 
@@ -797,9 +819,14 @@ function keywordRow(runs: KeywordRuns, content: Content): KeywordRow {
     p50ClimbOrder: summarize(reference.climbOrder).p50,
     p50PeakRank: summarize(reference.peakRank).p50,
     p50TechniquesKnown: summarize(reference.techniquesKnown).p50,
-    bestCadence: decidedBest(runs.byPolicy, CADENCES),
-    bestDrill: decidedBest(runs.byPolicy, focusNames(content)),
-    bestStance: decidedBest(runs.byPolicy, stanceNames()),
+    p50RoundWins: summarize(reference.roundWins).p50,
+    p50RoundsFought: summarize(reference.roundsFought).p50,
+    // A drill and a cadence decide what the creature becomes, so they are read
+    // on the climb; a stance decides how it fights what it meets, so it is
+    // read on rounds won (ADR 0012).
+    bestCadence: decidedBest(runs.byPolicy, CADENCES, 'climbOrder'),
+    bestDrill: decidedBest(runs.byPolicy, focusNames(content), 'climbOrder'),
+    bestStance: decidedBest(runs.byPolicy, stanceNames(), 'roundWins'),
   };
 }
 
@@ -819,6 +846,10 @@ function learnedShareOf(runs: PolicyRuns): number {
  * the largest absolute delta any other access produced against its own, which
  * is the number the assertion minimises over: one comparison is enough to
  * show a list matters, and two breeds may legitimately share most of theirs.
+ *
+ * Read on rounds won rather than the climb, for the reason ADR 0012 gives:
+ * every one of the nine cells used to read the same p50 climb order, because
+ * the ladder pins the rank and a technique cannot move a pinned rank.
  */
 function accessBlock(
   cells: readonly AccessCell[],
@@ -829,7 +860,7 @@ function accessBlock(
   const rows: AccessRow[] = [];
 
   for (const cell of cells) {
-    const best = bestOrFirst(cell.byPolicy, stances);
+    const best = bestOrFirst(cell.byPolicy, stances, 'roundWins');
     const runs = best.name === null ? undefined : cell.byPolicy[best.name];
     if (runs === undefined) continue;
     scored.set(`${cell.stats}|${cell.access}`, runs);
@@ -838,6 +869,8 @@ function accessBlock(
       access: cell.access,
       bestStance: best.decided ? best.name : null,
       p50ClimbOrder: summarize(runs.climbOrder).p50,
+      p50RoundWins: summarize(runs.roundWins).p50,
+      p50RoundsFought: summarize(runs.roundsFought).p50,
       learnedShare: learnedShareOf(runs),
     });
   }
@@ -852,7 +885,7 @@ function accessBlock(
         if (other.id === breed.id) continue;
         const swapped = scored.get(`${breed.id}|${other.id}`);
         if (swapped === undefined) continue;
-        const moved = Math.abs(cliffsDelta(own.climbOrder, swapped.climbOrder));
+        const moved = Math.abs(cliffsDelta(own.roundWins, swapped.roundWins));
         if (moved > largest || furthest === null) {
           largest = moved;
           furthest = other.id;

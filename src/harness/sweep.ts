@@ -45,7 +45,7 @@ import { initialState, LANE_MAX, laneCount, newborn, rankIndex, readOrigin, stat
 
 import { climbKey, perfectClimbAgeFor } from './generations.ts';
 import type { RunResult } from './run.ts';
-import { CLIMBABLE_RANKS, runLifecycle, runLifecycleFrom } from './run.ts';
+import { CLIMBABLE_RANKS, roundWinShare, runLifecycle, runLifecycleFrom } from './run.ts';
 import type { Summary } from './stats.ts';
 import { cliffsDelta, summarize } from './stats.ts';
 import { SHRINE_EFFECT_SIZE, SHRINE_FLOOR_RANK } from './targets.ts';
@@ -114,6 +114,19 @@ export interface PolicyRuns {
   readonly finalStatTotal: readonly number[];
   /** How many techniques it knew at death, one entry per seed. */
   readonly techniquesKnown: readonly number[];
+  /**
+   * Share of bracket rounds won over the life, in thousandths, one entry per
+   * seed. The measure with resolution inside a rank, and the one the two
+   * technique rows are read on (ADR 0012).
+   */
+  readonly roundWins: readonly number[];
+  /**
+   * Bracket rounds fought over the life, one entry per seed. Reported beside
+   * the share because the share alone cannot tell a creature that fought well
+   * from one that barely fought: on the committed content the median life
+   * fights fourteen rounds in sixty-four months and then goes broke (ADR 0012).
+   */
+  readonly roundsFought: readonly number[];
   /** 1 per run that knew a technique it was not born with, 0 otherwise. */
   readonly learnedAny: readonly number[];
 }
@@ -277,6 +290,8 @@ function runPolicy(
   const finalStatTotal: number[] = [];
   const techniquesKnown: number[] = [];
   const learnedAny: number[] = [];
+  const roundWins: number[] = [];
+  const roundsFought: number[] = [];
   const taught = new Set(
     content.techniques.filter((technique) => !technique.innate).map((technique) => technique.id),
   );
@@ -290,9 +305,11 @@ function runPolicy(
     finalStatTotal.push(result.finalStatTotal);
     techniquesKnown.push(result.techniquesKnown.length);
     learnedAny.push(result.techniquesKnown.some((id) => taught.has(id)) ? 1 : 0);
+    roundWins.push(roundWinShare(result, MILLI));
+    roundsFought.push(result.roundsFought);
   }
 
-  return { peakRank, climbOrder, finalStatTotal, techniquesKnown, learnedAny };
+  return { peakRank, climbOrder, finalStatTotal, techniquesKnown, learnedAny, roundWins, roundsFought };
 }
 
 /** One keyword under all ten policies, on the same seed set for each. */
@@ -538,37 +555,58 @@ export function noiseFloor(distributions: readonly (readonly number[])[]): numbe
 }
 
 /**
- * The keyword's best policy among `names`, or `null` when nothing is decided.
+ * What a race between two policies is decided on.
  *
- * Decided means the best beats the runner-up at the effect size on the climb
- * order. Ties on the climb order break on final stat total, then on the order
- * the names were given, which is content order.
+ * `climbOrder` is peak rank with a speed tiebreak, and it is the right
+ * question for a drill or a cadence: those decide what a creature *becomes*,
+ * and how far it climbs is what becoming something is for.
  *
- * Undecided returns `null` and counts against diversity, never for it: a noisy
- * comparison cannot inflate the contrarian share, and a sample in which
- * nothing is decided fails the assertion outright, which is the right reading
- * of "every creature plays the same".
+ * `roundWins` is the share of bracket rounds it took, and it is the right
+ * question for a stance: a stance decides how a creature fights the bracket
+ * it is already in, with the stats it already has. Reading a stance on the
+ * climb order asks a question the measure cannot answer -- three quarters of
+ * keywords pin their rank at the calendar's floor, and a pinned step function
+ * reads 0 for every stance forever (ADR 0012).
  */
-export function orderedByClimb(
+export type SweepMeasure = 'climbOrder' | 'roundWins';
+
+/** The measures a race reads, most significant first. */
+function measureOrder(primary: SweepMeasure): readonly SweepMeasure[] {
+  return primary === 'climbOrder' ? ['climbOrder', 'roundWins'] : ['roundWins', 'climbOrder'];
+}
+
+function distribution(runs: PolicyRuns, measure: SweepMeasure): readonly number[] {
+  return measure === 'climbOrder' ? runs.climbOrder : runs.roundWins;
+}
+
+/**
+ * The policies among `names` in descending order on `measure`.
+ *
+ * Ordered on a total order so the answer does not depend on the sort's
+ * internals: Cliff's delta is not transitive, and a comparator built out of it
+ * can hand back a different "best" for a different initial arrangement.
+ * Medians first, then means, on the primary measure and then on the other one;
+ * ties break on final stat total the same way, and then on the order the names
+ * were given, which is content order for a drill and canonical class order for
+ * a stance.
+ */
+export function orderedByMeasure(
   runs: Readonly<Record<string, PolicyRuns>>,
   names: readonly string[],
+  measure: SweepMeasure,
 ): readonly string[] {
-  const present = names.filter((name) => (runs[name]?.climbOrder.length ?? 0) > 0);
+  const present = names.filter((name) => (runs[name]?.[measure].length ?? 0) > 0);
 
-  // Ordered on a total order so the answer does not depend on the sort's
-  // internals: Cliff's delta is not transitive, and a comparator built out of
-  // it can hand back a different "best" for a different initial arrangement.
-  // Medians first, then means, both in the climb order; ties break on final
-  // stat total the same way, and then on the order the names were given,
-  // which is content order for a drill and canonical class order for a stance.
   return [...present].sort((left, right) => {
     const a = runs[left];
     const b = runs[right];
     if (a === undefined || b === undefined) return 0;
-    const byClimb = summarize(b.climbOrder).p50 - summarize(a.climbOrder).p50;
-    if (byClimb !== 0) return byClimb;
-    const byClimbMean = summarize(b.climbOrder).meanMilli - summarize(a.climbOrder).meanMilli;
-    if (byClimbMean !== 0) return byClimbMean;
+    for (const key of measureOrder(measure)) {
+      const byMedian = summarize(distribution(b, key)).p50 - summarize(distribution(a, key)).p50;
+      if (byMedian !== 0) return byMedian;
+      const byMean = summarize(distribution(b, key)).meanMilli - summarize(distribution(a, key)).meanMilli;
+      if (byMean !== 0) return byMean;
+    }
     const byStrength = summarize(b.finalStatTotal).p50 - summarize(a.finalStatTotal).p50;
     if (byStrength !== 0) return byStrength;
     const byStrengthMean = summarize(b.finalStatTotal).meanMilli - summarize(a.finalStatTotal).meanMilli;
@@ -577,11 +615,22 @@ export function orderedByClimb(
   });
 }
 
+/**
+ * The keyword's best policy among `names`, or `null` when nothing is decided.
+ *
+ * Decided means the best beats the runner-up at the effect size on `measure`.
+ *
+ * Undecided returns `null` and counts against diversity, never for it: a noisy
+ * comparison cannot inflate the contrarian share, and a sample in which
+ * nothing is decided fails the assertion outright, which is the right reading
+ * of "every creature plays the same".
+ */
 export function decidedBest(
   runs: Readonly<Record<string, PolicyRuns>>,
   names: readonly string[],
+  measure: SweepMeasure,
 ): string | null {
-  const ordered = orderedByClimb(runs, names);
+  const ordered = orderedByMeasure(runs, names, measure);
   const best = ordered[0];
   const runnerUp = ordered[1];
   if (best === undefined || runnerUp === undefined) return null;
@@ -590,7 +639,7 @@ export function decidedBest(
   const runnerUpRuns = runs[runnerUp];
   if (bestRuns === undefined || runnerUpRuns === undefined) return null;
 
-  const margin = cliffsDelta(bestRuns.climbOrder, runnerUpRuns.climbOrder);
+  const margin = cliffsDelta(distribution(bestRuns, measure), distribution(runnerUpRuns, measure));
   return margin >= SHRINE_EFFECT_SIZE ? best : null;
 }
 
@@ -598,18 +647,24 @@ export function decidedBest(
  * The policy an access cell is scored under: its decided best stance when it
  * has one, and otherwise the first in the tie-broken order.
  *
- * A cell has to be scored under *something* -- the claim is about the climb,
- * not about whether the cell's own stance race happened to be decided -- and
- * the tie-broken order is the same total order `decidedBest` reads, so the
+ * A cell has to be scored under *something* -- the claim is about how well the
+ * cell fights, not about whether its own stance race happened to be decided --
+ * and the tie-broken order is the same total order `decidedBest` reads, so the
  * fallback is the same answer with the margin requirement dropped.
  */
 export function bestOrFirst(
   runs: Readonly<Record<string, PolicyRuns>>,
   names: readonly string[],
+  measure: SweepMeasure,
 ): { readonly name: string | null; readonly decided: boolean } {
-  const decided = decidedBest(runs, names);
+  const decided = decidedBest(runs, names, measure);
   if (decided !== null) return { name: decided, decided: true };
-  return { name: orderedByClimb(runs, names)[0] ?? null, decided: false };
+  return { name: orderedByMeasure(runs, names, measure)[0] ?? null, decided: false };
+}
+
+/** The distribution a race on `measure` reads off one run set. */
+export function measuredBy(runs: PolicyRuns, measure: SweepMeasure): readonly number[] {
+  return distribution(runs, measure);
 }
 
 /** How one axis of play is distributed over the sample. */

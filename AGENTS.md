@@ -107,14 +107,14 @@ train/rest trade-off, in Cliff's delta of train-heavy against rest-heavy.
 measure of a build and the final stat total is secondary: a stat sum cannot
 tell whether 700 pace and 200 might beats the reverse, and rank can.
 
-The seven ratchet rows are the chained harness's. Nine of the ten chained
-assertions pass on the committed tuning; `ratchet-does-not-regress` reads -19
-against a slack of -10 and is committed failing. Techniques did not change
-what the ratchet does -- the curve, the knee, and the climb-order increments
-are where they were -- they amplified how much a creature's arrival phase
-matters on a line that has saturated. Before that, three rows failed on a
-confound the control disposition caught, which ADR 0009 fixed without moving a
-threshold or a tuning key.
+The seven ratchet rows are the chained harness's, and all ten chained
+assertions pass on the committed tuning. `ratchet-does-not-regress` read -19
+against a slack of -10 until ADR 0012: every farm in the sample opened in
+month 0, so arrival phase was perfectly correlated with generation index and
+the calendar read as a ratchet effect. Spreading the sample across the year
+decorrelates them and the row reads -2. That is the second confound the
+chained mode has caught, after the one ADR 0009 fixed, and like that one it
+moved no threshold and no tuning key.
 
 The eight shrine rows are the keyword sweep's, and they are what say whether a
 keyword decides a game or a costume. The uniformity row is not tunable: the
@@ -122,18 +122,24 @@ hash is frozen (ADR 0010), so a failure there is a bug in `src/sim/hash.ts`
 and not a balance finding. The other asserted rows respond to the `shrine.*`
 bands and to nothing else. All six pass on the committed tuning.
 
-The three technique rows are the techniques change's. Two are asserted and
+The four technique rows are the techniques change's. Two are asserted and
 both are read on the sweep's stance policies rather than on the reference
 creature: liveness says no technique class sweeps the population, and the
 access row says no breed's technique list is a costume on its stat block.
-The learning share is reported so a later pass can see which techniques the
-reference player actually reaches.
+Both are read on rounds won rather than on the climb order, because a stance
+decides how a creature fights the bracket it is in and not what it becomes,
+and because a pinned rank reads the same climb order for every stance forever
+(ADR 0012). The learning share and the rounds fought are reported.
 
-Both asserted technique rows currently read 0 and are committed failing. The
-climb order saturates: three quarters of sampled keywords reach rank C at the
-calendar's floor and stop, and a measure already at its floor cannot be moved
-by a technique. That is a finding about the ladder's height, not about the
-classes, and the lever is roadmap item 8.
+Both asserted technique rows are committed failing, and the rounds-fought row
+is why. The median life fights **fourteen** bracket rounds in sixty-four
+months: it goes broke around month 19, `enter_tournament` is inapplicable from
+then on, and it learns every one of its techniques after its last fight. So
+every creature in the population fights its whole career throwing only its
+innate blow, and no stance and no access can differ from any other. The rows
+are correct; the game does not currently let a creature reach what they
+measure. The lever is roadmap item 8, and it is an economy fix and a ladder
+re-tune together, not a taller ladder alone.
 
 Rows marked "reported" are read off the committed snapshot and are not
 gates. They move with any tuning change; they are here so a later pass has a
@@ -157,7 +163,7 @@ starting point, not because the current value is right.
 | Ratchet ceiling share (perfect-climb share at which "improve" becomes "hold") | 0.9 | asserted |
 | Ratchet minimum lead (final stat total, median, points) | 25 | asserted |
 | Ratchet decay, second half of the chain over the first (final stat total) | <= 0.5 | asserted |
-| Ratchet slack (points) | 10 | asserted, **failing at -19** |
+| Ratchet slack (points) | 10 | asserted |
 | Ratchet cap-hit fraction, any generation | <= 0.05 | asserted |
 | Shrine breed uniformity (chi-square significance, hash and short samples) | 0.01 | asserted |
 | Shrine floor rank | C | asserted |
@@ -166,8 +172,9 @@ starting point, not because the current value is right.
 | Shrine ceiling spread (share of keyword pairs differing on the climb order, balanced) | >= 0.25 | asserted |
 | Shrine contrarian share (keywords whose decided best drill is not the modal one) | >= 0.2 | asserted |
 | Shrine noise floor (keywords whose own even and odd seed halves differ at the effect size) | 0.04, against a 0.79 pair share | reported, not asserted |
-| Technique class liveness (share of sampled keywords whose decided best stance is each class, minimum over classes) | >= 0.10 | asserted, **failing at 0.0** |
-| Technique access effect size (Cliff's delta on the climb order, same stats under own vs. another breed's access, minimum over breeds of the maximum over other breeds) | >= 0.33 | asserted, **failing at 0.0** |
+| Technique class liveness (share of sampled keywords whose decided best stance is each class, on rounds won, minimum over classes) | >= 0.10 | asserted, **failing at 0.0** |
+| Technique access effect size (Cliff's delta on rounds won, same stats under own vs. another breed's access, minimum over breeds of the maximum over other breeds) | >= 0.33 | asserted, **failing at 0.002** |
+| Bracket rounds fought per life (median over sampled keywords, balanced) | 14 against a 64-month life | reported, not asserted |
 | Technique learning share (share of balanced runs knowing each non-innate technique at death) | 1.0 for the three the reference breed can learn, 0.0 for the five it cannot | reported, not asserted |
 | Shrine cadence preference (decided share, and contrarian share against the modal cadence) | 0.74 decided, 0.37 contrarian | reported, not asserted |
 

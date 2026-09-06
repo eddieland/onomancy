@@ -77,6 +77,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -91,6 +93,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -105,6 +109,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 600,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
       "bestDrill": null,
       "bestStance": null
@@ -119,6 +125,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -133,6 +141,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -147,6 +157,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -161,6 +173,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 16,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -175,6 +189,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -189,6 +205,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
       "bestDrill": null,
       "bestStance": null
@@ -203,6 +221,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -217,6 +237,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -231,6 +253,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 16,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -245,6 +269,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": null,
       "bestDrill": "focus:stone-haul",
       "bestStance": null
@@ -259,6 +285,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -273,6 +301,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -287,6 +317,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -301,6 +333,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -315,6 +349,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -329,6 +365,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": null,
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -343,6 +381,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -357,6 +397,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": null,
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -371,6 +413,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -385,6 +429,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 736,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -399,6 +445,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 600,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
       "bestDrill": null,
       "bestStance": null
@@ -413,6 +461,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -427,6 +477,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -441,6 +493,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -455,6 +509,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
       "bestDrill": null,
       "bestStance": null
@@ -469,6 +525,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -483,6 +541,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -497,6 +557,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
       "bestDrill": null,
       "bestStance": null
@@ -511,6 +573,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
       "bestDrill": null,
       "bestStance": null
@@ -525,6 +589,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -539,6 +605,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -553,6 +621,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -567,6 +637,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -581,6 +653,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 722,
+      "p50RoundsFought": 19,
       "bestCadence": null,
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -595,6 +669,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -609,6 +685,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -623,6 +701,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 16,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -637,6 +717,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -651,6 +733,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -665,6 +749,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -679,6 +765,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 600,
+      "p50RoundsFought": 10,
       "bestCadence": "train-heavy",
       "bestDrill": null,
       "bestStance": null
@@ -693,6 +781,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -707,6 +797,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -721,6 +813,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -735,6 +829,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -749,6 +845,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -763,9 +861,11 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 739,
+      "p50RoundsFought": 19,
       "bestCadence": null,
       "bestDrill": "focus:set-forms",
-      "bestStance": "stance:ward"
+      "bestStance": null
     },
     {
       "keyword": "dvws",
@@ -777,6 +877,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -791,6 +893,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 16,
       "bestCadence": "train-heavy",
       "bestDrill": null,
       "bestStance": null
@@ -805,6 +909,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -819,6 +925,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -833,6 +941,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -847,6 +957,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -861,6 +973,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -875,6 +989,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
       "bestDrill": null,
       "bestStance": null
@@ -889,6 +1005,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -903,6 +1021,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -917,6 +1037,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -931,6 +1053,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -945,6 +1069,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -959,6 +1085,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 705,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -973,9 +1101,11 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 722,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:set-forms",
-      "bestStance": "stance:ward"
+      "bestStance": null
     },
     {
       "keyword": "lifc y",
@@ -987,6 +1117,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -1001,6 +1133,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -1015,6 +1149,8 @@
       "p50ClimbOrder": 360,
       "p50PeakRank": 4,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 23,
       "bestCadence": "balanced",
       "bestDrill": null,
       "bestStance": null
@@ -1029,6 +1165,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 739,
+      "p50RoundsFought": 16,
       "bestCadence": "balanced",
       "bestDrill": null,
       "bestStance": null
@@ -1043,6 +1181,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -1057,6 +1197,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -1071,6 +1213,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -1085,6 +1229,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 600,
+      "p50RoundsFought": 12,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -1099,6 +1245,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 583,
+      "p50RoundsFought": 10,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -1113,6 +1261,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -1127,6 +1277,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -1141,6 +1293,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -1155,6 +1309,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -1169,6 +1325,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -1183,6 +1341,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 500,
+      "p50RoundsFought": 8,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -1197,6 +1357,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 600,
+      "p50RoundsFought": 11,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -1211,6 +1373,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": "balanced",
       "bestDrill": null,
       "bestStance": null
@@ -1225,6 +1389,8 @@
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 692,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -1239,6 +1405,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -1253,6 +1421,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -1267,6 +1437,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -1281,6 +1453,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -1295,6 +1469,8 @@
       "p50ClimbOrder": 184,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -1309,6 +1485,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
       "bestDrill": null,
       "bestStance": null
@@ -1323,6 +1501,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -1337,6 +1517,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -1351,6 +1533,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 583,
+      "p50RoundsFought": 12,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -1365,6 +1549,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -1379,6 +1565,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
       "bestDrill": "focus:ridge-circuit",
       "bestStance": null
@@ -1393,6 +1581,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 500,
+      "p50RoundsFought": 8,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -1407,6 +1597,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -1421,9 +1613,11 @@
       "p50ClimbOrder": 360,
       "p50PeakRank": 4,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 692,
+      "p50RoundsFought": 18,
       "bestCadence": null,
       "bestDrill": null,
-      "bestStance": null
+      "bestStance": "stance:feint"
     },
     {
       "keyword": "nghjxtdrg",
@@ -1435,6 +1629,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -1449,6 +1645,8 @@
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -1463,6 +1661,8 @@
       "p50ClimbOrder": 274,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 5,
+      "p50RoundWins": 692,
+      "p50RoundsFought": 16,
       "bestCadence": null,
       "bestDrill": null,
       "bestStance": null
@@ -1562,13 +1762,13 @@
       "contrarianShare": 30
     },
     "stance": {
-      "decidedShare": 20,
+      "decidedShare": 10,
       "histogram": {
         "stance:strike": 0,
-        "stance:feint": 0,
-        "stance:ward": 2
+        "stance:feint": 1,
+        "stance:ward": 0
       },
-      "modal": "stance:ward",
+      "modal": "stance:feint",
       "contrarianShare": 0
     }
   },
@@ -1579,6 +1779,8 @@
         "access": "loam-strider",
         "bestStance": null,
         "p50ClimbOrder": 188,
+        "p50RoundWins": 714,
+        "p50RoundsFought": 14,
         "learnedShare": 1000
       },
       {
@@ -1586,6 +1788,8 @@
         "access": "ashvane",
         "bestStance": null,
         "p50ClimbOrder": 188,
+        "p50RoundWins": 714,
+        "p50RoundsFought": 14,
         "learnedShare": 1000
       },
       {
@@ -1593,6 +1797,8 @@
         "access": "mirefox",
         "bestStance": null,
         "p50ClimbOrder": 188,
+        "p50RoundWins": 714,
+        "p50RoundsFought": 14,
         "learnedShare": 1000
       },
       {
@@ -1600,6 +1806,8 @@
         "access": "loam-strider",
         "bestStance": null,
         "p50ClimbOrder": 188,
+        "p50RoundWins": 714,
+        "p50RoundsFought": 14,
         "learnedShare": 1000
       },
       {
@@ -1607,6 +1815,8 @@
         "access": "ashvane",
         "bestStance": null,
         "p50ClimbOrder": 188,
+        "p50RoundWins": 714,
+        "p50RoundsFought": 14,
         "learnedShare": 1000
       },
       {
@@ -1614,6 +1824,8 @@
         "access": "mirefox",
         "bestStance": null,
         "p50ClimbOrder": 188,
+        "p50RoundWins": 714,
+        "p50RoundsFought": 14,
         "learnedShare": 1000
       },
       {
@@ -1621,6 +1833,8 @@
         "access": "loam-strider",
         "bestStance": null,
         "p50ClimbOrder": 188,
+        "p50RoundWins": 642,
+        "p50RoundsFought": 12,
         "learnedShare": 1000
       },
       {
@@ -1628,6 +1842,8 @@
         "access": "ashvane",
         "bestStance": null,
         "p50ClimbOrder": 188,
+        "p50RoundWins": 642,
+        "p50RoundsFought": 12,
         "learnedShare": 1000
       },
       {
@@ -1635,24 +1851,26 @@
         "access": "mirefox",
         "bestStance": null,
         "p50ClimbOrder": 188,
+        "p50RoundWins": 642,
+        "p50RoundsFought": 12,
         "learnedShare": 1000
       }
     ],
     "byBreed": [
       {
         "breed": "loam-strider",
-        "furthest": "ashvane",
-        "delta": 0
+        "furthest": "mirefox",
+        "delta": 34
       },
       {
         "breed": "ashvane",
         "furthest": "mirefox",
-        "delta": 25
+        "delta": 17
       },
       {
         "breed": "mirefox",
         "furthest": "loam-strider",
-        "delta": 0
+        "delta": 2
       }
     ]
   },
@@ -1702,7 +1920,7 @@
     {
       "id": "technique-access-differentiates-breeds",
       "passed": false,
-      "observed": 0,
+      "observed": 2,
       "threshold": 330
     }
   ]

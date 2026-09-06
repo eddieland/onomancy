@@ -619,35 +619,46 @@ change before implementation and would change the spec if changed.
 20. **Archive `shrine` first.** → The deltas here modify requirements that
     exist only inside that change. Archive it (or run `opsx:sync`) before
     applying this one; task 0.1 says so.
-21. **The three rows that still fail after the pass** (added at
-    implementation, per D19). Twenty of the twenty-three assertions pass on
-    the committed content; these do not, and the snapshots are committed as
+21. **The two rows that still fail after the pass** (added at
+    implementation, per D19). Twenty-one of the twenty-three assertions pass
+    on the committed content; these do not, and the snapshots are committed as
     they are:
     - `no-dominant-technique-class`, observed 0 against 100, and
-      `technique-access-differentiates-breeds`, observed 0 against 330. Both
-      have one cause: the climb order saturates. Three quarters of the
-      sampled keywords have a median climb order of exactly 188, which is
-      rank C reached at the calendar's floor, and a measure already at its
-      floor cannot be moved by a technique. Softening the rank C bracket
-      unsaturates it -- a probe put the stance race at 0.160 decided -- but
-      `ward` then won every decided keyword and `shrine-play-differs`, a
-      pre-existing row, fell from 0.230 to 0.090. That configuration was not
-      kept: a change does not trade a passing row for a dominance finding.
-      → **The lever the author would pull next is a taller ladder** (roadmap
-      item 7), whose middle ranks are marginal rather than a wall, so that
-      which class you fight in can decide a meet the calendar has not already
-      decided. Exertion (Open Question 8) is the lever *after* that one, and
-      only if `strike` sweeps a ladder that can tell the classes apart; it is
-      not the lever now, because nothing is decided at all rather than
-      decided one way.
-    - `ratchet-does-not-regress`, observed -19 against -10. Techniques did
-      not change what the ratchet does -- the curve, the knee, and the
-      climb-order increments are where they were -- they amplified how much
-      the arrival phase matters, from about eight points of oscillation to
-      about nineteen. A creature lives about 64 months against a 12-month
-      year, so successive arrivals shift four months of year each generation
-      and a saturated line cycles with a period of three. → **The lever is a
-      slack calibrated to the calendar** rather than a flat ten points, since
-      the oscillation is a property of lifespan against the year and not of
-      any technique value. That is a threshold change, so it is a separate,
-      human-directed decision.
+      `technique-access-differentiates-breeds`, observed 2 against 330. The
+      first telling of this blamed the climb order for saturating, and that
+      was the symptom. The cause is `p50RoundsFought`, a field this change
+      added to the sweep snapshot so it could not be missed again: it reads
+      **14**, over a life of 64 months. A creature enters meets in months 1,
+      2, 3, 7, 11 and 15, plateaus at rank C, and its purse -- 100 to start
+      against a 50 entry fee it pays win or lose -- is empty by month 19.
+      `enter_tournament` is inapplicable for the remaining 45 months, so it
+      learns all four of its non-innate techniques *after its last fight*.
+      Every creature in the population fights its whole career throwing only
+      `plain-blow`. No stance can differ from another and no access can matter:
+      the rows are correct, and the game does not let a creature reach what
+      they measure. → **The lever is the economy, then the ladder.** The trap
+      is in `meetThisMonth`, which only ever enters a meet at the creature's
+      own rank; letting a broke creature drop a rank to earn was tried, and
+      the creature then competes for life and reaches rank A around month 36
+      with a full list. It also takes `balanced-reaches-rank-a` to 1.000,
+      because with a working economy the purse turns out to have been the
+      whole of the game's difficulty and the bracket none of it. Restoring the
+      design's claims from there is a re-tune of the ladder against the
+      creature's growth curve, with the rank A range and the train/rest
+      trade-off moving together. That is a balance project of its own.
+    - Both rows are read on `roundWins` rather than the climb order, decided
+      here rather than in the original design: a stance decides how a creature
+      fights the bracket it is in, not what it becomes, and a pinned rank
+      reads the same climb order for every stance forever -- all nine access
+      cells read exactly 188. `climbOrder` is still reported beside it and the
+      drill and cadence races still read it (ADR 0012).
+22. **`ratchet-does-not-regress` was the calendar, and is fixed** (added at
+    implementation). It read -19 against a slack of -10. Nothing about the
+    ratchet had regressed: every farm in the chained sample opened in month 0,
+    a creature outlives the year by about four months, and so arrival phase
+    was perfectly correlated with generation index. `always-coach` read 517,
+    724, 736, 717, 729, 736, 717, 730, 736 -- a period-3 cycle, not a curve.
+    Spreading the sample across the calendar decorrelates the two; the same
+    run reads 515, 730, 736, 737, 736, 736, 737, 737, 736, the worst
+    regression is -2, and all ten chained rows pass. No threshold and no
+    tuning key moved. ADR 0012 has it.

@@ -191,14 +191,21 @@ export function newborn(origin: Origin, content: Content, stats: Stats = origin.
  * shrine touches no RNG, so the state's stream is still derived from the seed
  * alone and two runs of the same seed start bit-identical whatever they are
  * called. Any string is a keyword, the empty one included.
+ *
+ * `startMonth` is which month of the farm's calendar the first creature
+ * arrives in, and it defaults to the first. Time is an input to the reducer,
+ * so where a farm starts on the calendar is an argument like any other; the
+ * harness uses it to spread a sample across the year rather than pinning
+ * every farm to the same phase (ADR 0012). It moves nothing but the clock:
+ * `month` and `arrival` start equal, so the creature's age is 0 either way.
  */
-export function initialState(seed: number, keyword: string, content: Content): State {
+export function initialState(seed: number, keyword: string, content: Content, startMonth = 0): State {
   return {
     version: STATE_VERSION,
     seed,
     rng: seedRng(seed),
-    month: 0,
-    arrival: 0,
+    month: startMonth,
+    arrival: startMonth,
     money: content.tuning.money.initial,
     generation: 0,
     creature: newborn(consultShrine(keyword, content), content),

@@ -11,9 +11,21 @@ import { content } from './helpers.ts';
 const TSX = join(process.cwd(), 'node_modules', '.bin', 'tsx');
 const CLI = join('src', 'cli', 'index.ts');
 
+/**
+ * Room for the largest thing the CLI prints. A multi-generation `--json` farm
+ * runs past a megabyte, and `execFileSync`'s default buffer is exactly that:
+ * over it the call throws `ENOBUFS`, the catch below hands back a *truncated*
+ * stdout, and the test fails as a JSON syntax error a megabyte in rather than
+ * as the buffer overrun it is.
+ */
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+
 function sim(args: readonly string[]): { stdout: string; status: number } {
   try {
-    return { stdout: execFileSync(TSX, [CLI, ...args], { encoding: 'utf8' }), status: 0 };
+    return {
+      stdout: execFileSync(TSX, [CLI, ...args], { encoding: 'utf8', maxBuffer: MAX_OUTPUT_BYTES }),
+      status: 0,
+    };
   } catch (error) {
     const failure = error as { stdout?: string; status?: number };
     return { stdout: failure.stdout ?? '', status: failure.status ?? 1 };

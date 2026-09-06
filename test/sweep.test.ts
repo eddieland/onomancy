@@ -58,6 +58,7 @@ function flatRuns(
   count = 40,
   known = 1,
   learned = 0,
+  roundWins = climbOrder,
 ): PolicyRuns {
   return {
     peakRank: Array.from({ length: count }, () => peakRank),
@@ -65,6 +66,8 @@ function flatRuns(
     finalStatTotal: Array.from({ length: count }, () => statTotal),
     techniquesKnown: Array.from({ length: count }, () => known),
     learnedAny: Array.from({ length: count }, () => learned),
+    roundWins: Array.from({ length: count }, () => roundWins),
+    roundsFought: Array.from({ length: count }, () => 1),
   };
 }
 
@@ -238,7 +241,7 @@ describe('the access experiment', () => {
       [feint]: flatRuns(2, 300, 400),
       [ward]: flatRuns(2, 300, 400),
     };
-    expect(bestOrFirst(decided, names)).toEqual({ name: strike, decided: true });
+    expect(bestOrFirst(decided, names, 'roundWins')).toEqual({ name: strike, decided: true });
 
     const tied = {
       [strike]: flatRuns(3, 500, 500),
@@ -247,7 +250,7 @@ describe('the access experiment', () => {
     };
     // Nothing is decided, but the cell still has to be scored under
     // something, and the tie-broken order is canonical class order.
-    expect(bestOrFirst(tied, names)).toEqual({ name: strike, decided: false });
+    expect(bestOrFirst(tied, names, 'roundWins')).toEqual({ name: strike, decided: false });
   });
 
   it('names the class a stance policy belongs to', () => {
@@ -279,6 +282,8 @@ describe('the statistics', () => {
       finalStatTotal: [0, 0, 0, 0],
       techniquesKnown: [1, 1, 1, 1],
       learnedAny: [0, 0, 0, 0],
+      roundWins: [0, 0, 0, 0],
+      roundsFought: [1, 1, 1, 1],
     };
     expect(floorShare(half)).toBe(500);
     expect(floorShare(flatRuns(floor + 1, 0, 0))).toBe(1000);
@@ -316,12 +321,12 @@ describe('the decided best', () => {
       b: flatRuns(2, 100, 500),
       c: flatRuns(2, 90, 400),
     };
-    expect(decidedBest(runs, names)).toBe('a');
+    expect(decidedBest(runs, names, 'climbOrder')).toBe('a');
   });
 
   it('decides nothing when the field is tied', () => {
     const runs = { a: flatRuns(3, 500, 600), b: flatRuns(3, 500, 600), c: flatRuns(3, 500, 600) };
-    expect(decidedBest(runs, names)).toBeNull();
+    expect(decidedBest(runs, names, 'climbOrder')).toBeNull();
   });
 
   it('decides nothing when the margin is under the effect size', () => {
@@ -333,6 +338,8 @@ describe('the decided best', () => {
         finalStatTotal: [600, 600],
         techniquesKnown: [1, 1],
         learnedAny: [0, 0],
+        roundWins: [0, 0],
+        roundsFought: [1, 1],
       },
       b: {
         peakRank: [3, 3],
@@ -340,10 +347,12 @@ describe('the decided best', () => {
         finalStatTotal: [600, 600],
         techniquesKnown: [1, 1],
         learnedAny: [0, 0],
+        roundWins: [0, 0],
+        roundsFought: [1, 1],
       },
       c: flatRuns(1, 10, 100),
     };
-    expect(decidedBest(runs, ['a', 'b'])).toBeNull();
+    expect(decidedBest(runs, ['a', 'b'], 'climbOrder')).toBeNull();
   });
 
   // Ties on the climb order break on the final stat total, then on the order
@@ -356,7 +365,7 @@ describe('the decided best', () => {
       b: flatRuns(3, 500, 900),
       c: flatRuns(1, 10, 100),
     };
-    expect(decidedBest(runs, names)).toBeNull();
+    expect(decidedBest(runs, names, 'climbOrder')).toBeNull();
   });
 
   it('is a function of the runs, not of the order the names arrive in', () => {
@@ -365,14 +374,14 @@ describe('the decided best', () => {
       b: flatRuns(2, 100, 500),
       c: flatRuns(2, 100, 500),
     };
-    expect(decidedBest(runs, ['a', 'b', 'c'])).toBe('a');
-    expect(decidedBest(runs, ['c', 'b', 'a'])).toBe('a');
-    expect(decidedBest(runs, ['b', 'a', 'c'])).toBe('a');
+    expect(decidedBest(runs, ['a', 'b', 'c'], 'climbOrder')).toBe('a');
+    expect(decidedBest(runs, ['c', 'b', 'a'], 'climbOrder')).toBe('a');
+    expect(decidedBest(runs, ['b', 'a', 'c'], 'climbOrder')).toBe('a');
   });
 
   it('has nothing to decide with fewer than two policies', () => {
-    expect(decidedBest({ a: flatRuns(3, 500, 500) }, names)).toBeNull();
-    expect(decidedBest({}, names)).toBeNull();
+    expect(decidedBest({ a: flatRuns(3, 500, 500) }, names, 'climbOrder')).toBeNull();
+    expect(decidedBest({}, names, 'climbOrder')).toBeNull();
   });
 });
 

@@ -96,12 +96,11 @@ for bit, so `raising-loop.json` moved only in `tuningVersion` when coaching
 and combining landed. If it moves further on a ratchet-only change, something
 leaked.
 
-Nine of the ten chained assertions currently pass. `ratchet-does-not-regress`
-does not, at -19 against a slack of -10, and the snapshot is committed with
-`passed: false` -- see the README's "What techniques cost, and what they did
-not buy". The curve, the knee, and the climb-order increments are where they
-were; what grew is how much the arrival phase matters on a line that has
-saturated. If another goes red, read the control first: a drifting
+All ten chained assertions currently pass. `ratchet-does-not-regress` did not
+until ADR 0012, at -19 against a slack of -10: every farm opened in month 0,
+so arrival phase was perfectly correlated with generation index and a period-3
+calendar cycle read as a regression. The sample now spreads across the year
+and the row reads -2. If one goes red, read the control first: a drifting
 `no-ratchet` means something other than the ratchet is moving the generations,
 and every other row is confounded until that is explained.
 
@@ -186,7 +185,17 @@ may legitimately share most of theirs. The diagonal cell is the control its
 row is read against.
 
 Both technique rows currently read 0 and the file is committed with
-`passed: false`. The cause is in `keywordRows`: three quarters of the sampled
-keywords have a median climb order of exactly 188, which is rank C reached at
-the calendar's floor, and a measure already at its floor cannot be moved by a
-technique. That is a finding about the ladder, not about the classes.
+`passed: false`. The cause is one field: `p50RoundsFought` is **14**, over a
+life of 64 months. The creature goes broke around month 19 -- a 50 entry fee
+against a purse that started at 100 and pays out only on a bracket win -- and
+`enter_tournament` is inapplicable for the remaining 45 months. It learns all
+four of its non-innate techniques *after its last fight*, so every creature in
+the population fights its whole career throwing only `plain-blow`. No stance
+can differ from another and no access can matter. Read `p50RoundsFought`
+first on any technique row that reads 0; if it is still 14, nothing about the
+classes has been measured.
+
+Both rows are read on `roundWins` rather than the climb order, because a
+pinned rank reads the same climb order for every stance -- all nine access
+cells read exactly 188 -- while rounds won has resolution inside a rank
+(ADR 0012).
