@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "scale": 1000,
   "stats": { "cap": 999 },
   "calendar": { "monthsPerYear": 12 },
@@ -36,5 +36,10 @@
     "fullness": { "threshold": 30, "decay": 1 }
   },
   "coach": { "slots": 2, "perPoint": 7000, "perStatCap": 600, "totalCap": 600 },
+  "shrine": {
+    "base": { "spread": 6 },
+    "affinity": { "spread": 200 },
+    "lifespan": { "spread": 9 }
+  },
   "combine": { "inheritance": 500 }
 }

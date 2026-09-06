@@ -34,6 +34,20 @@ All three train at `normal` intensity, rotate through the drills in content
 order, feed the first food in content order, and enter every meet at their own
 rank that they can afford.
 
+## Focus policies
+
+`focus(drillIndex)` is the `balanced` cadence with the rotation replaced by a
+single drill, built one per drill in content order and named
+`focus:<drillId>`. They exist for one question, and it is the shrine's: the
+affinity band is exactly a statement about which drill grows *this* creature
+fastest, so if the band is live, drill preference is where it shows. The sweep
+races all four against each other per keyword, on paired seeds, on the climb
+order.
+
+They are deliberately **not** in the `policies` map. Single mode, the CLI's
+`--policy` list, and every committed snapshot but the sweep's are untouched by
+their existence: they are a measurement instrument, not a way to play.
+
 ## Dispositions
 
 A raising policy says what to do with a living creature. A **disposition**
@@ -49,7 +63,16 @@ CLI, and the tests wherever an unchained one does.
 | `always-combine` | `offspring` every time | Inheritance alone, converging to one lifetime of training over `1 - inheritance`. |
 | `coach-then-combine` | `coach` while the roster is empty, then `offspring` | The mixed line. One coach, because a second is capped away and a flat generation is what the climb assertion forbids. |
 
-Every disposition names the default breed. "Weakest coach" is the lowest
+Every disposition names the dead creature's own keyword,
+`state.creature.origin.keyword`, so a line keeps the name it started with and
+every generation is the same shrine creature plus whatever the ratchet added.
+Naming a literal instead would make generation 1 a different creature and
+confound every chained assertion, the control's included -- the same lesson
+ADR 0009 records, applied to the shrine. It is also why the keyword is in the
+state at all: a policy is a pure function of the state, so anything it cannot
+read from the state it cannot know.
+
+"Weakest coach" is the lowest
 summed contribution across the six stats, read through the sim's own
 `contributionTotal` so the policy and the trainer agree on what a coach is
 worth; the lowest index wins a tie. That is the only replacement rule

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Action } from '@sim/index';
 import { isApplicable, reduce } from '@sim/index';
-import { content, defaultBreed, firstDrill, firstFood, freshState, withCreature } from './helpers.ts';
+import { content, firstDrill, firstFood, FIXTURE_KEYWORD, freshState, withCreature } from './helpers.ts';
 
 const train: Action = { type: 'train', drill: firstDrill.id, intensity: 'normal' };
 const rest: Action = { type: 'rest' };
@@ -53,7 +53,7 @@ describe('the reducer is total', () => {
 
 describe('death is absorbing', () => {
   const dead = withCreature(freshState(), { lifespan: 0 });
-  const succeed: Action = { type: 'succeed', legacy: 'none', breed: defaultBreed.id };
+  const succeed: Action = { type: 'succeed', legacy: 'none', keyword: FIXTURE_KEYWORD };
 
   it('makes every action but succeed the identity', () => {
     for (const action of [train, rest, feed, advance]) {
@@ -78,7 +78,7 @@ describe('death is absorbing', () => {
   it('does not revive: the successor is a different creature at a new generation', () => {
     const after = reduce(dead, succeed, content);
     expect(after.generation).toBe(dead.generation + 1);
-    expect(after.creature.lifespan).toBe(defaultBreed.lifespanMonths);
+    expect(after.creature.lifespan).toBe(after.creature.origin.lifespanMonths);
     expect(after.month).toBe(dead.month);
 
     // And the successor is subject to the same rule once its own months run out.

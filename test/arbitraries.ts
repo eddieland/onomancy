@@ -7,29 +7,43 @@ import fc from 'fast-check';
 import type { Content } from '@content/schema/index';
 import { INTENSITIES } from '@content/schema/index';
 import type { Action, State, SucceedAction } from '@sim/index';
-import { defaultBreedId, initialState, reduce } from '@sim/index';
+import { initialState, reduce } from '@sim/index';
 import { balanced } from '@policies/index';
 
 /**
- * `succeed` over the ids content has, the three legacies, and small
- * replacement indices. `replace` is drawn as "absent or a small integer"
- * rather than as a nullable field: `exactOptionalPropertyTypes` means an
- * explicit `undefined` is not the same thing as an omitted key, and the
- * reducer distinguishes them.
+ * Any string is a keyword: the sim hashes exactly the code points it is
+ * given, imposes no length limit and no character rule, and has no
+ * canonicalisation to route around. So the arbitrary is deliberately hostile
+ * -- the empty string, whitespace, astral code points, long strings -- because
+ * every one of those is a creature somebody could ask for.
+ */
+export const keywordArbitrary: fc.Arbitrary<string> = fc.oneof(
+  fc.constant(''),
+  fc.constantFrom('reference', 'fable', 'Fable', 'fable ', ' ', '\u{1F300}', 'gänseblümchen'),
+  fc.string(),
+  fc.string({ unit: 'binary' }),
+  fc.string({ unit: 'grapheme' }),
+  fc.string({ minLength: 0, maxLength: 64, unit: 'grapheme-composite' }),
+);
+
+/**
+ * `succeed` over random keywords, the three legacies, and small replacement
+ * indices. `replace` is drawn as "absent or a small integer" rather than as a
+ * nullable field: `exactOptionalPropertyTypes` means an explicit `undefined`
+ * is not the same thing as an omitted key, and the reducer distinguishes them.
  */
 function succeedArbitrary(content: Content): fc.Arbitrary<SucceedAction> {
-  const breedIds = content.breeds.map((breed) => breed.id);
   const slots = content.tuning.coach.slots;
   return fc
     .record({
       legacy: fc.constantFrom('coach' as const, 'offspring' as const, 'none' as const),
-      breed: fc.constantFrom(...breedIds),
+      keyword: keywordArbitrary,
       replace: fc.option(fc.integer({ min: 0, max: slots }), { nil: undefined }),
     })
-    .map(({ legacy, breed, replace }): SucceedAction =>
+    .map(({ legacy, keyword, replace }): SucceedAction =>
       replace === undefined
-        ? { type: 'succeed', legacy, breed }
-        : { type: 'succeed', legacy, breed, replace },
+        ? { type: 'succeed', legacy, keyword }
+        : { type: 'succeed', legacy, keyword, replace },
     );
 }
 
@@ -76,9 +90,11 @@ export function deadFarmArbitrary(content: Content): fc.Arbitrary<State> {
       seedArbitrary,
       fc.integer({ min: 0, max: 2 }),
       fc.constantFrom('coach' as const, 'offspring' as const, 'none' as const),
+      keywordArbitrary,
+      keywordArbitrary,
     )
-    .map(([seed, successions, legacy]) => {
-      let state = initialState(seed, defaultBreedId(content), content);
+    .map(([seed, successions, legacy, first, successor]) => {
+      let state = initialState(seed, first, content);
       for (let done = 0; ; done += 1) {
         while (state.creature.lifespan > 0) {
           state = reduce(state, balanced(state, content), content);
@@ -88,8 +104,8 @@ export function deadFarmArbitrary(content: Content): fc.Arbitrary<State> {
         state = reduce(
           state,
           full
-            ? { type: 'succeed', legacy: 'coach', breed: state.creature.breed, replace: 0 }
-            : { type: 'succeed', legacy, breed: state.creature.breed },
+            ? { type: 'succeed', legacy: 'coach', keyword: successor, replace: 0 }
+            : { type: 'succeed', legacy, keyword: successor },
           content,
         );
       }

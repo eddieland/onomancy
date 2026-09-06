@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { reduce, replay } from '@sim/index';
-import { actionSequenceArbitrary, deadFarmArbitrary, seedArbitrary } from './arbitraries.ts';
+import {
+  actionSequenceArbitrary,
+  deadFarmArbitrary,
+  keywordArbitrary,
+  seedArbitrary,
+} from './arbitraries.ts';
 import { content, freshState } from './helpers.ts';
 
 /**
@@ -48,27 +53,31 @@ describe('lifespan is monotonically decreasing', () => {
     );
   });
 
-  it('never exceeds the starting lifespan of the breed', () => {
+  it("never exceeds its origin's starting lifespan", () => {
     fc.assert(
-      fc.property(seedArbitrary, actionSequenceArbitrary(content), (seed, actions) => {
-        const start = freshState(seed);
-        const end = replay(seed, actions, content);
-        expect(end.creature.lifespan).toBeLessThanOrEqual(start.creature.lifespan);
-        expect(end.creature.lifespan).toBeGreaterThanOrEqual(0);
-      }),
+      fc.property(
+        seedArbitrary,
+        keywordArbitrary,
+        actionSequenceArbitrary(content),
+        (seed, keyword, actions) => {
+          const start = freshState(seed, keyword);
+          const end = replay(seed, keyword, actions, content);
+          expect(end.creature.lifespan).toBeLessThanOrEqual(start.creature.lifespan);
+          expect(end.creature.lifespan).toBeGreaterThanOrEqual(0);
+        },
+      ),
       { numRuns: 500 },
     );
   });
 
-  it("gives every successor its own breed's full lifespan and no more", () => {
+  it("gives every successor its own origin's full lifespan and no more", () => {
     fc.assert(
       fc.property(deadFarmArbitrary(content), actionSequenceArbitrary(content), (start, actions) => {
         let state = start;
         for (const action of actions) {
           const next = reduce(state, action, content);
           if (next.generation !== state.generation) {
-            const breed = content.breeds.find((candidate) => candidate.id === next.creature.breed);
-            expect(next.creature.lifespan).toBe(breed?.lifespanMonths);
+            expect(next.creature.lifespan).toBe(next.creature.origin.lifespanMonths);
           }
           state = next;
         }

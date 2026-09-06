@@ -1,0 +1,364 @@
+/**
+ * The sweep's samples and statistics, on synthetic input.
+ *
+ * The sweep itself is expensive and its answer is a balance finding, not a
+ * test result. What is testable here is everything underneath it: that the
+ * samples are what they say they are, that each statistic computes what it
+ * claims, and that the four assertions fail on exactly the populations they
+ * are there to catch -- a biased hash, a clustered short sample, a dead
+ * keyword, a dead corner, a population with one ceiling, and one with one
+ * best drill.
+ */
+import { describe, expect, it } from 'vitest';
+
+import {
+  ceilingSpreadAssertions,
+  contrarianShareAssertions,
+  floorShareAssertions,
+  uniformityAssertions,
+} from '@harness/assertions';
+import {
+  SHRINE_CONTRARIAN_SHARE,
+  SHRINE_FLOOR_SHARE,
+  SHRINE_SPREAD_SHARE,
+  chiSquareCriticalMilli,
+} from '@harness/targets';
+import type { PolicyRuns } from '@harness/sweep';
+import {
+  breedCounts,
+  chiSquareMilli,
+  cornerOrigin,
+  decidedBest,
+  floorShare,
+  focusNames,
+  hashSample,
+  noiseFloor,
+  originSummary,
+  pairShare,
+  playBlock,
+  shortSample,
+  sweepPolicyNames,
+  sweepSample,
+} from '@harness/sweep';
+import { consultShrine, rankIndex } from '@sim/index';
+import { content } from './helpers.ts';
+
+/** A synthetic run set: the same value on every axis, `count` times. */
+function flatRuns(peakRank: number, climbOrder: number, statTotal: number, count = 40): PolicyRuns {
+  return {
+    peakRank: Array.from({ length: count }, () => peakRank),
+    climbOrder: Array.from({ length: count }, () => climbOrder),
+    finalStatTotal: Array.from({ length: count }, () => statTotal),
+  };
+}
+
+describe('the three samples', () => {
+  it('draws distinct sweep keywords a player could type', () => {
+    const sample = sweepSample(1, 100);
+    expect(sample).toHaveLength(100);
+    expect(new Set(sample).size).toBe(100);
+    for (const keyword of sample) {
+      expect(keyword.length).toBeGreaterThanOrEqual(1);
+      expect(keyword.length).toBeLessThanOrEqual(12);
+      expect(keyword).toMatch(/^[a-z ]+$/);
+    }
+  });
+
+  it('is a function of the seed alone', () => {
+    expect(sweepSample(1, 20)).toEqual(sweepSample(1, 20));
+    expect(sweepSample(1, 20)).not.toEqual(sweepSample(2, 20));
+    expect(hashSample(1, 50)).toEqual(hashSample(1, 50));
+  });
+
+  // The astral code point is the one that would catch a digest reading UTF-16
+  // code units instead of code points, so the sample has to contain one.
+  it('exercises the code-point path in the hash sample', () => {
+    const sample = hashSample(1, 5000);
+    const astral = sample.some((keyword) =>
+      Array.from(keyword).some((character) => (character.codePointAt(0) ?? 0) > 0xffff),
+    );
+    expect(astral).toBe(true);
+  });
+
+  it('enumerates every one- and two-letter keyword, and no others', () => {
+    const sample = shortSample();
+    expect(sample).toHaveLength(702);
+    expect(new Set(sample).size).toBe(702);
+    expect(sample.filter((keyword) => keyword.length === 1)).toHaveLength(26);
+    expect(sample.filter((keyword) => keyword.length === 2)).toHaveLength(676);
+  });
+
+  it('runs three cadences and one focus policy per drill', () => {
+    const names = sweepPolicyNames(content);
+    expect(names).toHaveLength(3 + content.drills.length);
+    expect(names.slice(0, 3)).toEqual(['balanced', 'train-heavy', 'rest-heavy']);
+    expect(focusNames(content)).toEqual(content.drills.map((drill) => `focus:${drill.id}`));
+  });
+});
+
+describe('the corners', () => {
+  it("reads the weakest and strongest creature a breed's bands allow", () => {
+    const { shrine } = content.tuning;
+    for (const [index, breed] of content.breeds.entries()) {
+      const floor = cornerOrigin(index, breed.id, false, content);
+      const ceiling = cornerOrigin(index, breed.id, true, content);
+
+      expect(floor.breed).toBe(breed.id);
+      expect(ceiling.breed).toBe(breed.id);
+      expect(floor.lifespanMonths).toBe(breed.lifespanMonths - shrine.lifespan.spread);
+      expect(ceiling.lifespanMonths).toBe(breed.lifespanMonths + shrine.lifespan.spread);
+
+      for (const stat of ['might', 'guard', 'pace', 'wit', 'grit', 'poise'] as const) {
+        expect(floor.base[stat]).toBe(breed.baseStats[stat] - shrine.base.spread);
+        expect(ceiling.base[stat]).toBe(breed.baseStats[stat] + shrine.base.spread);
+        expect(floor.affinity[stat]).toBe(breed.affinity[stat] - shrine.affinity.spread);
+        expect(ceiling.affinity[stat]).toBe(breed.affinity[stat] + shrine.affinity.spread);
+      }
+    }
+  });
+
+  it('summarises an origin as the three totals the snapshot carries', () => {
+    const origin = consultShrine('reference', content);
+    const summary = originSummary(origin);
+    expect(summary.lifespanMonths).toBe(origin.lifespanMonths);
+    expect(summary.baseTotal).toBe(Object.values(origin.base).reduce((total, value) => total + value, 0));
+    expect(summary.affinityTotal).toBe(
+      Object.values(origin.affinity).reduce((total, value) => total + value, 0),
+    );
+  });
+});
+
+describe('the statistics', () => {
+  it('counts breeds in content order', () => {
+    const first = content.breeds[0]?.id ?? '';
+    const second = content.breeds[1]?.id ?? '';
+    expect(breedCounts([first, second, first], content)).toEqual([2, 1, 0]);
+  });
+
+  it('is zero on a perfectly even sample and grows with the bias', () => {
+    expect(chiSquareMilli([100, 100, 100], 300)).toBe(0);
+    expect(chiSquareMilli([120, 90, 90], 300)).toBeGreaterThan(0);
+    expect(chiSquareMilli([200, 50, 50], 300)).toBeGreaterThan(chiSquareMilli([120, 90, 90], 300));
+    expect(chiSquareMilli([], 0)).toBe(0);
+  });
+
+  it('reads the floor share off the peak ranks', () => {
+    const floor = rankIndex('C');
+    const half: PolicyRuns = {
+      peakRank: [floor, floor, floor - 1, floor - 1],
+      climbOrder: [0, 0, 0, 0],
+      finalStatTotal: [0, 0, 0, 0],
+    };
+    expect(floorShare(half)).toBe(500);
+    expect(floorShare(flatRuns(floor + 1, 0, 0))).toBe(1000);
+    expect(floorShare(flatRuns(0, 0, 0))).toBe(0);
+  });
+
+  it('counts the pairs that differ and the ones that do not', () => {
+    const low = Array.from({ length: 40 }, (_value, index) => index);
+    const high = low.map((value) => value + 1000);
+    // Three identical distributions: no pair differs.
+    expect(pairShare([low, [...low], [...low]])).toBe(0);
+    // Three pairwise-separated distributions: every pair differs.
+    expect(pairShare([low, high, high.map((value) => value + 1000)])).toBe(1000);
+    // One of three pairs differs.
+    expect(pairShare([low, [...low], high])).toBe(666);
+    expect(pairShare([low])).toBe(0);
+  });
+
+  it("reads the noise floor off each keyword's own halves", () => {
+    const steady = Array.from({ length: 40 }, () => 100);
+    // Even indices low, odd indices high: this keyword's own halves disagree.
+    const split = Array.from({ length: 40 }, (_value, index) => (index % 2 === 0 ? 0 : 1000));
+    expect(noiseFloor([steady, [...steady]])).toBe(0);
+    expect(noiseFloor([split])).toBe(1000);
+    expect(noiseFloor([steady, split])).toBe(500);
+  });
+});
+
+describe('the decided best', () => {
+  const names = ['a', 'b', 'c'];
+
+  it('names the winner when it beats the runner-up at the effect size', () => {
+    const runs = {
+      a: flatRuns(4, 1000, 700),
+      b: flatRuns(2, 100, 500),
+      c: flatRuns(2, 90, 400),
+    };
+    expect(decidedBest(runs, names)).toBe('a');
+  });
+
+  it('decides nothing when the field is tied', () => {
+    const runs = { a: flatRuns(3, 500, 600), b: flatRuns(3, 500, 600), c: flatRuns(3, 500, 600) };
+    expect(decidedBest(runs, names)).toBeNull();
+  });
+
+  it('decides nothing when the margin is under the effect size', () => {
+    // Half the seeds favour `a`, half favour `b`: Cliff's delta near zero.
+    const runs = {
+      a: { peakRank: [3, 3], climbOrder: [500, 400], finalStatTotal: [600, 600] },
+      b: { peakRank: [3, 3], climbOrder: [400, 500], finalStatTotal: [600, 600] },
+      c: flatRuns(1, 10, 100),
+    };
+    expect(decidedBest(runs, ['a', 'b'])).toBeNull();
+  });
+
+  // Ties on the climb order break on the final stat total, then on the order
+  // the names were given -- but a tie on the *primary* measure is by
+  // definition not decided, so the tie rule fixes which policy is reported as
+  // best and the answer stays `null` either way.
+  it('does not decide a climb-order tie, however the strengths fall', () => {
+    const runs = {
+      a: flatRuns(3, 500, 500),
+      b: flatRuns(3, 500, 900),
+      c: flatRuns(1, 10, 100),
+    };
+    expect(decidedBest(runs, names)).toBeNull();
+  });
+
+  it('is a function of the runs, not of the order the names arrive in', () => {
+    const runs = {
+      a: flatRuns(4, 1000, 700),
+      b: flatRuns(2, 100, 500),
+      c: flatRuns(2, 100, 500),
+    };
+    expect(decidedBest(runs, ['a', 'b', 'c'])).toBe('a');
+    expect(decidedBest(runs, ['c', 'b', 'a'])).toBe('a');
+    expect(decidedBest(runs, ['b', 'a', 'c'])).toBe('a');
+  });
+
+  it('has nothing to decide with fewer than two policies', () => {
+    expect(decidedBest({ a: flatRuns(3, 500, 500) }, names)).toBeNull();
+    expect(decidedBest({}, names)).toBeNull();
+  });
+});
+
+describe('the play block', () => {
+  const names = ['a', 'b', 'c'];
+
+  it('counts the decided bests and names the modal one', () => {
+    const block = playBlock(['a', 'a', 'b', null], names);
+    expect(block.decidedShare).toBe(750);
+    expect(block.histogram).toEqual({ a: 2, b: 1, c: 0 });
+    expect(block.modal).toBe('a');
+    // One of four keywords disagrees with the crowd. The undecided one counts
+    // in the denominator and never in the numerator.
+    expect(block.contrarianShare).toBe(250);
+  });
+
+  it('reads a monoculture as zero contrarians', () => {
+    const block = playBlock(['a', 'a', 'a', 'a'], names);
+    expect(block.modal).toBe('a');
+    expect(block.contrarianShare).toBe(0);
+  });
+
+  it('reads a sample that decided nothing as zero, not as diversity', () => {
+    const block = playBlock([null, null, null], names);
+    expect(block.decidedShare).toBe(0);
+    expect(block.modal).toBeNull();
+    expect(block.contrarianShare).toBe(0);
+  });
+
+  it('breaks a modal tie on the order the names were given', () => {
+    expect(playBlock(['b', 'a'], names).modal).toBe('a');
+  });
+});
+
+describe('the sweep assertions', () => {
+  const critical = chiSquareCriticalMilli(2);
+
+  it('passes a hash within chance of an even split on both samples', () => {
+    const results = uniformityAssertions([
+      { name: 'hash', size: 300, counts: [101, 100, 99], chiSquareMilli: 20 },
+      { name: 'short', size: 702, counts: [235, 234, 233], chiSquareMilli: 10 },
+    ]);
+    expect(results.map((result) => result.passed)).toEqual([true, true]);
+    expect(results.map((result) => result.id)).toEqual([
+      'shrine-breeds-are-uniform-hash',
+      'shrine-breeds-are-uniform-short',
+    ]);
+    expect(results[0]?.threshold).toBe(critical);
+  });
+
+  it('fails a hash that draws one breed a tenth more often', () => {
+    // 110 / 95 / 95 out of 300: X = 1.5, well past the critical value at 0.01
+    // once the sample is large. Scaled up to a real hash sample it is huge.
+    const biased = chiSquareMilli([36667, 31666, 31667], 100000);
+    const results = uniformityAssertions([
+      { name: 'hash', size: 100000, counts: [36667, 31666, 31667], chiSquareMilli: biased },
+      { name: 'short', size: 702, counts: [234, 234, 234], chiSquareMilli: 0 },
+    ]);
+    expect(results[0]?.passed).toBe(false);
+    expect(results[1]?.passed).toBe(true);
+  });
+
+  // A hash can be even on random keywords and still cluster short ones, which
+  // is why the short sample is asserted on its own.
+  it('fails a hash that clusters short keywords onto one breed', () => {
+    const clustered = chiSquareMilli([702, 0, 0], 702);
+    const results = uniformityAssertions([
+      { name: 'hash', size: 100000, counts: [33334, 33333, 33333], chiSquareMilli: 0 },
+      { name: 'short', size: 702, counts: [702, 0, 0], chiSquareMilli: clustered },
+    ]);
+    expect(results[0]?.passed).toBe(true);
+    expect(results[1]?.passed).toBe(false);
+  });
+
+  it('passes when every keyword and every corner is alive', () => {
+    const alive = [
+      { label: 'a', share: 900 },
+      { label: 'b', share: SHRINE_FLOOR_SHARE },
+    ];
+    const results = floorShareAssertions(alive, alive);
+    expect(results.map((result) => result.passed)).toEqual([true, true]);
+    expect(results[0]?.observed).toBe(SHRINE_FLOOR_SHARE);
+  });
+
+  it('fails on a dead keyword, and names its share', () => {
+    const results = floorShareAssertions(
+      [
+        { label: 'alive', share: 900 },
+        { label: 'dead', share: 100 },
+      ],
+      [{ label: 'loam-strider', share: 900 }],
+    );
+    expect(results[0]?.passed).toBe(false);
+    expect(results[0]?.observed).toBe(100);
+    expect(results[1]?.passed).toBe(true);
+  });
+
+  it('fails on a dead corner whatever the sample says', () => {
+    const results = floorShareAssertions(
+      [{ label: 'alive', share: 1000 }],
+      [
+        { label: 'loam-strider', share: 1000 },
+        { label: 'ashvane', share: 0 },
+      ],
+    );
+    expect(results[0]?.passed).toBe(true);
+    expect(results[1]?.passed).toBe(false);
+    expect(results[1]?.observed).toBe(0);
+  });
+
+  it('passes a spread of ceilings and fails a population with one', () => {
+    expect(ceilingSpreadAssertions(SHRINE_SPREAD_SHARE)[0]?.passed).toBe(true);
+    const flat = ceilingSpreadAssertions(0)[0];
+    expect(flat?.passed).toBe(false);
+    expect(flat?.observed).toBe(0);
+    expect(flat?.threshold).toBe(SHRINE_SPREAD_SHARE);
+  });
+
+  it('passes a spread of best drills and fails one drill for everyone', () => {
+    expect(contrarianShareAssertions(SHRINE_CONTRARIAN_SHARE)[0]?.passed).toBe(true);
+    const monoculture = contrarianShareAssertions(0)[0];
+    expect(monoculture?.passed).toBe(false);
+    expect(monoculture?.observed).toBe(0);
+  });
+
+  // Noise is not diversity: a sample in which nothing is decided has a
+  // contrarian share of 0 and fails, however the undecided argmaxes fall.
+  it('fails a sample that decided nothing', () => {
+    const undecided = playBlock([null, null, null, null], ['a', 'b']);
+    expect(contrarianShareAssertions(undecided.contrarianShare)[0]?.passed).toBe(false);
+  });
+});

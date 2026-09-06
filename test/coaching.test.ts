@@ -115,7 +115,7 @@ describe('coaches raise training gains', () => {
           const numerator =
             drill.gains[stat] *
             tuning.intensity[intensity].gain *
-            defaultBreed.affinity[stat] *
+            before.creature.origin.affinity[stat] *
             tuning.scale *
             jitter;
           const expected =
@@ -160,7 +160,7 @@ describe('coaches raise training gains', () => {
       const numerator =
         firstDrill.gains[stat] *
         tuning.intensity.normal.gain *
-        defaultBreed.affinity[stat] *
+        before.creature.origin.affinity[stat] *
         tuning.scale *
         jitter;
       const coached = numerator + idiv(numerator, tuning.scale) * bonus[stat];

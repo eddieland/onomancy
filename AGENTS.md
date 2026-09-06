@@ -9,12 +9,15 @@ reasoning.
 These must hold for every state reachable by any action sequence. They are
 (or will be) property tests and harness assertions, not guidelines.
 
-1. **Replay determinism.** `replay(seed, actions)` is bit-identical across
-   runs and machines.
+1. **Replay determinism.** `replay(seed, keyword, actions)` is bit-identical
+   across runs and machines. The shrine is an integer function of the keyword
+   and content and never touches the RNG, so the stream is still the seed's
+   alone (ADR 0010).
 2. **Lifespan is monotonically decreasing.** No action, item, or system may
    increase a creature's remaining lifespan. Stated per creature: the
    property compares consecutive states whose `generation` is equal, and a
-   successor starts at its own breed's `lifespanMonths` (ADR 0008).
+   successor starts at its own origin's `lifespanMonths` -- its breed's plus
+   the shrine's offset (ADR 0008, ADR 0010).
    A creature's age is `month - arrival`, never `month` (ADR 0009).
 3. **Stats never exceed their cap.** Caps come from `tuning.json`.
 4. **No unbounded currency growth.** Money is bounded by a curve defined in
@@ -33,8 +36,8 @@ These must hold for every state reachable by any action sequence. They are
    persists only as an immutable coach entry or as the surplus its offspring
    inherited (ADR 0008).
 7. **The ratchet is bounded.** The coach bonus on any stat never exceeds
-   `coach.totalCap`, and an offspring's surplus over its breed base never
-   exceeds its parent's surplus over the parent's. Content validation
+   `coach.totalCap`, and an offspring's surplus over its own base never
+   exceeds its parent's surplus over the parent's own base. Content validation
    rejects `combine.inheritance >= scale` and `coach.totalCap > scale`,
    property tests check both bounds over random states, and the harness
    asserts that the generational curve decelerates.
@@ -50,8 +53,10 @@ the rule is wrong; change the rule in a separate commit with an ADR.
   Time is an input to the reducer.
 - `src/sim` uses integer or fixed-point math. `Math.pow`, `Math.exp`,
   `Math.log`, and trig are banned: they are not bit-identical across engines.
-- No numeric literals in `src/sim` other than -1, 0, 1, 2. Every balance
-  constant lives in `src/content/data/tuning.json` and arrives as an argument.
+- No numeric literals in `src/sim` other than -1, 0, 1, 2, with exactly one
+  exception: `src/sim/hash.ts`, whose constants are the frozen shrine hash's
+  algorithm and not balance (ADR 0010). Every balance constant lives in
+  `src/content/data/tuning.json` and arrives as an argument.
 - No game logic in `src/web`. The web client dispatches actions and renders
   state. It imports the sim only through `src/sim/index.ts`.
 - `src/content` imports nothing from the rest of `src/`.
@@ -69,6 +74,8 @@ the rule is wrong; change the rule in a separate commit with an ADR.
   files is a bad local default; you run it deliberately when tuning changes,
   per the rule above. A new gate goes in both sets or neither.
 - Do not edit `docs/design.md`. It is human-written.
+- Do not edit `src/sim/hash.ts`; the shrine hash is frozen (ADR 0010), a
+  new hash is a new version beside it.
 - Do not edit files in `snapshots/` by hand.
 - No Tecmo names, assets, breeds, or terms. All content is original.
 
@@ -101,6 +108,13 @@ pass on the committed tuning. They did not on the first run: three failed on a
 confound the control disposition caught, which ADR 0009 fixed without moving a
 threshold or a tuning key.
 
+The eight shrine rows are the keyword sweep's, and they are what say whether a
+keyword decides a game or a costume. The uniformity row is not tunable: the
+hash is frozen (ADR 0010), so a failure there is a bug in `src/sim/hash.ts`
+and not a balance finding. The other asserted rows respond to the `shrine.*`
+bands and to nothing else. All six sweep assertions pass on the committed
+tuning, on the first run and with no tuning pass.
+
 Rows marked "reported" are read off the committed snapshot and are not
 gates. They move with any tuning change; they are here so a later pass has a
 starting point, not because the current value is right.
@@ -125,6 +139,14 @@ starting point, not because the current value is right.
 | Ratchet decay, second half of the chain over the first (final stat total) | <= 0.5 | asserted |
 | Ratchet slack (points) | 10 | asserted |
 | Ratchet cap-hit fraction, any generation | <= 0.05 | asserted |
+| Shrine breed uniformity (chi-square significance, hash and short samples) | 0.01 | asserted |
+| Shrine floor rank | C | asserted |
+| Shrine floor share (a keyword's balanced runs reaching the floor rank, minimum over keywords and over breed floor corners) | >= 0.5 | asserted |
+| Shrine effect size (Cliff's delta for two keywords or two policies to count as different) | 0.33 | asserted |
+| Shrine ceiling spread (share of keyword pairs differing on the climb order, balanced) | >= 0.25 | asserted |
+| Shrine contrarian share (keywords whose decided best drill is not the modal one) | >= 0.2 | asserted |
+| Shrine noise floor (keywords whose own even and odd seed halves differ at the effect size) | 0.04, against a 0.79 pair share | reported, not asserted |
+| Shrine cadence preference (decided share, and contrarian share against the modal cadence) | 0.74 decided, 0.37 contrarian | reported, not asserted |
 
 ## What NOT to build (YAGNI)
 

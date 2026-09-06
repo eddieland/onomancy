@@ -12,29 +12,21 @@ import type { Content } from '@content/schema/index.ts';
 import type { Action, EnterTournamentAction, FeedAction, SucceedAction, TrainAction } from './actions.ts';
 import { isApplicable } from './actions.ts';
 import type { State } from './state.ts';
-import { findBreed, findDrill, findFood, findTournament, newborn } from './state.ts';
+import { findDrill, findFood, findTournament, newborn } from './state.ts';
 import { applyAging } from './systems/aging.ts';
 import { withCoach } from './systems/coaching.ts';
 import { offspringStats } from './systems/combine.ts';
 import { applyFeed, applyPassiveStep, applyRest, applyTrainingCost } from './systems/fatigue.ts';
+import { consultShrine } from './systems/shrine.ts';
 import { runTournament } from './systems/tournament.ts';
 import { trainStats } from './systems/training.ts';
 
 function train(state: State, action: TrainAction, content: Content): State {
-  const breed = findBreed(content, state.creature.breed);
   const drill = findDrill(content, action.drill);
-  if (breed === undefined || drill === undefined) return state;
+  if (drill === undefined) return state;
 
   const { tuning } = content;
-  const outcome = trainStats(
-    state.creature,
-    breed,
-    drill,
-    action.intensity,
-    state.coaches,
-    tuning,
-    state.rng,
-  );
+  const outcome = trainStats(state.creature, drill, action.intensity, state.coaches, tuning, state.rng);
   const worked = applyTrainingCost(
     { ...state.creature, stats: outcome.stats },
     drill,
@@ -85,6 +77,11 @@ function enterTournament(state: State, action: EnterTournamentAction, content: C
  * ledger is already clear because `advance_month` is the only writer of
  * lifespan 0 and it clears the ledger last.
  *
+ * The successor is the shrine's reading of the action's keyword. Naming a
+ * keyword rather than a breed is what makes the shrine the only door: a
+ * caller can no longer seat a creature content did not name, and the "unknown
+ * breed" identity case disappears because every string reads to something.
+ *
  * `arrival` moves to the current month: the successor's own clock starts here,
  * and everything that reasons about a creature's age reads it (ADR 0009).
  *
@@ -96,20 +93,19 @@ function enterTournament(state: State, action: EnterTournamentAction, content: C
  * ratchet is coaches and offspring alone (ADR 0009).
  */
 function succeed(state: State, action: SucceedAction, content: Content): State {
-  const breed = findBreed(content, action.breed);
-  const parentBreed = findBreed(content, state.creature.breed);
-  if (breed === undefined || parentBreed === undefined) return state;
+  const parent = state.creature.origin;
+  const origin = consultShrine(action.keyword, content);
 
   const stats =
     action.legacy === 'offspring'
-      ? offspringStats(state.creature.stats, parentBreed, breed, content.tuning)
-      : breed.baseStats;
+      ? offspringStats(state.creature.stats, parent, origin, content.tuning)
+      : origin.base;
 
   const coaches =
     action.legacy === 'coach'
       ? withCoach(
           state.coaches,
-          { breed: state.creature.breed, stats: { ...state.creature.stats } },
+          { breed: parent.breed, stats: { ...state.creature.stats } },
           action.replace,
           content.tuning,
         )
@@ -120,7 +116,7 @@ function succeed(state: State, action: SucceedAction, content: Content): State {
     arrival: state.month,
     money: content.tuning.money.initial,
     generation: state.generation + 1,
-    creature: newborn(breed, content, stats),
+    creature: newborn(origin, content, stats),
     coaches,
   };
 }

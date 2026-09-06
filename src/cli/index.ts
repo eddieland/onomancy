@@ -4,6 +4,10 @@
  * Dispatches actions and prints state, month by month. No game logic lives
  * here: every number on the page came out of `reduce`.
  *
+ * `--keyword` names the creature. It defaults to the harness's reference
+ * keyword, so a run with no `--keyword` is the one the committed snapshots
+ * were measured on and its numbers can be read against them directly.
+ *
  * With `--generations` it drives a whole farm rather than one creature: each
  * creature runs to death, a disposition policy retires it, and the next one
  * arrives in the same month. Months stay on the farm's clock, so a succession
@@ -25,8 +29,9 @@ import {
   policyNames,
 } from '@policies/index.ts';
 import type { DispositionName, Policy } from '@policies/index.ts';
-import type { Regimen, State, TournamentResult } from '@sim/index.ts';
-import { defaultBreedId, initialState, RANK_IDS, reduce, statTotal } from '@sim/index.ts';
+import { REFERENCE_KEYWORD } from '@harness/reference.ts';
+import type { Origin, Regimen, State, TournamentResult } from '@sim/index.ts';
+import { initialState, RANK_IDS, reduce, statTotal } from '@sim/index.ts';
 
 /** Every rank a creature can be promoted to: the ladder minus its bottom rung. */
 const CLIMBABLE_RANKS: readonly RankId[] = RANK_IDS.slice(1);
@@ -59,6 +64,7 @@ interface Summary {
 interface Succession {
   readonly generation: number;
   readonly legacy: string;
+  readonly keyword: string;
   readonly breed: string;
   readonly offspring: boolean;
   readonly startingStatTotal: number;
@@ -69,6 +75,7 @@ interface Succession {
 interface Generation {
   readonly generation: number;
   readonly arrivedAtMonth: number;
+  readonly origin: Origin;
   readonly months: readonly MonthRecord[];
   readonly summary: Summary;
 }
@@ -76,7 +83,8 @@ interface Generation {
 interface Lifecycle {
   readonly seed: number;
   readonly policy: string;
-  readonly breed: string;
+  readonly keyword: string;
+  readonly origin: Origin;
   readonly months: readonly MonthRecord[];
   readonly summary: Summary;
   readonly disposition?: string;
@@ -155,6 +163,7 @@ function driveCreature(
     generation: {
       generation: start.generation,
       arrivedAtMonth,
+      origin: start.creature.origin,
       months,
       summary: {
         lifetimeMonths: state.month - arrivedAtMonth,
@@ -173,16 +182,18 @@ function drive(
   policy: Policy,
   policyName: string,
   seed: number,
+  keyword: string,
   maxMonths: number,
   content: Content,
 ): Lifecycle {
-  const breed = defaultBreedId(content);
-  const { generation } = driveCreature(initialState(seed, breed, content), policy, maxMonths, content);
+  const start = initialState(seed, keyword, content);
+  const { generation } = driveCreature(start, policy, maxMonths, content);
 
   return {
     seed,
     policy: policyName,
-    breed,
+    keyword,
+    origin: start.creature.origin,
     months: generation.months,
     summary: generation.summary,
   };
@@ -197,14 +208,15 @@ function driveFarm(
   raisingName: string,
   dispositionName: DispositionName,
   seed: number,
+  keyword: string,
   count: number,
   content: Content,
 ): Lifecycle {
-  const breed = defaultBreedId(content);
   const raising = policies[raisingName as keyof typeof policies];
   const policy = chain(raising, dispositions[dispositionName]);
 
-  let state = initialState(seed, breed, content);
+  let state = initialState(seed, keyword, content);
+  const origin = state.creature.origin;
   const generations: Generation[] = [];
   const successions: Succession[] = [];
   const months: MonthRecord[] = [];
@@ -225,7 +237,8 @@ function driveFarm(
     successions.push({
       generation: state.generation,
       legacy: action.legacy,
-      breed: state.creature.breed,
+      keyword: state.creature.origin.keyword,
+      breed: state.creature.origin.breed,
       offspring: action.legacy === 'offspring',
       startingStatTotal: statTotal(state.creature.stats),
       coaches: state.coaches.length,
@@ -238,7 +251,8 @@ function driveFarm(
   return {
     seed,
     policy: raisingName,
-    breed,
+    keyword,
+    origin,
     disposition: dispositionName,
     months,
     summary: last.summary,
@@ -292,6 +306,7 @@ function formatSuccession(succession: Succession): string {
   return [
     `succession: generation ${String(succession.generation)}`,
     `legacy ${succession.legacy}`,
+    `keyword ${JSON.stringify(succession.keyword)}`,
     `breed ${succession.breed}`,
     `offspring ${String(succession.offspring)}`,
     `startingStatTotal ${String(succession.startingStatTotal)}`,
@@ -320,9 +335,32 @@ function integer(raw: string, label: string): number {
   return value;
 }
 
+/**
+ * What the shrine read: the keyword, the version that read it, and every
+ * number the reading decided. Printed before the first month, because every
+ * line after it follows from this one.
+ *
+ * The keyword is JSON-quoted so a trailing space, an empty keyword, and a
+ * keyword of only whitespace all read as themselves. They are all admissible,
+ * and they are all different creatures.
+ */
+function formatOrigin(origin: Origin): string {
+  const base = STAT_IDS.map((stat) => `${stat} ${String(origin.base[stat])}`).join(' ');
+  const affinity = STAT_IDS.map((stat) => `${stat} ${String(origin.affinity[stat])}`).join(' ');
+  return [
+    `origin: keyword ${JSON.stringify(origin.keyword)}`,
+    `shrine ${String(origin.version)}`,
+    `breed ${origin.breed}`,
+    `base [${base}]`,
+    `affinity [${affinity}]`,
+    `lifespan ${String(origin.lifespanMonths)}`,
+  ].join('  ');
+}
+
 /** The month lines, the summary, and nothing else: a single-creature run. */
 function printLifecycle(lifecycle: Lifecycle): void {
-  console.log(`seed ${String(lifecycle.seed)}  policy ${lifecycle.policy}  breed ${lifecycle.breed}`);
+  console.log(`seed ${String(lifecycle.seed)}  policy ${lifecycle.policy}`);
+  console.log(formatOrigin(lifecycle.origin));
   for (const record of lifecycle.months) console.log(formatMonth(record));
   console.log(formatSummary(lifecycle.summary));
 }
@@ -337,8 +375,9 @@ function printFarm(lifecycle: Lifecycle): void {
   const successions = lifecycle.successions ?? [];
 
   console.log(
-    `seed ${String(lifecycle.seed)}  policy ${lifecycle.policy}  disposition ${lifecycle.disposition ?? '-'}  breed ${lifecycle.breed}`,
+    `seed ${String(lifecycle.seed)}  policy ${lifecycle.policy}  disposition ${lifecycle.disposition ?? '-'}`,
   );
+  console.log(formatOrigin(lifecycle.origin));
 
   for (const [index, generation] of generations.entries()) {
     for (const record of generation.months) console.log(formatMonth(record));
@@ -359,6 +398,7 @@ function main(): number {
       'until-death': { type: 'boolean', default: false },
       generations: { type: 'string' },
       disposition: { type: 'string', default: 'coach-then-combine' },
+      keyword: { type: 'string', default: REFERENCE_KEYWORD },
       json: { type: 'boolean', default: false },
     },
   });
@@ -376,6 +416,9 @@ function main(): number {
 
   const seed = integer(values.seed, 'seed');
   const content = loadContent();
+  // Any string is a keyword, the empty one included: there is nothing to
+  // validate here, and a rule about what a keyword may look like would be a
+  // client's canonicalisation, which the sim deliberately does not have.
 
   // A chain is defined by its creatures, so --years and --until-death have
   // nothing to say about it and are ignored rather than reinterpreted.
@@ -383,7 +426,7 @@ function main(): number {
     const count = integer(values.generations, 'generations');
     if (count < 1) throw new Error(`sim: --generations must be at least 1, got '${values.generations}'`);
 
-    const farm = driveFarm(values.policy, values.disposition, seed, count, content);
+    const farm = driveFarm(values.policy, values.disposition, seed, values.keyword, count, content);
     if (values.json) {
       console.log(JSON.stringify(farm, null, 2));
       return 0;
@@ -400,7 +443,7 @@ function main(): number {
     ? Number.POSITIVE_INFINITY
     : years * content.tuning.calendar.monthsPerYear;
 
-  const lifecycle = drive(policies[values.policy], values.policy, seed, maxMonths, content);
+  const lifecycle = drive(policies[values.policy], values.policy, seed, values.keyword, maxMonths, content);
 
   if (values.json) {
     console.log(JSON.stringify(lifecycle, null, 2));

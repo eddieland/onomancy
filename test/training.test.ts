@@ -4,7 +4,7 @@ import type { Action } from '@sim/index';
 import { reduce } from '@sim/index';
 import { nextInt } from '@sim/rng';
 import { idiv } from '@sim/math';
-import { content, defaultBreed, firstDrill, firstFood, freshState, tuning, withCreature } from './helpers.ts';
+import { content, firstDrill, firstFood, freshState, tuning, withCreature } from './helpers.ts';
 
 const train: Action = { type: 'train', drill: firstDrill.id, intensity: 'normal' };
 
@@ -46,7 +46,7 @@ describe('training raises stats', () => {
       const numerator =
         firstDrill.gains[stat] *
         tuning.intensity.normal.gain *
-        defaultBreed.affinity[stat] *
+        before.creature.origin.affinity[stat] *
         tuning.scale *
         jitter;
       const expected =

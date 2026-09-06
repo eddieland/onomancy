@@ -18,8 +18,13 @@
  *
  * `jitter` is drawn once per action, not once per stat, so a lucky month is
  * lucky across the board and the RNG advances exactly one step per `train`.
+ *
+ * The affinity is the creature's own, read from its origin. Two creatures of
+ * one breed train at different speeds when the shrine read them differently,
+ * which is the band's whole purpose; at zero bands the origin's affinity is
+ * the breed's and the gain is the pre-shrine one bit for bit.
  */
-import type { Breed, Drill, Intensity, StatId, Tuning } from '@content/schema/index.ts';
+import type { Drill, Intensity, StatId, Tuning } from '@content/schema/index.ts';
 import { STAT_IDS } from '@content/schema/index.ts';
 import { clamp, idiv } from '../math.ts';
 import type { RngState } from '../rng.ts';
@@ -45,7 +50,6 @@ export function fatiguePenalty(fatigue: number, tuning: Tuning): number {
 /** The stats after one drill, and the RNG state left behind by its one draw. */
 export function trainStats(
   creature: Creature,
-  breed: Breed,
   drill: Drill,
   intensity: Intensity,
   coaches: readonly Coach[],
@@ -64,7 +68,7 @@ export function trainStats(
   for (const stat of STAT_IDS) {
     const base = drill.gains[stat];
     if (base === 0) continue;
-    const numerator = base * gainMultiplier * breed.affinity[stat] * penalty * jitter;
+    const numerator = base * gainMultiplier * creature.origin.affinity[stat] * penalty * jitter;
     const coached = numerator + idiv(numerator, scale) * bonus[stat];
     stats[stat] = clamp(creature.stats[stat] + idiv(coached, denominator), 0, tuning.stats.cap);
   }

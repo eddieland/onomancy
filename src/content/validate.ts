@@ -150,6 +150,41 @@ export function crossCheck(content: Content): void {
       }
     }
   }
+
+  crossCheckShrine(content);
+}
+
+/**
+ * Every reading the shrine can produce is a valid creature, checked here
+ * rather than clamped there. The bands are symmetric, so the worst reading on
+ * an axis is the breed's value minus the spread (or plus it, for the cap), and
+ * checking those four corners for every breed and stat covers every keyword
+ * that will ever be hashed -- including the ones nobody samples.
+ *
+ * A band wide enough to zero an affinity or kill a newborn is a content error
+ * in the same way a prize above `money.boundPerMonth` is: it is not a balance
+ * finding to be read off a snapshot, it is a file that cannot be loaded.
+ */
+function crossCheckShrine(content: Content): void {
+  const { tuning } = content;
+  const { base, affinity, lifespan } = tuning.shrine;
+
+  for (const breed of content.breeds) {
+    for (const stat of STAT_IDS) {
+      if (breed.baseStats[stat] - base.spread < 0) {
+        throw new ContentError(`shrine.base.spread can read breed '${breed.id}' below 0 on ${stat}`);
+      }
+      if (breed.baseStats[stat] + base.spread > tuning.stats.cap) {
+        throw new ContentError(`shrine.base.spread can read breed '${breed.id}' above stats.cap on ${stat}`);
+      }
+      if (breed.affinity[stat] - affinity.spread < 1) {
+        throw new ContentError(`shrine.affinity.spread can zero breed '${breed.id}' affinity on ${stat}`);
+      }
+    }
+    if (breed.lifespanMonths - lifespan.spread < 1) {
+      throw new ContentError(`shrine.lifespan.spread can read breed '${breed.id}' dead on arrival`);
+    }
+  }
 }
 
 /** Parses the committed content. Throws on anything it cannot vouch for. */

@@ -50,6 +50,11 @@ export function isDispositionName(name: string): name is DispositionName {
 }
 
 export { balanced, restHeavy, trainHeavy };
+// Built per drill by the sweep, deliberately absent from `policies`: they are
+// a measurement instrument, not a way to play (design D13).
+export { focus, focusName } from './focus.ts';
+export type { Cadence } from './cadence.ts';
+export { cadencePolicy } from './cadence.ts';
 export { alwaysCoach, alwaysCombine, coachThenCombine, noRatchet };
 export { weakestCoach } from './dispositions/always-coach.ts';
 export { chain } from './chain.ts';

@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { STAT_IDS } from '@content/schema/index';
 import type { Action, State } from '@sim/index';
 import { creatureAge, isApplicable, offspringStats, reduce, statTotal } from '@sim/index';
+import { consultShrine } from '@sim/index';
 import {
   content,
-  defaultBreed,
   deadFarm,
+  fixtureOrigin,
+  FIXTURE_KEYWORD,
   flatCoach,
   flatStats,
   freshState,
@@ -14,17 +16,25 @@ import {
   withFarm,
 } from './helpers.ts';
 
-const otherBreed = content.breeds[1];
-if (otherBreed === undefined) throw new Error('content has fewer than two breeds');
+/**
+ * A keyword whose reading is a different breed from the fixture's, so the
+ * cross-keyword combine really crosses. Read from the shrine rather than
+ * asserted about: which breed a keyword names is the hash's business.
+ */
+const CROSS_KEYWORD = 'fable';
+const crossOrigin = consultShrine(CROSS_KEYWORD, content);
+if (crossOrigin.breed === fixtureOrigin.breed) {
+  throw new Error('test fixture: the cross keyword reads to the fixture breed');
+}
 
 /** A dead creature with a trained stat block, without spending a lifetime on it. */
 function dead(seed = 1, stats = flatStats(200)): State {
   return withCreature(freshState(seed), { lifespan: 0, stats, fatigue: 30, stress: 20, rank: 'B' });
 }
 
-const asCoach: Action = { type: 'succeed', legacy: 'coach', breed: defaultBreed.id };
-const asOffspring: Action = { type: 'succeed', legacy: 'offspring', breed: defaultBreed.id };
-const released: Action = { type: 'succeed', legacy: 'none', breed: defaultBreed.id };
+const asCoach: Action = { type: 'succeed', legacy: 'coach', keyword: FIXTURE_KEYWORD };
+const asOffspring: Action = { type: 'succeed', legacy: 'offspring', keyword: FIXTURE_KEYWORD };
+const released: Action = { type: 'succeed', legacy: 'none', keyword: FIXTURE_KEYWORD };
 
 describe('succession is applicable only on a dead creature', () => {
   it('is the identity while the creature lives', () => {
@@ -35,10 +45,18 @@ describe('succession is applicable only on a dead creature', () => {
     }
   });
 
-  it('is the identity for a breed content does not have', () => {
+  // The old "unknown breed" identity case is gone: a caller names a keyword
+  // and every string reads to something, so nothing about the name can make
+  // the action a no-op.
+  it('admits any keyword at all', () => {
     const state = dead();
-    const unknown: Action = { type: 'succeed', legacy: 'none', breed: 'no-such-breed' };
-    expect(reduce(state, unknown, content)).toBe(state);
+    for (const keyword of ['', '   ', 'x'.repeat(1000), '\u{1F300}']) {
+      const action: Action = { type: 'succeed', legacy: 'none', keyword };
+      const after = reduce(state, action, content);
+      expect(after).not.toBe(state);
+      expect(after.creature.origin).toEqual(consultShrine(keyword, content));
+      expect(content.breeds.some((breed) => breed.id === after.creature.origin.breed)).toBe(true);
+    }
   });
 
   it('is the identity on a full roster with no replacement named', () => {
@@ -49,8 +67,13 @@ describe('succession is applicable only on a dead creature', () => {
 
   it('is the identity for a replacement index the roster does not have', () => {
     const one = withFarm(dead(), { coaches: [flatCoach(10)] });
-    const past: Action = { type: 'succeed', legacy: 'coach', breed: defaultBreed.id, replace: 1 };
-    const negative: Action = { type: 'succeed', legacy: 'coach', breed: defaultBreed.id, replace: -1 };
+    const past: Action = { type: 'succeed', legacy: 'coach', keyword: FIXTURE_KEYWORD, replace: 1 };
+    const negative: Action = {
+      type: 'succeed',
+      legacy: 'coach',
+      keyword: FIXTURE_KEYWORD,
+      replace: -1,
+    };
     expect(reduce(one, past, content)).toBe(one);
     expect(reduce(one, negative, content)).toBe(one);
   });
@@ -58,7 +81,7 @@ describe('succession is applicable only on a dead creature', () => {
   it('is the identity when replace is given with a legacy that has no roster', () => {
     const state = withFarm(dead(), { coaches: [flatCoach(10)] });
     for (const legacy of ['offspring', 'none'] as const) {
-      const action: Action = { type: 'succeed', legacy, breed: defaultBreed.id, replace: 0 };
+      const action: Action = { type: 'succeed', legacy, keyword: FIXTURE_KEYWORD, replace: 0 };
       expect(reduce(state, action, content)).toBe(state);
     }
   });
@@ -69,9 +92,9 @@ describe('succession is applicable only on a dead creature', () => {
       asCoach,
       asOffspring,
       released,
-      { type: 'succeed', legacy: 'coach', breed: defaultBreed.id, replace: 0 },
-      { type: 'succeed', legacy: 'coach', breed: defaultBreed.id, replace: 5 },
-      { type: 'succeed', legacy: 'none', breed: 'no-such-breed' },
+      { type: 'succeed', legacy: 'coach', keyword: FIXTURE_KEYWORD, replace: 0 },
+      { type: 'succeed', legacy: 'coach', keyword: FIXTURE_KEYWORD, replace: 5 },
+      { type: 'succeed', legacy: 'none', keyword: '' },
     ];
     for (const action of cases) {
       expect(reduce(state, action, content) === state).toBe(!isApplicable(state, action, content));
@@ -80,19 +103,39 @@ describe('succession is applicable only on a dead creature', () => {
 });
 
 describe('the successor', () => {
-  it('is a plain newborn under legacy none', () => {
+  it('is a plain newborn of its keyword under legacy none', () => {
     const before = dead();
     const after = reduce(before, released, content);
+    const breed = content.breeds.find((candidate) => candidate.id === fixtureOrigin.breed);
 
-    expect(after.creature.stats).toEqual({ ...defaultBreed.baseStats });
-    expect(after.creature.lifespan).toBe(defaultBreed.lifespanMonths);
+    expect(after.creature.origin).toEqual(fixtureOrigin);
+    expect(after.creature.stats).toEqual({ ...fixtureOrigin.base });
+    expect(after.creature.lifespan).toBe(fixtureOrigin.lifespanMonths);
     expect(after.creature.fatigue).toBe(0);
     expect(after.creature.stress).toBe(0);
     expect(after.creature.fullness).toBe(tuning.fullness.initial);
-    expect(after.creature.weight).toBe(defaultBreed.baseWeight);
+    expect(after.creature.weight).toBe(breed?.baseWeight);
     expect(after.creature.rank).toBe('E');
     expect(after.generation).toBe(before.generation + 1);
     expect(after.coaches).toBe(before.coaches);
+  });
+
+  // The same name is the same creature: the shrine is a function, so a line
+  // that keeps its keyword keeps everything the keyword decided.
+  it('is the same creature again when succeeded with its own keyword', () => {
+    const before = dead();
+    const after = reduce(before, released, content);
+    expect(after.creature.origin).toEqual(before.creature.origin);
+  });
+
+  it('is a different creature under a keyword that reads differently', () => {
+    const before = dead();
+    const renamed: Action = { type: 'succeed', legacy: 'none', keyword: CROSS_KEYWORD };
+    const after = reduce(before, renamed, content);
+
+    expect(after.creature.origin).toEqual(crossOrigin);
+    expect(after.creature.origin.breed).not.toBe(before.creature.origin.breed);
+    expect(after.creature.lifespan).toBe(crossOrigin.lifespanMonths);
   });
 
   it('carries the inherited surplus under legacy offspring', () => {
@@ -100,28 +143,36 @@ describe('the successor', () => {
     const after = reduce(before, asOffspring, content);
 
     expect(after.creature.stats).toEqual(
-      offspringStats(before.creature.stats, defaultBreed, defaultBreed, tuning),
+      offspringStats(before.creature.stats, fixtureOrigin, fixtureOrigin, tuning),
     );
-    expect(statTotal(after.creature.stats)).toBeGreaterThan(statTotal(defaultBreed.baseStats));
+    expect(statTotal(after.creature.stats)).toBeGreaterThan(statTotal(fixtureOrigin.base));
     expect(after.coaches).toEqual([]);
   });
 
-  it("takes the named breed's lifespan and weight across a cross-breed combine", () => {
+  it("takes its own reading's lifespan and weight across a cross-keyword combine", () => {
     const before = dead();
-    const cross: Action = { type: 'succeed', legacy: 'offspring', breed: otherBreed.id };
+    const crossBreed = content.breeds.find((candidate) => candidate.id === crossOrigin.breed);
+    const cross: Action = { type: 'succeed', legacy: 'offspring', keyword: CROSS_KEYWORD };
     const after = reduce(before, cross, content);
 
-    expect(after.creature.breed).toBe(otherBreed.id);
-    expect(after.creature.lifespan).toBe(otherBreed.lifespanMonths);
-    expect(after.creature.weight).toBe(otherBreed.baseWeight);
+    expect(after.creature.origin).toEqual(crossOrigin);
+    expect(after.creature.lifespan).toBe(crossOrigin.lifespanMonths);
+    expect(after.creature.weight).toBe(crossBreed?.baseWeight);
+    // Its own base, plus the parent's work measured over the parent's own base.
     expect(after.creature.stats).toEqual(
-      offspringStats(before.creature.stats, defaultBreed, otherBreed, tuning),
+      offspringStats(before.creature.stats, fixtureOrigin, crossOrigin, tuning),
     );
+  });
+
+  it('gives an untrained parent a newborn of its own reading', () => {
+    const before = withCreature(freshState(), { lifespan: 0, stats: { ...fixtureOrigin.base } });
+    const after = reduce(before, asOffspring, content);
+    expect(after.creature.stats).toEqual({ ...fixtureOrigin.base });
   });
 
   it('is a newborn under legacy coach: the retiree teaches, it does not breed', () => {
     const after = reduce(dead(), asCoach, content);
-    expect(after.creature.stats).toEqual({ ...defaultBreed.baseStats });
+    expect(after.creature.stats).toEqual({ ...fixtureOrigin.base });
   });
 });
 
@@ -132,7 +183,7 @@ describe('the roster after a succession', () => {
 
     expect(after.coaches).toHaveLength(1);
     expect(after.coaches[0]).toEqual({
-      breed: before.creature.breed,
+      breed: before.creature.origin.breed,
       stats: { ...before.creature.stats },
     });
   });
@@ -141,12 +192,15 @@ describe('the roster after a succession', () => {
     const first = flatCoach(10);
     const second = flatCoach(20);
     const before = withFarm(dead(), { coaches: [first, second] });
-    const action: Action = { type: 'succeed', legacy: 'coach', breed: defaultBreed.id, replace: 1 };
+    const action: Action = { type: 'succeed', legacy: 'coach', keyword: FIXTURE_KEYWORD, replace: 1 };
     const after = reduce(before, action, content);
 
     expect(after.coaches).toHaveLength(tuning.coach.slots);
     expect(after.coaches[0]).toEqual(first);
-    expect(after.coaches[1]).toEqual({ breed: before.creature.breed, stats: { ...before.creature.stats } });
+    expect(after.coaches[1]).toEqual({
+      breed: before.creature.origin.breed,
+      stats: { ...before.creature.stats },
+    });
   });
 
   it('is untouched by the other two legacies', () => {
@@ -206,7 +260,7 @@ describe('a succession costs nothing but a generation', () => {
 
     const after = reduce(before, asCoach, content);
     expect(after.generation).toBe(before.generation + 1);
-    expect(after.creature.lifespan).toBe(defaultBreed.lifespanMonths);
+    expect(after.creature.lifespan).toBe(fixtureOrigin.lifespanMonths);
     // The dead creature is reachable only through the roster, never as itself.
     expect(after.creature).not.toEqual(before.creature);
     expect(after.coaches[after.coaches.length - 1]?.stats).toEqual({ ...before.creature.stats });
@@ -220,7 +274,7 @@ describe('a succession costs nothing but a generation', () => {
     }
     expect(state.month).toBe(arrival + 3);
     // At least one month of lifespan per month lived; neglect costs more.
-    expect(state.creature.lifespan).toBeLessThanOrEqual(defaultBreed.lifespanMonths - 3);
+    expect(state.creature.lifespan).toBeLessThanOrEqual(fixtureOrigin.lifespanMonths - 3);
     expect(state.creature.lifespan).toBeGreaterThan(0);
   });
 

@@ -5,13 +5,22 @@
  * Nothing here is a class and nothing holds a reference to content. A state
  * is exactly what `JSON.stringify` says it is.
  */
-import type { Breed, Content, RankId, StatId } from '@content/schema/index.ts';
+import type { Content, RankId, StatId } from '@content/schema/index.ts';
 import { RANK_IDS, STAT_IDS } from '@content/schema/index.ts';
 import type { RngState } from './rng.ts';
 import { seedRng } from './rng.ts';
+import type { Origin } from './systems/shrine.ts';
+import { consultShrine } from './systems/shrine.ts';
 
 /** Bumped when the shape changes in a way a saved state would notice. */
-export const STATE_VERSION = 4;
+export const STATE_VERSION = 5;
+
+/**
+ * Re-exported from the system that produces it. The reading lives beside the
+ * shrine so `state.ts` depends on it and not the other way round; a cycle
+ * between the two would make the boundaries meaningless.
+ */
+export type { Origin } from './systems/shrine.ts';
 
 export type Stats = Readonly<Record<StatId, number>>;
 
@@ -32,7 +41,12 @@ export interface Ledger {
 }
 
 export interface Creature {
-  readonly breed: string;
+  /**
+   * What the shrine read from this creature's keyword: its breed, its own
+   * base stats and affinities, its starting lifespan, and the keyword itself.
+   * A creature has no `breed` field of its own; its breed is `origin.breed`.
+   */
+  readonly origin: Origin;
   readonly stats: Stats;
   readonly fatigue: number;
   readonly stress: number;
@@ -100,16 +114,6 @@ export function statTotal(stats: Stats): number {
   return STAT_IDS.reduce((total, stat) => total + stats[stat], 0);
 }
 
-/**
- * The breed a run starts from when the caller does not name one: first in
- * content order. Content order is the content author's decision.
- */
-export function defaultBreedId(content: Content): string {
-  const first = content.breeds[0];
-  if (first === undefined) throw new Error('sim: content has no breeds');
-  return first.id;
-}
-
 export function findBreed(content: Content, breedId: string) {
   return content.breeds.find((breed) => breed.id === breedId);
 }
@@ -132,34 +136,42 @@ export function startingRank(): RankId {
 }
 
 /**
- * A creature as it arrives: base stats, clean meters, a full lifespan, the
- * bottom of the ladder. Shared by `initialState` and every succession, so an
- * arrival is the same event whether it is the farm's first or its ninth.
+ * A creature as it arrives: its origin's base stats, clean meters, its
+ * origin's lifespan, the bottom of the ladder. Shared by `initialState` and
+ * every succession, so an arrival is the same event whether it is the farm's
+ * first or its ninth.
+ *
+ * Lifespan comes from the origin, not from the breed: the shrine's offset is
+ * part of what a keyword decided, and a successor starting at its breed's
+ * months rather than its own would quietly undo it (AGENTS.md invariant 2).
+ * Weight comes from the breed, because the shrine does not vary weight.
  *
  * `stats` is an override rather than a second function: an offspring differs
  * from a newborn in its stats and in nothing else.
  */
-export function newborn(breed: Breed, content: Content, stats: Stats = breed.baseStats): Creature {
+export function newborn(origin: Origin, content: Content, stats: Stats = origin.base): Creature {
+  const breed = findBreed(content, origin.breed);
   return {
-    breed: breed.id,
+    origin,
     stats: { ...stats },
     fatigue: 0,
     stress: 0,
     fullness: content.tuning.fullness.initial,
-    weight: breed.baseWeight,
-    lifespan: breed.lifespanMonths,
+    weight: breed?.baseWeight ?? 0,
+    lifespan: origin.lifespanMonths,
     rank: startingRank(),
   };
 }
 
 /**
- * A newborn farm of `breedId` under `seed`. The RNG state is derived from
- * the seed alone, so two runs of the same seed start bit-identical.
+ * A newborn farm under `seed`, seated with whatever `keyword` reads to.
+ *
+ * The keyword decides who arrives and the seed decides how the dice fall: the
+ * shrine touches no RNG, so the state's stream is still derived from the seed
+ * alone and two runs of the same seed start bit-identical whatever they are
+ * called. Any string is a keyword, the empty one included.
  */
-export function initialState(seed: number, breedId: string, content: Content): State {
-  const breed = findBreed(content, breedId);
-  if (breed === undefined) throw new Error(`sim: unknown breed '${breedId}'`);
-
+export function initialState(seed: number, keyword: string, content: Content): State {
   return {
     version: STATE_VERSION,
     seed,
@@ -168,7 +180,7 @@ export function initialState(seed: number, breedId: string, content: Content): S
     arrival: 0,
     money: content.tuning.money.initial,
     generation: 0,
-    creature: newborn(breed, content),
+    creature: newborn(consultShrine(keyword, content), content),
     coaches: [],
     ledger: { regimen: 'none', fed: false, tournament: null },
   };

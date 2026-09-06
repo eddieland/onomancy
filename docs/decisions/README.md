@@ -14,3 +14,4 @@ Short. One decision per file, numbered, never edited after acceptance
 | [0007](0007-shrine-is-a-hash.md) | The shrine is a hash, not a model |
 | [0008](0008-the-farm-outlives-the-creature.md) | The farm outlives the creature |
 | [0009](0009-the-farm-remembers-an-arrival.md) | The farm remembers when its creature arrived (amends 0008) |
+| [0010](0010-the-shrine-hash-is-frozen.md) | The shrine hash is frozen, and its constants are not balance |
