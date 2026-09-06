@@ -28,13 +28,13 @@
 
 ## 4. Tournaments
 
-- [ ] 4.1 In `systems/tournament.ts`: resolve the creature's technique ids and each opponent's list once per entry, pass stances through, record `stance` in the ledger result, and add `narrateTournament(state, action, content)` returning one log per battle fought or an empty list when inapplicable; verify unit tests for the loss-in-first-round (stance recorded), meters-only (techniques unchanged), stance-decides-the-fight, opponents-fight-in-their-own-style, narrating-a-meet-is-reading-the-ledger, and inapplicable-entry-narrates-nothing scenarios
-- [ ] 4.2 Verify the "Coaches stay out of the ring" and "Coaches teach nothing" scenarios as unit tests on two rosters, and that "Techniques never leave the ring" holds: `lifespan`, stats, `techniques`, fullness, and weight are untouched by any entry in any stance
+- [x] 4.1 In `systems/tournament.ts`: resolve the creature's technique ids and each opponent's list once per entry, pass stances through, record `stance` in the ledger result, and add `narrateTournament(state, action, content)` returning one log per battle fought or an empty list when inapplicable; verify unit tests for the loss-in-first-round (stance recorded), meters-only (techniques unchanged), stance-decides-the-fight, opponents-fight-in-their-own-style, narrating-a-meet-is-reading-the-ledger, and inapplicable-entry-narrates-nothing scenarios
+- [x] 4.2 Verify the "Coaches stay out of the ring" and "Coaches teach nothing" scenarios as unit tests on two rosters, and that "Techniques never leave the ring" holds: `lifespan`, stats, `techniques`, fullness, and weight are untouched by any entry in any stance
 
 ## 5. The golden log and the property suite
 
-- [ ] 5.1 Write `test/fixtures/battle-log-golden.json` per design D18 (hand-fixed combatants covering a tired challenger, a raised and blocked ward, a counter, a glancing hit, and a miss; one event per line) with the generating script under `tools/`; verify the golden test passes and asserts that every beat and every outcome appears at least once
-- [ ] 5.2 Verify the golden test fails when `ram`'s `power` or `battle.hit.base` is changed without regenerating the fixture, then restore them; document the regeneration rule in `test/README.md`
+- [x] 5.1 Write `test/fixtures/battle-log-golden.json` per design D18 (hand-fixed combatants covering a tired challenger, a raised and blocked ward, a counter, a glancing hit, and a miss; one event per line) with the generating script under `tools/`; verify the golden test passes and asserts that every beat and every outcome appears at least once
+- [x] 5.2 Verify the golden test fails when `ram`'s `power` or `battle.hit.base` is changed without regenerating the fixture, then restore them; document the regeneration rule in `test/README.md`
 - [ ] 5.3 Extend the `Action` arbitrary so `enter_tournament` draws a stance from `TECHNIQUE_CLASSES`; add the append-only, no-duplicate technique-list property; verify it and the replay, lifespan, bounds, rank, money, ratchet, and version properties all pass from fresh and dead-farm states at their existing `numRuns`
 
 ## 6. Policies

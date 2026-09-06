@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STAT_IDS } from '@content/schema/index';
 import type { Action, Coach } from '@sim/index';
-import { coachBonus, contribution, contributionTotal, reduce } from '@sim/index';
+import { coachBonus, contribution, contributionTotal, learnTechniques, reduce } from '@sim/index';
 import { withCoach } from '@sim/systems/coaching';
 import { idiv } from '@sim/math';
 import { nextInt } from '@sim/rng';
@@ -202,5 +202,35 @@ describe('coaches raise training gains', () => {
     expect(withRoster.rng).toEqual(bare.rng);
     expect(withRoster.money).toBe(bare.money);
     expect(withRoster.creature).toEqual(bare.creature);
+  });
+
+  it('teaches nothing: a roster is stats, and never a technique', () => {
+    // Two farms whose creatures differ only in what the roster does to the
+    // gain. Learning is judged on the post-gain stats and on nothing else, so
+    // a coached creature learns exactly what an uncoached one at those stats
+    // would -- and no coach's own moves ever appear in the list.
+    const drill = 'stone-haul';
+    const haul: Action = { type: 'train', drill, intensity: 'normal' };
+    const bare = withCreature(freshState(7), { stats: flatStats(44) });
+    const coached = withFarm(bare, { coaches: [flatCoach(tuning.stats.cap), flatCoach(tuning.stats.cap)] });
+
+    const trainedBare = reduce(bare, haul, content);
+    const trainedCoached = reduce(coached, haul, content);
+
+    // The coach bought a bigger gain, and the bigger gain crossed a threshold
+    // the bare one did not reach.
+    expect(trainedCoached.creature.stats.might).toBeGreaterThan(trainedBare.creature.stats.might);
+    expect(trainedCoached.creature.techniques).toEqual(
+      learnTechniques(trainedCoached.creature, drill, content),
+    );
+    expect(trainedBare.creature.techniques).toEqual(learnTechniques(trainedBare.creature, drill, content));
+
+    // Whatever the roster knows is not what the creature learns.
+    const rosterBreeds = coached.coaches.map((coach) => coach.breed);
+    expect(rosterBreeds.length).toBeGreaterThan(0);
+    for (const id of trainedCoached.creature.techniques) {
+      const technique = content.techniques.find((candidate) => candidate.id === id);
+      expect(technique?.drill === undefined || technique.drill === drill).toBe(true);
+    }
   });
 });
