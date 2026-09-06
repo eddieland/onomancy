@@ -12,13 +12,25 @@
  * stats, and selection is a function of the known list, the stance, and
  * whether a ward is already up. The RNG stream is the seed's alone, and
  * techniques do not touch it (AGENTS.md invariant 1).
+ *
+ * `state.ts` seats a newborn's innate list from here, so this file names no
+ * type from `state.ts`: `Learner` below is the structural shape learning
+ * reads, exactly as `shrine.ts` declares its own `Block` rather than
+ * importing `Stats`. A cycle between the two would make the boundaries
+ * meaningless.
  */
 import type { Content, StatId, Technique, TechniqueClass } from '@content/schema/index.ts';
 import { STAT_IDS, TECHNIQUE_CLASSES } from '@content/schema/index.ts';
-import type { Creature } from '../state.ts';
 
 export { TECHNIQUE_CLASSES };
 export type { Technique, TechniqueClass };
+
+/** What learning reads off a creature. Structurally the `Creature` of `state.ts`. */
+export interface Learner {
+  readonly origin: { readonly breed: string };
+  readonly stats: Readonly<Record<StatId, number>>;
+  readonly techniques: readonly string[];
+}
 
 /**
  * The techniques a creature of `breed` is born knowing, in content order.
@@ -47,7 +59,7 @@ function meetsThresholds(technique: Technique, stats: Readonly<Record<StatId, nu
  * "already had" (design D5). Returns the input list by reference when nothing
  * was learned, so the common month allocates nothing.
  */
-export function learnTechniques(creature: Creature, drill: string, content: Content): readonly string[] {
+export function learnTechniques(creature: Learner, drill: string, content: Content): readonly string[] {
   const known = creature.techniques;
   let learned: string[] | null = null;
 

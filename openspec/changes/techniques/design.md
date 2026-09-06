@@ -619,3 +619,35 @@ change before implementation and would change the spec if changed.
 20. **Archive `shrine` first.** → The deltas here modify requirements that
     exist only inside that change. Archive it (or run `opsx:sync`) before
     applying this one; task 0.1 says so.
+21. **The three rows that still fail after the pass** (added at
+    implementation, per D19). Twenty of the twenty-three assertions pass on
+    the committed content; these do not, and the snapshots are committed as
+    they are:
+    - `no-dominant-technique-class`, observed 0 against 100, and
+      `technique-access-differentiates-breeds`, observed 0 against 330. Both
+      have one cause: the climb order saturates. Three quarters of the
+      sampled keywords have a median climb order of exactly 188, which is
+      rank C reached at the calendar's floor, and a measure already at its
+      floor cannot be moved by a technique. Softening the rank C bracket
+      unsaturates it -- a probe put the stance race at 0.160 decided -- but
+      `ward` then won every decided keyword and `shrine-play-differs`, a
+      pre-existing row, fell from 0.230 to 0.090. That configuration was not
+      kept: a change does not trade a passing row for a dominance finding.
+      → **The lever the author would pull next is a taller ladder** (roadmap
+      item 7), whose middle ranks are marginal rather than a wall, so that
+      which class you fight in can decide a meet the calendar has not already
+      decided. Exertion (Open Question 8) is the lever *after* that one, and
+      only if `strike` sweeps a ladder that can tell the classes apart; it is
+      not the lever now, because nothing is decided at all rather than
+      decided one way.
+    - `ratchet-does-not-regress`, observed -19 against -10. Techniques did
+      not change what the ratchet does -- the curve, the knee, and the
+      climb-order increments are where they were -- they amplified how much
+      the arrival phase matters, from about eight points of oscillation to
+      about nineteen. A creature lives about 64 months against a 12-month
+      year, so successive arrivals shift four months of year each generation
+      and a saturated line cycles with a period of three. → **The lever is a
+      slack calibrated to the calendar** rather than a flat ten points, since
+      the oscillation is a property of lifespan against the year and not of
+      any technique value. That is a threshold change, so it is a separate,
+      human-directed decision.

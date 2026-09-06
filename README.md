@@ -94,15 +94,20 @@ their headers; `--keyword <s>` runs another creature and, like
 
 ## Current status
 
-The raising loop, the tournament ladder, the generational ratchet, and the
-shrine are in: one farm, six actions (`train`, `rest`, `feed`,
-`enter_tournament`, `succeed`, `advance_month`), training and fatigue and
-aging systems, a deterministic stat-based battle resolver, a fixed calendar of
-ranked meets with entry fees and prizes, money, a five-step rank ladder from E
-to A, a coach roster and offspring inheritance, a frozen keyword hash that
-seats every creature in the game, three scripted raising policies and four
-dispositions, the balance harness in three modes, and the headless CLI. No
-techniques or targeting, no UI.
+The raising loop, the tournament ladder, the generational ratchet, the
+shrine, and techniques are in: one farm, six actions (`train`, `rest`,
+`feed`, `enter_tournament`, `succeed`, `advance_month`), training and fatigue
+and aging systems, a technique-driven battle resolver with an emitted battle
+log, a fixed calendar of ranked meets with entry fees and prizes, money, a
+five-step rank ladder from E to A, a coach roster and offspring inheritance,
+a frozen keyword hash that seats every creature in the game, three scripted
+raising policies and four dispositions, the balance harness in three modes,
+and the headless CLI. No targeting, no UI.
+
+**Three of the twenty-three assertions currently fail**, and that is the
+techniques change's deliverable rather than a defect to hide; see "What
+techniques cost, and what they did not buy" below. CI's harness step is red
+until a separate, human-directed change moves them.
 
 Rank, not the stat sum, is the harness's primary measure of a build. The
 single-lifecycle mode asserts five things: train-heavy lives shorter, climbs
@@ -205,28 +210,129 @@ What the snapshot says is still open: by generation 2 every creature under
 information and the ladder wants to be taller. The perfect-climb share in the
 snapshot is what makes that legible.
 
+### What techniques cost, and what they did not buy
+
+Techniques are the first feature where *how you raised it* decides *how it
+fights*. Three assertions fail on the committed content, and the snapshots
+are committed with `passed: false` as they are:
+
+| Assertion | Observed | Threshold |
+| --- | --- | --- |
+| `ratchet-does-not-regress` | -19 | >= -10 |
+| `no-dominant-technique-class` | 0 | >= 100 |
+| `technique-access-differentiates-breeds` | 0 | >= 330 |
+
+**The regression proof came first, and it holds.** With `techniques.json`
+reduced to the innate blow alone and every opponent listing only it, every
+pre-existing block of all three snapshots is identical to the file committed
+before this change, number for number, and the fifty pinned resolver vectors
+replay bit for bit. The plain resolver is the `power = scale, accuracy = 0,
+tempo = scale` case exactly, not approximately. A creature that learned
+nothing plays the game it played before.
+
+**The first run on the shipped guesses failed five rows**, and the diagnosis
+was one mistake made eight times: every shipped ward and feint was worth less
+than the action it cost. A ward that spends 0.8 of an action to prevent half
+a hit is worth 0.4 of an attack; a feint at `power` 700 for `tempo` 700 is
+worth exactly what the innate blow is worth and adds only its accuracy. So no
+class but `strike` was ever worth fighting in -- and, worse, every opponent
+that adopted a style got *weaker* than it had been. The C bracket in
+particular went soft enough that `rest-heavy` started clearing it, which
+collapsed `train-heavy-climbs-higher` from 0.992 to 0.191.
+
+The one tuning pass the change allows, on the new keys only, set each
+technique's `power`-to-`tempo` ratio deliberately and softened the two hardest
+styles in the rank B bracket when the rank A reach overshot to 0.001. Four
+rows came back: `train-heavy-climbs-higher` to 0.777, `control-is-flat` to 5,
+`balanced-reaches-rank-a` to 0.098, `shrine-play-differs` to 0.230. No
+threshold and no pre-existing tuning key moved; `tuning.json` is untouched.
+
+**The two new rows read 0, and the reason is one number.** The climb order
+saturates: 75 of the 100 sampled keywords have a median climb order of
+exactly 188, which is rank C reached at the calendar's floor. A measure
+already at its floor cannot be moved by a technique, so no keyword's best
+stance is decided at Cliff's delta 0.33 and no breed's access changes its own
+reading. Softening the C bracket unsaturates it -- a probe put the stance
+race at 0.160 decided -- but `ward` then won every decided keyword and
+`shrine-play-differs` fell to 0.090, trading a pre-existing row for a
+dominance finding. That configuration was not kept.
+
+So the finding is about the ladder and not about the classes: **the stance
+and access rows need a ladder whose middle ranks are marginal**, and the same
+ladder has to hold the rank A range and the drill contrarian share where they
+are. One pass on opponent lists cannot hit all four at once, and a taller
+ladder is roadmap item 7 and an explicit non-goal here.
+
+The ratchet row is the same shape of finding. Techniques did not change what
+the ratchet does; they amplified how much the calendar phase matters. A
+creature lives about 64 months against a 12-month year, so successive
+arrivals shift four months of year each generation and the line's median
+oscillates on a period of three. That oscillation grew from about eight
+points to about nineteen, and `ratchet-does-not-regress` reads the worst
+single-generation step against a slack of ten.
+
+#### What techniques did to the ratchet
+
+The curve itself survived. Read generation by generation, `coach-then-combine`
+was 521, 730, 1038, 1170, 1254, 1294, 1302, 1321, 1328 and is now 517, 724,
+1053, 1168, 1234, 1265, 1324, 1305, 1303: the same climb, the same knee at
+generation 2, the same plateau from generation 5, every median within 29
+points of where it was on a total near 1300. The climb-order increments are
+unchanged -- 858 and 1000 at generations 1 and 2, then 0 as the ceiling is
+reached -- so the shape the ratchet asserts is intact. `always-combine` moved
+by at most 4 points anywhere, and its whole curve past generation 4 is
+identical.
+
+What moved is the plateau's wobble. `always-coach` saturates at the coach cap
+by generation 2 and then cycles 736, 717, 729, 736, 717, 730, 736 with the
+arrival phase; before techniques the same cycle ran 737, 729, 734, 736, 730,
+734, 736. On a plateau a phase oscillation reads as a regression, and the
+worst step is what the assertion reports. Nine of the ten chained rows pass,
+including `ratchet-climbs`, `ratchet-strengthens`, `ratchet-decelerates`, and
+the control.
+
+The levers a later pass would reach for, in order: **exertion** (design Open
+Question 8) if `strike` sweeps a ladder that can tell the classes apart; a
+**taller ladder** for the saturated climb order, which is roadmap item 7; and
+a **slack calibrated to the calendar** for the ratchet row, since the
+oscillation is a property of lifespan against a 12-month year and not of any
+technique value.
+
+One measurement worth recording: the whole harness now takes about 21 seconds
+at the defaults, against 14 before. The sweep grew from 3 to 7.5 seconds (three
+more policies and the access experiment) and chained from 9 to 13 (battles run
+longer once wards and cheap tempo are in play). `--keywords` is the knob the
+design named, but it only touches the sweep, so lowering it would cost sample
+quality for about two seconds and still not reach eighteen. The measurement is
+reported instead.
+
 ## Roadmap
 
 1. ~~Sim core + deterministic replay + seeded RNG. No UI.~~ Done for the
    raising loop, the tournament ladder, and the prestige ratchet.
 2. ~~Content schema + validator.~~ Done for breeds, drills, foods,
-   tournaments, and tuning. Techniques are still empty.
+   tournaments, techniques, and tuning.
 3. ~~Balance harness with three player policies and distribution assertions,
    wired into CI before there is a playable game.~~ Done.
-4. ~~Battles, tournaments, money, and rank.~~ Done: a stat-based battle
+4. ~~Battles, tournaments, money, and rank.~~ Done: a technique-driven battle
    resolver, a twelve-meet calendar, entry fees and prizes, and the E-to-A
-   ladder. Techniques and targeting are not in it.
+   ladder. Targeting is not in it.
 5. ~~The prestige ratchet: coaching, combining, and a farm that outlives its
    creature.~~ Done and measured: all ten chained assertions pass.
 6. ~~The shrine: a frozen keyword hash, bounded bands, and a sweep that can
    say whether a keyword decides a game.~~ Done and measured: all six sweep
    assertions pass, and the ceiling and play rows say the shrine is not
    decorative.
-7. A taller ladder. By generation 2 every creature is at the calendar's floor
-   and rank stops telling the generations apart -- and the sweep's play row
+7. ~~Techniques: content, learning, stances, wards, and the emitted battle
+   log.~~ Built and measured. Twenty of twenty-three assertions pass; the two
+   technique rows and one ratchet row do not, and the finding is item 8's.
+8. A taller ladder. By generation 2 every creature is at the calendar's floor
+   and rank stops telling the generations apart; three quarters of sampled
+   keywords reach rank C at the calendar's floor and stop, which is what
+   leaves the stance and access rows nothing to measure. The sweep's play row
    would say more on a ladder that could tell drills apart at higher ranks.
-8. Ugly text/web UI over the CLI API.
-9. Content scale-up.
+9. Ugly text/web UI over the CLI API.
+10. Content scale-up.
 
 ## Working on it
 

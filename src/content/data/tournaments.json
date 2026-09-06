@@ -130,14 +130,14 @@
           "id": "vellum-adept",
           "name": "Vellum Adept",
           "stats": { "might": 32, "guard": 33, "pace": 38, "wit": 64, "grit": 35, "poise": 36 },
-          "techniques": ["plain-blow", "mire-step"],
+          "techniques": ["plain-blow", "flicker"],
           "stance": "feint"
         },
         {
           "id": "cairn-warden",
           "name": "Cairn Warden",
           "stats": { "might": 39, "guard": 65, "pace": 25, "wit": 32, "grit": 53, "poise": 24 },
-          "techniques": ["plain-blow", "stone-wall"],
+          "techniques": ["plain-blow", "set-guard"],
           "stance": "ward"
         }
       ]
@@ -240,14 +240,14 @@
           "id": "vellum-adept",
           "name": "Vellum Adept",
           "stats": { "might": 32, "guard": 33, "pace": 38, "wit": 64, "grit": 35, "poise": 36 },
-          "techniques": ["plain-blow", "mire-step"],
+          "techniques": ["plain-blow", "flicker"],
           "stance": "feint"
         },
         {
           "id": "cairn-warden",
           "name": "Cairn Warden",
           "stats": { "might": 39, "guard": 65, "pace": 25, "wit": 32, "grit": 53, "poise": 24 },
-          "techniques": ["plain-blow", "stone-wall"],
+          "techniques": ["plain-blow", "set-guard"],
           "stance": "ward"
         }
       ]

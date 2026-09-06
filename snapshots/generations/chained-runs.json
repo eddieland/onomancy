@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "seed": 1,
   "chainRuns": 2000,
   "generations": 9,
@@ -14,135 +14,6 @@
           "count": 2000,
           "lifetimeMonths": {
             "count": 2000,
-            "min": 64,
-            "p05": 64,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 64000
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 2,
-            "p75": 3,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 2576
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 2,
-            "p75": 15,
-            "p95": 20,
-            "max": 20,
-            "meanMilli": 8416
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 0,
-            "p75": 12,
-            "p95": 16,
-            "max": 16,
-            "meanMilli": 5840
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 475,
-            "p05": 499,
-            "p25": 512,
-            "p50": 521,
-            "p75": 528,
-            "p95": 538,
-            "max": 554,
-            "meanMilli": 519918
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 20,
-            "p05": 20,
-            "p25": 20,
-            "p50": 20,
-            "p75": 20,
-            "p95": 2070,
-            "max": 2070,
-            "meanMilli": 196800
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 0,
-            "p75": 0,
-            "p95": 0,
-            "max": 0,
-            "meanMilli": 0
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 1,
-              "p05": 1,
-              "p25": 1,
-              "p50": 1,
-              "p75": 1,
-              "p95": 1,
-              "max": 1,
-              "meanMilli": 1000
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 2,
-              "meanMilli": 2000
-            },
-            "B": {
-              "count": 981,
-              "min": 11,
-              "p05": 11,
-              "p25": 11,
-              "p50": 15,
-              "p75": 15,
-              "p95": 15,
-              "max": 15,
-              "meanMilli": 13727
-            },
-            "A": {
-              "count": 171,
-              "min": 20,
-              "p05": 20,
-              "p25": 20,
-              "p50": 20,
-              "p75": 20,
-              "p95": 20,
-              "max": 20,
-              "meanMilli": 20000
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
             "min": 63,
             "p05": 64,
             "p25": 64,
@@ -150,136 +21,7 @@
             "p75": 64,
             "p95": 64,
             "max": 64,
-            "meanMilli": 63999
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 2,
-            "p75": 3,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 2602
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 2,
-            "p75": 15,
-            "p95": 24,
-            "max": 24,
-            "meanMilli": 8730
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 0,
-            "p75": 12,
-            "p95": 20,
-            "max": 20,
-            "meanMilli": 6128
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 473,
-            "p05": 493,
-            "p25": 514,
-            "p50": 524,
-            "p75": 533,
-            "p95": 548,
-            "max": 569,
-            "meanMilli": 522797
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 20,
-            "p05": 20,
-            "p25": 20,
-            "p50": 20,
-            "p75": 70,
-            "p95": 2220,
-            "max": 2220,
-            "meanMilli": 218900
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 0,
-            "p75": 0,
-            "p95": 0,
-            "max": 0,
-            "meanMilli": 0
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 1,
-              "p05": 1,
-              "p25": 1,
-              "p50": 1,
-              "p75": 1,
-              "p95": 1,
-              "max": 1,
-              "meanMilli": 1000
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 2,
-              "meanMilli": 2000
-            },
-            "B": {
-              "count": 996,
-              "min": 11,
-              "p05": 11,
-              "p25": 11,
-              "p50": 15,
-              "p75": 15,
-              "p95": 15,
-              "max": 15,
-              "meanMilli": 13634
-            },
-            "A": {
-              "count": 208,
-              "min": 24,
-              "p05": 24,
-              "p25": 24,
-              "p50": 24,
-              "p75": 24,
-              "p95": 24,
-              "max": 24,
-              "meanMilli": 24000
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 64,
-            "p05": 64,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 64000
+            "meanMilli": 63998
           },
           "peakRank": {
             "count": 2000,
@@ -290,40 +32,40 @@
             "p75": 3,
             "p95": 4,
             "max": 4,
-            "meanMilli": 2717
+            "meanMilli": 2827
           },
           "monthsToPeak": {
             "count": 2000,
             "min": 2,
             "p05": 2,
             "p25": 2,
-            "p50": 11,
+            "p50": 15,
             "p75": 15,
-            "p95": 24,
-            "max": 25,
-            "meanMilli": 9715
+            "p95": 20,
+            "max": 20,
+            "meanMilli": 11733
           },
           "monthsBeyondFloor": {
             "count": 2000,
             "min": 0,
             "p05": 0,
             "p25": 0,
-            "p50": 8,
+            "p50": 12,
             "p75": 12,
             "p95": 16,
             "max": 16,
-            "meanMilli": 6260
+            "meanMilli": 8906
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 472,
-            "p05": 493,
-            "p25": 513,
-            "p50": 522,
-            "p75": 530,
-            "p95": 545,
-            "max": 568,
-            "meanMilli": 521105
+            "min": 479,
+            "p05": 498,
+            "p25": 509,
+            "p50": 517,
+            "p75": 524,
+            "p95": 534,
+            "max": 559,
+            "meanMilli": 516351
           },
           "finalMoney": {
             "count": 2000,
@@ -331,10 +73,10 @@
             "p05": 20,
             "p25": 20,
             "p50": 20,
-            "p75": 70,
-            "p95": 1520,
-            "max": 2320,
-            "meanMilli": 320675
+            "p75": 20,
+            "p95": 20,
+            "max": 2170,
+            "meanMilli": 33525
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -347,6 +89,17 @@
             "max": 0,
             "meanMilli": 0
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
@@ -356,7 +109,7 @@
               "p50": 1,
               "p75": 1,
               "p95": 1,
-              "max": 2,
+              "max": 1,
               "meanMilli": 1000
             },
             "C": {
@@ -367,30 +120,170 @@
               "p50": 2,
               "p75": 2,
               "p95": 2,
-              "max": 3,
+              "max": 2,
               "meanMilli": 2000
             },
             "B": {
-              "count": 1065,
-              "min": 11,
+              "count": 1459,
+              "min": 3,
               "p05": 11,
-              "p25": 11,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 15,
+              "max": 15,
+              "meanMilli": 14635
+            },
+            "A": {
+              "count": 195,
+              "min": 16,
+              "p05": 16,
+              "p25": 20,
+              "p50": 20,
+              "p75": 20,
+              "p95": 20,
+              "max": 20,
+              "meanMilli": 19794
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 64,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 64000
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 3,
+            "p50": 3,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 3095
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 7,
+            "p50": 15,
+            "p75": 24,
+            "p95": 24,
+            "max": 25,
+            "meanMilli": 14693
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 4,
+            "p50": 12,
+            "p75": 20,
+            "p95": 20,
+            "max": 20,
+            "meanMilli": 11596
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 466,
+            "p05": 483,
+            "p25": 497,
+            "p50": 512,
+            "p75": 523,
+            "p95": 537,
+            "max": 558,
+            "meanMilli": 510723
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 20,
+            "p25": 20,
+            "p50": 20,
+            "p75": 1420,
+            "p95": 1420,
+            "max": 2220,
+            "meanMilli": 476450
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 0,
+            "p75": 0,
+            "p95": 0,
+            "max": 0,
+            "meanMilli": 0
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 4,
+            "p05": 4,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 4877
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 1,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 2,
+              "meanMilli": 1002
+            },
+            "C": {
+              "count": 2000,
+              "min": 2,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
+              "max": 3,
+              "meanMilli": 2002
+            },
+            "B": {
+              "count": 1506,
+              "min": 3,
+              "p05": 11,
+              "p25": 15,
               "p50": 15,
               "p75": 15,
               "p95": 15,
               "max": 16,
-              "meanMilli": 13584
+              "meanMilli": 14598
             },
             "A": {
-              "count": 369,
-              "min": 20,
-              "p05": 20,
-              "p25": 20,
-              "p50": 20,
+              "count": 685,
+              "min": 16,
+              "p05": 24,
+              "p25": 24,
+              "p50": 24,
               "p75": 24,
               "p95": 24,
               "max": 25,
-              "meanMilli": 21834
+              "meanMilli": 23991
             }
           },
           "offspring": 0,
@@ -416,688 +309,43 @@
             "p05": 2,
             "p25": 2,
             "p50": 3,
-            "p75": 3,
+            "p75": 4,
             "p95": 4,
             "max": 4,
-            "meanMilli": 2607
+            "meanMilli": 3123
           },
           "monthsToPeak": {
             "count": 2000,
             "min": 2,
             "p05": 2,
             "p25": 2,
-            "p50": 11,
-            "p75": 15,
-            "p95": 20,
-            "max": 20,
-            "meanMilli": 8695
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 8,
-            "p75": 12,
-            "p95": 16,
-            "max": 16,
-            "meanMilli": 6088
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 475,
-            "p05": 500,
-            "p25": 513,
-            "p50": 521,
-            "p75": 528,
-            "p95": 538,
-            "max": 560,
-            "meanMilli": 520058
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 20,
-            "p05": 20,
-            "p25": 20,
-            "p50": 20,
-            "p75": 20,
-            "p95": 2070,
-            "max": 2070,
-            "meanMilli": 215800
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 0,
-            "p75": 0,
-            "p95": 0,
-            "max": 0,
-            "meanMilli": 0
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 1,
-              "p05": 1,
-              "p25": 1,
-              "p50": 1,
-              "p75": 1,
-              "p95": 1,
-              "max": 2,
-              "meanMilli": 1000
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 3,
-              "meanMilli": 2000
-            },
-            "B": {
-              "count": 1026,
-              "min": 11,
-              "p05": 11,
-              "p25": 11,
-              "p50": 15,
-              "p75": 15,
-              "p95": 15,
-              "max": 15,
-              "meanMilli": 13627
-            },
-            "A": {
-              "count": 188,
-              "min": 20,
-              "p05": 20,
-              "p25": 20,
-              "p50": 20,
-              "p75": 20,
-              "p95": 20,
-              "max": 20,
-              "meanMilli": 20000
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 63,
-            "p05": 64,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 63999
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 3,
-            "p75": 3,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 2612
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 11,
-            "p75": 15,
-            "p95": 24,
-            "max": 24,
-            "meanMilli": 8855
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 8,
-            "p75": 12,
-            "p95": 20,
-            "max": 20,
-            "meanMilli": 6242
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 470,
-            "p05": 492,
-            "p25": 513,
-            "p50": 523,
-            "p75": 532,
-            "p95": 548,
-            "max": 565,
-            "meanMilli": 522104
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 20,
-            "p05": 20,
-            "p25": 20,
-            "p50": 20,
-            "p75": 70,
-            "p95": 2220,
-            "max": 2220,
-            "meanMilli": 221750
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 0,
-            "p75": 0,
-            "p95": 0,
-            "max": 0,
-            "meanMilli": 0
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 1,
-              "p05": 1,
-              "p25": 1,
-              "p50": 1,
-              "p75": 1,
-              "p95": 1,
-              "max": 2,
-              "meanMilli": 1000
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 3,
-              "meanMilli": 2000
-            },
-            "B": {
-              "count": 1013,
-              "min": 11,
-              "p05": 11,
-              "p25": 11,
-              "p50": 15,
-              "p75": 15,
-              "p95": 15,
-              "max": 16,
-              "meanMilli": 13650
-            },
-            "A": {
-              "count": 212,
-              "min": 24,
-              "p05": 24,
-              "p25": 24,
-              "p50": 24,
-              "p75": 24,
-              "p95": 24,
-              "max": 24,
-              "meanMilli": 24000
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 63,
-            "p05": 64,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 63999
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 3,
-            "p75": 3,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 2701
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 11,
-            "p75": 15,
-            "p95": 24,
-            "max": 24,
-            "meanMilli": 9583
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 8,
-            "p75": 12,
-            "p95": 16,
-            "max": 16,
-            "meanMilli": 6124
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 473,
-            "p05": 492,
-            "p25": 512,
-            "p50": 522,
-            "p75": 531,
-            "p95": 544,
-            "max": 564,
-            "meanMilli": 520586
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 20,
-            "p05": 20,
-            "p25": 20,
-            "p50": 20,
-            "p75": 70,
-            "p95": 1520,
-            "max": 2320,
-            "meanMilli": 319975
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 0,
-            "p75": 0,
-            "p95": 0,
-            "max": 0,
-            "meanMilli": 0
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 1,
-              "p05": 1,
-              "p25": 1,
-              "p50": 1,
-              "p75": 1,
-              "p95": 1,
-              "max": 2,
-              "meanMilli": 1001
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 3,
-              "meanMilli": 2001
-            },
-            "B": {
-              "count": 1025,
-              "min": 11,
-              "p05": 11,
-              "p25": 11,
-              "p50": 15,
-              "p75": 15,
-              "p95": 15,
-              "max": 16,
-              "meanMilli": 13662
-            },
-            "A": {
-              "count": 378,
-              "min": 20,
-              "p05": 20,
-              "p25": 20,
-              "p50": 24,
-              "p75": 24,
-              "p95": 24,
-              "max": 24,
-              "meanMilli": 22126
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 64,
-            "p05": 64,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 64000
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 3,
-            "p75": 3,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 2613
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 11,
-            "p75": 15,
-            "p95": 20,
-            "max": 20,
-            "meanMilli": 8719
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 8,
-            "p75": 12,
-            "p95": 16,
-            "max": 16,
-            "meanMilli": 6104
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 462,
-            "p05": 498,
-            "p25": 512,
-            "p50": 521,
-            "p75": 528,
-            "p95": 538,
-            "max": 551,
-            "meanMilli": 520109
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 20,
-            "p05": 20,
-            "p25": 20,
-            "p50": 20,
-            "p75": 20,
-            "p95": 2070,
-            "max": 2070,
-            "meanMilli": 227275
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 0,
-            "p75": 0,
-            "p95": 0,
-            "max": 0,
-            "meanMilli": 0
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 1,
-              "p05": 1,
-              "p25": 1,
-              "p50": 1,
-              "p75": 1,
-              "p95": 1,
-              "max": 2,
-              "meanMilli": 1002
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 3,
-              "meanMilli": 2002
-            },
-            "B": {
-              "count": 1026,
-              "min": 11,
-              "p05": 11,
-              "p25": 11,
-              "p50": 15,
-              "p75": 15,
-              "p95": 15,
-              "max": 16,
-              "meanMilli": 13556
-            },
-            "A": {
-              "count": 200,
-              "min": 20,
-              "p05": 20,
-              "p25": 20,
-              "p50": 20,
-              "p75": 20,
-              "p95": 20,
-              "max": 20,
-              "meanMilli": 20000
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 63,
-            "p05": 64,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 63999
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 3,
-            "p75": 3,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 2604
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 11,
-            "p75": 15,
-            "p95": 24,
-            "max": 24,
-            "meanMilli": 8794
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 8,
-            "p75": 12,
-            "p95": 20,
-            "max": 20,
-            "meanMilli": 6188
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 467,
-            "p05": 491,
-            "p25": 513,
-            "p50": 523,
-            "p75": 533,
-            "p95": 547,
-            "max": 564,
-            "meanMilli": 522069
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 20,
-            "p05": 20,
-            "p25": 20,
-            "p50": 20,
-            "p75": 70,
-            "p95": 2220,
-            "max": 2220,
-            "meanMilli": 220525
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 0,
-            "p75": 0,
-            "p95": 0,
-            "max": 0,
-            "meanMilli": 0
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 1,
-              "p05": 1,
-              "p25": 1,
-              "p50": 1,
-              "p75": 1,
-              "p95": 1,
-              "max": 2,
-              "meanMilli": 1002
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 3,
-              "meanMilli": 2002
-            },
-            "B": {
-              "count": 1001,
-              "min": 11,
-              "p05": 11,
-              "p25": 11,
-              "p50": 15,
-              "p75": 15,
-              "p95": 15,
-              "max": 16,
-              "meanMilli": 13703
-            },
-            "A": {
-              "count": 208,
-              "min": 24,
-              "p05": 24,
-              "p25": 24,
-              "p50": 24,
-              "p75": 24,
-              "p95": 24,
-              "max": 24,
-              "meanMilli": 24000
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 64,
-            "p05": 64,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 64000
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 3,
-            "p75": 3,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 2708
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 11,
-            "p75": 15,
+            "p50": 15,
+            "p75": 24,
             "p95": 24,
             "max": 25,
-            "meanMilli": 9631
+            "meanMilli": 14415
           },
           "monthsBeyondFloor": {
             "count": 2000,
             "min": 0,
             "p05": 0,
             "p25": 0,
-            "p50": 8,
-            "p75": 12,
+            "p50": 12,
+            "p75": 16,
             "p95": 16,
             "max": 16,
-            "meanMilli": 6150
+            "meanMilli": 9764
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 467,
-            "p05": 492,
-            "p25": 512,
-            "p50": 521,
-            "p75": 530,
-            "p95": 544,
-            "max": 567,
-            "meanMilli": 520156
+            "min": 466,
+            "p05": 484,
+            "p25": 500,
+            "p50": 513,
+            "p75": 524,
+            "p95": 536,
+            "max": 554,
+            "meanMilli": 511899
           },
           "finalMoney": {
             "count": 2000,
@@ -1105,10 +353,10 @@
             "p05": 20,
             "p25": 20,
             "p50": 20,
-            "p75": 70,
+            "p75": 1420,
             "p95": 1520,
-            "max": 2320,
-            "meanMilli": 328825
+            "max": 1520,
+            "meanMilli": 423550
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -1120,6 +368,297 @@
             "p95": 0,
             "max": 0,
             "meanMilli": 0
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 4,
+            "p05": 4,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 4893
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 1,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 2,
+              "meanMilli": 1002
+            },
+            "C": {
+              "count": 2000,
+              "min": 2,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
+              "max": 3,
+              "meanMilli": 2002
+            },
+            "B": {
+              "count": 1484,
+              "min": 3,
+              "p05": 11,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 15,
+              "max": 16,
+              "meanMilli": 14543
+            },
+            "A": {
+              "count": 763,
+              "min": 20,
+              "p05": 20,
+              "p25": 20,
+              "p50": 24,
+              "p75": 24,
+              "p95": 24,
+              "max": 25,
+              "meanMilli": 22996
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 63,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63998
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 3,
+            "p75": 3,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 2844
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 15,
+            "p75": 15,
+            "p95": 20,
+            "max": 21,
+            "meanMilli": 11930
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 12,
+            "p75": 12,
+            "p95": 16,
+            "max": 16,
+            "meanMilli": 9084
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 480,
+            "p05": 496,
+            "p25": 508,
+            "p50": 516,
+            "p75": 524,
+            "p95": 535,
+            "max": 555,
+            "meanMilli": 515889
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 20,
+            "p25": 20,
+            "p50": 20,
+            "p75": 20,
+            "p95": 20,
+            "max": 2170,
+            "meanMilli": 34700
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 0,
+            "p75": 0,
+            "p95": 0,
+            "max": 0,
+            "meanMilli": 0
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 1,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 2,
+              "meanMilli": 1002
+            },
+            "C": {
+              "count": 2000,
+              "min": 2,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
+              "max": 3,
+              "meanMilli": 2002
+            },
+            "B": {
+              "count": 1486,
+              "min": 3,
+              "p05": 11,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 15,
+              "max": 16,
+              "meanMilli": 14631
+            },
+            "A": {
+              "count": 202,
+              "min": 16,
+              "p05": 20,
+              "p25": 20,
+              "p50": 20,
+              "p75": 20,
+              "p95": 20,
+              "max": 21,
+              "meanMilli": 19826
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 64,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 64000
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 3,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 3055
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 15,
+            "p75": 24,
+            "p95": 24,
+            "max": 25,
+            "meanMilli": 14171
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 12,
+            "p75": 20,
+            "p95": 20,
+            "max": 20,
+            "meanMilli": 11112
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 466,
+            "p05": 483,
+            "p25": 498,
+            "p50": 513,
+            "p75": 524,
+            "p95": 536,
+            "max": 554,
+            "meanMilli": 511272
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 20,
+            "p25": 20,
+            "p50": 20,
+            "p75": 1420,
+            "p95": 1420,
+            "max": 2220,
+            "meanMilli": 459075
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 0,
+            "p75": 0,
+            "p95": 0,
+            "max": 0,
+            "meanMilli": 0
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 4,
+            "p05": 4,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 4877
           },
           "promotion": {
             "D": {
@@ -1145,467 +684,26 @@
               "meanMilli": 2003
             },
             "B": {
-              "count": 1031,
-              "min": 11,
+              "count": 1449,
+              "min": 3,
               "p05": 11,
-              "p25": 11,
+              "p25": 15,
               "p50": 15,
               "p75": 15,
               "p95": 15,
               "max": 16,
-              "meanMilli": 13633
+              "meanMilli": 14541
             },
             "A": {
-              "count": 385,
-              "min": 20,
-              "p05": 20,
-              "p25": 20,
+              "count": 662,
+              "min": 16,
+              "p05": 24,
+              "p25": 24,
               "p50": 24,
               "p75": 24,
               "p95": 24,
               "max": 25,
-              "meanMilli": 22072
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        }
-      ],
-      "increments": [
-        {
-          "generation": 1,
-          "climbOrder": 37,
-          "finalStatTotal": 124,
-          "medianStatTotalDiff": 3
-        },
-        {
-          "generation": 2,
-          "climbOrder": 77,
-          "finalStatTotal": -69,
-          "medianStatTotalDiff": -2
-        },
-        {
-          "generation": 3,
-          "climbOrder": -83,
-          "finalStatTotal": -50,
-          "medianStatTotalDiff": -1
-        },
-        {
-          "generation": 4,
-          "climbOrder": 17,
-          "finalStatTotal": 95,
-          "medianStatTotalDiff": 2
-        },
-        {
-          "generation": 5,
-          "climbOrder": 54,
-          "finalStatTotal": -54,
-          "medianStatTotalDiff": -1
-        },
-        {
-          "generation": 6,
-          "climbOrder": -61,
-          "finalStatTotal": -30,
-          "medianStatTotalDiff": -1
-        },
-        {
-          "generation": 7,
-          "climbOrder": 2,
-          "finalStatTotal": 90,
-          "medianStatTotalDiff": 2
-        },
-        {
-          "generation": 8,
-          "climbOrder": 68,
-          "finalStatTotal": -78,
-          "medianStatTotalDiff": -2
-        }
-      ]
-    },
-    "always-coach": {
-      "generations": [
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 64,
-            "p05": 64,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 64000
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 2,
-            "p75": 3,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 2576
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 2,
-            "p75": 15,
-            "p95": 20,
-            "max": 20,
-            "meanMilli": 8416
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 0,
-            "p75": 12,
-            "p95": 16,
-            "max": 16,
-            "meanMilli": 5840
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 475,
-            "p05": 499,
-            "p25": 512,
-            "p50": 521,
-            "p75": 528,
-            "p95": 538,
-            "max": 554,
-            "meanMilli": 519918
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 20,
-            "p05": 20,
-            "p25": 20,
-            "p50": 20,
-            "p75": 20,
-            "p95": 2070,
-            "max": 2070,
-            "meanMilli": 196800
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 0,
-            "p75": 0,
-            "p95": 0,
-            "max": 0,
-            "meanMilli": 0
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 1,
-              "p05": 1,
-              "p25": 1,
-              "p50": 1,
-              "p75": 1,
-              "p95": 1,
-              "max": 1,
-              "meanMilli": 1000
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 2,
-              "meanMilli": 2000
-            },
-            "B": {
-              "count": 981,
-              "min": 11,
-              "p05": 11,
-              "p25": 11,
-              "p50": 15,
-              "p75": 15,
-              "p95": 15,
-              "max": 15,
-              "meanMilli": 13727
-            },
-            "A": {
-              "count": 171,
-              "min": 20,
-              "p05": 20,
-              "p25": 20,
-              "p50": 20,
-              "p75": 20,
-              "p95": 20,
-              "max": 20,
-              "meanMilli": 20000
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 62,
-            "p05": 62,
-            "p25": 63,
-            "p50": 63,
-            "p75": 63,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 63069
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 3,
-            "p05": 3,
-            "p25": 4,
-            "p50": 4,
-            "p75": 4,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 3949
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 11,
-            "p05": 11,
-            "p25": 16,
-            "p50": 16,
-            "p75": 16,
-            "p95": 16,
-            "max": 24,
-            "meanMilli": 15533
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 8,
-            "p05": 8,
-            "p25": 12,
-            "p50": 12,
-            "p75": 12,
-            "p95": 12,
-            "max": 20,
-            "meanMilli": 11584
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 684,
-            "p05": 706,
-            "p25": 719,
-            "p50": 730,
-            "p75": 741,
-            "p95": 774,
-            "max": 826,
-            "meanMilli": 732393
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 70,
-            "p05": 70,
-            "p25": 2870,
-            "p50": 2870,
-            "p75": 2870,
-            "p95": 2970,
-            "max": 3020,
-            "meanMilli": 2675700
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 1,
-            "p05": 1,
-            "p25": 1,
-            "p50": 1,
-            "p75": 1,
-            "p95": 1,
-            "max": 1,
-            "meanMilli": 1000
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 1,
-              "p05": 1,
-              "p25": 1,
-              "p50": 1,
-              "p75": 1,
-              "p95": 1,
-              "max": 1,
-              "meanMilli": 1000
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 2,
-              "meanMilli": 2000
-            },
-            "B": {
-              "count": 2000,
-              "min": 7,
-              "p05": 7,
-              "p25": 11,
-              "p50": 11,
-              "p75": 11,
-              "p95": 11,
-              "max": 11,
-              "meanMilli": 10652
-            },
-            "A": {
-              "count": 1899,
-              "min": 12,
-              "p05": 12,
-              "p25": 16,
-              "p50": 16,
-              "p75": 16,
-              "p95": 16,
-              "max": 24,
-              "meanMilli": 15774
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 63,
-            "p05": 63,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 63924
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 3,
-            "p05": 4,
-            "p25": 4,
-            "p50": 4,
-            "p75": 4,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 3956
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 7,
-            "p05": 12,
-            "p25": 20,
-            "p50": 21,
-            "p75": 21,
-            "p95": 21,
-            "max": 22,
-            "meanMilli": 19452
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 4,
-            "p05": 4,
-            "p25": 12,
-            "p50": 12,
-            "p75": 12,
-            "p95": 12,
-            "max": 12,
-            "meanMilli": 10742
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 690,
-            "p05": 712,
-            "p25": 727,
-            "p50": 737,
-            "p75": 748,
-            "p95": 764,
-            "max": 793,
-            "meanMilli": 737516
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 20,
-            "p05": 2120,
-            "p25": 2220,
-            "p50": 2270,
-            "p75": 2270,
-            "p95": 2270,
-            "max": 2970,
-            "meanMilli": 2159300
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 2,
-            "p75": 2,
-            "p95": 2,
-            "max": 2,
-            "meanMilli": 2000
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 1,
-              "p05": 1,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 3,
-              "max": 3,
-              "meanMilli": 1930
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 4,
-              "max": 4,
-              "meanMilli": 2930
-            },
-            "B": {
-              "count": 2000,
-              "min": 7,
-              "p05": 8,
-              "p25": 11,
-              "p50": 12,
-              "p75": 12,
-              "p95": 12,
-              "max": 16,
-              "meanMilli": 11354
-            },
-            "A": {
-              "count": 1912,
-              "min": 12,
-              "p05": 13,
-              "p25": 20,
-              "p50": 21,
-              "p75": 21,
-              "p95": 22,
-              "max": 22,
-              "meanMilli": 19798
+              "meanMilli": 23954
             }
           },
           "offspring": 0,
@@ -1627,114 +725,125 @@
           },
           "peakRank": {
             "count": 2000,
-            "min": 3,
-            "p05": 4,
-            "p25": 4,
-            "p50": 4,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 3,
             "p75": 4,
             "p95": 4,
             "max": 4,
-            "meanMilli": 3965
+            "meanMilli": 3079
           },
           "monthsToPeak": {
-            "count": 2000,
-            "min": 12,
-            "p05": 16,
-            "p25": 17,
-            "p50": 17,
-            "p75": 21,
-            "p95": 21,
-            "max": 23,
-            "meanMilli": 17963
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 8,
-            "p05": 12,
-            "p25": 12,
-            "p50": 12,
-            "p75": 16,
-            "p95": 16,
-            "max": 16,
-            "meanMilli": 13060
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 671,
-            "p05": 697,
-            "p25": 717,
-            "p50": 729,
-            "p75": 741,
-            "p95": 755,
-            "max": 781,
-            "meanMilli": 728338
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 0,
-            "p05": 2870,
-            "p25": 2870,
-            "p50": 2970,
-            "p75": 2970,
-            "p95": 2970,
-            "max": 2980,
-            "meanMilli": 2834610
-          },
-          "coachesAtArrival": {
             "count": 2000,
             "min": 2,
             "p05": 2,
             "p25": 2,
-            "p50": 2,
-            "p75": 2,
-            "p95": 2,
-            "max": 2,
-            "meanMilli": 2000
+            "p50": 15,
+            "p75": 24,
+            "p95": 24,
+            "max": 25,
+            "meanMilli": 13935
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 12,
+            "p75": 16,
+            "p95": 16,
+            "max": 16,
+            "meanMilli": 9422
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 467,
+            "p05": 485,
+            "p25": 502,
+            "p50": 514,
+            "p75": 524,
+            "p95": 537,
+            "max": 555,
+            "meanMilli": 512614
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 20,
+            "p25": 20,
+            "p50": 20,
+            "p75": 1420,
+            "p95": 1520,
+            "max": 1520,
+            "meanMilli": 394275
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 0,
+            "p75": 0,
+            "p95": 0,
+            "max": 0,
+            "meanMilli": 0
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 4,
+            "p05": 4,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 4897
           },
           "promotion": {
             "D": {
               "count": 2000,
-              "min": 0,
-              "p05": 0,
+              "min": 1,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 2,
+              "meanMilli": 1003
+            },
+            "C": {
+              "count": 2000,
+              "min": 2,
+              "p05": 2,
               "p25": 2,
               "p50": 2,
               "p75": 2,
               "p95": 2,
               "max": 3,
-              "meanMilli": 1756
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 9,
-              "max": 9,
-              "meanMilli": 3254
+              "meanMilli": 2003
             },
             "B": {
-              "count": 2000,
-              "min": 7,
-              "p05": 8,
-              "p25": 12,
-              "p50": 12,
-              "p75": 12,
-              "p95": 14,
-              "max": 18,
-              "meanMilli": 11638
+              "count": 1444,
+              "min": 3,
+              "p05": 11,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 15,
+              "max": 16,
+              "meanMilli": 14561
             },
             "A": {
-              "count": 1930,
-              "min": 16,
-              "p05": 16,
-              "p25": 17,
-              "p50": 17,
-              "p75": 21,
-              "p95": 21,
-              "max": 23,
-              "meanMilli": 18074
+              "count": 715,
+              "min": 20,
+              "p05": 20,
+              "p25": 20,
+              "p50": 24,
+              "p75": 24,
+              "p95": 24,
+              "max": 25,
+              "meanMilli": 22861
             }
           },
           "offspring": 0,
@@ -1745,254 +854,276 @@
           "count": 2000,
           "lifetimeMonths": {
             "count": 2000,
-            "min": 62,
-            "p05": 63,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 63875
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 2,
-            "p05": 3,
-            "p25": 3,
-            "p50": 4,
-            "p75": 4,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 3628
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 5,
-            "p05": 12,
-            "p25": 12,
-            "p50": 16,
-            "p75": 17,
-            "p95": 17,
-            "max": 27,
-            "meanMilli": 14868
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 4,
-            "p05": 8,
-            "p25": 8,
-            "p50": 12,
-            "p75": 12,
-            "p95": 12,
-            "max": 24,
-            "meanMilli": 10486
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 663,
-            "p05": 698,
-            "p25": 715,
-            "p50": 734,
-            "p75": 752,
-            "p95": 771,
-            "max": 823,
-            "meanMilli": 734089
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 0,
-            "p05": 70,
-            "p25": 70,
-            "p50": 2070,
-            "p75": 2170,
-            "p95": 3020,
-            "max": 3020,
-            "meanMilli": 1527700
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 2,
-            "p75": 2,
-            "p95": 2,
-            "max": 2,
-            "meanMilli": 2000
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 0,
-              "p05": 0,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 2,
-              "meanMilli": 1753
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 9,
-              "max": 9,
-              "meanMilli": 3253
-            },
-            "B": {
-              "count": 1999,
-              "min": 7,
-              "p05": 8,
-              "p25": 12,
-              "p50": 12,
-              "p75": 12,
-              "p95": 14,
-              "max": 18,
-              "meanMilli": 11694
-            },
-            "A": {
-              "count": 1258,
-              "min": 12,
-              "p05": 13,
-              "p25": 16,
-              "p50": 17,
-              "p75": 17,
-              "p95": 17,
-              "max": 27,
-              "meanMilli": 16435
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 62,
+            "min": 63,
             "p05": 64,
             "p25": 64,
             "p50": 64,
             "p75": 64,
             "p95": 64,
             "max": 64,
-            "meanMilli": 63964
+            "meanMilli": 63999
           },
           "peakRank": {
             "count": 2000,
             "min": 2,
-            "p05": 3,
-            "p25": 4,
-            "p50": 4,
-            "p75": 4,
+            "p05": 2,
+            "p25": 2,
+            "p50": 3,
+            "p75": 3,
             "p95": 4,
             "max": 4,
-            "meanMilli": 3942
+            "meanMilli": 2822
           },
           "monthsToPeak": {
-            "count": 2000,
-            "min": 5,
-            "p05": 12,
-            "p25": 21,
-            "p50": 21,
-            "p75": 21,
-            "p95": 22,
-            "max": 27,
-            "meanMilli": 19526
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 4,
-            "p05": 4,
-            "p25": 12,
-            "p50": 12,
-            "p75": 12,
-            "p95": 12,
-            "max": 24,
-            "meanMilli": 11182
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 690,
-            "p05": 713,
-            "p25": 726,
-            "p50": 736,
-            "p75": 745,
-            "p95": 761,
-            "max": 803,
-            "meanMilli": 735933
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 0,
-            "p05": 70,
-            "p25": 2270,
-            "p50": 2270,
-            "p75": 2270,
-            "p95": 2280,
-            "max": 2970,
-            "meanMilli": 2137790
-          },
-          "coachesAtArrival": {
             "count": 2000,
             "min": 2,
             "p05": 2,
             "p25": 2,
-            "p50": 2,
-            "p75": 2,
-            "p95": 2,
-            "max": 2,
-            "meanMilli": 2000
+            "p50": 15,
+            "p75": 15,
+            "p95": 20,
+            "max": 20,
+            "meanMilli": 11742
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 12,
+            "p75": 12,
+            "p95": 16,
+            "max": 16,
+            "meanMilli": 8916
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 483,
+            "p05": 497,
+            "p25": 508,
+            "p50": 516,
+            "p75": 523,
+            "p95": 534,
+            "max": 554,
+            "meanMilli": 515614
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 20,
+            "p25": 20,
+            "p50": 20,
+            "p75": 20,
+            "p95": 20,
+            "max": 2120,
+            "meanMilli": 29350
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 0,
+            "p75": 0,
+            "p95": 0,
+            "max": 0,
+            "meanMilli": 0
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
           },
           "promotion": {
             "D": {
               "count": 2000,
-              "min": 0,
+              "min": 1,
               "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 2,
+              "meanMilli": 1004
+            },
+            "C": {
+              "count": 2000,
+              "min": 2,
+              "p05": 2,
               "p25": 2,
               "p50": 2,
               "p75": 2,
               "p95": 2,
               "max": 3,
-              "meanMilli": 1878
+              "meanMilli": 2004
+            },
+            "B": {
+              "count": 1471,
+              "min": 3,
+              "p05": 11,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 15,
+              "max": 16,
+              "meanMilli": 14613
+            },
+            "A": {
+              "count": 174,
+              "min": 16,
+              "p05": 20,
+              "p25": 20,
+              "p50": 20,
+              "p75": 20,
+              "p95": 20,
+              "max": 20,
+              "meanMilli": 19908
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 63,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63999
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 3,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 3061
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 15,
+            "p75": 24,
+            "p95": 24,
+            "max": 25,
+            "meanMilli": 14338
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 12,
+            "p75": 20,
+            "p95": 20,
+            "max": 20,
+            "meanMilli": 11272
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 459,
+            "p05": 483,
+            "p25": 499,
+            "p50": 513,
+            "p75": 523,
+            "p95": 536,
+            "max": 560,
+            "meanMilli": 511203
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 20,
+            "p25": 20,
+            "p50": 20,
+            "p75": 1420,
+            "p95": 1420,
+            "max": 2220,
+            "meanMilli": 442700
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 0,
+            "p75": 0,
+            "p95": 0,
+            "max": 0,
+            "meanMilli": 0
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 4,
+            "p05": 4,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 4898
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 1,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 2,
+              "meanMilli": 1004
             },
             "C": {
               "count": 2000,
               "min": 2,
-              "p05": 3,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 4,
-              "max": 9,
-              "meanMilli": 3250
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
+              "max": 3,
+              "meanMilli": 2004
             },
             "B": {
-              "count": 1999,
-              "min": 7,
-              "p05": 8,
-              "p25": 12,
-              "p50": 12,
-              "p75": 12,
-              "p95": 12,
-              "max": 18,
-              "meanMilli": 11682
+              "count": 1484,
+              "min": 3,
+              "p05": 11,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 15,
+              "max": 16,
+              "meanMilli": 14626
             },
             "A": {
-              "count": 1886,
-              "min": 12,
-              "p05": 13,
-              "p25": 21,
-              "p50": 21,
-              "p75": 21,
-              "p95": 22,
-              "max": 27,
-              "meanMilli": 19988
+              "count": 639,
+              "min": 16,
+              "p05": 24,
+              "p25": 24,
+              "p50": 24,
+              "p75": 24,
+              "p95": 24,
+              "max": 25,
+              "meanMilli": 23943
             }
           },
           "offspring": 0,
@@ -2015,487 +1146,46 @@
           "peakRank": {
             "count": 2000,
             "min": 2,
-            "p05": 4,
-            "p25": 4,
-            "p50": 4,
+            "p05": 2,
+            "p25": 2,
+            "p50": 3,
             "p75": 4,
             "p95": 4,
             "max": 4,
-            "meanMilli": 3965
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 5,
-            "p05": 17,
-            "p25": 17,
-            "p50": 17,
-            "p75": 21,
-            "p95": 21,
-            "max": 23,
-            "meanMilli": 18063
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 4,
-            "p05": 12,
-            "p25": 12,
-            "p50": 12,
-            "p75": 16,
-            "p95": 16,
-            "max": 16,
-            "meanMilli": 12984
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 669,
-            "p05": 697,
-            "p25": 717,
-            "p50": 730,
-            "p75": 742,
-            "p95": 757,
-            "max": 786,
-            "meanMilli": 729342
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 0,
-            "p05": 2270,
-            "p25": 2870,
-            "p50": 2970,
-            "p75": 2970,
-            "p95": 2970,
-            "max": 2980,
-            "meanMilli": 2819195
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 2,
-            "p75": 2,
-            "p95": 2,
-            "max": 2,
-            "meanMilli": 2000
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 0,
-              "p05": 1,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 3,
-              "meanMilli": 1890
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 3,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 3,
-              "max": 9,
-              "meanMilli": 3206
-            },
-            "B": {
-              "count": 1999,
-              "min": 7,
-              "p05": 8,
-              "p25": 12,
-              "p50": 12,
-              "p75": 12,
-              "p95": 12,
-              "max": 18,
-              "meanMilli": 11696
-            },
-            "A": {
-              "count": 1932,
-              "min": 13,
-              "p05": 17,
-              "p25": 17,
-              "p50": 17,
-              "p75": 21,
-              "p95": 21,
-              "max": 23,
-              "meanMilli": 18209
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 62,
-            "p05": 64,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 63976
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 2,
-            "p05": 3,
-            "p25": 3,
-            "p50": 4,
-            "p75": 4,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 3585
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 5,
-            "p05": 12,
-            "p25": 12,
-            "p50": 13,
-            "p75": 17,
-            "p95": 17,
-            "max": 27,
-            "meanMilli": 14691
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 4,
-            "p05": 8,
-            "p25": 8,
-            "p50": 8,
-            "p75": 12,
-            "p95": 12,
-            "max": 24,
-            "meanMilli": 10218
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 666,
-            "p05": 696,
-            "p25": 715,
-            "p50": 734,
-            "p75": 751,
-            "p95": 770,
-            "max": 802,
-            "meanMilli": 733161
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 0,
-            "p05": 70,
-            "p25": 70,
-            "p50": 2070,
-            "p75": 2070,
-            "p95": 3020,
-            "max": 3020,
-            "meanMilli": 1393530
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 2,
-            "p75": 2,
-            "p95": 2,
-            "max": 2,
-            "meanMilli": 2000
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 0,
-              "p05": 1,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 2,
-              "meanMilli": 1887
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 3,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 3,
-              "max": 9,
-              "meanMilli": 3211
-            },
-            "B": {
-              "count": 1999,
-              "min": 7,
-              "p05": 8,
-              "p25": 12,
-              "p50": 12,
-              "p75": 12,
-              "p95": 12,
-              "max": 18,
-              "meanMilli": 11692
-            },
-            "A": {
-              "count": 1172,
-              "min": 12,
-              "p05": 13,
-              "p25": 17,
-              "p50": 17,
-              "p75": 17,
-              "p95": 17,
-              "max": 27,
-              "meanMilli": 16505
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 62,
-            "p05": 64,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 63973
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 2,
-            "p05": 3,
-            "p25": 4,
-            "p50": 4,
-            "p75": 4,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 3930
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 5,
-            "p05": 12,
-            "p25": 21,
-            "p50": 21,
-            "p75": 21,
-            "p95": 21,
-            "max": 23,
-            "meanMilli": 19320
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 4,
-            "p05": 4,
-            "p25": 12,
-            "p50": 12,
-            "p75": 12,
-            "p95": 12,
-            "max": 20,
-            "meanMilli": 10992
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 691,
-            "p05": 711,
-            "p25": 725,
-            "p50": 736,
-            "p75": 745,
-            "p95": 760,
-            "max": 835,
-            "meanMilli": 735715
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 0,
-            "p05": 70,
-            "p25": 2270,
-            "p50": 2270,
-            "p75": 2270,
-            "p95": 2280,
-            "max": 3020,
-            "meanMilli": 2115165
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 2,
-            "p75": 2,
-            "p95": 2,
-            "max": 2,
-            "meanMilli": 2000
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 0,
-              "p05": 1,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 3,
-              "meanMilli": 1911
-            },
-            "C": {
-              "count": 2000,
-              "min": 2,
-              "p05": 3,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 3,
-              "max": 9,
-              "meanMilli": 3153
-            },
-            "B": {
-              "count": 1999,
-              "min": 7,
-              "p05": 8,
-              "p25": 12,
-              "p50": 12,
-              "p75": 12,
-              "p95": 12,
-              "max": 18,
-              "meanMilli": 11612
-            },
-            "A": {
-              "count": 1862,
-              "min": 12,
-              "p05": 13,
-              "p25": 21,
-              "p50": 21,
-              "p75": 21,
-              "p95": 21,
-              "max": 23,
-              "meanMilli": 19866
-            }
-          },
-          "offspring": 0,
-          "capHit": 0,
-          "perfectClimb": 0
-        }
-      ],
-      "increments": [
-        {
-          "generation": 1,
-          "climbOrder": 985,
-          "finalStatTotal": 1000,
-          "medianStatTotalDiff": 209
-        },
-        {
-          "generation": 2,
-          "climbOrder": 85,
-          "finalStatTotal": 228,
-          "medianStatTotalDiff": 7
-        },
-        {
-          "generation": 3,
-          "climbOrder": -340,
-          "finalStatTotal": -283,
-          "medianStatTotalDiff": -8
-        },
-        {
-          "generation": 4,
-          "climbOrder": -110,
-          "finalStatTotal": 139,
-          "medianStatTotalDiff": 5
-        },
-        {
-          "generation": 5,
-          "climbOrder": 294,
-          "finalStatTotal": 51,
-          "medianStatTotalDiff": 2
-        },
-        {
-          "generation": 6,
-          "climbOrder": -249,
-          "finalStatTotal": -200,
-          "medianStatTotalDiff": -6
-        },
-        {
-          "generation": 7,
-          "climbOrder": -171,
-          "finalStatTotal": 97,
-          "medianStatTotalDiff": 4
-        },
-        {
-          "generation": 8,
-          "climbOrder": 332,
-          "finalStatTotal": 60,
-          "medianStatTotalDiff": 2
-        }
-      ]
-    },
-    "always-combine": {
-      "generations": [
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 64,
-            "p05": 64,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 64000
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 2,
-            "p05": 2,
-            "p25": 2,
-            "p50": 2,
-            "p75": 3,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 2576
+            "meanMilli": 3101
           },
           "monthsToPeak": {
             "count": 2000,
             "min": 2,
             "p05": 2,
             "p25": 2,
-            "p50": 2,
-            "p75": 15,
-            "p95": 20,
-            "max": 20,
-            "meanMilli": 8416
+            "p50": 15,
+            "p75": 24,
+            "p95": 24,
+            "max": 25,
+            "meanMilli": 14251
           },
           "monthsBeyondFloor": {
             "count": 2000,
             "min": 0,
             "p05": 0,
             "p25": 0,
-            "p50": 0,
-            "p75": 12,
+            "p50": 12,
+            "p75": 16,
             "p95": 16,
             "max": 16,
-            "meanMilli": 5840
+            "meanMilli": 9680
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 475,
-            "p05": 499,
-            "p25": 512,
-            "p50": 521,
-            "p75": 528,
-            "p95": 538,
-            "max": 554,
-            "meanMilli": 519918
+            "min": 463,
+            "p05": 484,
+            "p25": 500,
+            "p50": 514,
+            "p75": 524,
+            "p95": 535,
+            "max": 561,
+            "meanMilli": 512078
           },
           "finalMoney": {
             "count": 2000,
@@ -2503,10 +1193,10 @@
             "p05": 20,
             "p25": 20,
             "p50": 20,
-            "p75": 20,
-            "p95": 2070,
-            "max": 2070,
-            "meanMilli": 196800
+            "p75": 1420,
+            "p95": 1520,
+            "max": 1520,
+            "meanMilli": 413125
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -2518,6 +1208,211 @@
             "p95": 0,
             "max": 0,
             "meanMilli": 0
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 4,
+            "p05": 4,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 4890
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 1,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 2,
+              "meanMilli": 1005
+            },
+            "C": {
+              "count": 2000,
+              "min": 2,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
+              "max": 3,
+              "meanMilli": 2005
+            },
+            "B": {
+              "count": 1471,
+              "min": 3,
+              "p05": 11,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 15,
+              "max": 16,
+              "meanMilli": 14622
+            },
+            "A": {
+              "count": 732,
+              "min": 20,
+              "p05": 20,
+              "p25": 20,
+              "p50": 24,
+              "p75": 24,
+              "p95": 24,
+              "max": 25,
+              "meanMilli": 22900
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        }
+      ],
+      "increments": [
+        {
+          "generation": 1,
+          "climbOrder": 172,
+          "finalStatTotal": -192,
+          "medianStatTotalDiff": -5
+        },
+        {
+          "generation": 2,
+          "climbOrder": 158,
+          "finalStatTotal": 41,
+          "medianStatTotalDiff": 1
+        },
+        {
+          "generation": 3,
+          "climbOrder": -229,
+          "finalStatTotal": 135,
+          "medianStatTotalDiff": 3
+        },
+        {
+          "generation": 4,
+          "climbOrder": 130,
+          "finalStatTotal": -146,
+          "medianStatTotalDiff": -3
+        },
+        {
+          "generation": 5,
+          "climbOrder": 138,
+          "finalStatTotal": 40,
+          "medianStatTotalDiff": 1
+        },
+        {
+          "generation": 6,
+          "climbOrder": -208,
+          "finalStatTotal": 94,
+          "medianStatTotalDiff": 2
+        },
+        {
+          "generation": 7,
+          "climbOrder": 149,
+          "finalStatTotal": -139,
+          "medianStatTotalDiff": -3
+        },
+        {
+          "generation": 8,
+          "climbOrder": 150,
+          "finalStatTotal": 29,
+          "medianStatTotalDiff": 1
+        }
+      ]
+    },
+    "always-coach": {
+      "generations": [
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 63,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63998
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 3,
+            "p75": 3,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 2827
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 15,
+            "p75": 15,
+            "p95": 20,
+            "max": 20,
+            "meanMilli": 11733
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 12,
+            "p75": 12,
+            "p95": 16,
+            "max": 16,
+            "meanMilli": 8906
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 479,
+            "p05": 498,
+            "p25": 509,
+            "p50": 517,
+            "p75": 524,
+            "p95": 534,
+            "max": 559,
+            "meanMilli": 516351
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 20,
+            "p25": 20,
+            "p50": 20,
+            "p75": 20,
+            "p95": 20,
+            "max": 2170,
+            "meanMilli": 33525
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 0,
+            "p75": 0,
+            "p95": 0,
+            "max": 0,
+            "meanMilli": 0
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
           },
           "promotion": {
             "D": {
@@ -2543,26 +1438,1340 @@
               "meanMilli": 2000
             },
             "B": {
-              "count": 981,
-              "min": 11,
+              "count": 1459,
+              "min": 3,
               "p05": 11,
-              "p25": 11,
+              "p25": 15,
               "p50": 15,
               "p75": 15,
               "p95": 15,
               "max": 15,
-              "meanMilli": 13727
+              "meanMilli": 14635
             },
             "A": {
-              "count": 171,
-              "min": 20,
-              "p05": 20,
+              "count": 195,
+              "min": 16,
+              "p05": 16,
               "p25": 20,
               "p50": 20,
               "p75": 20,
               "p95": 20,
               "max": 20,
-              "meanMilli": 20000
+              "meanMilli": 19794
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 62,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63959
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 3,
+            "p25": 4,
+            "p50": 4,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 3922
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 15,
+            "p25": 16,
+            "p50": 16,
+            "p75": 24,
+            "p95": 24,
+            "max": 24,
+            "meanMilli": 18734
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 12,
+            "p25": 12,
+            "p50": 12,
+            "p75": 20,
+            "p95": 20,
+            "max": 20,
+            "meanMilli": 14810
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 657,
+            "p05": 692,
+            "p25": 710,
+            "p50": 724,
+            "p75": 738,
+            "p95": 758,
+            "max": 820,
+            "meanMilli": 724498
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 70,
+            "p25": 2120,
+            "p50": 2220,
+            "p75": 2220,
+            "p95": 2920,
+            "max": 2970,
+            "meanMilli": 2124425
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 1,
+            "p05": 1,
+            "p25": 1,
+            "p50": 1,
+            "p75": 1,
+            "p95": 1,
+            "max": 1,
+            "meanMilli": 1000
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 1,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 2,
+              "meanMilli": 1002
+            },
+            "C": {
+              "count": 2000,
+              "min": 2,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
+              "max": 3,
+              "meanMilli": 2002
+            },
+            "B": {
+              "count": 1948,
+              "min": 3,
+              "p05": 7,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 15,
+              "max": 16,
+              "meanMilli": 14359
+            },
+            "A": {
+              "count": 1896,
+              "min": 12,
+              "p05": 16,
+              "p25": 16,
+              "p50": 16,
+              "p75": 24,
+              "p95": 24,
+              "max": 24,
+              "meanMilli": 19383
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 63,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63980
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 4,
+            "p25": 4,
+            "p50": 4,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 3964
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 20,
+            "p25": 20,
+            "p50": 20,
+            "p75": 20,
+            "p95": 24,
+            "max": 25,
+            "meanMilli": 20089
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 12,
+            "p25": 12,
+            "p50": 12,
+            "p75": 12,
+            "p95": 16,
+            "max": 16,
+            "meanMilli": 12168
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 679,
+            "p05": 708,
+            "p25": 725,
+            "p50": 736,
+            "p75": 746,
+            "p95": 763,
+            "max": 816,
+            "meanMilli": 735770
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 1420,
+            "p25": 1520,
+            "p50": 1520,
+            "p75": 1520,
+            "p95": 2320,
+            "max": 2970,
+            "meanMilli": 1613975
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 2,
+            "p75": 2,
+            "p95": 2,
+            "max": 2,
+            "meanMilli": 2000
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 1,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 3,
+              "meanMilli": 1043
+            },
+            "C": {
+              "count": 2000,
+              "min": 2,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
+              "max": 4,
+              "meanMilli": 2043
+            },
+            "B": {
+              "count": 1971,
+              "min": 3,
+              "p05": 7,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 15,
+              "max": 16,
+              "meanMilli": 14335
+            },
+            "A": {
+              "count": 1957,
+              "min": 10,
+              "p05": 20,
+              "p25": 20,
+              "p50": 20,
+              "p75": 20,
+              "p95": 24,
+              "max": 25,
+              "meanMilli": 20432
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 63,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63980
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 3,
+            "p25": 4,
+            "p50": 4,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 3893
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 15,
+            "p25": 16,
+            "p50": 16,
+            "p75": 20,
+            "p95": 20,
+            "max": 22,
+            "meanMilli": 17038
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 12,
+            "p25": 12,
+            "p50": 12,
+            "p75": 16,
+            "p95": 16,
+            "max": 16,
+            "meanMilli": 13086
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 668,
+            "p05": 691,
+            "p25": 707,
+            "p50": 717,
+            "p75": 728,
+            "p95": 756,
+            "max": 808,
+            "meanMilli": 719043
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 20,
+            "p25": 2020,
+            "p50": 2120,
+            "p75": 2170,
+            "p95": 2920,
+            "max": 2970,
+            "meanMilli": 2081175
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 2,
+            "p75": 2,
+            "p95": 2,
+            "max": 2,
+            "meanMilli": 2000
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 0,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 3,
+              "meanMilli": 1042
+            },
+            "C": {
+              "count": 2000,
+              "min": 1,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
+              "max": 4,
+              "meanMilli": 2042
+            },
+            "B": {
+              "count": 1949,
+              "min": 3,
+              "p05": 7,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 15,
+              "max": 16,
+              "meanMilli": 14323
+            },
+            "A": {
+              "count": 1838,
+              "min": 16,
+              "p05": 16,
+              "p25": 16,
+              "p50": 16,
+              "p75": 20,
+              "p95": 20,
+              "max": 22,
+              "meanMilli": 17671
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 62,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63965
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 4,
+            "p25": 4,
+            "p50": 4,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 3943
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 16,
+            "p25": 16,
+            "p50": 16,
+            "p75": 24,
+            "p95": 24,
+            "max": 25,
+            "meanMilli": 19035
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 12,
+            "p25": 12,
+            "p50": 12,
+            "p75": 20,
+            "p95": 20,
+            "max": 20,
+            "meanMilli": 15040
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 673,
+            "p05": 698,
+            "p25": 715,
+            "p50": 729,
+            "p75": 742,
+            "p95": 763,
+            "max": 809,
+            "meanMilli": 729204
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 1420,
+            "p25": 2120,
+            "p50": 2220,
+            "p75": 2220,
+            "p95": 2920,
+            "max": 2970,
+            "meanMilli": 2158475
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 2,
+            "p75": 2,
+            "p95": 2,
+            "max": 2,
+            "meanMilli": 2000
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 0,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 2,
+              "max": 3,
+              "meanMilli": 1052
+            },
+            "C": {
+              "count": 2000,
+              "min": 1,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 3,
+              "max": 4,
+              "meanMilli": 2052
+            },
+            "B": {
+              "count": 1961,
+              "min": 3,
+              "p05": 11,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 16,
+              "max": 16,
+              "meanMilli": 14536
+            },
+            "A": {
+              "count": 1925,
+              "min": 12,
+              "p05": 16,
+              "p25": 16,
+              "p50": 16,
+              "p75": 24,
+              "p95": 24,
+              "max": 25,
+              "meanMilli": 19498
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 63,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63981
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 4,
+            "p25": 4,
+            "p50": 4,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 3950
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 20,
+            "p25": 20,
+            "p50": 20,
+            "p75": 20,
+            "p95": 24,
+            "max": 25,
+            "meanMilli": 19931
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 12,
+            "p25": 12,
+            "p50": 12,
+            "p75": 12,
+            "p95": 16,
+            "max": 20,
+            "meanMilli": 12028
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 684,
+            "p05": 710,
+            "p25": 726,
+            "p50": 736,
+            "p75": 747,
+            "p95": 765,
+            "max": 810,
+            "meanMilli": 736651
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 1420,
+            "p25": 1520,
+            "p50": 1520,
+            "p75": 1520,
+            "p95": 2320,
+            "max": 3070,
+            "meanMilli": 1636025
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 2,
+            "p75": 2,
+            "p95": 2,
+            "max": 2,
+            "meanMilli": 2000
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 0,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 2,
+              "max": 3,
+              "meanMilli": 1087
+            },
+            "C": {
+              "count": 2000,
+              "min": 1,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 3,
+              "max": 4,
+              "meanMilli": 2087
+            },
+            "B": {
+              "count": 1958,
+              "min": 3,
+              "p05": 7,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 16,
+              "max": 16,
+              "meanMilli": 14383
+            },
+            "A": {
+              "count": 1942,
+              "min": 10,
+              "p05": 20,
+              "p25": 20,
+              "p50": 20,
+              "p75": 20,
+              "p95": 24,
+              "max": 25,
+              "meanMilli": 20390
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 1
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 63,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63979
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 3,
+            "p25": 4,
+            "p50": 4,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 3925
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 15,
+            "p25": 16,
+            "p50": 16,
+            "p75": 20,
+            "p95": 20,
+            "max": 22,
+            "meanMilli": 17249
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 12,
+            "p25": 12,
+            "p50": 12,
+            "p75": 16,
+            "p95": 16,
+            "max": 16,
+            "meanMilli": 13198
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 656,
+            "p05": 690,
+            "p25": 705,
+            "p50": 717,
+            "p75": 727,
+            "p95": 753,
+            "max": 799,
+            "meanMilli": 717710
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 20,
+            "p25": 2020,
+            "p50": 2120,
+            "p75": 2870,
+            "p95": 2920,
+            "max": 2970,
+            "meanMilli": 2143300
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 2,
+            "p75": 2,
+            "p95": 2,
+            "max": 2,
+            "meanMilli": 2000
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 0,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 2,
+              "max": 3,
+              "meanMilli": 1082
+            },
+            "C": {
+              "count": 2000,
+              "min": 1,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 3,
+              "max": 4,
+              "meanMilli": 2082
+            },
+            "B": {
+              "count": 1977,
+              "min": 3,
+              "p05": 7,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 16,
+              "max": 16,
+              "meanMilli": 14317
+            },
+            "A": {
+              "count": 1873,
+              "min": 16,
+              "p05": 16,
+              "p25": 16,
+              "p50": 16,
+              "p75": 20,
+              "p95": 20,
+              "max": 22,
+              "meanMilli": 17646
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 62,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63963
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 4,
+            "p25": 4,
+            "p50": 4,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 3935
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 15,
+            "p25": 16,
+            "p50": 16,
+            "p75": 24,
+            "p95": 24,
+            "max": 25,
+            "meanMilli": 18980
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 12,
+            "p25": 12,
+            "p50": 12,
+            "p75": 20,
+            "p95": 20,
+            "max": 20,
+            "meanMilli": 14956
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 678,
+            "p05": 701,
+            "p25": 717,
+            "p50": 730,
+            "p75": 743,
+            "p95": 763,
+            "max": 820,
+            "meanMilli": 730575
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 120,
+            "p25": 2120,
+            "p50": 2220,
+            "p75": 2220,
+            "p95": 2920,
+            "max": 3020,
+            "meanMilli": 2141350
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 2,
+            "p75": 2,
+            "p95": 2,
+            "max": 2,
+            "meanMilli": 2000
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 0,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 2,
+              "max": 3,
+              "meanMilli": 1089
+            },
+            "C": {
+              "count": 2000,
+              "min": 1,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 3,
+              "max": 4,
+              "meanMilli": 2089
+            },
+            "B": {
+              "count": 1967,
+              "min": 3,
+              "p05": 7,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 16,
+              "max": 16,
+              "meanMilli": 14404
+            },
+            "A": {
+              "count": 1904,
+              "min": 12,
+              "p05": 16,
+              "p25": 16,
+              "p50": 16,
+              "p75": 24,
+              "p95": 24,
+              "max": 25,
+              "meanMilli": 19525
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 63,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63981
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 4,
+            "p25": 4,
+            "p50": 4,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 3955
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 20,
+            "p25": 20,
+            "p50": 20,
+            "p75": 20,
+            "p95": 24,
+            "max": 25,
+            "meanMilli": 20063
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 12,
+            "p25": 12,
+            "p50": 12,
+            "p75": 12,
+            "p95": 16,
+            "max": 20,
+            "meanMilli": 12134
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 682,
+            "p05": 709,
+            "p25": 725,
+            "p50": 736,
+            "p75": 747,
+            "p95": 765,
+            "max": 805,
+            "meanMilli": 736152
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 1420,
+            "p25": 1520,
+            "p50": 1520,
+            "p75": 1520,
+            "p95": 2320,
+            "max": 3070,
+            "meanMilli": 1651965
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 2,
+            "p75": 2,
+            "p95": 2,
+            "max": 2,
+            "meanMilli": 2000
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 0,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 2,
+              "max": 3,
+              "meanMilli": 1124
+            },
+            "C": {
+              "count": 2000,
+              "min": 1,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 3,
+              "max": 5,
+              "meanMilli": 2126
+            },
+            "B": {
+              "count": 1967,
+              "min": 3,
+              "p05": 7,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 16,
+              "max": 16,
+              "meanMilli": 14359
+            },
+            "A": {
+              "count": 1943,
+              "min": 10,
+              "p05": 20,
+              "p25": 20,
+              "p50": 20,
+              "p75": 20,
+              "p95": 24,
+              "max": 25,
+              "meanMilli": 20480
+            }
+          },
+          "offspring": 0,
+          "capHit": 0,
+          "perfectClimb": 0
+        }
+      ],
+      "increments": [
+        {
+          "generation": 1,
+          "climbOrder": 858,
+          "finalStatTotal": 1000,
+          "medianStatTotalDiff": 207
+        },
+        {
+          "generation": 2,
+          "climbOrder": 364,
+          "finalStatTotal": 344,
+          "medianStatTotalDiff": 12
+        },
+        {
+          "generation": 3,
+          "climbOrder": -324,
+          "finalStatTotal": -533,
+          "medianStatTotalDiff": -19
+        },
+        {
+          "generation": 4,
+          "climbOrder": -135,
+          "finalStatTotal": 318,
+          "medianStatTotalDiff": 12
+        },
+        {
+          "generation": 5,
+          "climbOrder": 358,
+          "finalStatTotal": 239,
+          "medianStatTotalDiff": 7
+        },
+        {
+          "generation": 6,
+          "climbOrder": -288,
+          "finalStatTotal": -577,
+          "medianStatTotalDiff": -19
+        },
+        {
+          "generation": 7,
+          "climbOrder": -174,
+          "finalStatTotal": 380,
+          "medianStatTotalDiff": 13
+        },
+        {
+          "generation": 8,
+          "climbOrder": 356,
+          "finalStatTotal": 180,
+          "medianStatTotalDiff": 6
+        }
+      ]
+    },
+    "always-combine": {
+      "generations": [
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 63,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63998
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 3,
+            "p75": 3,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 2827
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 2,
+            "p05": 2,
+            "p25": 2,
+            "p50": 15,
+            "p75": 15,
+            "p95": 20,
+            "max": 20,
+            "meanMilli": 11733
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 12,
+            "p75": 12,
+            "p95": 16,
+            "max": 16,
+            "meanMilli": 8906
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 479,
+            "p05": 498,
+            "p25": 509,
+            "p50": 517,
+            "p75": 524,
+            "p95": 534,
+            "max": 559,
+            "meanMilli": 516351
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 20,
+            "p05": 20,
+            "p25": 20,
+            "p50": 20,
+            "p75": 20,
+            "p95": 20,
+            "max": 2170,
+            "meanMilli": 33525
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 0,
+            "p75": 0,
+            "p95": 0,
+            "max": 0,
+            "meanMilli": 0
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 1,
+              "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 1,
+              "meanMilli": 1000
+            },
+            "C": {
+              "count": 2000,
+              "min": 2,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
+              "max": 2,
+              "meanMilli": 2000
+            },
+            "B": {
+              "count": 1459,
+              "min": 3,
+              "p05": 11,
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 15,
+              "max": 15,
+              "meanMilli": 14635
+            },
+            "A": {
+              "count": 195,
+              "min": 16,
+              "p05": 16,
+              "p25": 20,
+              "p50": 20,
+              "p75": 20,
+              "p95": 20,
+              "max": 20,
+              "meanMilli": 19794
             }
           },
           "offspring": 0,
@@ -2579,8 +2788,8 @@
             "p50": 63,
             "p75": 63,
             "p95": 63,
-            "max": 63,
-            "meanMilli": 63000
+            "max": 64,
+            "meanMilli": 63003
           },
           "peakRank": {
             "count": 2000,
@@ -2601,8 +2810,8 @@
             "p50": 4,
             "p75": 4,
             "p95": 4,
-            "max": 4,
-            "meanMilli": 4000
+            "max": 12,
+            "meanMilli": 4010
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -2612,30 +2821,30 @@
             "p50": 0,
             "p75": 0,
             "p95": 0,
-            "max": 0,
-            "meanMilli": 0
+            "max": 8,
+            "meanMilli": 8
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 644,
-            "p05": 664,
-            "p25": 676,
-            "p50": 683,
-            "p75": 690,
-            "p95": 701,
-            "max": 723,
-            "meanMilli": 683148
+            "min": 638,
+            "p05": 663,
+            "p25": 674,
+            "p50": 681,
+            "p75": 688,
+            "p95": 699,
+            "max": 713,
+            "meanMilli": 681082
           },
           "finalMoney": {
             "count": 2000,
-            "min": 2870,
-            "p05": 3670,
-            "p25": 3670,
+            "min": 2070,
+            "p05": 2870,
+            "p25": 2870,
             "p50": 3670,
             "p75": 3670,
             "p95": 3670,
             "max": 3670,
-            "meanMilli": 3668000
+            "meanMilli": 3397300
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -2647,6 +2856,17 @@
             "p95": 0,
             "max": 0,
             "meanMilli": 0
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
           },
           "promotion": {
             "D": {
@@ -2657,8 +2877,8 @@
               "p50": 1,
               "p75": 1,
               "p95": 1,
-              "max": 1,
-              "meanMilli": 1000
+              "max": 2,
+              "meanMilli": 1002
             },
             "C": {
               "count": 2000,
@@ -2668,8 +2888,8 @@
               "p50": 2,
               "p75": 2,
               "p95": 2,
-              "max": 2,
-              "meanMilli": 2000
+              "max": 3,
+              "meanMilli": 2002
             },
             "B": {
               "count": 2000,
@@ -2679,8 +2899,8 @@
               "p50": 3,
               "p75": 3,
               "p95": 3,
-              "max": 3,
-              "meanMilli": 3000
+              "max": 4,
+              "meanMilli": 3002
             },
             "A": {
               "count": 2000,
@@ -2690,13 +2910,13 @@
               "p50": 4,
               "p75": 4,
               "p95": 4,
-              "max": 4,
-              "meanMilli": 4000
+              "max": 12,
+              "meanMilli": 4010
             }
           },
           "offspring": 1000,
           "capHit": 0,
-          "perfectClimb": 1000
+          "perfectClimb": 999
         },
         {
           "count": 2000,
@@ -2724,14 +2944,14 @@
           },
           "monthsToPeak": {
             "count": 2000,
-            "min": 9,
+            "min": 8,
             "p05": 9,
             "p25": 9,
             "p50": 9,
             "p75": 9,
             "p95": 9,
             "max": 9,
-            "meanMilli": 9000
+            "meanMilli": 8999
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -2746,14 +2966,14 @@
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 743,
+            "min": 741,
             "p05": 758,
-            "p25": 769,
-            "p50": 776,
-            "p75": 784,
-            "p95": 793,
-            "max": 812,
-            "meanMilli": 776083
+            "p25": 768,
+            "p50": 775,
+            "p75": 783,
+            "p95": 792,
+            "max": 811,
+            "meanMilli": 775469
           },
           "finalMoney": {
             "count": 2000,
@@ -2777,50 +2997,61 @@
             "max": 0,
             "meanMilli": 0
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
-              "min": 2,
+              "min": 1,
               "p05": 2,
               "p25": 2,
               "p50": 2,
               "p75": 2,
               "p95": 2,
               "max": 2,
-              "meanMilli": 2000
+              "meanMilli": 1999
             },
             "C": {
               "count": 2000,
-              "min": 3,
+              "min": 2,
               "p05": 3,
               "p25": 3,
               "p50": 3,
               "p75": 3,
               "p95": 3,
               "max": 3,
-              "meanMilli": 3000
+              "meanMilli": 2999
             },
             "B": {
               "count": 2000,
-              "min": 4,
+              "min": 3,
               "p05": 4,
               "p25": 4,
               "p50": 4,
               "p75": 4,
               "p95": 4,
               "max": 4,
-              "meanMilli": 4000
+              "meanMilli": 3999
             },
             "A": {
               "count": 2000,
-              "min": 9,
+              "min": 8,
               "p05": 9,
               "p25": 9,
               "p50": 9,
               "p75": 9,
               "p95": 9,
               "max": 9,
-              "meanMilli": 9000
+              "meanMilli": 8999
             }
           },
           "offspring": 1000,
@@ -2831,14 +3062,14 @@
           "count": 2000,
           "lifetimeMonths": {
             "count": 2000,
-            "min": 64,
+            "min": 62,
             "p05": 64,
             "p25": 64,
             "p50": 64,
             "p75": 64,
             "p95": 64,
             "max": 64,
-            "meanMilli": 64000
+            "meanMilli": 63998
           },
           "peakRank": {
             "count": 2000,
@@ -2853,14 +3084,14 @@
           },
           "monthsToPeak": {
             "count": 2000,
-            "min": 5,
+            "min": 4,
             "p05": 5,
             "p25": 5,
             "p50": 5,
             "p75": 5,
             "p95": 5,
             "max": 5,
-            "meanMilli": 5000
+            "meanMilli": 4999
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -2875,14 +3106,14 @@
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 779,
-            "p05": 794,
-            "p25": 804,
-            "p50": 811,
-            "p75": 818,
-            "p95": 828,
-            "max": 846,
-            "meanMilli": 810943
+            "min": 773,
+            "p05": 793,
+            "p25": 803,
+            "p50": 810,
+            "p75": 817,
+            "p95": 827,
+            "max": 843,
+            "meanMilli": 810173
           },
           "finalMoney": {
             "count": 2000,
@@ -2906,50 +3137,61 @@
             "max": 0,
             "meanMilli": 0
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
-              "min": 2,
+              "min": 1,
               "p05": 2,
               "p25": 2,
               "p50": 2,
               "p75": 2,
               "p95": 2,
               "max": 2,
-              "meanMilli": 2000
+              "meanMilli": 1999
             },
             "C": {
               "count": 2000,
-              "min": 3,
+              "min": 2,
               "p05": 3,
               "p25": 3,
               "p50": 3,
               "p75": 3,
               "p95": 3,
               "max": 3,
-              "meanMilli": 3000
+              "meanMilli": 2999
             },
             "B": {
               "count": 2000,
-              "min": 4,
+              "min": 3,
               "p05": 4,
               "p25": 4,
               "p50": 4,
               "p75": 4,
               "p95": 4,
               "max": 4,
-              "meanMilli": 4000
+              "meanMilli": 3999
             },
             "A": {
               "count": 2000,
-              "min": 5,
+              "min": 4,
               "p05": 5,
               "p25": 5,
               "p50": 5,
               "p75": 5,
               "p95": 5,
               "max": 5,
-              "meanMilli": 5000
+              "meanMilli": 4999
             }
           },
           "offspring": 1000,
@@ -2960,14 +3202,14 @@
           "count": 2000,
           "lifetimeMonths": {
             "count": 2000,
-            "min": 64,
+            "min": 63,
             "p05": 64,
             "p25": 64,
             "p50": 64,
             "p75": 64,
             "p95": 64,
             "max": 64,
-            "meanMilli": 64000
+            "meanMilli": 63999
           },
           "peakRank": {
             "count": 2000,
@@ -2988,8 +3230,8 @@
             "p50": 5,
             "p75": 5,
             "p95": 5,
-            "max": 5,
-            "meanMilli": 5000
+            "max": 6,
+            "meanMilli": 5001
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -3004,14 +3246,14 @@
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 804,
-            "p05": 824,
-            "p25": 835,
+            "min": 803,
+            "p05": 823,
+            "p25": 833,
             "p50": 841,
             "p75": 848,
             "p95": 859,
-            "max": 872,
-            "meanMilli": 841346
+            "max": 879,
+            "meanMilli": 840753
           },
           "finalMoney": {
             "count": 2000,
@@ -3035,6 +3277,17 @@
             "max": 0,
             "meanMilli": 0
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
@@ -3044,8 +3297,8 @@
               "p50": 2,
               "p75": 2,
               "p95": 2,
-              "max": 2,
-              "meanMilli": 2000
+              "max": 3,
+              "meanMilli": 2001
             },
             "C": {
               "count": 2000,
@@ -3055,8 +3308,8 @@
               "p50": 3,
               "p75": 3,
               "p95": 3,
-              "max": 3,
-              "meanMilli": 3000
+              "max": 4,
+              "meanMilli": 3001
             },
             "B": {
               "count": 2000,
@@ -3066,8 +3319,8 @@
               "p50": 4,
               "p75": 4,
               "p95": 4,
-              "max": 4,
-              "meanMilli": 4000
+              "max": 5,
+              "meanMilli": 4001
             },
             "A": {
               "count": 2000,
@@ -3077,8 +3330,8 @@
               "p50": 5,
               "p75": 5,
               "p95": 5,
-              "max": 5,
-              "meanMilli": 5000
+              "max": 6,
+              "meanMilli": 5001
             }
           },
           "offspring": 1000,
@@ -3089,14 +3342,14 @@
           "count": 2000,
           "lifetimeMonths": {
             "count": 2000,
-            "min": 64,
+            "min": 63,
             "p05": 64,
             "p25": 64,
             "p50": 64,
             "p75": 64,
             "p95": 64,
             "max": 64,
-            "meanMilli": 64000
+            "meanMilli": 63999
           },
           "peakRank": {
             "count": 2000,
@@ -3111,14 +3364,14 @@
           },
           "monthsToPeak": {
             "count": 2000,
-            "min": 9,
+            "min": 3,
             "p05": 9,
             "p25": 9,
             "p50": 9,
             "p75": 9,
             "p95": 9,
             "max": 9,
-            "meanMilli": 9000
+            "meanMilli": 8994
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -3133,14 +3386,14 @@
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 816,
+            "min": 820,
             "p05": 838,
             "p25": 848,
             "p50": 856,
             "p75": 863,
             "p95": 873,
-            "max": 893,
-            "meanMilli": 855495
+            "max": 894,
+            "meanMilli": 855464
           },
           "finalMoney": {
             "count": 2000,
@@ -3150,8 +3403,8 @@
             "p50": 3070,
             "p75": 3070,
             "p95": 3070,
-            "max": 3070,
-            "meanMilli": 3070000
+            "max": 3670,
+            "meanMilli": 3070600
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -3164,50 +3417,61 @@
             "max": 0,
             "meanMilli": 0
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
-              "min": 2,
+              "min": 0,
               "p05": 2,
               "p25": 2,
               "p50": 2,
               "p75": 2,
               "p95": 2,
               "max": 2,
-              "meanMilli": 2000
+              "meanMilli": 1998
             },
             "C": {
               "count": 2000,
-              "min": 3,
+              "min": 1,
               "p05": 3,
               "p25": 3,
               "p50": 3,
               "p75": 3,
               "p95": 3,
               "max": 3,
-              "meanMilli": 3000
+              "meanMilli": 2998
             },
             "B": {
               "count": 2000,
-              "min": 4,
+              "min": 2,
               "p05": 4,
               "p25": 4,
               "p50": 4,
               "p75": 4,
               "p95": 4,
               "max": 4,
-              "meanMilli": 4000
+              "meanMilli": 3998
             },
             "A": {
               "count": 2000,
-              "min": 9,
+              "min": 3,
               "p05": 9,
               "p25": 9,
               "p50": 9,
               "p75": 9,
               "p95": 9,
               "max": 9,
-              "meanMilli": 9000
+              "meanMilli": 8994
             }
           },
           "offspring": 1000,
@@ -3246,8 +3510,8 @@
             "p50": 5,
             "p75": 5,
             "p95": 5,
-            "max": 5,
-            "meanMilli": 5000
+            "max": 8,
+            "meanMilli": 5003
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -3264,23 +3528,23 @@
             "count": 2000,
             "min": 814,
             "p05": 833,
-            "p25": 843,
+            "p25": 844,
             "p50": 851,
             "p75": 858,
             "p95": 868,
-            "max": 884,
-            "meanMilli": 850722
+            "max": 906,
+            "meanMilli": 850702
           },
           "finalMoney": {
             "count": 2000,
-            "min": 3670,
+            "min": 3070,
             "p05": 3670,
             "p25": 3670,
             "p50": 3670,
             "p75": 3670,
             "p95": 3670,
             "max": 3670,
-            "meanMilli": 3670000
+            "meanMilli": 3669400
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -3293,81 +3557,7 @@
             "max": 0,
             "meanMilli": 0
           },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 2,
-              "meanMilli": 2000
-            },
-            "C": {
-              "count": 2000,
-              "min": 3,
-              "p05": 3,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 3,
-              "max": 3,
-              "meanMilli": 3000
-            },
-            "B": {
-              "count": 2000,
-              "min": 4,
-              "p05": 4,
-              "p25": 4,
-              "p50": 4,
-              "p75": 4,
-              "p95": 4,
-              "max": 4,
-              "meanMilli": 4000
-            },
-            "A": {
-              "count": 2000,
-              "min": 5,
-              "p05": 5,
-              "p25": 5,
-              "p50": 5,
-              "p75": 5,
-              "p95": 5,
-              "max": 5,
-              "meanMilli": 5000
-            }
-          },
-          "offspring": 1000,
-          "capHit": 0,
-          "perfectClimb": 1000
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 64,
-            "p05": 64,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 64000
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 4,
-            "p05": 4,
-            "p25": 4,
-            "p50": 4,
-            "p75": 4,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 4000
-          },
-          "monthsToPeak": {
+          "techniquesKnown": {
             "count": 2000,
             "min": 5,
             "p05": 5,
@@ -3378,6 +3568,91 @@
             "max": 5,
             "meanMilli": 5000
           },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 1,
+              "p05": 2,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
+              "max": 2,
+              "meanMilli": 1999
+            },
+            "C": {
+              "count": 2000,
+              "min": 2,
+              "p05": 3,
+              "p25": 3,
+              "p50": 3,
+              "p75": 3,
+              "p95": 3,
+              "max": 3,
+              "meanMilli": 2999
+            },
+            "B": {
+              "count": 2000,
+              "min": 3,
+              "p05": 4,
+              "p25": 4,
+              "p50": 4,
+              "p75": 4,
+              "p95": 4,
+              "max": 4,
+              "meanMilli": 3999
+            },
+            "A": {
+              "count": 2000,
+              "min": 5,
+              "p05": 5,
+              "p25": 5,
+              "p50": 5,
+              "p75": 5,
+              "p95": 5,
+              "max": 8,
+              "meanMilli": 5003
+            }
+          },
+          "offspring": 1000,
+          "capHit": 0,
+          "perfectClimb": 1000
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 62,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
+            "p95": 64,
+            "max": 64,
+            "meanMilli": 63998
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 4,
+            "p05": 4,
+            "p25": 4,
+            "p50": 4,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 4000
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 4,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 4999
+          },
           "monthsBeyondFloor": {
             "count": 2000,
             "min": 0,
@@ -3391,14 +3666,14 @@
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 825,
-            "p05": 845,
-            "p25": 855,
+            "min": 822,
+            "p05": 844,
+            "p25": 854,
             "p50": 861,
-            "p75": 869,
+            "p75": 868,
             "p95": 879,
-            "max": 899,
-            "meanMilli": 861561
+            "max": 897,
+            "meanMilli": 861147
           },
           "finalMoney": {
             "count": 2000,
@@ -3422,50 +3697,61 @@
             "max": 0,
             "meanMilli": 0
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
-              "min": 2,
+              "min": 1,
               "p05": 2,
               "p25": 2,
               "p50": 2,
               "p75": 2,
               "p95": 2,
               "max": 2,
-              "meanMilli": 2000
+              "meanMilli": 1999
             },
             "C": {
               "count": 2000,
-              "min": 3,
+              "min": 2,
               "p05": 3,
               "p25": 3,
               "p50": 3,
               "p75": 3,
               "p95": 3,
               "max": 3,
-              "meanMilli": 3000
+              "meanMilli": 2999
             },
             "B": {
               "count": 2000,
-              "min": 4,
+              "min": 3,
               "p05": 4,
               "p25": 4,
               "p50": 4,
               "p75": 4,
               "p95": 4,
               "max": 4,
-              "meanMilli": 4000
+              "meanMilli": 3999
             },
             "A": {
               "count": 2000,
-              "min": 5,
+              "min": 4,
               "p05": 5,
               "p25": 5,
               "p50": 5,
               "p75": 5,
               "p95": 5,
               "max": 5,
-              "meanMilli": 5000
+              "meanMilli": 4999
             }
           },
           "offspring": 1000,
@@ -3476,14 +3762,14 @@
           "count": 2000,
           "lifetimeMonths": {
             "count": 2000,
-            "min": 64,
+            "min": 63,
             "p05": 64,
             "p25": 64,
             "p50": 64,
             "p75": 64,
             "p95": 64,
             "max": 64,
-            "meanMilli": 64000
+            "meanMilli": 63999
           },
           "peakRank": {
             "count": 2000,
@@ -3498,14 +3784,14 @@
           },
           "monthsToPeak": {
             "count": 2000,
-            "min": 9,
+            "min": 6,
             "p05": 9,
             "p25": 9,
             "p50": 9,
             "p75": 9,
             "p95": 9,
             "max": 9,
-            "meanMilli": 9000
+            "meanMilli": 8997
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -3520,14 +3806,14 @@
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 829,
+            "min": 830,
             "p05": 848,
             "p25": 859,
             "p50": 866,
             "p75": 873,
             "p95": 883,
-            "max": 908,
-            "meanMilli": 865942
+            "max": 902,
+            "meanMilli": 865893
           },
           "finalMoney": {
             "count": 2000,
@@ -3537,8 +3823,8 @@
             "p50": 3070,
             "p75": 3070,
             "p95": 3070,
-            "max": 3070,
-            "meanMilli": 3070000
+            "max": 3670,
+            "meanMilli": 3070600
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -3551,6 +3837,17 @@
             "max": 0,
             "meanMilli": 0
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
@@ -3560,8 +3857,8 @@
               "p50": 2,
               "p75": 2,
               "p95": 2,
-              "max": 2,
-              "meanMilli": 2000
+              "max": 3,
+              "meanMilli": 2001
             },
             "C": {
               "count": 2000,
@@ -3571,8 +3868,8 @@
               "p50": 3,
               "p75": 3,
               "p95": 3,
-              "max": 3,
-              "meanMilli": 3000
+              "max": 4,
+              "meanMilli": 3001
             },
             "B": {
               "count": 2000,
@@ -3582,19 +3879,19 @@
               "p50": 4,
               "p75": 4,
               "p95": 4,
-              "max": 4,
-              "meanMilli": 4000
+              "max": 5,
+              "meanMilli": 4001
             },
             "A": {
               "count": 2000,
-              "min": 9,
+              "min": 6,
               "p05": 9,
               "p25": 9,
               "p50": 9,
               "p75": 9,
               "p95": 9,
               "max": 9,
-              "meanMilli": 9000
+              "meanMilli": 8997
             }
           },
           "offspring": 1000,
@@ -3607,48 +3904,48 @@
           "generation": 1,
           "climbOrder": 1000,
           "finalStatTotal": 1000,
-          "medianStatTotalDiff": 162
+          "medianStatTotalDiff": 164
         },
         {
           "generation": 2,
-          "climbOrder": 0,
+          "climbOrder": 1,
           "finalStatTotal": 1000,
-          "medianStatTotalDiff": 93
+          "medianStatTotalDiff": 94
         },
         {
           "generation": 3,
           "climbOrder": 0,
-          "finalStatTotal": 982,
+          "finalStatTotal": 981,
           "medianStatTotalDiff": 35
         },
         {
           "generation": 4,
           "climbOrder": 0,
-          "finalStatTotal": 957,
-          "medianStatTotalDiff": 30
+          "finalStatTotal": 959,
+          "medianStatTotalDiff": 31
         },
         {
           "generation": 5,
           "climbOrder": 0,
-          "finalStatTotal": 655,
+          "finalStatTotal": 665,
           "medianStatTotalDiff": 15
         },
         {
           "generation": 6,
           "climbOrder": 0,
-          "finalStatTotal": -247,
+          "finalStatTotal": -255,
           "medianStatTotalDiff": -5
         },
         {
           "generation": 7,
           "climbOrder": 0,
-          "finalStatTotal": 524,
+          "finalStatTotal": 517,
           "medianStatTotalDiff": 10
         },
         {
           "generation": 8,
           "climbOrder": 0,
-          "finalStatTotal": 232,
+          "finalStatTotal": 250,
           "medianStatTotalDiff": 5
         }
       ]
@@ -3659,58 +3956,58 @@
           "count": 2000,
           "lifetimeMonths": {
             "count": 2000,
-            "min": 64,
+            "min": 63,
             "p05": 64,
             "p25": 64,
             "p50": 64,
             "p75": 64,
             "p95": 64,
             "max": 64,
-            "meanMilli": 64000
+            "meanMilli": 63998
           },
           "peakRank": {
             "count": 2000,
             "min": 2,
             "p05": 2,
             "p25": 2,
-            "p50": 2,
+            "p50": 3,
             "p75": 3,
             "p95": 4,
             "max": 4,
-            "meanMilli": 2576
+            "meanMilli": 2827
           },
           "monthsToPeak": {
             "count": 2000,
             "min": 2,
             "p05": 2,
             "p25": 2,
-            "p50": 2,
+            "p50": 15,
             "p75": 15,
             "p95": 20,
             "max": 20,
-            "meanMilli": 8416
+            "meanMilli": 11733
           },
           "monthsBeyondFloor": {
             "count": 2000,
             "min": 0,
             "p05": 0,
             "p25": 0,
-            "p50": 0,
+            "p50": 12,
             "p75": 12,
             "p95": 16,
             "max": 16,
-            "meanMilli": 5840
+            "meanMilli": 8906
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 475,
-            "p05": 499,
-            "p25": 512,
-            "p50": 521,
-            "p75": 528,
-            "p95": 538,
-            "max": 554,
-            "meanMilli": 519918
+            "min": 479,
+            "p05": 498,
+            "p25": 509,
+            "p50": 517,
+            "p75": 524,
+            "p95": 534,
+            "max": 559,
+            "meanMilli": 516351
           },
           "finalMoney": {
             "count": 2000,
@@ -3719,9 +4016,9 @@
             "p25": 20,
             "p50": 20,
             "p75": 20,
-            "p95": 2070,
-            "max": 2070,
-            "meanMilli": 196800
+            "p95": 20,
+            "max": 2170,
+            "meanMilli": 33525
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -3734,6 +4031,17 @@
             "max": 0,
             "meanMilli": 0
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
@@ -3758,26 +4066,26 @@
               "meanMilli": 2000
             },
             "B": {
-              "count": 981,
-              "min": 11,
+              "count": 1459,
+              "min": 3,
               "p05": 11,
-              "p25": 11,
+              "p25": 15,
               "p50": 15,
               "p75": 15,
               "p95": 15,
               "max": 15,
-              "meanMilli": 13727
+              "meanMilli": 14635
             },
             "A": {
-              "count": 171,
-              "min": 20,
-              "p05": 20,
+              "count": 195,
+              "min": 16,
+              "p05": 16,
               "p25": 20,
               "p50": 20,
               "p75": 20,
               "p95": 20,
               "max": 20,
-              "meanMilli": 20000
+              "meanMilli": 19794
             }
           },
           "offspring": 0,
@@ -3789,68 +4097,68 @@
           "lifetimeMonths": {
             "count": 2000,
             "min": 62,
-            "p05": 62,
-            "p25": 63,
-            "p50": 63,
-            "p75": 63,
+            "p05": 64,
+            "p25": 64,
+            "p50": 64,
+            "p75": 64,
             "p95": 64,
             "max": 64,
-            "meanMilli": 63069
+            "meanMilli": 63959
           },
           "peakRank": {
             "count": 2000,
-            "min": 3,
+            "min": 2,
             "p05": 3,
             "p25": 4,
             "p50": 4,
             "p75": 4,
             "p95": 4,
             "max": 4,
-            "meanMilli": 3949
+            "meanMilli": 3922
           },
           "monthsToPeak": {
             "count": 2000,
-            "min": 11,
-            "p05": 11,
+            "min": 2,
+            "p05": 15,
             "p25": 16,
             "p50": 16,
-            "p75": 16,
-            "p95": 16,
+            "p75": 24,
+            "p95": 24,
             "max": 24,
-            "meanMilli": 15533
+            "meanMilli": 18734
           },
           "monthsBeyondFloor": {
             "count": 2000,
-            "min": 8,
-            "p05": 8,
+            "min": 0,
+            "p05": 12,
             "p25": 12,
             "p50": 12,
-            "p75": 12,
-            "p95": 12,
+            "p75": 20,
+            "p95": 20,
             "max": 20,
-            "meanMilli": 11584
+            "meanMilli": 14810
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 684,
-            "p05": 706,
-            "p25": 719,
-            "p50": 730,
-            "p75": 741,
-            "p95": 774,
-            "max": 826,
-            "meanMilli": 732393
+            "min": 657,
+            "p05": 692,
+            "p25": 710,
+            "p50": 724,
+            "p75": 738,
+            "p95": 758,
+            "max": 820,
+            "meanMilli": 724498
           },
           "finalMoney": {
             "count": 2000,
-            "min": 70,
+            "min": 20,
             "p05": 70,
-            "p25": 2870,
-            "p50": 2870,
-            "p75": 2870,
-            "p95": 2970,
-            "max": 3020,
-            "meanMilli": 2675700
+            "p25": 2120,
+            "p50": 2220,
+            "p75": 2220,
+            "p95": 2920,
+            "max": 2970,
+            "meanMilli": 2124425
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -3863,6 +4171,17 @@
             "max": 1,
             "meanMilli": 1000
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
@@ -3872,8 +4191,8 @@
               "p50": 1,
               "p75": 1,
               "p95": 1,
-              "max": 1,
-              "meanMilli": 1000
+              "max": 2,
+              "meanMilli": 1002
             },
             "C": {
               "count": 2000,
@@ -3883,30 +4202,30 @@
               "p50": 2,
               "p75": 2,
               "p95": 2,
-              "max": 2,
-              "meanMilli": 2000
+              "max": 3,
+              "meanMilli": 2002
             },
             "B": {
-              "count": 2000,
-              "min": 7,
+              "count": 1948,
+              "min": 3,
               "p05": 7,
-              "p25": 11,
-              "p50": 11,
-              "p75": 11,
-              "p95": 11,
-              "max": 11,
-              "meanMilli": 10652
+              "p25": 15,
+              "p50": 15,
+              "p75": 15,
+              "p95": 15,
+              "max": 16,
+              "meanMilli": 14359
             },
             "A": {
-              "count": 1899,
+              "count": 1896,
               "min": 12,
-              "p05": 12,
+              "p05": 16,
               "p25": 16,
               "p50": 16,
-              "p75": 16,
-              "p95": 16,
+              "p75": 24,
+              "p95": 24,
               "max": 24,
-              "meanMilli": 15774
+              "meanMilli": 19383
             }
           },
           "offspring": 0,
@@ -3941,12 +4260,12 @@
             "count": 2000,
             "min": 8,
             "p05": 8,
-            "p25": 9,
-            "p50": 9,
-            "p75": 9,
-            "p95": 10,
+            "p25": 8,
+            "p50": 8,
+            "p75": 8,
+            "p95": 8,
             "max": 10,
-            "meanMilli": 8930
+            "meanMilli": 8043
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -3961,14 +4280,14 @@
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 974,
-            "p05": 1008,
-            "p25": 1025,
-            "p50": 1038,
-            "p75": 1054,
-            "p95": 1082,
-            "max": 1133,
-            "meanMilli": 1040755
+            "min": 990,
+            "p05": 1023,
+            "p25": 1041,
+            "p50": 1053,
+            "p75": 1066,
+            "p95": 1083,
+            "max": 1115,
+            "meanMilli": 1053135
           },
           "finalMoney": {
             "count": 2000,
@@ -3992,50 +4311,61 @@
             "max": 1,
             "meanMilli": 1000
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
               "min": 1,
               "p05": 1,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 3,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
               "max": 3,
-              "meanMilli": 1930
+              "meanMilli": 1043
             },
             "C": {
               "count": 2000,
               "min": 2,
               "p05": 2,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 4,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
               "max": 4,
-              "meanMilli": 2930
+              "meanMilli": 2043
             },
             "B": {
               "count": 2000,
               "min": 3,
               "p05": 3,
-              "p25": 4,
-              "p50": 4,
-              "p75": 4,
-              "p95": 5,
+              "p25": 3,
+              "p50": 3,
+              "p75": 3,
+              "p95": 3,
               "max": 5,
-              "meanMilli": 3930
+              "meanMilli": 3043
             },
             "A": {
               "count": 2000,
               "min": 8,
               "p05": 8,
-              "p25": 9,
-              "p50": 9,
-              "p75": 9,
-              "p95": 10,
+              "p25": 8,
+              "p50": 8,
+              "p75": 8,
+              "p95": 8,
               "max": 10,
-              "meanMilli": 8930
+              "meanMilli": 8043
             }
           },
           "offspring": 1000,
@@ -4048,12 +4378,12 @@
             "count": 2000,
             "min": 62,
             "p05": 62,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
+            "p25": 62,
+            "p50": 62,
+            "p75": 62,
+            "p95": 62,
             "max": 64,
-            "meanMilli": 63607
+            "meanMilli": 62054
           },
           "peakRank": {
             "count": 2000,
@@ -4070,12 +4400,12 @@
             "count": 2000,
             "min": 4,
             "p05": 4,
-            "p25": 5,
-            "p50": 5,
-            "p75": 5,
-            "p95": 6,
+            "p25": 4,
+            "p50": 4,
+            "p75": 4,
+            "p95": 4,
             "max": 6,
-            "meanMilli": 4930
+            "meanMilli": 4043
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -4090,25 +4420,25 @@
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 1111,
-            "p05": 1141,
-            "p25": 1159,
-            "p50": 1170,
-            "p75": 1182,
-            "p95": 1200,
-            "max": 1239,
-            "meanMilli": 1170528
+            "min": 1108,
+            "p05": 1139,
+            "p25": 1157,
+            "p50": 1168,
+            "p75": 1180,
+            "p95": 1199,
+            "max": 1236,
+            "meanMilli": 1168823
           },
           "finalMoney": {
             "count": 2000,
             "min": 3070,
-            "p05": 3070,
+            "p05": 3670,
             "p25": 3670,
             "p50": 3670,
             "p75": 3670,
             "p95": 3670,
             "max": 3670,
-            "meanMilli": 3631900
+            "meanMilli": 3665200
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -4121,50 +4451,61 @@
             "max": 1,
             "meanMilli": 1000
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
               "min": 1,
               "p05": 1,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 3,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
               "max": 3,
-              "meanMilli": 1930
+              "meanMilli": 1043
             },
             "C": {
               "count": 2000,
               "min": 2,
               "p05": 2,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 4,
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
               "max": 4,
-              "meanMilli": 2930
+              "meanMilli": 2043
             },
             "B": {
               "count": 2000,
               "min": 3,
               "p05": 3,
-              "p25": 4,
-              "p50": 4,
-              "p75": 4,
-              "p95": 5,
+              "p25": 3,
+              "p50": 3,
+              "p75": 3,
+              "p95": 3,
               "max": 5,
-              "meanMilli": 3930
+              "meanMilli": 3043
             },
             "A": {
               "count": 2000,
               "min": 4,
               "p05": 4,
-              "p25": 5,
-              "p50": 5,
-              "p75": 5,
-              "p95": 6,
+              "p25": 4,
+              "p50": 4,
+              "p75": 4,
+              "p95": 4,
               "max": 6,
-              "meanMilli": 4930
+              "meanMilli": 4043
             }
           },
           "offspring": 1000,
@@ -4176,13 +4517,13 @@
           "lifetimeMonths": {
             "count": 2000,
             "min": 62,
-            "p05": 62,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
+            "p05": 63,
+            "p25": 63,
+            "p50": 63,
+            "p75": 63,
+            "p95": 63,
             "max": 64,
-            "meanMilli": 63740
+            "meanMilli": 63019
           },
           "peakRank": {
             "count": 2000,
@@ -4198,13 +4539,13 @@
           "monthsToPeak": {
             "count": 2000,
             "min": 4,
-            "p05": 4,
-            "p25": 5,
-            "p50": 5,
-            "p75": 5,
+            "p05": 6,
+            "p25": 6,
+            "p50": 6,
+            "p75": 6,
             "p95": 6,
             "max": 6,
-            "meanMilli": 5069
+            "meanMilli": 5957
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -4219,14 +4560,14 @@
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 1193,
-            "p05": 1222,
-            "p25": 1242,
-            "p50": 1254,
-            "p75": 1266,
-            "p95": 1283,
-            "max": 1310,
-            "meanMilli": 1253471
+            "min": 1181,
+            "p05": 1206,
+            "p25": 1223,
+            "p50": 1234,
+            "p75": 1246,
+            "p95": 1264,
+            "max": 1304,
+            "meanMilli": 1234717
           },
           "finalMoney": {
             "count": 2000,
@@ -4250,50 +4591,61 @@
             "max": 1,
             "meanMilli": 1000
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
               "min": 1,
-              "p05": 1,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
+              "p05": 3,
+              "p25": 3,
+              "p50": 3,
+              "p75": 3,
               "p95": 3,
               "max": 3,
-              "meanMilli": 2069
+              "meanMilli": 2957
             },
             "C": {
               "count": 2000,
               "min": 2,
-              "p05": 2,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
+              "p05": 4,
+              "p25": 4,
+              "p50": 4,
+              "p75": 4,
               "p95": 4,
               "max": 4,
-              "meanMilli": 3069
+              "meanMilli": 3957
             },
             "B": {
               "count": 2000,
               "min": 3,
-              "p05": 3,
-              "p25": 4,
-              "p50": 4,
-              "p75": 4,
+              "p05": 5,
+              "p25": 5,
+              "p50": 5,
+              "p75": 5,
               "p95": 5,
               "max": 5,
-              "meanMilli": 4069
+              "meanMilli": 4957
             },
             "A": {
               "count": 2000,
               "min": 4,
-              "p05": 4,
-              "p25": 5,
-              "p50": 5,
-              "p75": 5,
+              "p05": 6,
+              "p25": 6,
+              "p50": 6,
+              "p75": 6,
               "p95": 6,
               "max": 6,
-              "meanMilli": 5069
+              "meanMilli": 5957
             }
           },
           "offspring": 1000,
@@ -4306,12 +4658,12 @@
             "count": 2000,
             "min": 63,
             "p05": 63,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
+            "p25": 63,
+            "p50": 63,
+            "p75": 63,
+            "p95": 63,
             "max": 64,
-            "meanMilli": 63803
+            "meanMilli": 63027
           },
           "peakRank": {
             "count": 2000,
@@ -4328,12 +4680,12 @@
             "count": 2000,
             "min": 3,
             "p05": 3,
-            "p25": 9,
-            "p50": 9,
-            "p75": 9,
-            "p95": 9,
+            "p25": 3,
+            "p50": 3,
+            "p75": 3,
+            "p95": 3,
             "max": 9,
-            "meanMilli": 8011
+            "meanMilli": 3186
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -4348,154 +4700,25 @@
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 1219,
-            "p05": 1256,
-            "p25": 1280,
-            "p50": 1294,
-            "p75": 1307,
-            "p95": 1324,
-            "max": 1359,
-            "meanMilli": 1292845
+            "min": 1214,
+            "p05": 1238,
+            "p25": 1255,
+            "p50": 1265,
+            "p75": 1277,
+            "p95": 1295,
+            "max": 1338,
+            "meanMilli": 1265941
           },
           "finalMoney": {
             "count": 2000,
             "min": 3070,
-            "p05": 3070,
-            "p25": 3070,
-            "p50": 3070,
-            "p75": 3070,
-            "p95": 3670,
-            "max": 3670,
-            "meanMilli": 3187900
-          },
-          "coachesAtArrival": {
-            "count": 2000,
-            "min": 1,
-            "p05": 1,
-            "p25": 1,
-            "p50": 1,
-            "p75": 1,
-            "p95": 1,
-            "max": 1,
-            "meanMilli": 1000
-          },
-          "promotion": {
-            "D": {
-              "count": 2000,
-              "min": 0,
-              "p05": 0,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 3,
-              "max": 3,
-              "meanMilli": 1797
-            },
-            "C": {
-              "count": 2000,
-              "min": 1,
-              "p05": 1,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 4,
-              "max": 4,
-              "meanMilli": 2797
-            },
-            "B": {
-              "count": 2000,
-              "min": 2,
-              "p05": 2,
-              "p25": 4,
-              "p50": 4,
-              "p75": 4,
-              "p95": 5,
-              "max": 5,
-              "meanMilli": 3797
-            },
-            "A": {
-              "count": 2000,
-              "min": 3,
-              "p05": 3,
-              "p25": 9,
-              "p50": 9,
-              "p75": 9,
-              "p95": 9,
-              "max": 9,
-              "meanMilli": 8011
-            }
-          },
-          "offspring": 1000,
-          "capHit": 0,
-          "perfectClimb": 1000
-        },
-        {
-          "count": 2000,
-          "lifetimeMonths": {
-            "count": 2000,
-            "min": 63,
-            "p05": 63,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
-            "max": 64,
-            "meanMilli": 63936
-          },
-          "peakRank": {
-            "count": 2000,
-            "min": 4,
-            "p05": 4,
-            "p25": 4,
-            "p50": 4,
-            "p75": 4,
-            "p95": 4,
-            "max": 4,
-            "meanMilli": 4000
-          },
-          "monthsToPeak": {
-            "count": 2000,
-            "min": 3,
-            "p05": 3,
-            "p25": 5,
-            "p50": 5,
-            "p75": 5,
-            "p95": 8,
-            "max": 8,
-            "meanMilli": 5272
-          },
-          "monthsBeyondFloor": {
-            "count": 2000,
-            "min": 0,
-            "p05": 0,
-            "p25": 0,
-            "p50": 0,
-            "p75": 0,
-            "p95": 0,
-            "max": 0,
-            "meanMilli": 0
-          },
-          "finalStatTotal": {
-            "count": 2000,
-            "min": 1232,
-            "p05": 1272,
-            "p25": 1290,
-            "p50": 1302,
-            "p75": 1315,
-            "p95": 1337,
-            "max": 1370,
-            "meanMilli": 1303027
-          },
-          "finalMoney": {
-            "count": 2000,
-            "min": 3070,
-            "p05": 3070,
+            "p05": 3670,
             "p25": 3670,
             "p50": 3670,
             "p75": 3670,
             "p95": 3670,
             "max": 3670,
-            "meanMilli": 3590200
+            "meanMilli": 3653800
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -4508,50 +4731,61 @@
             "max": 1,
             "meanMilli": 1000
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
               "min": 0,
               "p05": 0,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 2,
-              "max": 2,
-              "meanMilli": 1740
+              "p25": 0,
+              "p50": 0,
+              "p75": 0,
+              "p95": 0,
+              "max": 3,
+              "meanMilli": 78
             },
             "C": {
               "count": 2000,
               "min": 1,
               "p05": 1,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 3,
-              "max": 3,
-              "meanMilli": 2740
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 4,
+              "meanMilli": 1078
             },
             "B": {
               "count": 2000,
               "min": 2,
               "p05": 2,
-              "p25": 4,
-              "p50": 4,
-              "p75": 4,
-              "p95": 4,
-              "max": 4,
-              "meanMilli": 3740
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
+              "max": 5,
+              "meanMilli": 2078
             },
             "A": {
               "count": 2000,
               "min": 3,
               "p05": 3,
-              "p25": 5,
-              "p50": 5,
-              "p75": 5,
-              "p95": 8,
-              "max": 8,
-              "meanMilli": 5272
+              "p25": 3,
+              "p50": 3,
+              "p75": 3,
+              "p95": 3,
+              "max": 9,
+              "meanMilli": 3186
             }
           },
           "offspring": 1000,
@@ -4562,14 +4796,14 @@
           "count": 2000,
           "lifetimeMonths": {
             "count": 2000,
-            "min": 62,
-            "p05": 62,
+            "min": 63,
+            "p05": 64,
             "p25": 64,
             "p50": 64,
             "p75": 64,
             "p95": 64,
             "max": 64,
-            "meanMilli": 63734
+            "meanMilli": 63992
           },
           "peakRank": {
             "count": 2000,
@@ -4584,14 +4818,14 @@
           },
           "monthsToPeak": {
             "count": 2000,
-            "min": 4,
-            "p05": 4,
-            "p25": 5,
-            "p50": 5,
-            "p75": 5,
+            "min": 3,
+            "p05": 8,
+            "p25": 8,
+            "p50": 8,
+            "p75": 8,
             "p95": 8,
             "max": 8,
-            "meanMilli": 5057
+            "meanMilli": 7879
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -4606,25 +4840,25 @@
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 1254,
-            "p05": 1291,
-            "p25": 1310,
-            "p50": 1321,
-            "p75": 1334,
+            "min": 1242,
+            "p05": 1294,
+            "p25": 1312,
+            "p50": 1324,
+            "p75": 1336,
             "p95": 1351,
-            "max": 1383,
-            "meanMilli": 1321547
+            "max": 1374,
+            "meanMilli": 1323505
           },
           "finalMoney": {
             "count": 2000,
             "min": 3070,
             "p05": 3070,
-            "p25": 3670,
-            "p50": 3670,
-            "p75": 3670,
-            "p95": 3670,
+            "p25": 3070,
+            "p50": 3070,
+            "p75": 3070,
+            "p95": 3070,
             "max": 3670,
-            "meanMilli": 3631900
+            "meanMilli": 3091000
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -4637,50 +4871,61 @@
             "max": 1,
             "meanMilli": 1000
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
-              "min": 1,
+              "min": 0,
               "p05": 1,
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 2,
+              "meanMilli": 1019
+            },
+            "C": {
+              "count": 2000,
+              "min": 1,
+              "p05": 2,
               "p25": 2,
               "p50": 2,
               "p75": 2,
               "p95": 2,
-              "max": 2,
-              "meanMilli": 1803
+              "max": 3,
+              "meanMilli": 2019
             },
-            "C": {
+            "B": {
               "count": 2000,
               "min": 2,
-              "p05": 2,
+              "p05": 3,
               "p25": 3,
               "p50": 3,
               "p75": 3,
               "p95": 3,
-              "max": 3,
-              "meanMilli": 2803
-            },
-            "B": {
-              "count": 2000,
-              "min": 3,
-              "p05": 3,
-              "p25": 4,
-              "p50": 4,
-              "p75": 4,
-              "p95": 4,
               "max": 4,
-              "meanMilli": 3803
+              "meanMilli": 3019
             },
             "A": {
               "count": 2000,
-              "min": 4,
-              "p05": 4,
-              "p25": 5,
-              "p50": 5,
-              "p75": 5,
+              "min": 3,
+              "p05": 8,
+              "p25": 8,
+              "p50": 8,
+              "p75": 8,
               "p95": 8,
               "max": 8,
-              "meanMilli": 5057
+              "meanMilli": 7879
             }
           },
           "offspring": 1000,
@@ -4693,12 +4938,12 @@
             "count": 2000,
             "min": 62,
             "p05": 62,
-            "p25": 64,
-            "p50": 64,
-            "p75": 64,
-            "p95": 64,
+            "p25": 62,
+            "p50": 62,
+            "p75": 62,
+            "p95": 62,
             "max": 64,
-            "meanMilli": 63740
+            "meanMilli": 62070
           },
           "peakRank": {
             "count": 2000,
@@ -4715,12 +4960,12 @@
             "count": 2000,
             "min": 4,
             "p05": 4,
-            "p25": 9,
-            "p50": 9,
-            "p75": 9,
-            "p95": 9,
-            "max": 9,
-            "meanMilli": 8283
+            "p25": 4,
+            "p50": 4,
+            "p75": 4,
+            "p95": 4,
+            "max": 8,
+            "meanMilli": 4059
           },
           "monthsBeyondFloor": {
             "count": 2000,
@@ -4735,25 +4980,25 @@
           },
           "finalStatTotal": {
             "count": 2000,
-            "min": 1247,
-            "p05": 1293,
-            "p25": 1314,
-            "p50": 1328,
-            "p75": 1341,
-            "p95": 1359,
-            "max": 1393,
-            "meanMilli": 1326993
+            "min": 1239,
+            "p05": 1277,
+            "p25": 1293,
+            "p50": 1305,
+            "p75": 1316,
+            "p95": 1332,
+            "max": 1373,
+            "meanMilli": 1304725
           },
           "finalMoney": {
             "count": 2000,
             "min": 3070,
-            "p05": 3070,
-            "p25": 3070,
-            "p50": 3070,
-            "p75": 3070,
+            "p05": 3670,
+            "p25": 3670,
+            "p50": 3670,
+            "p75": 3670,
             "p95": 3670,
             "max": 3670,
-            "meanMilli": 3187900
+            "meanMilli": 3665200
           },
           "coachesAtArrival": {
             "count": 2000,
@@ -4766,50 +5011,201 @@
             "max": 1,
             "meanMilli": 1000
           },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
           "promotion": {
             "D": {
               "count": 2000,
               "min": 1,
               "p05": 1,
-              "p25": 2,
-              "p50": 2,
-              "p75": 2,
-              "p95": 3,
-              "max": 3,
-              "meanMilli": 2069
+              "p25": 1,
+              "p50": 1,
+              "p75": 1,
+              "p95": 1,
+              "max": 2,
+              "meanMilli": 1027
             },
             "C": {
               "count": 2000,
               "min": 2,
               "p05": 2,
-              "p25": 3,
-              "p50": 3,
-              "p75": 3,
-              "p95": 4,
-              "max": 4,
-              "meanMilli": 3069
+              "p25": 2,
+              "p50": 2,
+              "p75": 2,
+              "p95": 2,
+              "max": 3,
+              "meanMilli": 2027
             },
             "B": {
               "count": 2000,
               "min": 3,
               "p05": 3,
-              "p25": 4,
-              "p50": 4,
-              "p75": 4,
-              "p95": 5,
-              "max": 5,
-              "meanMilli": 4069
+              "p25": 3,
+              "p50": 3,
+              "p75": 3,
+              "p95": 3,
+              "max": 4,
+              "meanMilli": 3027
             },
             "A": {
               "count": 2000,
               "min": 4,
               "p05": 4,
-              "p25": 9,
-              "p50": 9,
-              "p75": 9,
-              "p95": 9,
+              "p25": 4,
+              "p50": 4,
+              "p75": 4,
+              "p95": 4,
+              "max": 8,
+              "meanMilli": 4059
+            }
+          },
+          "offspring": 1000,
+          "capHit": 0,
+          "perfectClimb": 1000
+        },
+        {
+          "count": 2000,
+          "lifetimeMonths": {
+            "count": 2000,
+            "min": 62,
+            "p05": 63,
+            "p25": 63,
+            "p50": 63,
+            "p75": 63,
+            "p95": 63,
+            "max": 64,
+            "meanMilli": 63019
+          },
+          "peakRank": {
+            "count": 2000,
+            "min": 4,
+            "p05": 4,
+            "p25": 4,
+            "p50": 4,
+            "p75": 4,
+            "p95": 4,
+            "max": 4,
+            "meanMilli": 4000
+          },
+          "monthsToPeak": {
+            "count": 2000,
+            "min": 4,
+            "p05": 6,
+            "p25": 6,
+            "p50": 6,
+            "p75": 6,
+            "p95": 6,
+            "max": 9,
+            "meanMilli": 6065
+          },
+          "monthsBeyondFloor": {
+            "count": 2000,
+            "min": 0,
+            "p05": 0,
+            "p25": 0,
+            "p50": 0,
+            "p75": 0,
+            "p95": 0,
+            "max": 0,
+            "meanMilli": 0
+          },
+          "finalStatTotal": {
+            "count": 2000,
+            "min": 1246,
+            "p05": 1275,
+            "p25": 1292,
+            "p50": 1303,
+            "p75": 1315,
+            "p95": 1331,
+            "max": 1362,
+            "meanMilli": 1303218
+          },
+          "finalMoney": {
+            "count": 2000,
+            "min": 3070,
+            "p05": 3670,
+            "p25": 3670,
+            "p50": 3670,
+            "p75": 3670,
+            "p95": 3670,
+            "max": 3670,
+            "meanMilli": 3653800
+          },
+          "coachesAtArrival": {
+            "count": 2000,
+            "min": 1,
+            "p05": 1,
+            "p25": 1,
+            "p50": 1,
+            "p75": 1,
+            "p95": 1,
+            "max": 1,
+            "meanMilli": 1000
+          },
+          "techniquesKnown": {
+            "count": 2000,
+            "min": 5,
+            "p05": 5,
+            "p25": 5,
+            "p50": 5,
+            "p75": 5,
+            "p95": 5,
+            "max": 5,
+            "meanMilli": 5000
+          },
+          "promotion": {
+            "D": {
+              "count": 2000,
+              "min": 1,
+              "p05": 3,
+              "p25": 3,
+              "p50": 3,
+              "p75": 3,
+              "p95": 3,
+              "max": 3,
+              "meanMilli": 2957
+            },
+            "C": {
+              "count": 2000,
+              "min": 2,
+              "p05": 4,
+              "p25": 4,
+              "p50": 4,
+              "p75": 4,
+              "p95": 4,
+              "max": 4,
+              "meanMilli": 3957
+            },
+            "B": {
+              "count": 2000,
+              "min": 3,
+              "p05": 5,
+              "p25": 5,
+              "p50": 5,
+              "p75": 5,
+              "p95": 5,
+              "max": 5,
+              "meanMilli": 4957
+            },
+            "A": {
+              "count": 2000,
+              "min": 4,
+              "p05": 6,
+              "p25": 6,
+              "p50": 6,
+              "p75": 6,
+              "p95": 6,
               "max": 9,
-              "meanMilli": 8283
+              "meanMilli": 6065
             }
           },
           "offspring": 1000,
@@ -4820,51 +5216,51 @@
       "increments": [
         {
           "generation": 1,
-          "climbOrder": 985,
+          "climbOrder": 858,
           "finalStatTotal": 1000,
-          "medianStatTotalDiff": 209
+          "medianStatTotalDiff": 207
         },
         {
           "generation": 2,
           "climbOrder": 1000,
           "finalStatTotal": 1000,
-          "medianStatTotalDiff": 308
+          "medianStatTotalDiff": 329
         },
         {
           "generation": 3,
           "climbOrder": 0,
           "finalStatTotal": 999,
-          "medianStatTotalDiff": 132
+          "medianStatTotalDiff": 115
         },
         {
           "generation": 4,
           "climbOrder": 0,
-          "finalStatTotal": 997,
-          "medianStatTotalDiff": 84
+          "finalStatTotal": 990,
+          "medianStatTotalDiff": 66
         },
         {
           "generation": 5,
           "climbOrder": 0,
-          "finalStatTotal": 839,
-          "medianStatTotalDiff": 40
+          "finalStatTotal": 792,
+          "medianStatTotalDiff": 31
         },
         {
           "generation": 6,
           "climbOrder": 0,
-          "finalStatTotal": 255,
-          "medianStatTotalDiff": 8
+          "finalStatTotal": 968,
+          "medianStatTotalDiff": 59
         },
         {
           "generation": 7,
           "climbOrder": 0,
-          "finalStatTotal": 522,
-          "medianStatTotalDiff": 19
+          "finalStatTotal": -562,
+          "medianStatTotalDiff": -19
         },
         {
           "generation": 8,
           "climbOrder": 0,
-          "finalStatTotal": 169,
-          "medianStatTotalDiff": 7
+          "finalStatTotal": -49,
+          "medianStatTotalDiff": -2
         }
       ]
     }
@@ -4879,31 +5275,31 @@
       },
       {
         "generation": 1,
-        "climbOrder": -1000,
-        "finalStatTotal": 991,
-        "medianStatTotalDiff": 47
+        "climbOrder": -999,
+        "finalStatTotal": 951,
+        "medianStatTotalDiff": 43
       },
       {
         "generation": 2,
-        "climbOrder": -1000,
-        "finalStatTotal": -951,
+        "climbOrder": -999,
+        "finalStatTotal": -950,
         "medianStatTotalDiff": -39
       },
       {
         "generation": 3,
         "climbOrder": -1000,
-        "finalStatTotal": -999,
-        "medianStatTotalDiff": -82
+        "finalStatTotal": -998,
+        "medianStatTotalDiff": -93
       },
       {
         "generation": 4,
         "climbOrder": -1000,
         "finalStatTotal": -999,
-        "medianStatTotalDiff": -107
+        "medianStatTotalDiff": -112
       },
       {
         "generation": 5,
-        "climbOrder": -1000,
+        "climbOrder": -999,
         "finalStatTotal": -1000,
         "medianStatTotalDiff": -120
       },
@@ -4911,18 +5307,18 @@
         "generation": 6,
         "climbOrder": -1000,
         "finalStatTotal": -1000,
-        "medianStatTotalDiff": -121
+        "medianStatTotalDiff": -134
       },
       {
         "generation": 7,
         "climbOrder": -1000,
         "finalStatTotal": -1000,
-        "medianStatTotalDiff": -127
+        "medianStatTotalDiff": -131
       },
       {
         "generation": 8,
-        "climbOrder": -1000,
-        "finalStatTotal": -999,
+        "climbOrder": -999,
+        "finalStatTotal": -1000,
         "medianStatTotalDiff": -130
       }
     ],
@@ -4941,45 +5337,45 @@
       },
       {
         "generation": 2,
-        "climbOrder": 1000,
+        "climbOrder": 999,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 301
+        "medianStatTotalDiff": 317
       },
       {
         "generation": 3,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 441
+        "medianStatTotalDiff": 451
       },
       {
         "generation": 4,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 520
+        "medianStatTotalDiff": 505
       },
       {
         "generation": 5,
-        "climbOrder": 1000,
+        "climbOrder": 999,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 558
+        "medianStatTotalDiff": 529
       },
       {
         "generation": 6,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 572
+        "medianStatTotalDiff": 607
       },
       {
         "generation": 7,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 587
+        "medianStatTotalDiff": 575
       },
       {
         "generation": 8,
-        "climbOrder": 1000,
+        "climbOrder": 999,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 592
+        "medianStatTotalDiff": 567
       }
     ],
     "coach-then-combine-vs-always-combine": [
@@ -4991,51 +5387,51 @@
       },
       {
         "generation": 1,
-        "climbOrder": -1000,
-        "finalStatTotal": 991,
-        "medianStatTotalDiff": 47
+        "climbOrder": -999,
+        "finalStatTotal": 951,
+        "medianStatTotalDiff": 43
       },
       {
         "generation": 2,
         "climbOrder": 0,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 262
+        "medianStatTotalDiff": 278
       },
       {
         "generation": 3,
         "climbOrder": 0,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 359
+        "medianStatTotalDiff": 358
       },
       {
         "generation": 4,
         "climbOrder": 0,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 413
+        "medianStatTotalDiff": 393
       },
       {
         "generation": 5,
         "climbOrder": 0,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 438
+        "medianStatTotalDiff": 409
       },
       {
         "generation": 6,
         "climbOrder": 0,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 451
+        "medianStatTotalDiff": 473
       },
       {
         "generation": 7,
         "climbOrder": 0,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 460
+        "medianStatTotalDiff": 444
       },
       {
         "generation": 8,
         "climbOrder": 0,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 462
+        "medianStatTotalDiff": 437
       }
     ],
     "always-coach-vs-no-ratchet": [
@@ -5047,51 +5443,51 @@
       },
       {
         "generation": 1,
-        "climbOrder": 980,
+        "climbOrder": 790,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 206
+        "medianStatTotalDiff": 212
       },
       {
         "generation": 2,
-        "climbOrder": 896,
+        "climbOrder": 833,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 215
+        "medianStatTotalDiff": 223
       },
       {
         "generation": 3,
-        "climbOrder": 952,
+        "climbOrder": 870,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 208
+        "medianStatTotalDiff": 201
       },
       {
         "generation": 4,
-        "climbOrder": 835,
+        "climbOrder": 809,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 211
+        "medianStatTotalDiff": 216
       },
       {
         "generation": 5,
-        "climbOrder": 885,
+        "climbOrder": 821,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 214
+        "medianStatTotalDiff": 222
       },
       {
         "generation": 6,
-        "climbOrder": 954,
+        "climbOrder": 908,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 209
+        "medianStatTotalDiff": 201
       },
       {
         "generation": 7,
-        "climbOrder": 832,
+        "climbOrder": 811,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 211
+        "medianStatTotalDiff": 217
       },
       {
         "generation": 8,
-        "climbOrder": 881,
+        "climbOrder": 821,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 215
+        "medianStatTotalDiff": 222
       }
     ],
     "always-combine-vs-no-ratchet": [
@@ -5105,49 +5501,49 @@
         "generation": 1,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 159
+        "medianStatTotalDiff": 169
       },
       {
         "generation": 2,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 254
+        "medianStatTotalDiff": 262
       },
       {
         "generation": 3,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 290
+        "medianStatTotalDiff": 294
       },
       {
         "generation": 4,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 318
+        "medianStatTotalDiff": 328
       },
       {
         "generation": 5,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 334
+        "medianStatTotalDiff": 342
       },
       {
         "generation": 6,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 330
+        "medianStatTotalDiff": 335
       },
       {
         "generation": 7,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 338
+        "medianStatTotalDiff": 348
       },
       {
         "generation": 8,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 345
+        "medianStatTotalDiff": 352
       }
     ],
     "coach-then-combine-vs-no-ratchet": [
@@ -5159,51 +5555,51 @@
       },
       {
         "generation": 1,
-        "climbOrder": 980,
+        "climbOrder": 790,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 206
+        "medianStatTotalDiff": 212
       },
       {
         "generation": 2,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 516
+        "medianStatTotalDiff": 540
       },
       {
         "generation": 3,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 649
+        "medianStatTotalDiff": 652
       },
       {
         "generation": 4,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 731
+        "medianStatTotalDiff": 721
       },
       {
         "generation": 5,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 772
+        "medianStatTotalDiff": 751
       },
       {
         "generation": 6,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 781
+        "medianStatTotalDiff": 808
       },
       {
         "generation": 7,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 798
+        "medianStatTotalDiff": 792
       },
       {
         "generation": 8,
         "climbOrder": 1000,
         "finalStatTotal": 1000,
-        "medianStatTotalDiff": 807
+        "medianStatTotalDiff": 789
       }
     ]
   },
@@ -5217,19 +5613,19 @@
     {
       "id": "ratchet-strengthens",
       "passed": true,
-      "observed": 40,
+      "observed": 31,
       "threshold": 25
     },
     {
       "id": "ratchet-does-not-regress",
-      "passed": true,
-      "observed": -8,
+      "passed": false,
+      "observed": -19,
       "threshold": -10
     },
     {
       "id": "ratchet-decelerates",
       "passed": true,
-      "observed": 2,
+      "observed": 7,
       "threshold": 116
     },
     {
@@ -5241,31 +5637,31 @@
     {
       "id": "coaching-leads-somewhere",
       "passed": true,
-      "observed": 47,
+      "observed": 43,
       "threshold": 25
     },
     {
       "id": "combining-leads-somewhere",
       "passed": true,
-      "observed": 130,
+      "observed": 134,
       "threshold": 25
     },
     {
       "id": "both-beat-either",
       "passed": true,
-      "observed": 462,
+      "observed": 437,
       "threshold": 25
     },
     {
       "id": "control-is-flat",
       "passed": true,
-      "observed": 3,
+      "observed": 5,
       "threshold": 10
     },
     {
       "id": "chained-money-stays-bounded",
       "passed": true,
-      "observed": -49130,
+      "observed": -49030,
       "threshold": 100
     }
   ]
