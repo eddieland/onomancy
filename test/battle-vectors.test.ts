@@ -10,7 +10,6 @@
  * says it moves battle resolution.
  */
 import { describe, expect, it } from 'vitest';
-import type { Stats } from '@sim/index';
 import { resolveBattle } from '@sim/index';
 import type { RngState } from '@sim/rng';
 import { nextInt, seedRng } from '@sim/rng';
@@ -43,16 +42,14 @@ describe('the pinned battle vectors', () => {
     for (const vector of vectors.vectors) {
       const rng = seedRng(vector.seed);
       const outcome = resolveBattle(
-        { stats: vector.challenger.stats as Stats, fatigue: vector.challenger.fatigue },
-        { stats: vector.opponent.stats as Stats, fatigue: 0 },
+        { stats: vector.challenger.stats, fatigue: vector.challenger.fatigue },
+        { stats: vector.opponent.stats, fatigue: 0 },
         tuning,
         rng,
       );
       const label = `${vector.challenger.name} vs ${vector.opponent.name} @ ${String(vector.seed)}`;
       expect(`${label}: ${outcome.winner}`).toBe(`${label}: ${vector.winner}`);
-      expect(`${label}: ${String(drawsBetween(rng, outcome.rng))}`).toBe(
-        `${label}: ${String(vector.draws)}`,
-      );
+      expect(`${label}: ${String(drawsBetween(rng, outcome.rng))}`).toBe(`${label}: ${String(vector.draws)}`);
     }
   });
 });

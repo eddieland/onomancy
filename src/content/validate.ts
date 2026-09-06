@@ -9,12 +9,14 @@ import breedsData from './data/breeds.json';
 import trainingData from './data/training.json';
 import foodsData from './data/foods.json';
 import tournamentsData from './data/tournaments.json';
+import techniquesData from './data/techniques.json';
 import tuningData from './data/tuning.json';
 
 import { breedsFileSchema } from './schema/breed.ts';
 import { trainingFileSchema } from './schema/training.ts';
 import { foodsFileSchema } from './schema/food.ts';
 import { tournamentsFileSchema } from './schema/tournament.ts';
+import { techniquesFileSchema, TECHNIQUE_CLASSES } from './schema/technique.ts';
 import { tuningSchema } from './schema/tuning.ts';
 import { RANK_IDS } from './schema/rank.ts';
 import { STAT_IDS } from './schema/stats.ts';
@@ -58,7 +60,7 @@ function crossCheckLadder(content: Content): void {
       throw new ContentError(`tournament '${tournament.id}' lists opponent ${dupes.join(', ')} twice`);
     }
     for (const opponent of tournament.opponents) {
-      const shape = JSON.stringify([opponent.name, opponent.stats]);
+      const shape = JSON.stringify([opponent.name, opponent.stats, opponent.techniques, opponent.stance]);
       const known = roster.get(opponent.id);
       if (known !== undefined && known !== shape) {
         throw new ContentError(`opponent id '${opponent.id}' names two different creatures`);
@@ -80,6 +82,7 @@ function crossCheckLadder(content: Content): void {
       if (opponent.stats.pace <= 0) {
         throw new ContentError(`opponent '${opponent.id}' has no pace and would never act`);
       }
+      crossCheckOpponentStyle(opponent, content);
     }
   }
 
@@ -101,6 +104,7 @@ export function crossCheck(content: Content): void {
     ['drill', content.drills.map((d) => d.id)],
     ['food', content.foods.map((f) => f.id)],
     ['tournament', content.tournaments.map((t) => t.id)],
+    ['technique', content.techniques.map((t) => t.id)],
   ] as const;
 
   for (const [kind, ids] of collections) {
@@ -113,6 +117,7 @@ export function crossCheck(content: Content): void {
     if (total === 0) throw new ContentError(`drill '${drill.id}' raises no stat`);
   }
 
+  crossCheckTechniques(content);
   crossCheckLadder(content);
 
   const { tuning } = content;
@@ -155,6 +160,101 @@ export function crossCheck(content: Content): void {
 }
 
 /**
+ * Techniques, against themselves and against the rest of content.
+ *
+ * The shape rules zod cannot express are the ones that tie a field to the
+ * class it belongs to: a ward is not rolled, so its `accuracy` must be 0 and
+ * its `power` is a share and cannot exceed `scale`; an attack has no counter.
+ * `innate` is the other: an innate technique is known at arrival, so it has
+ * no teaching drill and no thresholds, and a learned one must have both a
+ * drill to be taught by and, being learned, may have any thresholds at all.
+ *
+ * The two reachability rules are what keep a class or a breed from being
+ * dead on arrival. A class with no technique cannot be a stance anyone can
+ * fight in, and a breed with no innate attack would arrive unable to swing --
+ * which is also what makes `selectTechnique` total without a fallback the
+ * sim has to invent (techniques spec, "Technique content").
+ */
+function crossCheckTechniques(content: Content): void {
+  const { tuning } = content;
+  const breeds = new Set(content.breeds.map((breed) => breed.id));
+  const drills = new Set(content.drills.map((drill) => drill.id));
+
+  for (const technique of content.techniques) {
+    for (const breed of technique.breeds) {
+      if (!breeds.has(breed)) {
+        throw new ContentError(`technique '${technique.id}' lists unknown breed '${breed}'`);
+      }
+    }
+    if (technique.tempo === 0) {
+      throw new ContentError(`technique '${technique.id}' costs no tempo and could be used forever`);
+    }
+    if (technique.class === 'ward') {
+      if (technique.accuracy !== 0) {
+        throw new ContentError(`ward '${technique.id}' has an accuracy, but a ward is never rolled`);
+      }
+      if (technique.power > tuning.scale) {
+        throw new ContentError(`ward '${technique.id}' prevents more than a whole hit`);
+      }
+    } else if (technique.counter !== 0) {
+      throw new ContentError(`${technique.class} '${technique.id}' counters, which only a ward does`);
+    }
+
+    const thresholds = STAT_IDS.reduce((sum, stat) => sum + technique.requires[stat], 0);
+    if (technique.innate) {
+      if (technique.drill !== undefined) {
+        throw new ContentError(`innate technique '${technique.id}' also names a drill that teaches it`);
+      }
+      if (thresholds !== 0) {
+        throw new ContentError(`innate technique '${technique.id}' has a threshold it cannot have met`);
+      }
+    } else {
+      if (technique.drill === undefined) {
+        throw new ContentError(`technique '${technique.id}' is not innate and nothing teaches it`);
+      }
+      if (!drills.has(technique.drill)) {
+        throw new ContentError(`technique '${technique.id}' names unknown drill '${technique.drill}'`);
+      }
+    }
+  }
+
+  for (const className of TECHNIQUE_CLASSES) {
+    if (!content.techniques.some((technique) => technique.class === className)) {
+      throw new ContentError(`class '${className}' has no technique and is a stance nobody can fight in`);
+    }
+  }
+
+  for (const breed of content.breeds) {
+    const armed = content.techniques.some(
+      (technique) => technique.innate && technique.class !== 'ward' && technique.breeds.includes(breed.id),
+    );
+    if (!armed) throw new ContentError(`breed '${breed.id}' has no innate attack and arrives unable to act`);
+  }
+}
+
+/**
+ * An opponent's style: ids content has, and at least one of them an attack.
+ * Not breed-gated -- an opponent is not a breed, it is whoever the meet put
+ * in the ring (design D12).
+ */
+function crossCheckOpponentStyle(
+  opponent: Content['tournaments'][number]['opponents'][number],
+  content: Content,
+): void {
+  let attacks = 0;
+  for (const id of opponent.techniques) {
+    const technique = content.techniques.find((candidate) => candidate.id === id);
+    if (technique === undefined) {
+      throw new ContentError(`opponent '${opponent.id}' names unknown technique '${id}'`);
+    }
+    if (technique.class !== 'ward') attacks += 1;
+  }
+  if (attacks === 0) {
+    throw new ContentError(`opponent '${opponent.id}' knows only wards and could never win a round`);
+  }
+}
+
+/**
  * Every reading the shrine can produce is a valid creature, checked here
  * rather than clamped there. The bands are symmetric, so the worst reading on
  * an axis is the breed's value minus the spread (or plus it, for the cap), and
@@ -194,6 +294,7 @@ export function loadContent(): Content {
     drills: trainingFileSchema.parse(trainingData).drills,
     foods: foodsFileSchema.parse(foodsData).foods,
     tournaments: tournamentsFileSchema.parse(tournamentsData).tournaments,
+    techniques: techniquesFileSchema.parse(techniquesData).techniques,
     tuning: tuningSchema.parse(tuningData),
   };
   crossCheck(content);

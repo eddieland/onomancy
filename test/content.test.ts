@@ -7,12 +7,17 @@ import {
   RANK_IDS,
   rankIndex,
   STAT_IDS,
+  TECHNIQUE_CLASSES,
+  techniqueSchema,
+  techniquesFileSchema,
   tournamentSchema,
   tournamentsFileSchema,
   trainingFileSchema,
   tuningSchema,
 } from '@content/schema/index';
+import type { Technique } from '@content/schema/index';
 import breedsData from '@content/data/breeds.json';
+import techniquesData from '@content/data/techniques.json';
 import tournamentsData from '@content/data/tournaments.json';
 import tuningData from '@content/data/tuning.json';
 
@@ -191,6 +196,145 @@ describe('tournament content', () => {
   });
 });
 
+describe('technique content', () => {
+  const content = loadContent();
+
+  /** The shipped technique with this id, or a failure that names it. */
+  function technique(id: string): Technique {
+    const found = content.techniques.find((candidate) => candidate.id === id);
+    if (found === undefined) throw new Error(`content has no technique '${id}'`);
+    return found;
+  }
+
+  /** The same content with one technique replaced, for a rejection test. */
+  function withTechnique(replacement: Technique) {
+    return {
+      ...content,
+      techniques: content.techniques.map((candidate) =>
+        candidate.id === replacement.id ? replacement : candidate,
+      ),
+    };
+  }
+
+  it('parses the committed file against its schema', () => {
+    expect(() => techniquesFileSchema.parse(techniquesData)).not.toThrow();
+    expect(content.techniques.length).toBeGreaterThan(0);
+    expect(techniquesData.version).toBe(2);
+  });
+
+  it('parses a valid technique and rejects one missing its thresholds', () => {
+    const shipped = structuredClone(technique('ram')) as Record<string, unknown>;
+    expect(() => techniqueSchema.parse(shipped)).not.toThrow();
+    delete shipped['requires'];
+    expect(() => techniqueSchema.parse(shipped)).toThrow();
+  });
+
+  it('ships at least one technique per class and an innate attack for every breed', () => {
+    for (const className of TECHNIQUE_CLASSES) {
+      expect(content.techniques.some((candidate) => candidate.class === className)).toBe(true);
+    }
+    for (const breed of content.breeds) {
+      const armed = content.techniques.filter(
+        (candidate) => candidate.innate && candidate.class !== 'ward' && candidate.breeds.includes(breed.id),
+      );
+      expect(armed.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('resolves every opponent technique id and gives every opponent an attack', () => {
+    const known = new Map(content.techniques.map((candidate) => [candidate.id, candidate]));
+    for (const tournament of content.tournaments) {
+      for (const opponent of tournament.opponents) {
+        expect(opponent.techniques.length).toBeGreaterThan(0);
+        expect(TECHNIQUE_CLASSES).toContain(opponent.stance);
+        const resolved = opponent.techniques.map((id) => known.get(id));
+        expect(resolved.every((candidate) => candidate !== undefined)).toBe(true);
+        expect(resolved.some((candidate) => candidate?.class !== 'ward')).toBe(true);
+      }
+    }
+  });
+
+  it('rejects a ward that hits', () => {
+    const ward = technique('set-guard');
+    expect(() => {
+      crossCheck(withTechnique({ ...ward, accuracy: 50 }));
+    }).toThrow(/never rolled/);
+    expect(() => {
+      crossCheck(withTechnique({ ...ward, power: content.tuning.scale + 1 }));
+    }).toThrow(/more than a whole hit/);
+  });
+
+  it('rejects an attack that counters and a technique that costs no tempo', () => {
+    const blow = technique('plain-blow');
+    expect(() => {
+      crossCheck(withTechnique({ ...blow, counter: 100 }));
+    }).toThrow(/only a ward does/);
+    expect(() => {
+      crossCheck(withTechnique({ ...blow, tempo: 0 }));
+    }).toThrow(/costs no tempo/);
+  });
+
+  it('rejects a technique naming an unknown drill or an unknown breed', () => {
+    const ram = technique('ram');
+    expect(() => {
+      crossCheck(withTechnique({ ...ram, drill: 'nope' }));
+    }).toThrow(/unknown drill 'nope'/);
+    expect(() => {
+      crossCheck(withTechnique({ ...ram, breeds: ['no-such-breed'] }));
+    }).toThrow(/unknown breed/);
+  });
+
+  it('ties innate to having no drill and no thresholds', () => {
+    const blow = technique('plain-blow');
+    expect(() => {
+      crossCheck(withTechnique({ ...blow, drill: 'stone-haul' }));
+    }).toThrow(/also names a drill/);
+    expect(() => {
+      crossCheck(withTechnique({ ...blow, requires: { ...blow.requires, might: 5 } }));
+    }).toThrow(/threshold it cannot have met/);
+
+    const ram = technique('ram');
+    const { drill: _drill, ...taught } = ram;
+    expect(() => {
+      crossCheck(withTechnique({ ...taught, innate: false }));
+    }).toThrow(/nothing teaches it/);
+  });
+
+  it('rejects a class with no technique', () => {
+    expect(() => {
+      crossCheck({
+        ...content,
+        techniques: content.techniques.filter((candidate) => candidate.class !== 'ward'),
+      });
+    }).toThrow(/class 'ward' has no technique/);
+  });
+
+  it('rejects a breed no innate attack lists', () => {
+    const blow = technique('plain-blow');
+    const orphaned = content.breeds[content.breeds.length - 1];
+    if (orphaned === undefined) throw new Error('content has no breeds');
+    expect(() => {
+      crossCheck(withTechnique({ ...blow, breeds: blow.breeds.filter((breed) => breed !== orphaned.id) }));
+    }).toThrow(/has no innate attack/);
+  });
+
+  it('rejects an opponent that cannot attack or names a technique content lacks', () => {
+    const first = content.tournaments[0];
+    const opponent = first?.opponents[0];
+    if (first === undefined || opponent === undefined) throw new Error('content has no opponents');
+
+    const warding = { ...first, opponents: [{ ...opponent, techniques: ['set-guard'] }] };
+    expect(() => {
+      crossCheck({ ...content, tournaments: [warding] });
+    }).toThrow(/only wards/);
+
+    const unknown = { ...first, opponents: [{ ...opponent, techniques: ['no-such-move'] }] };
+    expect(() => {
+      crossCheck({ ...content, tournaments: [unknown] });
+    }).toThrow(/unknown technique/);
+  });
+});
+
 describe('the ratchet blocks', () => {
   it('ships a coach block and a combine block that converges', () => {
     const { tuning } = loadContent();
@@ -305,7 +449,8 @@ describe('the shrine block', () => {
     const first = content.breeds[0];
     if (first === undefined) throw new Error('content has no breeds');
     // A breed sitting exactly on the cap: any spread at all reads above it,
-    // and none of the other three checks can fire first.
+    // and no other shrine check can fire first. The other two breeds stay so
+    // the innate techniques that list them still resolve.
     const atTheCap = {
       ...first,
       baseStats: Object.fromEntries(
@@ -317,7 +462,7 @@ describe('the shrine block', () => {
       shrine: { ...content.tuning.shrine, base: { spread: 1 } },
     };
     expect(() => {
-      crossCheck({ ...content, breeds: [atTheCap], tuning });
+      crossCheck({ ...content, breeds: [atTheCap, ...content.breeds.slice(1)], tuning });
     }).toThrow(/above stats.cap/);
   });
 

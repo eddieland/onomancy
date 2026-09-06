@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Content, RankId, Tournament } from '@content/schema/index';
+import type { Content, Opponent, RankId, Tournament } from '@content/schema/index';
 import { STAT_IDS } from '@content/schema/index';
 import type { Action, State, Stats } from '@sim/index';
 import { isApplicable, reduce, runTournament } from '@sim/index';
@@ -26,6 +26,9 @@ function everyStat(value: number): Stats {
 const UNBEATABLE = everyStat(tuning.stats.cap);
 /** Never acts, so the stall rule hands the round to the opponent. */
 const HOPELESS = everyStat(0);
+
+/** An opponent's style when the test is not about styles: the innate blow. */
+const PLAIN: Pick<Opponent, 'techniques' | 'stance'> = { techniques: ['plain-blow'], stance: 'strike' };
 
 function entrant(options: {
   readonly month: number;
@@ -106,9 +109,9 @@ describe('running a tournament', () => {
     const bracket: Tournament = {
       ...paddock,
       opponents: [
-        { id: 'first-heat', name: 'First Heat', stats: pushover },
-        { id: 'second-heat', name: 'Second Heat', stats: pushover },
-        { id: 'the-wall', name: 'The Wall', stats: everyStat(tuning.stats.cap) },
+        { id: 'first-heat', name: 'First Heat', stats: pushover, ...PLAIN },
+        { id: 'second-heat', name: 'Second Heat', stats: pushover, ...PLAIN },
+        { id: 'the-wall', name: 'The Wall', stats: everyStat(tuning.stats.cap), ...PLAIN },
       ],
     };
 
