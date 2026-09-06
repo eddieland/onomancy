@@ -57,6 +57,10 @@ the rule is wrong; change the rule in a separate commit with an ADR.
   exception: `src/sim/hash.ts`, whose constants are the frozen shrine hash's
   algorithm and not balance (ADR 0010). Every balance constant lives in
   `src/content/data/tuning.json` and arrives as an argument.
+- No sim value encodes timing, frames, or position, and no field of `State`
+  holds a battle log or an event: a log is a pure function of the state
+  before an action and the action (ADR 0011). The sim narrates; the renderer
+  paces.
 - No game logic in `src/web`. The web client dispatches actions and renders
   state. It imports the sim only through `src/sim/index.ts`.
 - `src/content` imports nothing from the rest of `src/`.
@@ -115,6 +119,13 @@ and not a balance finding. The other asserted rows respond to the `shrine.*`
 bands and to nothing else. All six sweep assertions pass on the committed
 tuning, on the first run and with no tuning pass.
 
+The three technique rows are the techniques change's. Two are asserted and
+both are read on the sweep's stance policies rather than on the reference
+creature: liveness says no technique class sweeps the population, and the
+access row says no breed's technique list is a costume on its stat block.
+The learning share is reported so a later pass can see which techniques the
+reference player actually reaches.
+
 Rows marked "reported" are read off the committed snapshot and are not
 gates. They move with any tuning change; they are here so a later pass has a
 starting point, not because the current value is right.
@@ -146,6 +157,9 @@ starting point, not because the current value is right.
 | Shrine ceiling spread (share of keyword pairs differing on the climb order, balanced) | >= 0.25 | asserted |
 | Shrine contrarian share (keywords whose decided best drill is not the modal one) | >= 0.2 | asserted |
 | Shrine noise floor (keywords whose own even and odd seed halves differ at the effect size) | 0.04, against a 0.79 pair share | reported, not asserted |
+| Technique class liveness (share of sampled keywords whose decided best stance is each class, minimum over classes) | >= 0.10 | asserted |
+| Technique access effect size (Cliff's delta on the climb order, same stats under own vs. another breed's access, minimum over breeds of the maximum over other breeds) | >= 0.33 | asserted |
+| Technique learning share (share of balanced runs knowing each non-innate technique at death) | TBD | reported, not asserted |
 | Shrine cadence preference (decided share, and contrarian share against the modal cadence) | 0.74 decided, 0.37 contrarian | reported, not asserted |
 
 ## What NOT to build (YAGNI)
