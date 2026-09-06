@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import type { StatId } from '@content/schema/index.ts';
 import { STAT_IDS } from '@content/schema/index.ts';
 import { loadContent } from '@content/validate.ts';
-import type { Stats } from '@sim/index.ts';
+import type { Combatant, Stats } from '@sim/index.ts';
 import { resolveBattle } from '@sim/index.ts';
 import { nextInt, seedRng } from '@sim/rng.ts';
 
@@ -73,6 +73,17 @@ interface Vector {
   readonly draws: number;
 }
 
+/**
+ * A side knowing only the innate blow, which is the `power = scale`,
+ * `accuracy = 0`, `tempo = scale` case and so the pre-technique fighter
+ * exactly. The vectors are the plain resolver's, and this is what plain means.
+ */
+function plain(stats: Stats, fatigue: number, content: ReturnType<typeof loadContent>): Combatant {
+  const blow = content.techniques.find((candidate) => candidate.innate && candidate.class === 'strike');
+  if (blow === undefined) throw new Error('battle-vectors: content has no innate attack');
+  return { stats, fatigue, techniques: [blow], stance: 'strike' };
+}
+
 function findBlock(name: string): Block {
   const found = BLOCKS.find((candidate) => candidate.name === name);
   if (found === undefined) throw new Error(`battle-vectors: no block named '${name}'`);
@@ -105,8 +116,8 @@ function main(): void {
         const fatigue = FATIGUES[index % FATIGUES.length] ?? 0;
         const rng = seedRng(seed);
         const outcome = resolveBattle(
-          { stats: challenger.stats, fatigue },
-          { stats: opponent.stats, fatigue: 0 },
+          plain(challenger.stats, fatigue, content),
+          plain(opponent.stats, 0, content),
           tuning,
           rng,
         );
@@ -133,8 +144,8 @@ function main(): void {
   ] as const) {
     const rng = seedRng(3);
     const outcome = resolveBattle(
-      { stats: challenger.stats, fatigue: 0 },
-      { stats: opponent.stats, fatigue: 0 },
+      plain(challenger.stats, 0, content),
+      plain(opponent.stats, 0, content),
       tuning,
       rng,
     );

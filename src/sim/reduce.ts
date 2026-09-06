@@ -18,9 +18,19 @@ import { withCoach } from './systems/coaching.ts';
 import { offspringStats } from './systems/combine.ts';
 import { applyFeed, applyPassiveStep, applyRest, applyTrainingCost } from './systems/fatigue.ts';
 import { consultShrine } from './systems/shrine.ts';
+import { learnTechniques } from './systems/techniques.ts';
 import { runTournament } from './systems/tournament.ts';
 import { trainStats } from './systems/training.ts';
 
+/**
+ * A month in the gym: the gain, the cost, and then whatever the month taught.
+ *
+ * Learning comes last, and it reads the post-gain stats, so a creature one
+ * point short of a threshold learns in the month it crosses. It draws
+ * nothing: `trainStats` spends the action's one jitter draw and no step here
+ * touches the RNG, so a `train` advances the stream by exactly one whether or
+ * not it taught anything (design D5).
+ */
 function train(state: State, action: TrainAction, content: Content): State {
   const drill = findDrill(content, action.drill);
   if (drill === undefined) return state;
@@ -37,7 +47,7 @@ function train(state: State, action: TrainAction, content: Content): State {
   return {
     ...state,
     rng: outcome.rng,
-    creature: worked,
+    creature: { ...worked, techniques: learnTechniques(worked, drill.id, content) },
     ledger: { ...state.ledger, regimen: 'train' },
   };
 }
@@ -64,7 +74,7 @@ function feed(state: State, action: FeedAction, content: Content): State {
 function enterTournament(state: State, action: EnterTournamentAction, content: Content): State {
   const tournament = findTournament(content, action.tournament);
   if (tournament === undefined) return state;
-  return runTournament(state, tournament, content);
+  return runTournament(state, tournament, action.stance, content);
 }
 
 /**

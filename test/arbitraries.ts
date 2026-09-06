@@ -5,7 +5,7 @@
  */
 import fc from 'fast-check';
 import type { Content } from '@content/schema/index';
-import { INTENSITIES } from '@content/schema/index';
+import { INTENSITIES, TECHNIQUE_CLASSES } from '@content/schema/index';
 import type { Action, State, SucceedAction } from '@sim/index';
 import { initialState, reduce } from '@sim/index';
 import { balanced } from '@policies/index';
@@ -63,6 +63,9 @@ export function actionArbitrary(content: Content): fc.Arbitrary<Action> {
     fc.record({
       type: fc.constant('enter_tournament' as const),
       tournament: fc.constantFrom(...tournamentIds),
+      // Every stance is admissible, including one the creature knows no
+      // technique of: selection falls through to what it does know.
+      stance: fc.constantFrom(...TECHNIQUE_CLASSES),
     }),
     succeedArbitrary(content),
     fc.constant({ type: 'advance_month' as const }),

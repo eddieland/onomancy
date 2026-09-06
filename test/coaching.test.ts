@@ -193,7 +193,7 @@ describe('coaches raise training gains', () => {
 
     const atMeet = { ...freshState(7), month: meet.monthOfYear };
     const coached = withFarm(atMeet, { coaches: [flatCoach(tuning.stats.cap), flatCoach(tuning.stats.cap)] });
-    const enter: Action = { type: 'enter_tournament', tournament: meet.id };
+    const enter: Action = { type: 'enter_tournament', tournament: meet.id, stance: 'strike' };
 
     const bare = reduce(atMeet, enter, content);
     const withRoster = reduce(coached, enter, content);

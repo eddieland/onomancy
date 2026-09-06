@@ -1,7 +1,7 @@
 /** Shared fixtures. The committed content is the fixture; there is no mock sim. */
 import { loadContent } from '@content/validate';
-import type { Breed } from '@content/schema/index';
-import type { Coach, Creature, Origin, Stats, State } from '@sim/index';
+import type { Breed, Technique, TechniqueClass } from '@content/schema/index';
+import type { Coach, Combatant, Creature, Origin, Stats, State } from '@sim/index';
 import { consultShrine, initialState, reduce, SHRINE_VERSION } from '@sim/index';
 import { STAT_IDS } from '@content/schema/index';
 import { balanced } from '@policies/index';
@@ -17,6 +17,9 @@ function required<T>(value: T | undefined, what: string): T {
 export const firstDrill = required(content.drills[0], 'drills');
 export const firstFood = required(content.foods[0], 'foods');
 export const defaultBreed = required(content.breeds[0], 'breeds');
+
+/** The innate blow every breed knows: `power` scale, `accuracy` 0, `tempo` scale. */
+export const PLAIN_BLOW = 'plain-blow';
 
 /**
  * The keyword the fixtures are seated from. The harness's reference keyword,
@@ -70,6 +73,34 @@ export const zeroBandContent = {
     shrine: { base: { spread: 0 }, affinity: { spread: 0 }, lifespan: { spread: 0 } },
   },
 };
+
+/** The shipped technique with this id, or a failure that names the id. */
+export function technique(id: string): Technique {
+  return required(
+    content.techniques.find((candidate) => candidate.id === id),
+    `technique '${id}'`,
+  );
+}
+
+/**
+ * A combatant from ids: the ring's view of a side. Defaults to the innate
+ * blow in the innate class, which is the pre-technique fighter exactly.
+ */
+export function combatant(
+  stats: Stats,
+  options: {
+    readonly fatigue?: number;
+    readonly techniques?: readonly string[];
+    readonly stance?: TechniqueClass;
+  } = {},
+): Combatant {
+  return {
+    stats,
+    fatigue: options.fatigue ?? 0,
+    techniques: (options.techniques ?? [PLAIN_BLOW]).map(technique),
+    stance: options.stance ?? 'strike',
+  };
+}
 
 /** A stat block with every stat at `value`. The simplest coach to reason about. */
 export function flatStats(value: number): Stats {

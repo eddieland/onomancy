@@ -135,6 +135,9 @@ describe('policies work the ladder', () => {
       expect(policies[name](state, content)).toEqual({
         type: 'enter_tournament',
         tournament: 'paddock-trials',
+        // The reference stance: the innate class, and the one a creature that
+        // learned nothing fights in whatever it names.
+        stance: 'strike',
       });
     }
   });

@@ -6,7 +6,7 @@
  * action is the identity. It is exported so policies and the CLI can avoid
  * emitting no-ops rather than discovering them afterwards.
  */
-import type { Content, Intensity } from '@content/schema/index.ts';
+import type { Content, Intensity, TechniqueClass } from '@content/schema/index.ts';
 import { rankIndex } from '@content/schema/index.ts';
 import type { State } from './state.ts';
 import { findDrill, findFood, findTournament, isAlive } from './state.ts';
@@ -26,9 +26,21 @@ export interface FeedAction {
   readonly food: string;
 }
 
+/**
+ * Entering names how the creature fights as well as where. The stance is the
+ * class it leads with; selection falls through to what it actually knows, so
+ * a creature that learned nothing fights its innate strike whatever it names
+ * (design D6).
+ *
+ * A payload rather than a creature field: the choice is only ever consulted
+ * on entry, and a memoryless policy that wanted a stance in state would have
+ * to emit a `set_stance` whenever the state disagreed with it -- the same
+ * information passed a worse way.
+ */
 export interface EnterTournamentAction {
   readonly type: 'enter_tournament';
   readonly tournament: string;
+  readonly stance: TechniqueClass;
 }
 
 export interface AdvanceMonthAction {
@@ -60,6 +72,10 @@ export type Action =
  * A tournament is enterable only in its month, at or above its rank, and
  * with the fee in hand. The month check is against the calendar year, so
  * every meet comes round again as long as the creature lives.
+ *
+ * The stance is not checked: it is a closed enum, every value of it is a way
+ * to fight, and one the creature knows no technique of simply falls through
+ * to what it does know. A stance never makes an entry the identity.
  */
 function canEnter(state: State, tournamentId: string, content: Content): boolean {
   if (state.ledger.regimen !== 'none') return false;

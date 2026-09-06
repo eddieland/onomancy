@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STAT_IDS } from '@content/schema/index';
 import type { Action, State } from '@sim/index';
-import { creatureAge, isApplicable, offspringStats, reduce, statTotal } from '@sim/index';
+import { creatureAge, innateTechniques, isApplicable, offspringStats, reduce, statTotal } from '@sim/index';
 import { consultShrine } from '@sim/index';
 import {
   content,
@@ -116,8 +116,29 @@ describe('the successor', () => {
     expect(after.creature.fullness).toBe(tuning.fullness.initial);
     expect(after.creature.weight).toBe(breed?.baseWeight);
     expect(after.creature.rank).toBe('E');
+    expect(after.creature.techniques).toEqual(innateTechniques(fixtureOrigin.breed, content));
     expect(after.generation).toBe(before.generation + 1);
     expect(after.coaches).toBe(before.coaches);
+  });
+
+  // Offspring inherit surplus, never moves, and coaches teach nothing. So
+  // every arrival starts over on what it knows, whatever the legacy.
+  it('starts over on techniques, whatever the parent learned', () => {
+    const parent = withCreature(dead(), {
+      techniques: [...innateTechniques(fixtureOrigin.breed, content), 'ram', 'set-guard'],
+    });
+
+    for (const action of [released, asOffspring, asCoach]) {
+      const after = reduce(parent, action, content);
+      expect(after.creature.techniques).toEqual(innateTechniques(after.creature.origin.breed, content));
+      expect(after.creature.techniques).not.toContain('ram');
+    }
+
+    // And across a keyword that reads to another breed, it is that breed's.
+    const cross: Action = { type: 'succeed', legacy: 'offspring', keyword: CROSS_KEYWORD };
+    const after = reduce(parent, cross, content);
+    expect(statTotal(after.creature.stats)).toBeGreaterThan(statTotal(crossOrigin.base));
+    expect(after.creature.techniques).toEqual(innateTechniques(crossOrigin.breed, content));
   });
 
   // The same name is the same creature: the shrine is a function, so a line

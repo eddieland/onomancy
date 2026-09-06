@@ -3,9 +3,11 @@
  * resolver produced before techniques existed; this replays every one of them
  * and asserts the same winner and the same draw count.
  *
- * It is the mechanical half of "a creature that learned nothing fights
- * exactly as it did" (techniques spec, "Innate-only battles are the plain
- * resolver"). A failure here is a change to combat, not a change to a test:
+ * Both sides know only `plain-blow` -- `power` `scale`, `accuracy` 0, `tempo`
+ * `scale`, and no ward -- so this is the mechanical half of "a creature that
+ * learned nothing fights exactly as it did" (techniques spec, "Innate-only
+ * battles are the plain resolver"). A failure here is a change to combat,
+ * not a change to a test:
  * regenerate the fixture with `tools/battle-vectors.ts` only in a commit that
  * says it moves battle resolution.
  */
@@ -14,7 +16,7 @@ import { resolveBattle } from '@sim/index';
 import type { RngState } from '@sim/rng';
 import { nextInt, seedRng } from '@sim/rng';
 import vectors from './fixtures/battle-vectors.json';
-import { tuning } from './helpers.ts';
+import { combatant, tuning } from './helpers.ts';
 
 const { battle, scale } = tuning;
 
@@ -42,8 +44,8 @@ describe('the pinned battle vectors', () => {
     for (const vector of vectors.vectors) {
       const rng = seedRng(vector.seed);
       const outcome = resolveBattle(
-        { stats: vector.challenger.stats, fatigue: vector.challenger.fatigue },
-        { stats: vector.opponent.stats, fatigue: 0 },
+        combatant(vector.challenger.stats, { fatigue: vector.challenger.fatigue }),
+        combatant(vector.opponent.stats),
         tuning,
         rng,
       );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Content, Opponent, RankId, Tournament } from '@content/schema/index';
+import type { Content, Opponent, RankId, TechniqueClass, Tournament } from '@content/schema/index';
 import { STAT_IDS } from '@content/schema/index';
 import type { Action, State, Stats } from '@sim/index';
 import { isApplicable, reduce, runTournament } from '@sim/index';
@@ -40,8 +40,8 @@ function entrant(options: {
   return { ...state, month: options.month, money: options.money ?? state.money };
 }
 
-function enter(tournament: Tournament): Action {
-  return { type: 'enter_tournament', tournament: tournament.id };
+function enter(tournament: Tournament, stance: TechniqueClass = 'strike'): Action {
+  return { type: 'enter_tournament', tournament: tournament.id, stance };
 }
 
 describe('entering a tournament', () => {
@@ -77,7 +77,9 @@ describe('entering a tournament', () => {
 
   it('is the identity on a tournament content does not have', () => {
     const state = entrant({ month: paddock.monthOfYear, rank: 'E', stats: UNBEATABLE });
-    expect(reduce(state, { type: 'enter_tournament', tournament: 'no-such-meet' }, content)).toBe(state);
+    expect(
+      reduce(state, { type: 'enter_tournament', tournament: 'no-such-meet', stance: 'strike' }, content),
+    ).toBe(state);
   });
 
   it('comes round again every year', () => {
@@ -96,7 +98,7 @@ describe('running a tournament', () => {
     const after = reduce(state, enter(coppice), content);
 
     expect(after.money).toBe(state.money - coppice.entryFee);
-    expect(after.ledger.tournament).toEqual({ id: coppice.id, roundsWon: 0, won: false });
+    expect(after.ledger.tournament).toEqual({ id: coppice.id, stance: 'strike', roundsWon: 0, won: false });
     expect(after.ledger.regimen).toBe('compete');
     expect(after.creature.rank).toBe('D');
     expect(after.creature.fatigue).toBe(tuning.battle.cost.fatigue);
@@ -116,9 +118,9 @@ describe('running a tournament', () => {
     };
 
     const state = entrant({ month: paddock.monthOfYear, rank: 'E', stats: everyStat(60) });
-    const after = runTournament(state, bracket, content);
+    const after = runTournament(state, bracket, 'strike', content);
 
-    expect(after.ledger.tournament).toEqual({ id: bracket.id, roundsWon: 2, won: false });
+    expect(after.ledger.tournament).toEqual({ id: bracket.id, stance: 'strike', roundsWon: 2, won: false });
     expect(after.creature.fatigue).toBe(3 * tuning.battle.cost.fatigue);
     expect(after.creature.stress).toBe(3 * tuning.battle.cost.stress);
   });

@@ -1,10 +1,25 @@
+/**
+ * The renderer contract, enforced on the source rather than on a value.
+ *
+ * The log now has an emitter, so the old "nothing references these types"
+ * rule is gone. What replaces it is narrower and stricter: the two narrators
+ * are the only things that produce a log, no field of `State` holds one, and
+ * no module that emits an event names a presentation concept (ADR 0011).
+ */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { BattleEvent, BattleLog } from '@sim/index';
 
-const BATTLE = join('src', 'sim', 'systems', 'battle.ts');
+const SYSTEMS = join('src', 'sim', 'systems');
+const BATTLE = join(SYSTEMS, 'battle.ts');
+const TECHNIQUES = join(SYSTEMS, 'techniques.ts');
+const TOURNAMENT = join(SYSTEMS, 'tournament.ts');
+const STATE = join('src', 'sim', 'state.ts');
 const BARREL = join('src', 'sim', 'index.ts');
+
+/** Every module that emits an event or resolves what a beat names. */
+const EMITTERS = [BATTLE, TECHNIQUES, TOURNAMENT];
 
 /** The file with its prose removed, so a doc comment cannot pass or fail a check. */
 function declarations(path: string): string {
@@ -13,33 +28,75 @@ function declarations(path: string): string {
     .replace(/\/\/.*$/gm, '');
 }
 
+/**
+ * `camelCase` and `snake_case` broken into words, so the ban catches a field
+ * named `durationMs` and not only one named `duration`. A presentation
+ * concept smuggled in as half an identifier is still smuggled in.
+ */
+function split(source: string): string {
+  return source.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
+}
+
+/** A module's identifiers, prose stripped and compound names broken up. */
+function words(path: string): string {
+  return split(declarations(path));
+}
+
+/** What may not name anything in a module that emits a beat. */
+const BANNED =
+  /\b(?:time|timing|frame|frames|duration|ms|seconds|position|x|y|colour|color|animation|sprite|pixel)\b/i;
+
 describe('the battle event log', () => {
-  it('is a type, and no runtime value in the module references it', () => {
+  it('is declared beside its only emitter', () => {
     const source = declarations(BATTLE);
     expect(source).toMatch(/export type BattleEvent/);
     expect(source).toMatch(/export interface BattleLog/);
-    // The resolver shares the file. Nothing it declares may name the log.
-    expect(source).not.toMatch(/(?:const|let|var|function|class|enum)[^;{]*\b(?:BattleEvent|BattleLog)\b/);
+    expect(source).toMatch(/export function narrateBattle/);
   });
 
-  it('is exported from the sim barrel as a type', () => {
-    const source = declarations(BARREL);
-    expect(source).toMatch(/export type \{[\s\S]*\bBattleEvent\b[\s\S]*\bBattleLog\b[\s\S]*\}/);
+  it('has exactly two producers, both narrators', () => {
+    const producers = [
+      ...declarations(BATTLE).matchAll(/export function (narrate\w+)/g),
+      ...declarations(TOURNAMENT).matchAll(/export function (narrate\w+)/g),
+    ].map((match) => match[1]);
+    expect(producers).toEqual(['narrateBattle', 'narrateTournament']);
+
+    const barrel = declarations(BARREL);
+    expect(barrel).toMatch(/export \{ narrateBattle, resolveBattle \}/);
+    expect(barrel).toMatch(/export \{ narrateTournament, runTournament \}/);
+    expect(barrel).toMatch(/export type \{[\s\S]*\bBattleEvent\b[\s\S]*\bBattleLog\b[\s\S]*\}/);
   });
 
-  it('names no presentation concept', () => {
-    const banned =
-      /\b(?:time|timing|frame|frames|duration|ms|seconds|position|x|y|colour|color|animation|sprite|pixel)\b/i;
-    expect(declarations(BATTLE)).not.toMatch(banned);
+  it('is never a field of the state', () => {
+    const source = declarations(STATE);
+    expect(source).not.toMatch(/\bBattleEvent\b|\bBattleLog\b/);
+    // The ledger records what was fought, not how it went beat by beat.
+    expect(source).not.toMatch(/\b(?:log|logs|events|rounds)\b\s*:/);
   });
 
-  it('covers exactly the four beats', () => {
+  it('names no presentation concept in any emitter', () => {
+    for (const path of EMITTERS) {
+      expect({ path, matched: BANNED.exec(words(path))?.[0] ?? null }).toEqual({ path, matched: null });
+    }
+  });
+
+  it('would catch a presentation concept smuggled into an emitter', () => {
+    // The ban is on identifiers, not on prose: a comment that says "duration"
+    // passes and a field called `durationMs` does not. This is the check that
+    // the stripping does not defeat the check.
+    for (const path of EMITTERS) {
+      expect(BANNED.test(split(`${declarations(path)}\nconst durationMs = 1;\n`))).toBe(true);
+    }
+  });
+
+  it('covers exactly the four beats, and a log knows who won', () => {
     const beats: BattleEvent['beat'][] = ['wind_up', 'impact', 'reaction', 'fatigue'];
     expect(new Set(beats).size).toBe(4);
 
     // Compiles iff the union has the shape the spec fixes.
     const log: BattleLog = {
       version: 1,
+      winner: 'self',
       events: [
         { beat: 'wind_up', side: 'self', technique: 'placeholder' },
         { beat: 'impact', side: 'self', technique: 'placeholder', outcome: 'clean', magnitude: 3 },
@@ -48,5 +105,6 @@ describe('the battle event log', () => {
       ],
     };
     expect(log.events.map((event) => event.beat)).toEqual(beats);
+    expect(log.winner).toBe('self');
   });
 });
