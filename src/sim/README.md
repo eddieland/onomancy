@@ -35,11 +35,23 @@ from here.
 | `replay.ts` | `replay(seed, keyword, actions)`. Folds `reduce` over an action log. |
 | `systems/` | One module per mechanic. Pure functions on state slices. |
 
-Inside `systems/`, `battle.ts` resolves one battle between two stat blocks
-from the RNG state and returns a winner; `tournament.ts` runs a bracket,
-charges the fee, pays the prize, and promotes; `coaching.ts` values a retired
-creature as a coach and seats it; `combine.ts` gives an offspring its share of
-its parent's trained surplus.
+Inside `systems/`, `techniques.ts` says what a breed arrives knowing, what a
+month of training taught, and which technique comes out this action;
+`battle.ts` resolves one battle between two combatants from the RNG state and
+returns a winner, and narrates the same battle from the same loop;
+`tournament.ts` runs a bracket, charges the fee, pays the prize, promotes, and
+narrates the meet; `coaching.ts` values a retired creature as a coach and
+seats it; `combine.ts` gives an offspring its share of its parent's trained
+surplus.
+
+**The sim narrates; the renderer paces** (ADR 0011). A battle log is a pure
+function of the state before an action and the action, produced on demand by
+`narrateBattle` and `narrateTournament` and never stored: no field of `State`
+holds a log or an event, and no value anywhere in the sim encodes timing,
+frames, or position. A log is a sequence of semantic beats in logical order
+with unitless magnitudes, and the order of the events is the only temporal
+information in it. `resolveBattle` and `narrateBattle` are one loop
+parameterised by a sink, so the outcome and the telling cannot disagree.
 
 The state is the farm, not the creature (ADR 0008). It carries a `generation`
 counter, an `arrival` month, and a `coaches` roster alongside the single

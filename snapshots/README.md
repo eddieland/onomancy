@@ -6,9 +6,9 @@ diff of the game's balance.
 
 | File | Contents |
 | --- | --- |
-| `raising-loop.json` | Version 3. Lifetime, peak-rank, final-money, and final-stat-total distributions per raising policy, a `promotion` block per policy, the train-heavy vs rest-heavy comparison, and the design assertions. One creature per run, all on the reference keyword. |
-| `generations/chained-runs.json` | Version 2. The same kind of distributions per *disposition* and per generation, plus increments, cross-disposition comparisons, and the ten chained assertions. 2000 farms of 9 creatures each, all under `balanced`, all on the reference keyword. |
-| `shrine/keyword-sweep.json` | Version 1. A hundred sampled keywords rather than one: breed uniformity over two hash samples, an `origins` summary, one compact row per keyword, both corners of every breed, the ceiling spread, the play blocks, and the six sweep assertions. |
+| `raising-loop.json` | Version 4. Lifetime, peak-rank, final-money, final-stat-total, and techniques-known distributions per raising policy, a `promotion` block and a `learned` block per policy, the train-heavy vs rest-heavy comparison, and the design assertions. One creature per run, all on the reference keyword. |
+| `generations/chained-runs.json` | Version 3. The same kind of distributions per *disposition* and per generation, techniques known at death included, plus increments, cross-disposition comparisons, and the ten chained assertions. 2000 farms of 9 creatures each, all under `balanced`, all on the reference keyword. |
+| `shrine/keyword-sweep.json` | Version 2. A hundred sampled keywords rather than one: breed uniformity over two hash samples, an `origins` summary, one compact row per keyword, both corners of every breed, the ceiling spread, the three play blocks, the access experiment, and the eight sweep assertions. |
 
 Rules:
 
@@ -17,12 +17,15 @@ Rules:
 - CI runs `pnpm harness` and fails if the working tree is dirty afterward.
 
 The committed files are 5000 runs per policy, 2000 farms per disposition, and
-100 keywords at 40 seeds over seven policies, all at seed 1, which takes about
-fourteen seconds together. If that ever makes CI uncomfortable, pass `--runs`,
-`--chain-runs`, and `--keywords` there and keep the committed values here --
-but then the CI dirty-tree check has to go, because a different run count is a
-different file. `--chain-runs` is the knob that matters: the chained mode is
-about nine of the fourteen seconds and the sweep about three.
+100 keywords at 40 seeds over ten policies plus the access experiment, all at
+seed 1, which takes about twenty-one seconds together. If that ever makes CI
+uncomfortable, pass `--runs`, `--chain-runs`, and `--keywords` there and keep
+the committed values here -- but then the CI dirty-tree check has to go,
+because a different run count is a different file. `--chain-runs` is the knob
+that matters: chained mode is about thirteen of the twenty-one seconds, the
+sweep about seven, and single about three. Techniques cost about seven
+seconds of that -- three more sweep policies and the access cells, and longer
+battles everywhere once wards and cheap tempo are in play.
 
 The first two files are the **reference keyword**'s creature and say so in
 their headers. `--keyword <s>` runs another one, and like `--policy <name>` it
@@ -33,6 +36,14 @@ Reading it: percentiles are nearest-rank, so every one of them is a value the
 harness actually observed. `meanMilli` is the mean times 1000. The
 `comparisons` block is Cliff's delta in thousandths, `P(a > b) - P(a < b)`,
 of train-heavy against rest-heavy.
+
+`techniquesKnown` is how many techniques the creature knew when it died, and
+the `learned` block is the share of runs, in thousandths, that knew each
+technique at death, in content order. An innate technique the reference
+creature's breed lists reads 1000 under every policy and one no breed of its
+lists reads 0, which makes the block a check on the harness as well as a
+reading of the player: a share that is neither is a technique the player
+sometimes reaches and sometimes does not, and that is the interesting kind.
 
 `peakRank` is an ordinal: `E` is 0 through `A` is 4. Rank never decreases, so
 a run's peak rank is the rank it died holding. The `promotion` block holds one
@@ -85,9 +96,12 @@ for bit, so `raising-loop.json` moved only in `tuningVersion` when coaching
 and combining landed. If it moves further on a ratchet-only change, something
 leaked.
 
-All ten chained assertions currently pass. Three did not on the first run, and
-what fixed them was ADR 0009, not a moved threshold -- see the README's
-"Current status". If one goes red again, read the control first: a drifting
+Nine of the ten chained assertions currently pass. `ratchet-does-not-regress`
+does not, at -19 against a slack of -10, and the snapshot is committed with
+`passed: false` -- see the README's "What techniques cost, and what they did
+not buy". The curve, the knee, and the climb-order increments are where they
+were; what grew is how much the arrival phase matters on a line that has
+saturated. If another goes red, read the control first: a drifting
 `no-ratchet` means something other than the ratchet is moving the generations,
 and every other row is confounded until that is explained.
 
@@ -100,7 +114,14 @@ slightly on those diffs, and that is the mechanism, not a bug.
 ## Reading the sweep file
 
 This is the only file that is about a *population* of creatures rather than
-one. Its question is whether the shrine decides a game or a costume.
+one. Its questions are whether the shrine decides a game or a costume,
+whether any technique class sweeps, and whether a breed's technique list is a
+costume on its stat block.
+
+Everything in it -- every keyword, every corner, every stance race, every
+access cell -- runs on the **same paired seed set**, `seed + i` for `i` in
+`[0, keywordRuns)`, so a comparison between any two of them isolates that and
+nothing else.
 
 `uniformity` is the frozen digest's own row and is not tunable: chi-square on
 breed counts over 100,000 random keywords and over all 702 one- and
@@ -132,13 +153,40 @@ at Cliff's delta 0.33. `spread.noiseFloor` is the same statistic computed
 beside it: it is what tells a real spread from a sample too small to see one.
 On the committed tuning they read 0.789 and 0.040.
 
-`play` asks the sharper question. For each keyword the four drill-focus
-policies race on the climb order over paired seeds, and the keyword's best
-drill is *decided* only if it beats the runner-up at the effect size. The
-**contrarian share** is the fraction of all sampled keywords whose decided
-best is not the population's modal best -- undecided keywords count against it
-and never for it, so a sample in which nothing is decided fails outright,
-which is the right reading of "every creature plays the same". That row is the
-one that says whether the affinity band decided anything that matters. The
-same statistics over the three cadences are reported and not asserted: a
-cadence monoculture would be a raising-loop finding, not a shrine one.
+`play` asks the sharper question, once per axis. For each keyword the four
+drill-focus policies race on the climb order over paired seeds, and the
+keyword's best drill is *decided* only if it beats the runner-up at the effect
+size. The **contrarian share** is the fraction of all sampled keywords whose
+decided best is not the population's modal best -- undecided keywords count
+against it and never for it, so a sample in which nothing is decided fails
+outright, which is the right reading of "every creature plays the same". That
+row is the one that says whether the affinity band decided anything that
+matters. The same statistics over the three cadences are reported and not
+asserted: a cadence monoculture would be a raising-loop finding, not a shrine
+one.
+
+`play.stance` is the third axis and the techniques change's own: the three
+stance policies race the same way, and **class liveness** asserts that every
+class is the decided best for at least a tenth of sampled keywords. A minimum
+over the classes rather than a cap on the modal one, because a cap passes a
+sample in which two classes split everything and the third never wins -- which
+is a dominance finding about the third class.
+
+`access` is the experiment that asks whether a breed's technique list is a
+costume. For each ordered pair of breeds `(b, a)` the harness seats `b`'s
+**centre reading** -- the reading every band cancels to, which is the breed
+itself -- with its `breed` field replaced by `a`, so the creature carries
+`b`'s stats, affinities, and lifespan and `a`'s innate list and learning
+access. Each cell runs under the three stance policies on the same seeds and
+is scored under its decided best stance, or the first in the tie-broken order
+when it decided none. `byBreed` holds the largest absolute Cliff's delta any
+other access produced against a breed's own, and the assertion minimises over
+the breeds: one comparison is enough to show a list matters, and two breeds
+may legitimately share most of theirs. The diagonal cell is the control its
+row is read against.
+
+Both technique rows currently read 0 and the file is committed with
+`passed: false`. The cause is in `keywordRows`: three quarters of the sampled
+keywords have a median climb order of exactly 188, which is rank C reached at
+the calendar's floor, and a measure already at its floor cannot be moved by a
+technique. That is a finding about the ladder, not about the classes.

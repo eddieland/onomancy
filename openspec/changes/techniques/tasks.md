@@ -65,5 +65,5 @@
 
 ## 10. Docs and the gate
 
-- [ ] 10.1 Update `snapshots/README.md` (versions 4, 3, 2; the `learned`, `techniquesKnown`, `play.stance`, and `access` blocks; the note that stance races and access cells run on paired seeds), `src/sim/README.md` and `src/sim/systems/README.md` (`techniques.ts`, the emitter, derived logs, ADR 0011), `src/content/README.md` (`techniques.json` is real), and README status, run examples, and roadmap; verify no reference to "techniques are still empty", "type-only", or "no emitter" remains anywhere but the archived changes
-- [ ] 10.2 pnpm check passes; if tuning.json changed, regenerate and commit snapshots/
+- [x] 10.1 Update `snapshots/README.md` (versions 4, 3, 2; the `learned`, `techniquesKnown`, `play.stance`, and `access` blocks; the note that stance races and access cells run on paired seeds), `src/sim/README.md` and `src/sim/systems/README.md` (`techniques.ts`, the emitter, derived logs, ADR 0011), `src/content/README.md` (`techniques.json` is real), and README status, run examples, and roadmap; verify no reference to "techniques are still empty", "type-only", or "no emitter" remains anywhere but the archived changes
+- [x] 10.2 pnpm check passes; if tuning.json changed, regenerate and commit snapshots/

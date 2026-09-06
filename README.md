@@ -75,21 +75,29 @@ pnpm check         # every gate above plus spec validation
 ```
 
 `pnpm sim` prints an `origin:` line -- the keyword, the shrine version that
-read it, the breed, the base stats, the affinities, the starting lifespan --
-then one line per month -- regimen, tournament result, food, the six stats,
-the meters, lifespan, rank, and money -- then a summary with the
-lifetime, the peak rank, the month each rank was first held, the final purse,
-and the final stat total. With `--generations` it drives a whole farm: a
-`succession:` line marks each retirement, every creature gets its own summary
-with ages from its own arrival, and a per-generation table closes the run.
+read it, the breed, the base stats, the affinities, the starting lifespan, the
+innate techniques -- then one line per month -- regimen (`compete:<stance>` on
+a month in the ring), tournament result, food, the six stats, the meters,
+lifespan, rank, money, and whatever that month's training taught -- then a
+summary with the lifetime, the peak rank, the month each rank was first held,
+the final purse, the final stat total, and the techniques it died knowing.
+With `--generations` it drives a whole farm: a `succession:` line marks each
+retirement, every creature gets its own summary with ages from its own
+arrival, and a per-generation table closes the run.
+
+The text output prints **no battle log**: the CLI is not a renderer, and a
+beat name never reaches it. `--json` carries one, in a `battles` array on
+each competing month's record -- derived from the state the meet was entered
+from and stored nowhere (ADR 0011).
 
 `pnpm harness` runs all three modes: 5000 lifecycles per raising policy into
 `snapshots/raising-loop.json`, 2000 nine-generation farms per disposition into
-`snapshots/generations/chained-runs.json`, and 100 sampled keywords under
-seven policies into `snapshots/shrine/keyword-sweep.json`. It exits non-zero if
-a design assertion in any of them fails. The whole thing takes about fourteen
-seconds. The first two modes run on a fixed reference keyword and say so in
-their headers; `--keyword <s>` runs another creature and, like
+`snapshots/generations/chained-runs.json`, and 100 sampled keywords under ten
+policies -- plus the access experiment -- into
+`snapshots/shrine/keyword-sweep.json`. It exits non-zero if a design assertion
+in any of them fails, and three currently do. The whole thing takes about
+twenty-one seconds. The first two modes run on a fixed reference keyword and
+say so in their headers; `--keyword <s>` runs another creature and, like
 `--policy <name>`, prints its summaries and writes nothing.
 
 ## Current status

@@ -12,6 +12,7 @@ import {
   flatCoach,
   flatStats,
   freshState,
+  technique,
   tuning,
   withCreature,
   withFarm,
@@ -211,7 +212,9 @@ describe('coaches raise training gains', () => {
     // would -- and no coach's own moves ever appear in the list.
     const drill = 'stone-haul';
     const haul: Action = { type: 'train', drill, intensity: 'normal' };
-    const bare = withCreature(freshState(7), { stats: flatStats(44) });
+    // At 34 the bare gain lands one point short of `ram`'s threshold and the
+    // coached gain clears it, so the crossing is the coach's doing.
+    const bare = withCreature(freshState(7), { stats: flatStats(34) });
     const coached = withFarm(bare, { coaches: [flatCoach(tuning.stats.cap), flatCoach(tuning.stats.cap)] });
 
     const trainedBare = reduce(bare, haul, content);
@@ -219,18 +222,23 @@ describe('coaches raise training gains', () => {
 
     // The coach bought a bigger gain, and the bigger gain crossed a threshold
     // the bare one did not reach.
-    expect(trainedCoached.creature.stats.might).toBeGreaterThan(trainedBare.creature.stats.might);
+    expect(trainedBare.creature.stats.might).toBeLessThan(technique('ram').requires.might);
+    expect(trainedCoached.creature.stats.might).toBeGreaterThanOrEqual(technique('ram').requires.might);
+    expect(trainedBare.creature.techniques).not.toContain('ram');
+    expect(trainedCoached.creature.techniques).toContain('ram');
+
+    // But it learned it by having the stats, not by having the coach: the
+    // list is exactly what learning says at its own post-gain stats.
     expect(trainedCoached.creature.techniques).toEqual(
       learnTechniques(trainedCoached.creature, drill, content),
     );
     expect(trainedBare.creature.techniques).toEqual(learnTechniques(trainedBare.creature, drill, content));
 
-    // Whatever the roster knows is not what the creature learns.
-    const rosterBreeds = coached.coaches.map((coach) => coach.breed);
-    expect(rosterBreeds.length).toBeGreaterThan(0);
+    // And nothing arrived from the roster: every id it knows is either innate
+    // or taught by the drill it actually trained.
     for (const id of trainedCoached.creature.techniques) {
-      const technique = content.techniques.find((candidate) => candidate.id === id);
-      expect(technique?.drill === undefined || technique.drill === drill).toBe(true);
+      const known = content.techniques.find((candidate) => candidate.id === id);
+      expect(known?.drill ?? drill).toBe(drill);
     }
   });
 });
