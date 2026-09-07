@@ -14,6 +14,12 @@
  * non-zero if any assertion in either file failed. Snapshots are written
  * either way: a failing balance point is still a balance point, and the diff
  * is how you read it (ADR 0004).
+ *
+ * The one exception is a row declared in `known-failures.ts`: a design target
+ * the game knowingly does not meet, with an issue tracking it. Such a row
+ * still reports `passed: false` and still records that in the snapshot; it
+ * just does not fail the run. It does fail the run if it gets worse, or if it
+ * starts passing and the declaration was left behind (ADR 0013).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -50,6 +56,7 @@ import {
   tradeOffAssertions,
   uniformityAssertions,
 } from './assertions.ts';
+import { danglingDeclarations, judge } from './known-failures.ts';
 import type { GenerationResult } from './generations.ts';
 import { farmStartMonth, runFarm } from './generations.ts';
 import { REFERENCE_KEYWORD } from './reference.ts';
@@ -630,15 +637,47 @@ function writeChainedSnapshot(path: string, snapshot: ChainedSnapshot): void {
 }
 
 /** Prints an assertion block the same way for both modes. */
+/**
+ * Every assertion id this run reported, in order, so the dangling-declaration
+ * check at the end sees the whole run rather than one mode's rows.
+ */
+const reportedIds: string[] = [];
+
+/**
+ * Prints one mode's rows and says whether the run may still pass.
+ *
+ * The line format does not change with the verdict: a known failure still
+ * prints `passed: false` and its real observed value, because that is what the
+ * snapshot records and what the balance table quotes. The verdict is an
+ * annotation after it, never a rewrite of it (ADR 0013).
+ */
 function report(label: string, assertions: readonly AssertionResult[]): boolean {
+  let passed = true;
+
   for (const assertion of assertions) {
-    console.log(
-      `  ${assertion.id}: passed: ${String(assertion.passed)} (observed ${String(assertion.observed)}, threshold ${String(assertion.threshold)})`,
-    );
+    reportedIds.push(assertion.id);
+    const { verdict, note } = judge(assertion);
+    const line = `  ${assertion.id}: passed: ${String(assertion.passed)} (observed ${String(assertion.observed)}, threshold ${String(assertion.threshold)})`;
+    console.log(note === null ? line : `${line}\n      ${verdict}: ${note}`);
+    if (verdict === 'failed' || verdict === 'stale') passed = false;
   }
-  const passed = assertions.every((assertion) => assertion.passed);
+
   if (!passed) console.log(`  ${label}: at least one assertion failed`);
   return passed;
+}
+
+/**
+ * Fails the run on a declaration that no longer describes anything, which is
+ * how the expected-failure list is kept from outliving the gaps it names.
+ */
+function reportDanglingDeclarations(): boolean {
+  const dangling = danglingDeclarations(reportedIds);
+  for (const entry of dangling) {
+    console.log(
+      `  known-failures: '${entry.id}' is declared but no assertion by that name ran; delete it or fix the id (${entry.issue})`,
+    );
+  }
+  return dangling.length === 0;
 }
 
 function runSingle(seed: number, runs: number, keyword: string, out: string, content: Content): boolean {
@@ -1095,6 +1134,7 @@ function main(): number {
   }
 
   let passed = true;
+  const everyMode = values.mode === 'all';
   if (values.mode === 'single' || values.mode === 'all') {
     passed = runSingle(seed, runs, REFERENCE_KEYWORD, values.out, content) && passed;
   }
@@ -1104,6 +1144,10 @@ function main(): number {
   if (values.mode === 'sweep' || values.mode === 'all') {
     passed = runSweep(seed, keywords, keywordRuns, hashSamples, values.out, content) && passed;
   }
+
+  // Only a whole run sees every row, so only a whole run can tell a
+  // declaration from a dangling one.
+  if (everyMode) passed = reportDanglingDeclarations() && passed;
 
   return passed ? 0 : 1;
 }

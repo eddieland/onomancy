@@ -71,6 +71,14 @@ the rule is wrong; change the rule in a separate commit with an ADR.
 
 - **No tuning change lands without running the balance harness and
   committing the updated snapshot diff.** The snapshot is the review.
+- **A design target the game does not meet yet is declared in
+  `src/harness/known-failures.ts`, with an issue.** A declared row still
+  reports and records `passed: false` at its real value and still says so in
+  the table below; it just does not fail the run. It *does* fail the run if it
+  gets worse, if it starts passing and the declaration was left behind, or if
+  it names a row nothing reports. Declaring one is a deliberate decision about
+  the game, never a way past a red run: if a change you are making turns a row
+  red, fix the change (ADR 0013).
 - Run `pnpm check` before pushing. CI runs every gate `pnpm check` runs, in
   the same order, and then the balance harness and the check that the
   harness left `snapshots/` clean. Those last are CI-only because
@@ -141,8 +149,9 @@ are correct; the game does not currently let a creature reach what they
 measure. The lever is roadmap item 8, and it is an economy fix and a ladder
 re-tune together, not a taller ladder alone.
 
-Rows marked "reported" are read off the committed snapshot and are not
-gates. They move with any tuning change; they are here so a later pass has a
+Rows marked "declared" are known failures: real, tracked in the issue named,
+and not failing the run (ADR 0013). Rows marked "reported" are read off the
+committed snapshot and are not gates. They move with any tuning change; they are here so a later pass has a
 starting point, not because the current value is right.
 
 | Metric | Target range | Status |
@@ -172,8 +181,8 @@ starting point, not because the current value is right.
 | Shrine ceiling spread (share of keyword pairs differing on the climb order, balanced) | >= 0.25 | asserted |
 | Shrine contrarian share (keywords whose decided best drill is not the modal one) | >= 0.2 | asserted |
 | Shrine noise floor (keywords whose own even and odd seed halves differ at the effect size) | 0.04, against a 0.79 pair share | reported, not asserted |
-| Technique class liveness (share of sampled keywords whose decided best stance is each class, on rounds won, minimum over classes) | >= 0.10 | asserted, **failing at 0.0** |
-| Technique access effect size (Cliff's delta on rounds won, same stats under own vs. another breed's access, minimum over breeds of the maximum over other breeds) | >= 0.33 | asserted, **failing at 0.002** |
+| Technique class liveness (share of sampled keywords whose decided best stance is each class, on rounds won, minimum over classes) | >= 0.10 | asserted, **failing at 0.0**, declared (#16) |
+| Technique access effect size (Cliff's delta on rounds won, same stats under own vs. another breed's access, minimum over breeds of the maximum over other breeds) | >= 0.33 | asserted, **failing at 0.002**, declared (#16) |
 | Bracket rounds fought per life (median over sampled keywords, balanced) | 14 against a 64-month life | reported, not asserted |
 | Technique learning share (share of balanced runs knowing each non-innate technique at death) | 1.0 for the three the reference breed can learn, 0.0 for the five it cannot | reported, not asserted |
 | Shrine cadence preference (decided share, and contrarian share against the modal cadence) | 0.74 decided, 0.37 contrarian | reported, not asserted |

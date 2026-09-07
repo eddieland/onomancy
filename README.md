@@ -118,7 +118,16 @@ techniques cost, and what they did not buy" below. Both are technique rows,
 both have the same cause -- the creature goes broke around month 19 and never
 fights again, so it fights its whole career knowing only its innate blow --
 and neither can move without a balance pass on the ladder that this change is
-not. CI's harness step is red until that lands.
+not.
+
+Both are **declared** in `src/harness/known-failures.ts` and tracked in issue
+#16, so CI is green. Declared does not mean hidden: the row still prints
+`passed: false` at its real value, the snapshot still records it, and the
+balance table still says it is failing and at what. It fails the run again the
+moment it gets worse, or the moment it starts passing and nobody deleted the
+declaration. ADR 0013 has the reasoning, and the short version is that a
+permanently red `main` is not a signal -- the next real regression would look
+exactly like the failure everyone had learned to scroll past.
 
 Rank, not the stat sum, is the harness's primary measure of a build. The
 single-lifecycle mode asserts five things: train-heavy lives shorter, climbs

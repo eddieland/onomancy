@@ -185,7 +185,11 @@ may legitimately share most of theirs. The diagonal cell is the control its
 row is read against.
 
 Both technique rows currently read 0 and the file is committed with
-`passed: false`. The cause is one field: `p50RoundsFought` is **14**, over a
+`passed: false`. They are declared known failures (`known-failures.ts`,
+ADR 0013) tracked in #16, so they do not fail the run -- but the snapshot
+records them exactly as they are, and that is what this file is for.
+
+The cause is one field: `p50RoundsFought` is **14**, over a
 life of 64 months. The creature goes broke around month 19 -- a 50 entry fee
 against a purse that started at 100 and pays out only on a bracket win -- and
 `enter_tournament` is inapplicable for the remaining 45 months. It learns all
