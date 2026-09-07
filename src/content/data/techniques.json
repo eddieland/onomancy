@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "techniques": [
     {
       "id": "plain-blow",
@@ -10,21 +10,51 @@
       "accuracy": 0,
       "tempo": 1000,
       "counter": 0,
+      "bypass": 0,
       "breeds": ["loam-strider", "ashvane", "mirefox"],
-      "requires": {"might": 0, "guard": 0, "pace": 0, "wit": 0, "grit": 0, "poise": 0}
+      "requires": { "might": 0, "guard": 0, "pace": 0, "wit": 0, "grit": 0, "poise": 0 }
     },
     {
       "id": "ram",
       "name": "Ram",
       "class": "strike",
       "innate": false,
-      "power": 1350,
+      "power": 1150,
       "accuracy": -60,
       "tempo": 1050,
       "counter": 0,
-      "breeds": ["loam-strider", "ashvane"],
+      "bypass": 450,
+      "breeds": ["loam-strider"],
       "drill": "stone-haul",
-      "requires": {"might": 45, "guard": 0, "pace": 0, "wit": 0, "grit": 0, "poise": 0}
+      "requires": { "might": 35, "guard": 0, "pace": 0, "wit": 0, "grit": 0, "poise": 0 }
+    },
+    {
+      "id": "flicker",
+      "name": "Flicker",
+      "class": "feint",
+      "innate": false,
+      "power": 930,
+      "accuracy": 120,
+      "tempo": 850,
+      "counter": 0,
+      "bypass": 0,
+      "breeds": ["loam-strider"],
+      "drill": "ridge-circuit",
+      "requires": { "might": 0, "guard": 0, "pace": 30, "wit": 0, "grit": 0, "poise": 0 }
+    },
+    {
+      "id": "stone-wall",
+      "name": "Stone Wall",
+      "class": "ward",
+      "innate": false,
+      "power": 1000,
+      "accuracy": 0,
+      "tempo": 740,
+      "counter": 600,
+      "bypass": 0,
+      "breeds": ["loam-strider"],
+      "drill": "set-forms",
+      "requires": { "might": 0, "guard": 35, "pace": 0, "wit": 0, "grit": 0, "poise": 0 }
     },
     {
       "id": "hammerfall",
@@ -35,74 +65,80 @@
       "accuracy": -150,
       "tempo": 1300,
       "counter": 0,
+      "bypass": 800,
       "breeds": ["ashvane"],
       "drill": "stone-haul",
-      "requires": {"might": 70, "guard": 0, "pace": 0, "wit": 0, "grit": 40, "poise": 0}
+      "requires": { "might": 45, "guard": 0, "pace": 0, "wit": 0, "grit": 30, "poise": 0 }
     },
     {
-      "id": "flicker",
-      "name": "Flicker",
+      "id": "ember-jab",
+      "name": "Ember Jab",
       "class": "feint",
       "innate": false,
-      "power": 850,
-      "accuracy": 120,
-      "tempo": 800,
+      "power": 950,
+      "accuracy": 90,
+      "tempo": 900,
       "counter": 0,
-      "breeds": ["mirefox", "loam-strider"],
-      "drill": "ridge-circuit",
-      "requires": {"might": 0, "guard": 0, "pace": 45, "wit": 0, "grit": 0, "poise": 0}
-    },
-    {
-      "id": "mire-step",
-      "name": "Mire Step",
-      "class": "feint",
-      "innate": false,
-      "power": 1000,
-      "accuracy": 200,
-      "tempo": 850,
-      "counter": 0,
-      "breeds": ["mirefox"],
-      "drill": "puzzle-box",
-      "requires": {"might": 0, "guard": 0, "pace": 40, "wit": 60, "grit": 0, "poise": 0}
+      "bypass": 0,
+      "breeds": ["ashvane"],
+      "drill": "set-forms",
+      "requires": { "might": 30, "guard": 0, "pace": 0, "wit": 0, "grit": 0, "poise": 20 }
     },
     {
       "id": "set-guard",
       "name": "Set Guard",
       "class": "ward",
       "innate": false,
-      "power": 900,
+      "power": 850,
       "accuracy": 0,
-      "tempo": 700,
-      "counter": 0,
-      "breeds": ["loam-strider", "ashvane", "mirefox"],
+      "tempo": 950,
+      "counter": 150,
+      "bypass": 0,
+      "breeds": ["ashvane"],
       "drill": "set-forms",
-      "requires": {"might": 0, "guard": 40, "pace": 0, "wit": 0, "grit": 0, "poise": 0}
+      "requires": { "might": 0, "guard": 30, "pace": 0, "wit": 0, "grit": 0, "poise": 0 }
     },
     {
-      "id": "stone-wall",
-      "name": "Stone Wall",
-      "class": "ward",
+      "id": "snapjaw",
+      "name": "Snapjaw",
+      "class": "strike",
       "innate": false,
-      "power": 1000,
-      "accuracy": 0,
-      "tempo": 800,
-      "counter": 300,
-      "breeds": ["ashvane", "loam-strider"],
-      "drill": "set-forms",
-      "requires": {"might": 0, "guard": 65, "pace": 0, "wit": 0, "grit": 0, "poise": 0}
+      "power": 1050,
+      "accuracy": -40,
+      "tempo": 1000,
+      "counter": 0,
+      "bypass": 400,
+      "breeds": ["mirefox"],
+      "drill": "ridge-circuit",
+      "requires": { "might": 0, "guard": 0, "pace": 35, "wit": 0, "grit": 25, "poise": 0 }
+    },
+    {
+      "id": "mire-step",
+      "name": "Mire Step",
+      "class": "feint",
+      "innate": false,
+      "power": 1220,
+      "accuracy": 200,
+      "tempo": 850,
+      "counter": 0,
+      "bypass": 0,
+      "breeds": ["mirefox"],
+      "drill": "puzzle-box",
+      "requires": { "might": 0, "guard": 0, "pace": 32, "wit": 40, "grit": 0, "poise": 0 }
     },
     {
       "id": "riposte",
       "name": "Riposte",
       "class": "ward",
       "innate": false,
-      "power": 800,
+      "power": 750,
       "accuracy": 0,
-      "tempo": 600,
-      "counter": 700,
+      "tempo": 900,
+      "counter": 300,
+      "bypass": 0,
       "breeds": ["mirefox"],
       "drill": "puzzle-box",
-      "requires": {"might": 0, "guard": 0, "pace": 0, "wit": 45, "grit": 0, "poise": 55}
+      "requires": { "might": 0, "guard": 0, "pace": 0, "wit": 30, "grit": 0, "poise": 35 }
     }
   ]
 }

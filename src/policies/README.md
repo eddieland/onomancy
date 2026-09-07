@@ -11,13 +11,24 @@ between two of them isolates that one variable.
 The regimen slot goes to the ladder first. While the slot is free, a policy
 enters the first tournament in content order whose rank equals the creature's
 own and that `reduce` would accept this month -- right month, rank matched,
-fee in hand. Otherwise it emits its cadence action. No policy enters below its
-rank: winning down the ladder pays but does not promote, and it costs the same
-month either way.
+fee in hand. Otherwise it emits its cadence action.
+
+A policy enters below its rank only when it cannot afford the cheapest meet at
+its own rank, and then it takes the highest one it can afford. Winning down
+the ladder pays but does not promote, so going down is never the better move
+for a player who can afford their own rank -- and the unguarded version is
+worse than the trap it fixes: a creature with a meet below it every month
+farms that meet forever and never trains. Without the fallback at all, a broke
+creature sits out the rest of its life; on the ladder that shipped with
+techniques that was forty-five months of a sixty-four month life (ADR 0013).
 
 Competing is not a cadence month. The cadence phase counts only the months the
-ladder leaves alone, so a meet never silently eats a rest and the three
-policies stay comparable.
+ladder leaves alone at the creature's own rank, so a meet never silently eats
+a rest and the three policies stay comparable. A month spent on a meet below
+its rank is not one the phase can reconstruct -- it depended on the purse at
+the time, and a policy has no memory -- so it shifts the rotation by one. The
+phase is non-decreasing either way, so the shift moves which months rest and
+never aliases the drill rotation.
 
 Every phase is measured from the creature's own arrival (`month - arrival`),
 never from the farm's clock. A generation-3 creature opens its rotation on the
@@ -32,7 +43,8 @@ chained control drift 17 stat points, and it is the bug ADR 0009 records.
 
 All three train at `normal` intensity, rotate through the drills in content
 order, feed the first food in content order, and enter every meet at their own
-rank that they can afford.
+rank that they can afford -- or, when they can afford none, the best one
+below it.
 
 They all fight in stance `strike`. Entering names a stance, so a policy has
 to name one, and `strike` is the innate class: a creature that learned

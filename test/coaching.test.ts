@@ -205,6 +205,21 @@ describe('coaches raise training gains', () => {
     expect(withRoster.creature).toEqual(bare.creature);
   });
 
+  /**
+   * The highest starting stat at which an uncoached month of `drill` still
+   * lands under `threshold`. Derived rather than pinned so a training or a
+   * coach tuning change moves the fixture rather than breaking the claim it
+   * exists to make.
+   */
+  function startShortOf(threshold: number, drill: string): number {
+    const haul: Action = { type: 'train', drill, intensity: 'normal' };
+    for (let start = threshold - 1; start > 0; start -= 1) {
+      const trained = reduce(withCreature(freshState(7), { stats: flatStats(start) }), haul, content);
+      if (trained.creature.stats.might < threshold) return start;
+    }
+    throw new Error(`test fixture: no start under ${String(threshold)} leaves a bare month short`);
+  }
+
   it('teaches nothing: a roster is stats, and never a technique', () => {
     // Two farms whose creatures differ only in what the roster does to the
     // gain. Learning is judged on the post-gain stats and on nothing else, so
@@ -212,9 +227,11 @@ describe('coaches raise training gains', () => {
     // would -- and no coach's own moves ever appear in the list.
     const drill = 'stone-haul';
     const haul: Action = { type: 'train', drill, intensity: 'normal' };
-    // At 34 the bare gain lands one point short of `ram`'s threshold and the
-    // coached gain clears it, so the crossing is the coach's doing.
-    const bare = withCreature(freshState(7), { stats: flatStats(34) });
+    // Start one point short of what the bare gain needs to reach `ram`'s
+    // threshold: the bare gain lands under it and the coached gain clears it,
+    // so the crossing is the coach's doing.
+    const start = startShortOf(technique('ram').requires.might, drill);
+    const bare = withCreature(freshState(7), { stats: flatStats(start) });
     const coached = withFarm(bare, { coaches: [flatCoach(tuning.stats.cap), flatCoach(tuning.stats.cap)] });
 
     const trainedBare = reduce(bare, haul, content);

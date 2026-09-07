@@ -26,7 +26,7 @@ The golden log's combatants are hand-fixed rather than replayed from a
 keyword, so a training or shrine tuning change cannot move it: it moves only
 when combat does, which is what makes it a readable diff of a combat change.
 Its `stone-wall` block and its `ram` damage sit where a single point either
-way changes the arithmetic, so a nudge to `ram`'s `power` or to
+way changes the arithmetic, so a nudge to `ram`'s `power`, its `bypass`, or
 `battle.hit.base` fails the test rather than slipping past it.
 
 Regenerate with `pnpm tsx tools/battle-log-golden.ts`, read the diff, and say

@@ -66,9 +66,8 @@ the first meet at its own rank every month. Once a generation sits at that
 floor its climb order cannot improve, which is why the climb assertion has a
 ceiling clause.
 
-Single-threaded on purpose: the single mode's 15000 lifecycles finish in about
-two seconds, the chained mode's 72000 in about nine, and the sweep's 28000 in
-about three, so `worker_threads` would be complexity bought with nothing
+Single-threaded on purpose: the whole run finishes in about thirty seconds at
+the defaults, so `worker_threads` would be complexity bought with nothing
 (AGENTS.md, "What NOT to build"). If that ever gets uncomfortable,
 `--chain-runs` and `--keywords` are the knobs.
 
@@ -95,3 +94,13 @@ The claim is that no breed's technique list is a costume: holding a breed's
 stats still and handing it another breed's list has to change how far it
 climbs. Three breeds, three stances, forty seeds is about a thousand
 lifecycles, which is nothing beside the keyword grid.
+
+Both technique rows are read on the **climb order**, as the drill and cadence
+races are. ADR 0012 read them on `roundWins`, the share of bracket rounds a
+life took, because a rank pinned at the calendar's floor reads the same climb
+order for every stance forever. ADR 0013 unpins the rank, and with the ladder
+as the difficulty it is `roundWins` that goes flat instead: a creature that
+outgrows its bracket is promoted into a harder one and wins the same share of
+what it meets, so every cell of the access experiment reads within five
+hundredths of every other on it. Both measures are still reported, and
+`roundsFought` beside them -- it is the field that found the trap.

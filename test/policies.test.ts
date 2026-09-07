@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { TECHNIQUE_CLASSES } from '@content/schema/index';
-import { isApplicable, reduce, statTotal } from '@sim/index';
+import { isApplicable, rankIndex, reduce, statTotal } from '@sim/index';
 import {
+  balanced,
   chain,
   coachThenCombine,
   dispositionNames,
@@ -15,7 +16,7 @@ import {
   stanceName,
   weakestCoach,
 } from '@policies/index';
-import { content, deadFarm, flatCoach, freshState, tuning, withFarm } from './helpers.ts';
+import { content, deadFarm, flatCoach, freshState, tuning, withCreature, withFarm } from './helpers.ts';
 
 /**
  * The same content with the ladder taken away. The cadence is defined over
@@ -107,6 +108,12 @@ describe('policies are pure and deterministic', () => {
   });
 });
 
+/** The cheapest entry fee the ladder charges at `rank`. */
+function floorFee(rank: string): number {
+  const fees = content.tournaments.filter((t) => t.rank === rank).map((t) => t.entryFee);
+  return Math.min(...fees);
+}
+
 describe('policies work the ladder', () => {
   it('enters the meet at its own rank instead of training or resting', () => {
     for (const name of policyNames) {
@@ -117,7 +124,10 @@ describe('policies work the ladder', () => {
         const action = policies[name](state, content);
         if (action.type === 'enter_tournament') {
           const meet = content.tournaments.find((t) => t.id === action.tournament);
-          expect(meet?.rank).toBe(state.creature.rank);
+          // Its own rank, unless the purse cannot reach its own rank at all.
+          if (state.money >= floorFee(state.creature.rank)) {
+            expect(meet?.rank).toBe(state.creature.rank);
+          }
           expect(meet?.monthOfYear).toBe(state.month % content.tuning.calendar.monthsPerYear);
           competed += 1;
         }
@@ -146,18 +156,64 @@ describe('policies work the ladder', () => {
     }
   });
 
-  it('never enters below its own rank', () => {
+  it('enters below its own rank only when it cannot afford its own', () => {
+    // The guard is the whole rule: winning down the ladder pays but does not
+    // promote, so a player who can afford its own rank never goes down for
+    // one, and a broke one goes down rather than sit the rest of a life out
+    // (ADR 0013).
     for (const name of policyNames) {
       let state = freshState(9);
+      let droppedWhileSolvent = 0;
+      let dropped = 0;
+
       while (state.creature.lifespan > 0) {
         const action = policies[name](state, content);
         if (action.type === 'enter_tournament') {
           const meet = content.tournaments.find((t) => t.id === action.tournament);
-          expect(meet?.rank).toBe(state.creature.rank);
+          const own = state.creature.rank;
+          if (meet !== undefined && meet.rank !== own) {
+            expect(rankIndex(meet.rank)).toBeLessThan(rankIndex(own));
+            dropped += 1;
+            if (state.money >= floorFee(own)) droppedWhileSolvent += 1;
+          }
         }
         state = reduce(state, action, content);
       }
+
+      expect(droppedWhileSolvent).toBe(0);
+      // The committed ladder does strand this creature, so the fallback is
+      // exercised rather than merely permitted.
+      expect(dropped).toBeGreaterThan(0);
     }
+  });
+
+  it('takes the highest meet it can afford when it drops', () => {
+    // The committed calendar holds one meet a month, so the choice between
+    // two meets below a rank is made against content that holds two.
+    const monthOfYear = content.tournaments.find((t) => t.rank === 'D')?.monthOfYear ?? 0;
+    const drop = content.tournaments.find((t) => t.monthOfYear === monthOfYear && t.rank === 'D');
+    const cheap = content.tournaments.find((t) => t.rank === 'E');
+    if (drop === undefined || cheap === undefined) throw new Error('content has no D or E meet');
+    const alsoOpen = { ...cheap, id: 'also-open', monthOfYear };
+    // The cheap one first in content order, so "first applicable" would take
+    // it and only "highest rank below" takes the other.
+    const twoOpen = { ...content, tournaments: [alsoOpen, ...content.tournaments] };
+
+    const atMonth = withCreature({ ...freshState(4), month: monthOfYear }, { rank: 'B' });
+    const broke = withFarm(atMonth, { money: drop.entryFee });
+    expect(balanced(broke, twoOpen)).toEqual({
+      type: 'enter_tournament',
+      tournament: drop.id,
+      stance: 'strike',
+    });
+
+    // One coin short of the D fee, the free E meet is what is left.
+    const poorer = withFarm(atMonth, { money: drop.entryFee - 1 });
+    expect(balanced(poorer, twoOpen)).toEqual({
+      type: 'enter_tournament',
+      tournament: alsoOpen.id,
+      stance: 'strike',
+    });
   });
 });
 

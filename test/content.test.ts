@@ -28,7 +28,7 @@ describe('content', () => {
     expect(content.drills).toHaveLength(4);
     expect(content.foods).toHaveLength(3);
     expect(content.tournaments).toHaveLength(content.tuning.calendar.monthsPerYear);
-    expect(content.tuning.version).toBe(4);
+    expect(content.tuning.version).toBe(5);
   });
 
   it('exposes exactly six stats on every breed and drill', () => {
@@ -219,7 +219,7 @@ describe('technique content', () => {
   it('parses the committed file against its schema', () => {
     expect(() => techniquesFileSchema.parse(techniquesData)).not.toThrow();
     expect(content.techniques.length).toBeGreaterThan(0);
-    expect(techniquesData.version).toBe(2);
+    expect(techniquesData.version).toBe(3);
   });
 
   it('parses a valid technique and rejects one missing its thresholds', () => {
@@ -262,6 +262,31 @@ describe('technique content', () => {
     expect(() => {
       crossCheck(withTechnique({ ...ward, power: content.tuning.scale + 1 }));
     }).toThrow(/more than a whole hit/);
+  });
+
+  it('rejects a bypass on a ward and one that goes through more than a ward', () => {
+    // `bypass` is the attack's side of the class triangle, so a ward carrying
+    // one is a content mistake and an attack that goes through more than a
+    // whole brace is arithmetic that has no meaning (ADR 0013).
+    const ward = technique('set-guard');
+    expect(() => {
+      crossCheck(withTechnique({ ...ward, bypass: 100 }));
+    }).toThrow(/bypasses a ward/);
+    const blow = technique('plain-blow');
+    expect(() => {
+      crossCheck(withTechnique({ ...blow, bypass: content.tuning.scale + 1 }));
+    }).toThrow(/more than a whole ward/);
+  });
+
+  it('rejects a breed that cannot fight in one of the stances', () => {
+    // Selection falls through, so a breed with nothing in a class fights that
+    // stance in another one: two of its three stances would be the same
+    // policy wearing different names (ADR 0013).
+    const ward = technique('set-guard');
+    const breed = ward.breeds[0] ?? '';
+    expect(() => {
+      crossCheck(withTechnique({ ...ward, breeds: ward.breeds.filter((candidate) => candidate !== breed) }));
+    }).toThrow(/cannot fight in that stance/);
   });
 
   it('rejects an attack that counters and a technique that costs no tempo', () => {

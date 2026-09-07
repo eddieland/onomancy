@@ -23,6 +23,14 @@ import { statBlockSchema } from './stats.ts';
  * with might and is checked by guard; `feint` scales with wit and pace and is
  * checked by poise; `ward` scales with guard and poise and is checked by
  * tempo, because a warded turn is a turn not attacking.
+ *
+ * `bypass` is what closes the triangle. A ward answers a heavy attack better
+ * than a light one -- it stops a share of whatever lands next, so the bigger
+ * the blow the more the brace was worth -- and without a way through, the
+ * class that hits hardest is the class a warder most wants to meet. A strike
+ * carries `bypass` and a feint does not: heavy attacks go through a brace and
+ * quick ones do not, so strike answers ward, ward answers feint, and feint
+ * answers strike on tempo and accuracy (ADR 0013).
  */
 export const TECHNIQUE_CLASSES = ['strike', 'feint', 'ward'] as const;
 
@@ -50,6 +58,13 @@ export const techniqueSchema = z.strictObject({
   tempo: z.int().positive(),
   /** For a ward, the share of the prevented damage dealt back. 0 for an attack. */
   counter: z.int().nonnegative(),
+  /**
+   * For an attack, the share of a held ward's block it goes through, in
+   * `scale` units and at most `scale`. 0 is the plain blow, which a ward
+   * stops exactly as much of as its `power` says. A ward bypasses nothing, so
+   * its `bypass` must be 0.
+   */
+  bypass: z.int().nonnegative(),
   /** Breeds that may know it. Non-empty: a technique nobody can learn is dead. */
   breeds: z.array(z.string().min(1)).min(1),
   /** The one drill that teaches it. Absent exactly when the technique is innate. */

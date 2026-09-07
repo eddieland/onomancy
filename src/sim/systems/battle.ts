@@ -4,9 +4,9 @@
  * Six stats, one job each: `might` deals damage, `guard` subtracts it,
  * `pace` buys actions, `wit` lands them, `poise` dodges them, and `grit` is
  * how much you can take. A technique says what a side does with an action:
- * a strike or a feint is an attack with its own damage, accuracy, and tempo
- * cost; a ward is a brace that the next landing hit spends, and that may
- * answer.
+ * a strike or a feint is an attack with its own damage, accuracy, tempo cost,
+ * and share of a brace it drives through; a ward is a brace that the next
+ * landing hit spends, and that may answer.
  *
  * Three rules hold the determinism up. Effective stats, hit points, and every
  * per-technique damage and chance are computed once before the first action,
@@ -352,7 +352,11 @@ function fight(
         continue;
       }
 
-      const prevented = idiv(move.damage * ward.power, tuning.scale);
+      // What the brace stops, less what the blow drives through it. A `bypass`
+      // of 0 is the plain case and leaves `prevented` exactly `power`'s share,
+      // so a content file with no bypass in it resolves as it always did.
+      const stopped = idiv(move.damage * ward.power, tuning.scale);
+      const prevented = stopped - idiv(stopped * technique.bypass, tuning.scale);
       const through = move.damage - prevented;
       defender.hp -= through;
       defender.ward = null;

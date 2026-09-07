@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "drills": [
     {
       "id": "stone-haul",
@@ -11,7 +11,7 @@
     {
       "id": "ridge-circuit",
       "name": "Ridge Circuit",
-      "gains": { "might": 0, "guard": 0, "pace": 8, "wit": 0, "grit": 4, "poise": 2 },
+      "gains": { "might": 2, "guard": 0, "pace": 6, "wit": 0, "grit": 4, "poise": 2 },
       "fatigue": 24,
       "stress": 12
     },
@@ -25,7 +25,7 @@
     {
       "id": "puzzle-box",
       "name": "Puzzle Box",
-      "gains": { "might": 0, "guard": 0, "pace": 0, "wit": 8, "grit": 2, "poise": 4 },
+      "gains": { "might": 2, "guard": 0, "pace": 0, "wit": 6, "grit": 2, "poise": 4 },
       "fatigue": 18,
       "stress": 18
     }

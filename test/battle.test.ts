@@ -410,6 +410,45 @@ describe('wards', () => {
     expect(told.winner).toBe('challenger');
   });
 
+  it('drives a bypassing blow through the brace, and answers less for it', () => {
+    // The same full ward against three blows that differ only in `bypass`:
+    // none, half, and all of it. What the brace stops falls as the bypass
+    // rises, so what gets through rises with it -- and the counter, which is
+    // a share of what was prevented, falls with it (ADR 0013).
+    function through(bypass: number) {
+      const holder = fighter(
+        stats({ pace: 30, grit: 999, guard: 0, might: 0 }),
+        [
+          invented({ id: 'brace', class: 'ward', power: scale, accuracy: 0, counter: scale }),
+          technique(PLAIN_BLOW),
+        ],
+        'ward',
+      );
+      const foe = fighter(stats({ pace: 10, might: 90, wit: 999, poise: 0, grit: 999 }), [
+        invented({ id: `pierce-${String(bypass)}`, bypass }),
+      ]);
+      const events = fromFirstBlock(narrateBattle(holder, foe, tuning, seedRng(2)).log.events);
+      const held = events.find((event) => event.beat === 'reaction' && event.outcome === 'held');
+      const answered = events.find((event) => event.beat === 'reaction' && event.outcome === 'countered');
+      return {
+        held: held?.beat === 'reaction' ? held.magnitude : -1,
+        answered: answered?.beat === 'reaction' ? answered.magnitude : 0,
+      };
+    }
+
+    const none = through(0);
+    const half = through(scale / 2);
+    const all = through(scale);
+
+    // A whole ward with no bypass is what it always was: nothing through.
+    expect(none.held).toBe(0);
+    expect(half.held).toBeGreaterThan(none.held);
+    expect(all.held).toBeGreaterThan(half.held);
+    // The answer is a share of what the brace actually stopped.
+    expect(none.answered).toBeGreaterThan(half.answered);
+    expect(all.answered).toBe(0);
+  });
+
   it('does not answer a blow that finishes the holder', () => {
     // Half of an overwhelming blow still kills. A knockout resolves before
     // the counter, so the attacker wins whole and there is no `countered`.

@@ -95,8 +95,8 @@ from and stored nowhere (ADR 0011).
 `snapshots/generations/chained-runs.json`, and 100 sampled keywords under ten
 policies -- plus the access experiment -- into
 `snapshots/shrine/keyword-sweep.json`. It exits non-zero if a design assertion
-in any of them fails, and three currently do. The whole thing takes about
-twenty-one seconds. The first two modes run on a fixed reference keyword and
+in any of them fails, and none currently do. The whole thing takes about
+twenty-nine seconds. The first two modes run on a fixed reference keyword and
 say so in their headers; `--keyword <s>` runs another creature and, like
 `--policy <name>`, prints its summaries and writes nothing.
 
@@ -112,13 +112,12 @@ a frozen keyword hash that seats every creature in the game, three scripted
 raising policies and four dispositions, the balance harness in three modes,
 and the headless CLI. No targeting, no UI.
 
-**Two of the twenty-three assertions currently fail**, and that is the
-techniques change's deliverable rather than a defect to hide; see "What
-techniques cost, and what they did not buy" below. Both are technique rows,
-both have the same cause -- the creature goes broke around month 19 and never
-fights again, so it fights its whole career knowing only its innate blow --
-and neither can move without a balance pass on the ladder that this change is
-not. CI's harness step is red until that lands.
+**All twenty-three assertions pass.** The two technique rows that were
+committed failing did so because the creature went broke around month 19 and
+never fought again, so it fought its whole career knowing only its innate
+blow. Fixing that took an economy fix, a ladder re-tune, a class triangle and
+a re-tuned ratchet together; see "An economy the creature can stay in" below
+and [ADR 0013](docs/decisions/0013-the-ladder-is-the-difficulty.md).
 
 Rank, not the stat sum, is the harness's primary measure of a build. The
 single-lifecycle mode asserts five things: train-heavy lives shorter, climbs
@@ -288,17 +287,18 @@ because with a working economy the tournament ladder turns out never to have
 been the difficulty -- the purse was -- and `balanced-reaches-rank-a` goes to
 1.000. Restoring the design's claims from there is a full re-tune of the
 ladder against the creature's own growth curve, with the rank A range and the
-train/rest trade-off moving together. That is a balance project of its own and
-it is not this change; it is filed as its own issue with the diagnosis and a
-saved patch of the attempt.
+train/rest trade-off moving together. That was a balance project of its own
+and not that change; it landed as its own, below.
 
 Two pieces of the groundwork did land, because the rows cannot be read without
 them. `roundWins` is the share of bracket rounds a life took, and it is what
-the two technique rows are now read on: the climb order is peak rank with a
-speed tiebreak, so once a rank pins -- and 75 of 100 keywords pin at the
-calendar's floor -- it reads the same number for every stance forever, and all
-nine cells of the access experiment read exactly 188. `roundsFought` is
-reported beside it, and it is the number that gave the finding away.
+the two technique rows were read on at the time: the climb order is peak rank
+with a speed tiebreak, so once a rank pins -- and 75 of 100 keywords pinned at
+the calendar's floor -- it reads the same number for every stance forever, and
+all nine cells of the access experiment read exactly 188. `roundsFought` is
+reported beside it, and it is the number that gave the finding away. Both rows
+read the climb order again now that the ladder unpins the rank; the section
+below has why.
 
 #### The ratchet row is fixed, and it was the calendar
 
@@ -337,6 +337,81 @@ design named, but it only touches the sweep, so lowering it would cost sample
 quality for about two seconds and still not reach eighteen. The measurement is
 reported instead.
 
+### An economy the creature can stay in, and a ladder that is the difficulty
+
+`p50RoundsFought` read **14** against a 64-month life. It reads **52** now,
+and all twenty-three assertions pass. Five things moved, and they had to move
+together; [ADR 0013](docs/decisions/0013-the-ladder-is-the-difficulty.md) has
+the reasoning and this is what it bought.
+
+| Assertion | Before | After | Threshold |
+| --- | --- | --- | --- |
+| `no-dominant-technique-class` | 0.000 | 0.120 | >= 0.10 |
+| `technique-access-differentiates-breeds` | 0.002 | 0.786 | >= 0.33 |
+| `balanced-reaches-rank-a` | 0.098 | 0.238 | 0.05 to 0.40 |
+| `train-heavy-climbs-higher` | 0.777 | 0.874 | >= 0.33 |
+| `shrine-play-differs` | 0.230 | 0.360 | >= 0.2 |
+| `shrine-ceilings-differ` | 0.480 | 0.661 | >= 0.25 |
+
+**The policy stops trapping the creature.** `meetThisMonth` now falls back to
+the highest meet below the creature's rank it can afford, and only when it
+cannot afford the cheapest meet at its own rank. The guard is the whole rule:
+without it a creature with a meet below it every month farms that meet forever
+and never trains, which trades one broken extreme for the other.
+
+**The ladder becomes the difficulty.** With a working purse
+`balanced-reaches-rank-a` went to 1.000: the economy had been the entire
+brake. Rank A is gated by the B bracket and not the A one -- promotion needs a
+win at your own rank and `crown-meet` is rank A, so it promotes nobody -- so
+the rescale is per rank and the B bracket is where it counts: E unchanged,
+D +10%, C +45%, B +54%, A +52%. The trade-off is now carried by the C bracket
+rather than the A one: train-heavy reaches B, rest-heavy stalls at C, and
+`train-heavy-climbs-higher` reads 0.874 where it read 0.777 with both policies
+reaching A and only the speed between them.
+
+**`bypass` closes the class triangle.** A ward stops a share of whatever lands
+next, so the bigger the blow the more the brace was worth, and without a way
+through it the class that hits hardest is the class a warder most wants to
+meet. `strike` was the decided best stance for nobody. `bypass` is an
+attack's share of a held ward it drives through; a strike carries one and a
+feint does not. `bypass` 0 is the plain case exactly, so the innate-only bound
+still holds and the fifty pinned resolver vectors still replay bit for bit.
+
+**A breed's kit points at a stance.** Each breed now has one exclusive
+technique in each class beside the innate blow, weighted so a different class
+is its best: the loam-strider wards, the ashvane strikes, the mirefox feints.
+Content validation rejects a breed with nothing in a class, because selection
+falls through and such a breed would fight two of its three stances
+identically -- the liveness row would be reading a tie as a preference. The
+thresholds are cut too: the reference creature used to learn all four of its
+techniques after its last fight and now knows its whole kit by month 13.
+
+**A drill has to be worth choosing.** `shrine-play-differs` collapsed to 0.08
+with `stone-haul` the decided best drill for 77 of 100 keywords. Damage is
+`might - guardWeight x guard` floored at 1, so a creature that trains no might
+deals one point a hit whatever else it has -- `ridge-circuit` and `puzzle-box`
+could not promote past C at all, and no affinity band of any width flips a
+choice between a drill that works and one that cannot. Both now carry 2 of
+their 14 points in might, keep their identity in the 6-point stat, and the
+race reads 45 keywords for `stone-haul` against 36 for `ridge-circuit`.
+
+Two things are worth knowing about the cost. `tuning.json` moved for the first
+time since the ratchet landed, and not for the ratchet's sake: a ladder that
+is the difficulty costs a life some of its training months, which cost
+coaching its lead over combining and cost the chain the perfect-climb share
+the climb assertion's ceiling clause needs. `coach.perPoint`,
+`coach.perStatCap`, `coach.totalCap` and `combine.inheritance` are re-tuned
+together, both bounds invariant 7 names still hold, and
+`ratchet-stays-under-the-cap` still reads 0. And the economy is now tight
+rather than rich: the reference creature's purse ends at a median of 160
+against a start of 100, where it ended at 20 before and at 1440 with the
+policy fix alone and no ladder behind it.
+
+The open question the ratchet section left -- by generation 2 every creature
+under `coach-then-combine` sits at the calendar's floor, so rank stops
+carrying information -- is still open, and is now what the climb assertion's
+ceiling clause exists to handle rather than a reason to build a taller ladder.
+
 ## Roadmap
 
 1. ~~Sim core + deterministic replay + seeded RNG. No UI.~~ Done for the
@@ -355,16 +430,13 @@ reported instead.
    assertions pass, and the ceiling and play rows say the shrine is not
    decorative.
 7. ~~Techniques: content, learning, stances, wards, and the emitted battle
-   log.~~ Built and measured. Twenty-one of twenty-three assertions pass; the
-   two technique rows do not, and the finding is item 8's.
-8. An economy the creature can stay in, and a ladder that is the difficulty.
-   The median life fights fourteen rounds in sixty-four months and then cannot
-   afford another entry fee, so every technique it learns is learned after its
-   last fight. Fixing the policy so a broke creature drops a rank to earn makes
-   the creature compete for life -- and reveals that the purse, not the
-   bracket, was the whole of the game's difficulty: rank A reach goes to 1.000.
-   The two together are one balance pass on the ladder against the creature's
-   own growth curve.
+   log.~~ Built and measured. The two technique rows it left failing are
+   item 8's.
+8. ~~An economy the creature can stay in, and a ladder that is the
+   difficulty.~~ Done and measured: the rank-drop fallback, the ladder
+   re-tune, the `bypass` field, per-breed technique kits, drills worth
+   choosing, and a re-tuned ratchet. All twenty-three assertions pass, and
+   the median life fights fifty-two rounds instead of fourteen.
 9. Ugly text/web UI over the CLI API.
 10. Content scale-up.
 

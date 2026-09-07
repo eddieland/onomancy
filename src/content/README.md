@@ -21,6 +21,12 @@ being content ids, because the `stance` payload, the stance policies, and the
 class-liveness assertion all need a closed set the type checker can see. A
 fourth class is a design decision, not a content edit.
 
+Two rules on `techniques.json` are enforced rather than conventional, and both
+are the class triangle's. An attack's `bypass` is the share of a held ward it
+drives through and a ward's must be 0; and every breed must have a technique
+in every class, because selection falls through, so a breed with nothing in a
+class fights two of its three stances identically (ADR 0013).
+
 A balance change is a diff to `data/tuning.json` plus a harness snapshot
 diff. It gets no spec and no code change. A change to a technique field or an
 opponent's style is the same kind of change and follows the same rule, with

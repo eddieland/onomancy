@@ -821,12 +821,15 @@ function keywordRow(runs: KeywordRuns, content: Content): KeywordRow {
     p50TechniquesKnown: summarize(reference.techniquesKnown).p50,
     p50RoundWins: summarize(reference.roundWins).p50,
     p50RoundsFought: summarize(reference.roundsFought).p50,
-    // A drill and a cadence decide what the creature becomes, so they are read
-    // on the climb; a stance decides how it fights what it meets, so it is
-    // read on rounds won (ADR 0012).
+    // All three races are read on the climb. ADR 0012 read the stance race on
+    // rounds won because a pinned rank could not tell two stances apart; ADR
+    // 0013 puts it back, because a ladder that is the difficulty unpins the
+    // rank and rounds won is the measure that goes flat instead -- a creature
+    // that outgrows its bracket is promoted into a harder one and wins the
+    // same share of what it meets.
     bestCadence: decidedBest(runs.byPolicy, CADENCES, 'climbOrder'),
     bestDrill: decidedBest(runs.byPolicy, focusNames(content), 'climbOrder'),
-    bestStance: decidedBest(runs.byPolicy, stanceNames(), 'roundWins'),
+    bestStance: decidedBest(runs.byPolicy, stanceNames(), 'climbOrder'),
   };
 }
 
@@ -847,9 +850,12 @@ function learnedShareOf(runs: PolicyRuns): number {
  * is the number the assertion minimises over: one comparison is enough to
  * show a list matters, and two breeds may legitimately share most of theirs.
  *
- * Read on rounds won rather than the climb, for the reason ADR 0012 gives:
- * every one of the nine cells used to read the same p50 climb order, because
- * the ladder pins the rank and a technique cannot move a pinned rank.
+ * Read on the climb. ADR 0012 read it on rounds won because all nine cells
+ * used to read the same p50 climb order: the ladder pinned the rank, and a
+ * technique cannot move a pinned rank. ADR 0013 unpins it, and with the rank
+ * moving again it is rounds won that goes flat -- every cell of this
+ * experiment sits within five hundredths of every other on that measure,
+ * because the ladder promotes a creature until it stops winning.
  */
 function accessBlock(
   cells: readonly AccessCell[],
@@ -860,7 +866,7 @@ function accessBlock(
   const rows: AccessRow[] = [];
 
   for (const cell of cells) {
-    const best = bestOrFirst(cell.byPolicy, stances, 'roundWins');
+    const best = bestOrFirst(cell.byPolicy, stances, 'climbOrder');
     const runs = best.name === null ? undefined : cell.byPolicy[best.name];
     if (runs === undefined) continue;
     scored.set(`${cell.stats}|${cell.access}`, runs);
@@ -885,7 +891,7 @@ function accessBlock(
         if (other.id === breed.id) continue;
         const swapped = scored.get(`${breed.id}|${other.id}`);
         if (swapped === undefined) continue;
-        const moved = Math.abs(cliffsDelta(own.roundWins, swapped.roundWins));
+        const moved = Math.abs(cliffsDelta(own.climbOrder, swapped.climbOrder));
         if (moved > largest || furthest === null) {
           largest = moved;
           furthest = other.id;

@@ -11,9 +11,9 @@
  * never the fourth.
  *
  * A tournament month is not a cadence month. Competing spends the regimen
- * slot, so the cadence is run over the months the ladder leaves alone --
- * otherwise a meet would silently eat a rest and the two policies would stop
- * differing only in cadence.
+ * slot, so the cadence is run over the months the ladder leaves alone at the
+ * creature's own rank -- otherwise a meet would silently eat a rest and the
+ * two policies would stop differing only in cadence.
  *
  * "Already happened" means to *this creature*, not on this farm. Every phase
  * here is measured from `state.arrival`, so a generation-3 creature starts its
@@ -24,6 +24,7 @@
  * move when this was fixed.
  */
 import type { Content, Intensity, TechniqueClass, Tournament } from '@content/schema/index.ts';
+import { rankIndex } from '@content/schema/index.ts';
 import type { Action, State } from '@sim/index.ts';
 import { creatureAge, isApplicable } from '@sim/index.ts';
 
@@ -56,17 +57,62 @@ const TRAINING_INTENSITY: Intensity = 'normal';
 export const REFERENCE_STANCE: TechniqueClass = 'strike';
 
 /**
+ * Whether `tournament` is one `reduce` would accept from `state` this month.
+ */
+function enterable(state: State, tournament: Tournament, content: Content, stance: TechniqueClass): boolean {
+  return isApplicable(state, { type: 'enter_tournament', tournament: tournament.id, stance }, content);
+}
+
+/**
+ * The cheapest entry fee the ladder charges at this creature's own rank. What
+ * "broke" is measured against: a purse below it cannot buy a promotion this
+ * year or any later one, because the fee does not move.
+ */
+function ownRankFloorFee(state: State, content: Content): number {
+  let cheapest = Number.POSITIVE_INFINITY;
+  for (const tournament of content.tournaments) {
+    if (tournament.rank !== state.creature.rank) continue;
+    if (tournament.entryFee < cheapest) cheapest = tournament.entryFee;
+  }
+  return cheapest;
+}
+
+/**
  * The meet this month, if this creature has one: the first tournament in
- * content order at its own rank that `reduce` would actually accept. Policies
- * never enter below their rank -- winning down the ladder pays but does not
- * promote, and it would spend the month either way.
+ * content order at its own rank that `reduce` would actually accept, and
+ * otherwise -- and only when the purse cannot reach its own rank at all -- the
+ * highest meet below its rank that it can.
+ *
+ * The fallback is what keeps a creature in the game. Winning below your rank
+ * pays but does not promote, so entering down is never the better move for a
+ * player who can afford their own rank, and the unguarded version is worse
+ * than the bug it fixes: a creature with a D meet every month farms it forever
+ * and never trains. Guarded on `money < ownRankFloorFee` it fires only when
+ * the alternative is sitting the rest of a life out, which on the committed
+ * ladder is what a broke creature otherwise does for forty-five months
+ * (ADR 0013).
+ *
+ * Cheapest fee at the rank rather than this month's fee: the question is
+ * whether the purse can ever buy an entry at this rank again, and a creature
+ * that can afford next quarter's meet should train for it rather than spend
+ * the stake down the ladder.
  */
 function meetThisMonth(state: State, content: Content, stance: TechniqueClass): Tournament | undefined {
-  return content.tournaments.find(
-    (tournament) =>
-      tournament.rank === state.creature.rank &&
-      isApplicable(state, { type: 'enter_tournament', tournament: tournament.id, stance }, content),
+  const own = content.tournaments.find(
+    (tournament) => tournament.rank === state.creature.rank && enterable(state, tournament, content, stance),
   );
+  if (own !== undefined) return own;
+  if (state.money >= ownRankFloorFee(state, content)) return undefined;
+
+  // Below its rank, highest first: the deepest bracket the purse can still
+  // reach is the one that pays best and teaches most.
+  let best: Tournament | undefined;
+  for (const tournament of content.tournaments) {
+    if (rankIndex(tournament.rank) >= rankIndex(state.creature.rank)) continue;
+    if (!enterable(state, tournament, content, stance)) continue;
+    if (best === undefined || rankIndex(tournament.rank) > rankIndex(best.rank)) best = tournament;
+  }
+  return best;
 }
 
 /**
@@ -77,6 +123,14 @@ function meetThisMonth(state: State, content: Content, stance: TechniqueClass): 
  * Counting from the creature's arrival rather than from farm month 0 is what
  * keeps the phase per creature. A creature arriving mid-year is not credited
  * with the meets its predecessors sat.
+ *
+ * Own-rank meets only. A month spent on a meet *below* its rank also spent the
+ * regimen slot, but whether the fallback fired in a given past month depended
+ * on the purse at the time and a policy has no memory, so it cannot be
+ * reconstructed. It is therefore not subtracted, and a dropped-rank meet
+ * advances the phase by one where an own-rank meet would not. The phase is
+ * still non-decreasing, so that is a shift in which months rest and never an
+ * alias on the drill rotation (ADR 0013).
  */
 function meetsBefore(state: State, content: Content): number {
   const monthsPerYear = content.tuning.calendar.monthsPerYear;
