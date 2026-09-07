@@ -57,6 +57,10 @@ the rule is wrong; change the rule in a separate commit with an ADR.
   exception: `src/sim/hash.ts`, whose constants are the frozen shrine hash's
   algorithm and not balance (ADR 0010). Every balance constant lives in
   `src/content/data/tuning.json` and arrives as an argument.
+- No sim value encodes timing, frames, or position, and no field of `State`
+  holds a battle log or an event: a log is a pure function of the state
+  before an action and the action (ADR 0011). The sim narrates; the renderer
+  paces.
 - No game logic in `src/web`. The web client dispatches actions and renders
   state. It imports the sim only through `src/sim/index.ts`.
 - `src/content` imports nothing from the rest of `src/`.
@@ -103,17 +107,39 @@ train/rest trade-off, in Cliff's delta of train-heavy against rest-heavy.
 measure of a build and the final stat total is secondary: a stat sum cannot
 tell whether 700 pace and 200 might beats the reverse, and rank can.
 
-The seven ratchet rows are the chained harness's. All ten chained assertions
-pass on the committed tuning. They did not on the first run: three failed on a
-confound the control disposition caught, which ADR 0009 fixed without moving a
-threshold or a tuning key.
+The seven ratchet rows are the chained harness's, and all ten chained
+assertions pass on the committed tuning. `ratchet-does-not-regress` read -19
+against a slack of -10 until ADR 0012: every farm in the sample opened in
+month 0, so arrival phase was perfectly correlated with generation index and
+the calendar read as a ratchet effect. Spreading the sample across the year
+decorrelates them and the row reads -2. That is the second confound the
+chained mode has caught, after the one ADR 0009 fixed, and like that one it
+moved no threshold and no tuning key.
 
 The eight shrine rows are the keyword sweep's, and they are what say whether a
 keyword decides a game or a costume. The uniformity row is not tunable: the
 hash is frozen (ADR 0010), so a failure there is a bug in `src/sim/hash.ts`
 and not a balance finding. The other asserted rows respond to the `shrine.*`
-bands and to nothing else. All six sweep assertions pass on the committed
-tuning, on the first run and with no tuning pass.
+bands and to nothing else. All six pass on the committed tuning.
+
+The four technique rows are the techniques change's. Two are asserted and
+both are read on the sweep's stance policies rather than on the reference
+creature: liveness says no technique class sweeps the population, and the
+access row says no breed's technique list is a costume on its stat block.
+Both are read on rounds won rather than on the climb order, because a stance
+decides how a creature fights the bracket it is in and not what it becomes,
+and because a pinned rank reads the same climb order for every stance forever
+(ADR 0012). The learning share and the rounds fought are reported.
+
+Both asserted technique rows are committed failing, and the rounds-fought row
+is why. The median life fights **fourteen** bracket rounds in sixty-four
+months: it goes broke around month 19, `enter_tournament` is inapplicable from
+then on, and it learns every one of its techniques after its last fight. So
+every creature in the population fights its whole career throwing only its
+innate blow, and no stance and no access can differ from any other. The rows
+are correct; the game does not currently let a creature reach what they
+measure. The lever is roadmap item 8, and it is an economy fix and a ladder
+re-tune together, not a taller ladder alone.
 
 Rows marked "reported" are read off the committed snapshot and are not
 gates. They move with any tuning change; they are here so a later pass has a
@@ -146,6 +172,10 @@ starting point, not because the current value is right.
 | Shrine ceiling spread (share of keyword pairs differing on the climb order, balanced) | >= 0.25 | asserted |
 | Shrine contrarian share (keywords whose decided best drill is not the modal one) | >= 0.2 | asserted |
 | Shrine noise floor (keywords whose own even and odd seed halves differ at the effect size) | 0.04, against a 0.79 pair share | reported, not asserted |
+| Technique class liveness (share of sampled keywords whose decided best stance is each class, on rounds won, minimum over classes) | >= 0.10 | asserted, **failing at 0.0** |
+| Technique access effect size (Cliff's delta on rounds won, same stats under own vs. another breed's access, minimum over breeds of the maximum over other breeds) | >= 0.33 | asserted, **failing at 0.002** |
+| Bracket rounds fought per life (median over sampled keywords, balanced) | 14 against a 64-month life | reported, not asserted |
+| Technique learning share (share of balanced runs knowing each non-innate technique at death) | 1.0 for the three the reference breed can learn, 0.0 for the five it cannot | reported, not asserted |
 | Shrine cadence preference (decided share, and contrarian share against the modal cadence) | 0.74 decided, 0.37 contrarian | reported, not asserted |
 
 ## What NOT to build (YAGNI)

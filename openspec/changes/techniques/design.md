@@ -619,3 +619,46 @@ change before implementation and would change the spec if changed.
 20. **Archive `shrine` first.** → The deltas here modify requirements that
     exist only inside that change. Archive it (or run `opsx:sync`) before
     applying this one; task 0.1 says so.
+21. **The two rows that still fail after the pass** (added at
+    implementation, per D19). Twenty-one of the twenty-three assertions pass
+    on the committed content; these do not, and the snapshots are committed as
+    they are:
+    - `no-dominant-technique-class`, observed 0 against 100, and
+      `technique-access-differentiates-breeds`, observed 2 against 330. The
+      first telling of this blamed the climb order for saturating, and that
+      was the symptom. The cause is `p50RoundsFought`, a field this change
+      added to the sweep snapshot so it could not be missed again: it reads
+      **14**, over a life of 64 months. A creature enters meets in months 1,
+      2, 3, 7, 11 and 15, plateaus at rank C, and its purse -- 100 to start
+      against a 50 entry fee it pays win or lose -- is empty by month 19.
+      `enter_tournament` is inapplicable for the remaining 45 months, so it
+      learns all four of its non-innate techniques *after its last fight*.
+      Every creature in the population fights its whole career throwing only
+      `plain-blow`. No stance can differ from another and no access can matter:
+      the rows are correct, and the game does not let a creature reach what
+      they measure. → **The lever is the economy, then the ladder.** The trap
+      is in `meetThisMonth`, which only ever enters a meet at the creature's
+      own rank; letting a broke creature drop a rank to earn was tried, and
+      the creature then competes for life and reaches rank A around month 36
+      with a full list. It also takes `balanced-reaches-rank-a` to 1.000,
+      because with a working economy the purse turns out to have been the
+      whole of the game's difficulty and the bracket none of it. Restoring the
+      design's claims from there is a re-tune of the ladder against the
+      creature's growth curve, with the rank A range and the train/rest
+      trade-off moving together. That is a balance project of its own.
+    - Both rows are read on `roundWins` rather than the climb order, decided
+      here rather than in the original design: a stance decides how a creature
+      fights the bracket it is in, not what it becomes, and a pinned rank
+      reads the same climb order for every stance forever -- all nine access
+      cells read exactly 188. `climbOrder` is still reported beside it and the
+      drill and cadence races still read it (ADR 0012).
+22. **`ratchet-does-not-regress` was the calendar, and is fixed** (added at
+    implementation). It read -19 against a slack of -10. Nothing about the
+    ratchet had regressed: every farm in the chained sample opened in month 0,
+    a creature outlives the year by about four months, and so arrival phase
+    was perfectly correlated with generation index. `always-coach` read 517,
+    724, 736, 717, 729, 736, 717, 730, 736 -- a period-3 cycle, not a curve.
+    Spreading the sample across the calendar decorrelates the two; the same
+    run reads 515, 730, 736, 737, 736, 736, 737, 737, 736, the worst
+    regression is -2, and all ten chained rows pass. No threshold and no
+    tuning key moved. ADR 0012 has it.

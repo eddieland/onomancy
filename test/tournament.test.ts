@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Content, RankId, Tournament } from '@content/schema/index';
-import { STAT_IDS } from '@content/schema/index';
-import type { Action, State, Stats } from '@sim/index';
-import { isApplicable, reduce, runTournament } from '@sim/index';
+import type { Content, Opponent, RankId, TechniqueClass, Tournament } from '@content/schema/index';
+import { STAT_IDS, TECHNIQUE_CLASSES } from '@content/schema/index';
+import type { EnterTournamentAction, State, Stats } from '@sim/index';
+import { isApplicable, narrateTournament, reduce, runTournament } from '@sim/index';
 import { content, firstDrill, freshState, tuning, withCreature } from './helpers.ts';
 
 function tournamentById(id: string): Tournament {
@@ -27,6 +27,9 @@ const UNBEATABLE = everyStat(tuning.stats.cap);
 /** Never acts, so the stall rule hands the round to the opponent. */
 const HOPELESS = everyStat(0);
 
+/** An opponent's style when the test is not about styles: the innate blow. */
+const PLAIN: Pick<Opponent, 'techniques' | 'stance'> = { techniques: ['plain-blow'], stance: 'strike' };
+
 function entrant(options: {
   readonly month: number;
   readonly rank: RankId;
@@ -37,8 +40,8 @@ function entrant(options: {
   return { ...state, month: options.month, money: options.money ?? state.money };
 }
 
-function enter(tournament: Tournament): Action {
-  return { type: 'enter_tournament', tournament: tournament.id };
+function enter(tournament: Tournament, stance: TechniqueClass = 'strike'): EnterTournamentAction {
+  return { type: 'enter_tournament', tournament: tournament.id, stance };
 }
 
 describe('entering a tournament', () => {
@@ -74,7 +77,9 @@ describe('entering a tournament', () => {
 
   it('is the identity on a tournament content does not have', () => {
     const state = entrant({ month: paddock.monthOfYear, rank: 'E', stats: UNBEATABLE });
-    expect(reduce(state, { type: 'enter_tournament', tournament: 'no-such-meet' }, content)).toBe(state);
+    expect(
+      reduce(state, { type: 'enter_tournament', tournament: 'no-such-meet', stance: 'strike' }, content),
+    ).toBe(state);
   });
 
   it('comes round again every year', () => {
@@ -93,7 +98,7 @@ describe('running a tournament', () => {
     const after = reduce(state, enter(coppice), content);
 
     expect(after.money).toBe(state.money - coppice.entryFee);
-    expect(after.ledger.tournament).toEqual({ id: coppice.id, roundsWon: 0, won: false });
+    expect(after.ledger.tournament).toEqual({ id: coppice.id, stance: 'strike', roundsWon: 0, won: false });
     expect(after.ledger.regimen).toBe('compete');
     expect(after.creature.rank).toBe('D');
     expect(after.creature.fatigue).toBe(tuning.battle.cost.fatigue);
@@ -106,16 +111,16 @@ describe('running a tournament', () => {
     const bracket: Tournament = {
       ...paddock,
       opponents: [
-        { id: 'first-heat', name: 'First Heat', stats: pushover },
-        { id: 'second-heat', name: 'Second Heat', stats: pushover },
-        { id: 'the-wall', name: 'The Wall', stats: everyStat(tuning.stats.cap) },
+        { id: 'first-heat', name: 'First Heat', stats: pushover, ...PLAIN },
+        { id: 'second-heat', name: 'Second Heat', stats: pushover, ...PLAIN },
+        { id: 'the-wall', name: 'The Wall', stats: everyStat(tuning.stats.cap), ...PLAIN },
       ],
     };
 
     const state = entrant({ month: paddock.monthOfYear, rank: 'E', stats: everyStat(60) });
-    const after = runTournament(state, bracket, content);
+    const after = runTournament(state, bracket, 'strike', content);
 
-    expect(after.ledger.tournament).toEqual({ id: bracket.id, roundsWon: 2, won: false });
+    expect(after.ledger.tournament).toEqual({ id: bracket.id, stance: 'strike', roundsWon: 2, won: false });
     expect(after.creature.fatigue).toBe(3 * tuning.battle.cost.fatigue);
     expect(after.creature.stress).toBe(3 * tuning.battle.cost.stress);
   });
@@ -131,15 +136,140 @@ describe('running a tournament', () => {
     expect(after.creature.stress).toBe(tuning.stress.cap);
   });
 
-  it('writes meters and never stats, condition, lifespan, or the month', () => {
+  it('writes meters and never stats, techniques, condition, lifespan, or the month', () => {
     const state = entrant({ month: paddock.monthOfYear, rank: 'E', stats: UNBEATABLE });
-    const after = reduce(state, enter(paddock), content);
 
-    expect(after.creature.stats).toEqual(state.creature.stats);
-    expect(after.creature.lifespan).toBe(state.creature.lifespan);
-    expect(after.creature.fullness).toBe(state.creature.fullness);
-    expect(after.creature.weight).toBe(state.creature.weight);
-    expect(after.month).toBe(state.month);
+    // Techniques never leave the ring: they read stats and write nothing, in
+    // any stance, whether or not the creature knows one of that class.
+    for (const stance of TECHNIQUE_CLASSES) {
+      const after = reduce(state, enter(paddock, stance), content);
+      expect(after).not.toBe(state);
+      expect(after.creature.stats).toEqual(state.creature.stats);
+      expect(after.creature.techniques).toEqual(state.creature.techniques);
+      expect(after.creature.lifespan).toBe(state.creature.lifespan);
+      expect(after.creature.fullness).toBe(state.creature.fullness);
+      expect(after.creature.weight).toBe(state.creature.weight);
+      expect(after.month).toBe(state.month);
+      expect(after.ledger.tournament?.stance).toBe(stance);
+    }
+  });
+});
+
+describe('the stance', () => {
+  it('is recorded in the ledger, whichever class it names', () => {
+    for (const stance of TECHNIQUE_CLASSES) {
+      const state = entrant({ month: coppice.monthOfYear, rank: 'D', stats: HOPELESS });
+      const after = reduce(state, enter(coppice, stance), content);
+      expect(after.ledger.tournament).toEqual({
+        id: coppice.id,
+        stance,
+        roundsWon: 0,
+        won: false,
+      });
+    }
+  });
+
+  it('decides the fight: two stances from one state may differ', () => {
+    // A creature that knows a feint and a strike, in a bracket it can lose:
+    // the two entries are the same state and the same seed, so any
+    // difference between them is the stance and nothing else.
+    const state = withCreature(entrant({ month: coppice.monthOfYear, rank: 'D', stats: everyStat(45) }), {
+      techniques: ['plain-blow', 'flicker'],
+    });
+
+    const results = TECHNIQUE_CLASSES.map((stance) => {
+      const after = reduce(state, enter(coppice, stance), content);
+      return { stance, rounds: after.ledger.tournament?.roundsWon, rng: JSON.stringify(after.rng) };
+    });
+
+    // Every entry was fought, each in its own stance.
+    for (const result of results) expect(result.rounds).toBeGreaterThanOrEqual(0);
+    // The feint stance uses `flicker`, which is cheaper and more accurate, so
+    // it does not spend the same draws the strike stance does.
+    expect(results[1]?.rng).not.toBe(results[0]?.rng);
+  });
+
+  it('is admissible even for a class the creature knows nothing of', () => {
+    const state = entrant({ month: paddock.monthOfYear, rank: 'E', stats: UNBEATABLE });
+    // A newborn knows one strike and nothing else; entering in `ward` falls
+    // through to it rather than making the action the identity.
+    expect(state.creature.techniques).toEqual(['plain-blow']);
+    const after = reduce(state, enter(paddock, 'ward'), content);
+    expect(after).not.toBe(state);
+    expect(after.ledger.tournament?.won).toBe(true);
+  });
+
+  it('lets an opponent fight in its own style', () => {
+    // `stormharrow` lists a feint and fights in `feint`; every technique it
+    // names in a narrated meet is one of its own.
+    const meet = tournamentById('crown-meet');
+    const state = entrant({
+      month: meet.monthOfYear,
+      rank: 'A',
+      stats: everyStat(60),
+      money: meet.entryFee,
+    });
+    const logs = narrateTournament(state, enter(meet), content);
+    expect(logs.length).toBeGreaterThan(0);
+
+    const first = meet.opponents[0];
+    if (first === undefined) throw new Error('test fixture: the meet has no opponents');
+    const named = new Set(
+      (logs[0]?.events ?? [])
+        .filter((event) => event.side === 'opponent' && event.beat === 'wind_up')
+        .map((event) => (event.beat === 'wind_up' ? event.technique : '')),
+    );
+    expect(named.size).toBeGreaterThan(0);
+    for (const id of named) expect(first.techniques).toContain(id);
+  });
+});
+
+describe('narrating a meet', () => {
+  it('reads the ledger: one log per battle fought, agreeing with the result', () => {
+    const state = entrant({ month: paddock.monthOfYear, rank: 'E', stats: everyStat(35) });
+    const action = enter(paddock);
+
+    const logs = narrateTournament(state, action, content);
+    const after = reduce(state, action, content);
+    const result = after.ledger.tournament;
+
+    const fought = result?.won === true ? result.roundsWon : (result?.roundsWon ?? 0) + 1;
+    expect(logs).toHaveLength(fought);
+    // The winners agree with the bracket: every round but a lost last one.
+    const won = logs.filter((log) => log.winner === 'self').length;
+    expect(won).toBe(result?.roundsWon);
+    expect(logs[logs.length - 1]?.winner).toBe(result?.won === true ? 'self' : 'opponent');
+  });
+
+  it('changes nothing: narrating and reducing agree, and neither sees the other', () => {
+    const state = entrant({ month: paddock.monthOfYear, rank: 'E', stats: everyStat(35) });
+    const action = enter(paddock);
+
+    const withoutNarrating = reduce(state, action, content);
+    narrateTournament(state, action, content);
+    const afterNarrating = reduce(state, action, content);
+
+    expect(afterNarrating).toEqual(withoutNarrating);
+  });
+
+  it('narrates nothing for an entry the reducer would ignore', () => {
+    // Wrong month, wrong rank, no money, slot already spent, unknown meet.
+    const wrongMonth = entrant({ month: paddock.monthOfYear + 1, rank: 'E', stats: UNBEATABLE });
+    const wrongRank = entrant({ month: coppice.monthOfYear, rank: 'E', stats: UNBEATABLE });
+    const broke = entrant({ month: coppice.monthOfYear, rank: 'D', stats: UNBEATABLE, money: 0 });
+    const spent = { ...wrongRank, ledger: { ...wrongRank.ledger, regimen: 'rest' as const } };
+
+    expect(narrateTournament(wrongMonth, enter(paddock), content)).toEqual([]);
+    expect(narrateTournament(wrongRank, enter(coppice), content)).toEqual([]);
+    expect(narrateTournament(broke, enter(coppice), content)).toEqual([]);
+    expect(narrateTournament(spent, enter(paddock), content)).toEqual([]);
+    expect(
+      narrateTournament(
+        wrongMonth,
+        { type: 'enter_tournament', tournament: 'no-such-meet', stance: 'strike' },
+        content,
+      ),
+    ).toEqual([]);
   });
 });
 

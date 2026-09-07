@@ -37,6 +37,8 @@ export interface GenerationResult {
   /** Peak rank and speed as one total order, higher is better. See `climbKey`. */
   readonly climbOrder: number;
   readonly finalStatTotal: number;
+  /** The technique ids it knew at death, in the order it came to know them. */
+  readonly techniquesKnown: readonly string[];
   /** The farm's purse when this creature died. It belongs to the farm, not to it. */
   readonly finalMoney: number;
   /** Farm month at this creature's death. What the money bound is read against. */
@@ -113,6 +115,33 @@ export function climbKey(peakRank: number, excessMonths: number, content: Conten
 }
 
 /**
+ * Which month of the year farm `seed` starts in.
+ *
+ * A creature lives about 64 months against a 12-month calendar, so each
+ * successor arrives about four months later in the year than its parent, and
+ * arrival phase cycles with period three. Phase decides which meets a creature
+ * meets in its life, so it moves the final stat total by a few points on its
+ * own. With every farm starting in month 0 that phase is *perfectly correlated
+ * with generation index*: generation 2 is a month-8 creature in all 2000
+ * farms, generation 3 a month-0 one, and the difference between their medians
+ * reads as a ratchet regression when it is the calendar.
+ *
+ * Spreading the farms across the year decorrelates the two. Each generation's
+ * pool then covers every phase in the same proportion, phase cancels out of
+ * the median, and the generation-to-generation difference is the ratchet's
+ * alone. Same fix as ADR 0009, one level up: that one stopped reading a
+ * creature's age off the farm's clock, this one stops reading a generation's
+ * strength off the farm's phase (ADR 0012).
+ *
+ * A function of the seed rather than a draw, so a farm is still reproducible
+ * from its seed alone.
+ */
+export function farmStartMonth(seed: number, content: Content): number {
+  const year = content.tuning.calendar.monthsPerYear;
+  return ((seed % year) + year) % year;
+}
+
+/**
  * A policy that stops making progress would otherwise spin forever, and in
  * chained mode it could also stall at a succession rather than at a month.
  * Either way the reducer's identity is the exact condition.
@@ -171,6 +200,7 @@ function observe(
       promotionAge,
       climbOrder: climbKey(peakRank, monthsBeyondFloor, content),
       finalStatTotal: statTotal(state.creature.stats),
+      techniquesKnown: state.creature.techniques,
       finalMoney: state.money,
       farmMonthAtDeath: state.month,
       capHit: STAT_IDS.some((stat) => state.creature.stats[stat] >= content.tuning.stats.cap),
@@ -187,6 +217,11 @@ function observe(
  * Drives `generations` creatures on one farm under a chained policy. The last
  * creature is not succeeded: a farm stops at the death of its last creature,
  * and a succession nobody measures is a succession nobody needs.
+ *
+ * `startMonth` is which month of the year the farm opens in, and it defaults
+ * to the first. One farm read on its own is a month-0 farm, which is what the
+ * CLI prints; the population sampler passes `farmStartMonth` instead, so a
+ * *sample* of farms spreads across the calendar (ADR 0012).
  */
 export function runFarm(
   policy: Policy,
@@ -195,8 +230,9 @@ export function runFarm(
   content: Content,
   generations: number,
   policyName = 'anonymous',
+  startMonth = 0,
 ): readonly GenerationResult[] {
-  let state = initialState(seed, keyword, content);
+  let state = initialState(seed, keyword, content, startMonth);
   const results: GenerationResult[] = [];
   let offspring = false;
 

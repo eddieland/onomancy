@@ -33,9 +33,11 @@ import {
 import { consultShrine, rankIndex, SHRINE_VERSION } from '@sim/index.ts';
 
 import type { AssertionResult, ChainedSamples, GenerationDistributions } from './assertions.ts';
-import type { FloorShare, UniformitySample } from './assertions.ts';
+import type { AccessDelta, ClassShare, FloorShare, UniformitySample } from './assertions.ts';
 import {
+  accessDifferentiationAssertions,
   ceilingSpreadAssertions,
+  classLivenessAssertions,
   chainedMoneyBoundAssertions,
   contrarianShareAssertions,
   controlAssertions,
@@ -49,16 +51,18 @@ import {
   uniformityAssertions,
 } from './assertions.ts';
 import type { GenerationResult } from './generations.ts';
-import { runFarm } from './generations.ts';
+import { farmStartMonth, runFarm } from './generations.ts';
 import { REFERENCE_KEYWORD } from './reference.ts';
 import { CLIMBABLE_RANKS, runLifecycle } from './run.ts';
 import type { Summary } from './stats.ts';
 import { cliffsDelta, summarize } from './stats.ts';
-import type { Corner, KeywordRuns, PlayBlock } from './sweep.ts';
+import type { AccessCell, Corner, KeywordRuns, PlayBlock, PolicyRuns } from './sweep.ts';
 import {
+  bestOrFirst,
   breedCounts,
   CADENCES,
   chiSquareMilli,
+  classOfStanceName,
   decidedBest,
   floorShare,
   focusNames,
@@ -68,18 +72,20 @@ import {
   pairShare,
   playBlock,
   REFERENCE_CADENCE,
+  runAccessCells,
   runCorners,
   runKeyword,
   shortSample,
+  stanceNames,
   sweepPolicies,
   sweepSample,
 } from './sweep.ts';
 
-const SNAPSHOT_VERSION = 3;
+const SNAPSHOT_VERSION = 4;
 const SNAPSHOT_FILE = 'raising-loop.json';
-const CHAINED_SNAPSHOT_VERSION = 2;
+const CHAINED_SNAPSHOT_VERSION = 3;
 const CHAINED_SNAPSHOT_FILE = join('generations', 'chained-runs.json');
-const SWEEP_SNAPSHOT_VERSION = 1;
+const SWEEP_SNAPSHOT_VERSION = 2;
 const SWEEP_SNAPSHOT_FILE = join('shrine', 'keyword-sweep.json');
 const DEFAULT_RUNS = 5000;
 const DEFAULT_CHAIN_RUNS = 2000;
@@ -108,8 +114,12 @@ interface PolicySample {
   readonly peakRank: number[];
   readonly finalMoney: number[];
   readonly finalStatTotal: number[];
+  /** How many techniques the creature knew at death, one entry per run. */
+  readonly techniquesKnown: number[];
   /** Months at which each rank above `E` was first held, over the runs that got there. */
   readonly promotion: Record<string, number[]>;
+  /** Runs that knew each technique at death, keyed by id, in content order. */
+  readonly learned: Record<string, number>;
   /** Worst `finalMoney - lifetimeMonths * boundPerMonth` seen under this policy. */
   readonly worstOverrun: number;
 }
@@ -119,7 +129,10 @@ interface MetricSummaries {
   readonly peakRank: Summary;
   readonly finalMoney: Summary;
   readonly finalStatTotal: Summary;
+  readonly techniquesKnown: Summary;
   readonly promotion: Record<string, Summary | null>;
+  /** Share of runs, in thousandths, that knew each technique at death. */
+  readonly learned: Record<string, number>;
 }
 
 interface Snapshot {
@@ -146,8 +159,11 @@ function sample(
   const peakRank: number[] = [];
   const finalMoney: number[] = [];
   const finalStatTotal: number[] = [];
+  const techniquesKnown: number[] = [];
   const promotion: Record<string, number[]> = {};
   for (const rank of CLIMBABLE_RANKS) promotion[rank] = [];
+  const learned: Record<string, number> = {};
+  for (const technique of content.techniques) learned[technique.id] = 0;
   let worstOverrun = Number.NEGATIVE_INFINITY;
 
   for (let i = 0; i < runs; i += 1) {
@@ -156,6 +172,10 @@ function sample(
     peakRank.push(result.peakRank);
     finalMoney.push(result.finalMoney);
     finalStatTotal.push(result.finalStatTotal);
+    techniquesKnown.push(result.techniquesKnown.length);
+    for (const id of result.techniquesKnown) {
+      if (Object.hasOwn(learned, id)) learned[id] = (learned[id] ?? 0) + 1;
+    }
 
     for (const rank of CLIMBABLE_RANKS) {
       const month = result.promotionMonth[rank];
@@ -166,7 +186,16 @@ function sample(
     if (overrun > worstOverrun) worstOverrun = overrun;
   }
 
-  return { lifetimeMonths, peakRank, finalMoney, finalStatTotal, promotion, worstOverrun };
+  return {
+    lifetimeMonths,
+    peakRank,
+    finalMoney,
+    finalStatTotal,
+    techniquesKnown,
+    promotion,
+    learned,
+    worstOverrun,
+  };
 }
 
 function positiveInt(raw: string, label: string): number {
@@ -195,13 +224,31 @@ function promotionSummaries(taken: PolicySample): Record<string, Summary | null>
   return summaries;
 }
 
-function summarizePolicy(taken: PolicySample): MetricSummaries {
+/**
+ * The share of runs that knew each technique at death, in thousandths, in
+ * content order. An innate one the reference creature's breed lists reads
+ * 1000 and one no breed of its reads 0, which is what makes the block a check
+ * on the harness as well as a reading of the player.
+ */
+function learnedShares(taken: PolicySample, content: Content): Record<string, number> {
+  const total = taken.techniquesKnown.length;
+  const shares: Record<string, number> = {};
+  for (const technique of content.techniques) {
+    const count = taken.learned[technique.id] ?? 0;
+    shares[technique.id] = total === 0 ? 0 : Math.trunc((count * MILLI) / total);
+  }
+  return shares;
+}
+
+function summarizePolicy(taken: PolicySample, content: Content): MetricSummaries {
   return {
     lifetimeMonths: summarize(taken.lifetimeMonths),
     peakRank: summarize(taken.peakRank),
     finalMoney: summarize(taken.finalMoney),
     finalStatTotal: summarize(taken.finalStatTotal),
+    techniquesKnown: summarize(taken.techniquesKnown),
     promotion: promotionSummaries(taken),
+    learned: learnedShares(taken, content),
   };
 }
 
@@ -224,7 +271,7 @@ function buildSnapshot(
   for (const name of [...samples.keys()].sort()) {
     const taken = samples.get(name);
     if (taken === undefined) continue;
-    summaries[name] = summarizePolicy(taken);
+    summaries[name] = summarizePolicy(taken, content);
   }
 
   const trainHeavy = samples.get('train-heavy');
@@ -280,6 +327,8 @@ interface GenerationSample {
   readonly finalStatTotal: number[];
   readonly finalMoney: number[];
   readonly coachesAtArrival: number[];
+  /** How many techniques the creature knew at death, one entry per farm. */
+  readonly techniquesKnown: number[];
   /** Ages at which each rank above `E` was first held, over the creatures that got there. */
   readonly promotion: Record<string, number[]>;
   offspring: number;
@@ -303,6 +352,7 @@ interface GenerationSummaries {
   readonly finalStatTotal: Summary;
   readonly finalMoney: Summary;
   readonly coachesAtArrival: Summary;
+  readonly techniquesKnown: Summary;
   readonly promotion: Record<string, Summary | null>;
   /** Thousandths of this generation that arrived as an offspring. */
   readonly offspring: number;
@@ -358,6 +408,7 @@ function emptyGenerationSample(): GenerationSample {
     finalStatTotal: [],
     finalMoney: [],
     coachesAtArrival: [],
+    techniquesKnown: [],
     promotion,
     offspring: 0,
     capHit: 0,
@@ -374,6 +425,7 @@ function record(into: GenerationSample, result: GenerationResult): void {
   into.finalStatTotal.push(result.finalStatTotal);
   into.finalMoney.push(result.finalMoney);
   into.coachesAtArrival.push(result.coachesAtArrival);
+  into.techniquesKnown.push(result.techniquesKnown.length);
   for (const rank of CLIMBABLE_RANKS) {
     const age = result.promotionAge[rank];
     if (age !== null && age !== undefined) into.promotion[rank]?.push(age);
@@ -401,7 +453,21 @@ function sampleChained(
   let worstOverrun = Number.NEGATIVE_INFINITY;
 
   for (let run = 0; run < chainRuns; run += 1) {
-    for (const result of runFarm(policy, seed + run, keyword, content, generations, name)) {
+    // Each farm opens in the month its seed puts it in. A creature outlives
+    // the year by a few months, so a chain started in a fixed month puts
+    // every generation N at the same calendar phase in every farm, and the
+    // phase then reads as a ratchet effect. Spreading the sample decorrelates
+    // the two (ADR 0012).
+    const line = runFarm(
+      policy,
+      seed + run,
+      keyword,
+      content,
+      generations,
+      name,
+      farmStartMonth(seed + run, content),
+    );
+    for (const result of line) {
       const into = perGeneration[result.generation];
       if (into === undefined) continue;
       record(into, result);
@@ -435,6 +501,7 @@ function summarizeGeneration(taken: GenerationSample): GenerationSummaries {
     finalStatTotal: summarize(taken.finalStatTotal),
     finalMoney: summarize(taken.finalMoney),
     coachesAtArrival: summarize(taken.coachesAtArrival),
+    techniquesKnown: summarize(taken.techniquesKnown),
     promotion,
     offspring: share(taken.offspring, count),
     capHit: share(taken.capHit, count),
@@ -610,11 +677,12 @@ function runChained(
 }
 
 // ---------------------------------------------------------------------------
-// Sweep mode: a hundred keywords, seven policies, one question. Does the
-// shrine decide a game, or a costume?
+// Sweep mode: a hundred keywords, ten policies, and the access experiment.
+// Does the shrine decide a game or a costume, does any technique class sweep,
+// and is a breed's technique list a costume on its stat block?
 // ---------------------------------------------------------------------------
 
-/** One sampled keyword's row in the snapshot. Ten integers and three strings. */
+/** One sampled keyword's row in the snapshot. Eleven integers and four strings. */
 interface KeywordRow {
   readonly keyword: string;
   readonly breed: string;
@@ -624,9 +692,43 @@ interface KeywordRow {
   /** Share of its `balanced` runs reaching the floor rank, in thousandths. */
   readonly floorShare: number;
   readonly p50ClimbOrder: number;
+  /** Median share of bracket rounds won under `balanced`, in thousandths. */
+  readonly p50RoundWins: number;
+  /** Median bracket rounds fought under `balanced`, over the whole life. */
+  readonly p50RoundsFought: number;
   readonly p50PeakRank: number;
+  /** Median techniques known at death under `balanced`. */
+  readonly p50TechniquesKnown: number;
   readonly bestCadence: string | null;
   readonly bestDrill: string | null;
+  readonly bestStance: string | null;
+}
+
+/**
+ * One cell of the access experiment: breed `b`'s centre reading under breed
+ * `a`'s technique access, scored under the stance the cell decided (or the
+ * first in the tie-broken order when it decided none).
+ */
+interface AccessRow {
+  readonly stats: string;
+  readonly access: string;
+  readonly bestStance: string | null;
+  readonly p50ClimbOrder: number;
+  /** Median share of bracket rounds won, in thousandths. What the row is read on. */
+  readonly p50RoundWins: number;
+  /** Median bracket rounds fought. The number that shows the purse ran out. */
+  readonly p50RoundsFought: number;
+  /** Share of its runs that knew a non-innate technique at death, in thousandths. */
+  readonly learnedShare: number;
+}
+
+/** One breed's row: how far any other list moved its own reading. */
+interface AccessBreedRow {
+  readonly breed: string;
+  /** The access breed whose list moved it furthest. */
+  readonly furthest: string | null;
+  /** `max over a != b of |delta(C_b,b, C_b,a)|` on rounds won, in thousandths. */
+  readonly delta: number;
 }
 
 interface CornerRow {
@@ -663,7 +765,15 @@ interface SweepSnapshot {
     readonly noiseFloor: number;
     readonly p50ClimbOrder: Summary;
   };
-  readonly play: { readonly drill: PlayBlock; readonly cadence: PlayBlock };
+  readonly play: {
+    readonly drill: PlayBlock;
+    readonly cadence: PlayBlock;
+    readonly stance: PlayBlock;
+  };
+  readonly access: {
+    readonly cells: readonly AccessRow[];
+    readonly byBreed: readonly AccessBreedRow[];
+  };
   readonly assertions: readonly AssertionResult[];
 }
 
@@ -708,9 +818,84 @@ function keywordRow(runs: KeywordRuns, content: Content): KeywordRow {
     floorShare: floorShare(reference),
     p50ClimbOrder: summarize(reference.climbOrder).p50,
     p50PeakRank: summarize(reference.peakRank).p50,
-    bestCadence: decidedBest(runs.byPolicy, CADENCES),
-    bestDrill: decidedBest(runs.byPolicy, focusNames(content)),
+    p50TechniquesKnown: summarize(reference.techniquesKnown).p50,
+    p50RoundWins: summarize(reference.roundWins).p50,
+    p50RoundsFought: summarize(reference.roundsFought).p50,
+    // A drill and a cadence decide what the creature becomes, so they are read
+    // on the climb; a stance decides how it fights what it meets, so it is
+    // read on rounds won (ADR 0012).
+    bestCadence: decidedBest(runs.byPolicy, CADENCES, 'climbOrder'),
+    bestDrill: decidedBest(runs.byPolicy, focusNames(content), 'climbOrder'),
+    bestStance: decidedBest(runs.byPolicy, stanceNames(), 'roundWins'),
   };
+}
+
+/** Share of a run set that knew a non-innate technique at death, in thousandths. */
+function learnedShareOf(runs: PolicyRuns): number {
+  const total = runs.learnedAny.length;
+  if (total === 0) return 0;
+  const learned = runs.learnedAny.reduce((sum, value) => sum + value, 0);
+  return Math.trunc((learned * MILLI) / total);
+}
+
+/**
+ * The access experiment, read.
+ *
+ * Every cell is scored under its own best stance, so a list that changes what
+ * a breed *wants* to do is measured on what it then does. Each breed's row is
+ * the largest absolute delta any other access produced against its own, which
+ * is the number the assertion minimises over: one comparison is enough to
+ * show a list matters, and two breeds may legitimately share most of theirs.
+ *
+ * Read on rounds won rather than the climb, for the reason ADR 0012 gives:
+ * every one of the nine cells used to read the same p50 climb order, because
+ * the ladder pins the rank and a technique cannot move a pinned rank.
+ */
+function accessBlock(
+  cells: readonly AccessCell[],
+  content: Content,
+): { readonly cells: readonly AccessRow[]; readonly byBreed: readonly AccessBreedRow[] } {
+  const stances = stanceNames();
+  const scored = new Map<string, PolicyRuns>();
+  const rows: AccessRow[] = [];
+
+  for (const cell of cells) {
+    const best = bestOrFirst(cell.byPolicy, stances, 'roundWins');
+    const runs = best.name === null ? undefined : cell.byPolicy[best.name];
+    if (runs === undefined) continue;
+    scored.set(`${cell.stats}|${cell.access}`, runs);
+    rows.push({
+      stats: cell.stats,
+      access: cell.access,
+      bestStance: best.decided ? best.name : null,
+      p50ClimbOrder: summarize(runs.climbOrder).p50,
+      p50RoundWins: summarize(runs.roundWins).p50,
+      p50RoundsFought: summarize(runs.roundsFought).p50,
+      learnedShare: learnedShareOf(runs),
+    });
+  }
+
+  const byBreed: AccessBreedRow[] = [];
+  for (const breed of content.breeds) {
+    const own = scored.get(`${breed.id}|${breed.id}`);
+    let furthest: string | null = null;
+    let largest = 0;
+    if (own !== undefined) {
+      for (const other of content.breeds) {
+        if (other.id === breed.id) continue;
+        const swapped = scored.get(`${breed.id}|${other.id}`);
+        if (swapped === undefined) continue;
+        const moved = Math.abs(cliffsDelta(own.roundWins, swapped.roundWins));
+        if (moved > largest || furthest === null) {
+          largest = moved;
+          furthest = other.id;
+        }
+      }
+    }
+    byBreed.push({ breed: breed.id, furthest, delta: largest });
+  }
+
+  return { cells: rows, byBreed };
 }
 
 /** Keys are written in a fixed order so the diff reads the same way every time. */
@@ -722,6 +907,7 @@ function buildSweepSnapshot(
   sampled: readonly KeywordRuns[],
   floors: readonly Corner[],
   ceilings: readonly Corner[],
+  cells: readonly AccessCell[],
   hashKeywords: readonly string[],
 ): SweepSnapshot {
   const rows = sampled.map((runs) => keywordRow(runs, content));
@@ -739,6 +925,11 @@ function buildSweepSnapshot(
     rows.map((row) => row.bestCadence),
     CADENCES,
   );
+  const stanceBlock = playBlock(
+    rows.map((row) => row.bestStance),
+    stanceNames(),
+  );
+  const access = accessBlock(cells, content);
 
   const corners: Record<string, { floor: CornerRow; ceiling: CornerRow }> = {};
   for (const [index, breed] of content.breeds.entries()) {
@@ -785,7 +976,8 @@ function buildSweepSnapshot(
       noiseFloor: noiseFloor(balanced),
       p50ClimbOrder: summarize(rows.map((row) => row.p50ClimbOrder)),
     },
-    play: { drill, cadence },
+    play: { drill, cadence, stance: stanceBlock },
+    access,
     assertions: [
       ...uniformityAssertions(uniformity),
       ...floorShareAssertions(
@@ -797,6 +989,19 @@ function buildSweepSnapshot(
       ),
       ...ceilingSpreadAssertions(pairShare(balanced)),
       ...contrarianShareAssertions(drill.contrarianShare),
+      ...classLivenessAssertions(
+        stanceNames().map((name): ClassShare => {
+          const total = rows.length;
+          const count = rows.filter((row) => row.bestStance === name).length;
+          return {
+            className: classOfStanceName(name) ?? name,
+            share: total === 0 ? 0 : Math.trunc((count * MILLI) / total),
+          };
+        }),
+      ),
+      ...accessDifferentiationAssertions(
+        access.byBreed.map((row): AccessDelta => ({ breed: row.breed, delta: row.delta })),
+      ),
     ],
   };
 }
@@ -815,6 +1020,7 @@ function runSweep(
   );
   const floors = runCorners(seed, keywordRuns, content, false);
   const ceilings = runCorners(seed, keywordRuns, content, true);
+  const cells = runAccessCells(seed, keywordRuns, content);
 
   const snapshot = buildSweepSnapshot(
     seed,
@@ -824,6 +1030,7 @@ function runSweep(
     sampled,
     floors,
     ceilings,
+    cells,
     hashSample(seed, hashSamples),
   );
   const path = join(out, SWEEP_SNAPSHOT_FILE);
@@ -831,7 +1038,7 @@ function runSweep(
   writeFileSync(path, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
 
   console.log(
-    `harness: ${String(keywords)} keywords x ${String(built.size)} policies x ${String(keywordRuns)} seeds, seed ${String(seed)} -> ${path}`,
+    `harness: ${String(keywords)} keywords x ${String(built.size)} policies x ${String(keywordRuns)} seeds, plus ${String(cells.length)} access cells, seed ${String(seed)} -> ${path}`,
   );
   return report('sweep', snapshot.assertions);
 }
@@ -876,7 +1083,7 @@ function main(): number {
   // assertions, so it prints and leaves the committed snapshots alone.
   if (values.policy !== 'all') {
     const taken = sample(values.policy, seed, values.keyword ?? REFERENCE_KEYWORD, runs, content);
-    console.log(JSON.stringify({ policy: values.policy, ...summarizePolicy(taken) }, null, 2));
+    console.log(JSON.stringify({ policy: values.policy, ...summarizePolicy(taken, content) }, null, 2));
     return 0;
   }
 
@@ -909,7 +1116,7 @@ function main(): number {
 function reportKeyword(seed: number, runs: number, keyword: string, content: Content): number {
   const summaries: Record<string, MetricSummaries> = {};
   for (const name of policyNames) {
-    summaries[name] = summarizePolicy(sample(name, seed, keyword, runs, content));
+    summaries[name] = summarizePolicy(sample(name, seed, keyword, runs, content), content);
   }
   console.log(
     JSON.stringify({ keyword, origin: consultShrine(keyword, content), policies: summaries }, null, 2),

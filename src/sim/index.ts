@@ -24,13 +24,18 @@ export { consultShrine, laneCount, lanes, readOrigin } from './systems/shrine.ts
 // read the same coach bonus the trainer does, rather than reimplementing it.
 export { coachBonus, contribution, contributionTotal } from './systems/coaching.ts';
 export { offspringStats } from './systems/combine.ts';
-export { resolveBattle } from './systems/battle.ts';
-export { runTournament } from './systems/tournament.ts';
+export { narrateBattle, resolveBattle } from './systems/battle.ts';
+export { narrateTournament, runTournament } from './systems/tournament.ts';
+// Techniques: what a creature knows, what training taught it, and what comes
+// out in the ring. Exported so the harness, the CLI, and the tests read the
+// same three rules the reducer and the resolver do.
+export { innateTechniques, learnTechniques, selectTechnique } from './systems/techniques.ts';
 
-// The ladder is content, re-exported here so a caller that already has the
-// sim does not need a second import to order two ranks.
-export { RANK_IDS, nextRank, rankIndex } from '@content/schema/index.ts';
-export type { RankId } from '@content/schema/index.ts';
+// The ladder and the technique classes are content, re-exported here so a
+// caller that already has the sim does not need a second import to order two
+// ranks or to name a stance.
+export { RANK_IDS, TECHNIQUE_CLASSES, nextRank, rankIndex } from '@content/schema/index.ts';
+export type { RankId, Technique, TechniqueClass } from '@content/schema/index.ts';
 
 export type {
   Action,
@@ -45,13 +50,15 @@ export type {
 export type { Coach, Creature, Ledger, Origin, Regimen, State, Stats, TournamentResult } from './state.ts';
 export type { Digest } from './hash.ts';
 export type { RngState } from './rng.ts';
-export type { BattleOutcome, BattleWinner, Combatant } from './systems/battle.ts';
+export type { BattleNarration, BattleOutcome, BattleWinner, Combatant } from './systems/battle.ts';
 
-// Types only: nothing emits or consumes a battle event yet.
+// The log. `narrateBattle` and `narrateTournament` above are its only
+// producers; no field of `State` holds one (ADR 0011).
 export type {
   BattleEvent,
   BattleLog,
   BattleSide,
+  BattleSink,
   FatigueEvent,
   ImpactEvent,
   ImpactOutcome,

@@ -24,6 +24,29 @@ export interface RunResult {
   readonly finalMoney: number;
   /** Sum of the six stats at death. Secondary to rank. */
   readonly finalStatTotal: number;
+  /** The technique ids it knew at death, in the order it came to know them. */
+  readonly techniquesKnown: readonly string[];
+  /** Bracket rounds won over the whole life, across every meet entered. */
+  readonly roundsWon: number;
+  /** Bracket rounds fought over the whole life. A lost round is still fought. */
+  readonly roundsFought: number;
+}
+
+/**
+ * How often this creature won the round it was actually in, in thousandths,
+ * or 0 for a life that never entered a meet.
+ *
+ * The measure that has resolution *inside* a rank. Climb order is peak rank
+ * with a speed tiebreak, so once a creature's rank is pinned -- and on the
+ * committed ladder three quarters of keywords pin at `C` -- it is a step
+ * function sitting on a step and no technique can move it. Winning rounds
+ * moves whatever the ladder does, which is what makes it the right measure
+ * for a question about how a creature fights rather than how far it climbs
+ * (ADR 0012).
+ */
+export function roundWinShare(result: RunResult, scale: number): number {
+  if (result.roundsFought === 0) return 0;
+  return Math.trunc((result.roundsWon * scale) / result.roundsFought);
 }
 
 /**
@@ -71,20 +94,37 @@ export function runLifecycleFrom(
   const promotionMonth: Record<string, number | null> = {};
   for (const rank of CLIMBABLE_RANKS) promotionMonth[rank] = null;
 
+  // Meets are counted between reductions for the same reason ranks are: the
+  // ledger carries the meet this month held, and `advance_month` clears it, so
+  // a tally kept here sees every one and a tally reconstructed afterwards sees
+  // the last.
+  let roundsWon = 0;
+  let roundsFought = 0;
+
   while (state.creature.lifespan > 0) {
     const next = reduce(state, policy(state, content), content);
     assertProgress(state, next, policyName);
     if (next.creature.rank !== state.creature.rank) {
       promotionMonth[next.creature.rank] = next.month;
     }
+    const meet = next.ledger.tournament;
+    if (meet !== null && meet !== state.ledger.tournament) {
+      roundsWon += meet.roundsWon;
+      // A bracket stops at the first loss, so a meet it did not win holds one
+      // more round than it won.
+      roundsFought += meet.won ? meet.roundsWon : meet.roundsWon + 1;
+    }
     state = next;
   }
 
   return {
-    lifetimeMonths: state.month,
+    lifetimeMonths: state.month - start.arrival,
     peakRank: rankIndex(state.creature.rank),
     promotionMonth,
     finalMoney: state.money,
     finalStatTotal: statTotal(state.creature.stats),
+    techniquesKnown: state.creature.techniques,
+    roundsWon,
+    roundsFought,
   };
 }

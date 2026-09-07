@@ -5,19 +5,25 @@
  * opponents in content order and stops at the first loss, so a bracket is a
  * ladder inside a ladder: rounds won is how close it got.
  *
- * Two rules keep the invariants honest. The creature's stat block is
- * snapshotted before the first round, so the fatigue it earns in the ring
- * cannot weaken it mid-bracket -- a battle is a pure function of the block it
- * started from. And a tournament writes money, rank, and two meters. It never
- * writes stats, fullness, weight, lifespan, or the month.
+ * Three rules keep the invariants honest. The creature's stat block and its
+ * technique list are snapshotted before the first round, so the fatigue it
+ * earns in the ring cannot weaken it mid-bracket -- a battle is a pure
+ * function of the combatant it started from. A tournament writes money, rank,
+ * and two meters; it never writes stats, techniques, fullness, weight,
+ * lifespan, or the month. And the log a meet produces is derived here on
+ * demand and never stored: `narrateTournament` resolves the same combatants
+ * `runTournament` would and tells the same battles (ADR 0011).
  */
-import type { Content, Tournament } from '@content/schema/index.ts';
+import type { Content, Opponent, TechniqueClass, Tournament } from '@content/schema/index.ts';
 import { nextRank } from '@content/schema/index.ts';
+import type { EnterTournamentAction } from '../actions.ts';
+import { isApplicable } from '../actions.ts';
 import { clamp } from '../math.ts';
 import type { RngState } from '../rng.ts';
 import type { State } from '../state.ts';
-import type { Combatant } from './battle.ts';
-import { resolveBattle } from './battle.ts';
+import { findTechnique, findTournament } from '../state.ts';
+import type { BattleLog, Combatant } from './battle.ts';
+import { narrateBattle, resolveBattle } from './battle.ts';
 
 interface Bracket {
   readonly roundsWon: number;
@@ -26,8 +32,40 @@ interface Bracket {
 }
 
 /**
+ * The techniques an ordered list of ids names, in that order. An id content
+ * no longer has is skipped rather than thrown on: a state outlives a content
+ * edit, and `reduce` is total (AGENTS.md invariant 5).
+ */
+function resolveTechniques(ids: readonly string[], content: Content) {
+  return ids.flatMap((id) => {
+    const technique = findTechnique(content, id);
+    return technique === undefined ? [] : [technique];
+  });
+}
+
+/** The challenger as the ring sees it: its block, its list, and the stance it named. */
+function challengerFor(state: State, stance: TechniqueClass, content: Content): Combatant {
+  return {
+    stats: state.creature.stats,
+    fatigue: state.creature.fatigue,
+    techniques: resolveTechniques(state.creature.techniques, content),
+    stance,
+  };
+}
+
+/** An opponent as the ring sees it: never tired, and fighting in its own style. */
+function opponentFor(opponent: Opponent, content: Content): Combatant {
+  return {
+    stats: opponent.stats,
+    fatigue: 0,
+    techniques: resolveTechniques(opponent.techniques, content),
+    stance: opponent.stance,
+  };
+}
+
+/**
  * The bracket, round by round, threading the RNG through each battle. The
- * challenger is the same block in every round; only the RNG moves.
+ * challenger is the same combatant in every round; only the RNG moves.
  */
 function fightBracket(
   challenger: Combatant,
@@ -39,7 +77,7 @@ function fightBracket(
   let roundsWon = 0;
 
   for (const opponent of tournament.opponents) {
-    const outcome = resolveBattle(challenger, { stats: opponent.stats, fatigue: 0 }, content.tuning, state);
+    const outcome = resolveBattle(challenger, opponentFor(opponent, content), content.tuning, state);
     state = outcome.rng;
     if (outcome.winner === 'opponent') return { roundsWon, won: false, rng: state };
     roundsWon += 1;
@@ -50,15 +88,19 @@ function fightBracket(
 
 /**
  * One month spent competing. The caller has already established that the
- * entry is applicable, so this never rejects: it charges the fee, fights,
- * pays out, and promotes.
+ * entry is applicable, so this never rejects: it charges the fee, fights in
+ * the named stance, pays out, and promotes.
  */
-export function runTournament(state: State, tournament: Tournament, content: Content): State {
+export function runTournament(
+  state: State,
+  tournament: Tournament,
+  stance: TechniqueClass,
+  content: Content,
+): State {
   const { tuning } = content;
   const { creature } = state;
 
-  const challenger: Combatant = { stats: creature.stats, fatigue: creature.fatigue };
-  const bracket = fightBracket(challenger, tournament, content, state.rng);
+  const bracket = fightBracket(challengerFor(state, stance, content), tournament, content, state.rng);
 
   // Every battle fought costs the same, win or lose, so a deep run is a
   // tiring one. Meters only: lifespan is the aging system's alone.
@@ -84,7 +126,39 @@ export function runTournament(state: State, tournament: Tournament, content: Con
     ledger: {
       ...state.ledger,
       regimen: 'compete',
-      tournament: { id: tournament.id, roundsWon: bracket.roundsWon, won: bracket.won },
+      tournament: { id: tournament.id, stance, roundsWon: bracket.roundsWon, won: bracket.won },
     },
   };
+}
+
+/**
+ * The same meet, told: one log per battle actually fought, in bracket order,
+ * or an empty list when `reduce` would treat the entry as the identity.
+ *
+ * A pure function of the state before the action and the action, and nothing
+ * it returns is ever stored. It resolves the combatants `runTournament`
+ * resolves and threads the RNG the same way, so its winners agree with the
+ * ledger's `roundsWon` and `won` by construction (ADR 0011).
+ */
+export function narrateTournament(
+  state: State,
+  action: EnterTournamentAction,
+  content: Content,
+): readonly BattleLog[] {
+  if (!isApplicable(state, action, content)) return [];
+  const tournament = findTournament(content, action.tournament);
+  if (tournament === undefined) return [];
+
+  const challenger = challengerFor(state, action.stance, content);
+  const logs: BattleLog[] = [];
+  let rng = state.rng;
+
+  for (const opponent of tournament.opponents) {
+    const told = narrateBattle(challenger, opponentFor(opponent, content), content.tuning, rng);
+    rng = told.rng;
+    logs.push(told.log);
+    if (told.winner === 'opponent') break;
+  }
+
+  return logs;
 }

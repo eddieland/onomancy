@@ -23,7 +23,7 @@
  * two readings coincide, which is why the single-lifecycle snapshot did not
  * move when this was fixed.
  */
-import type { Content, Intensity, Tournament } from '@content/schema/index.ts';
+import type { Content, Intensity, TechniqueClass, Tournament } from '@content/schema/index.ts';
 import type { Action, State } from '@sim/index.ts';
 import { creatureAge, isApplicable } from '@sim/index.ts';
 
@@ -39,9 +39,21 @@ export interface Cadence {
    * whether two keywords want to be trained differently.
    */
   readonly drill?: number;
+  /**
+   * The class every meet is entered in. Absent means `strike`, the innate
+   * class and the one a creature that learned nothing fights in whatever it
+   * names -- so `strike` is the closest thing to neutral a required payload
+   * has, and it is what the reference policies use. Present makes the policy
+   * a stance policy, which is how the sweep asks whether every class is live
+   * (design D6, D13).
+   */
+  readonly stance?: TechniqueClass;
 }
 
 const TRAINING_INTENSITY: Intensity = 'normal';
+
+/** The stance a policy enters in when its cadence names none. */
+export const REFERENCE_STANCE: TechniqueClass = 'strike';
 
 /**
  * The meet this month, if this creature has one: the first tournament in
@@ -49,11 +61,11 @@ const TRAINING_INTENSITY: Intensity = 'normal';
  * never enter below their rank -- winning down the ladder pays but does not
  * promote, and it would spend the month either way.
  */
-function meetThisMonth(state: State, content: Content): Tournament | undefined {
+function meetThisMonth(state: State, content: Content, stance: TechniqueClass): Tournament | undefined {
   return content.tournaments.find(
     (tournament) =>
       tournament.rank === state.creature.rank &&
-      isApplicable(state, { type: 'enter_tournament', tournament: tournament.id }, content),
+      isApplicable(state, { type: 'enter_tournament', tournament: tournament.id, stance }, content),
   );
 }
 
@@ -102,10 +114,11 @@ function trainingsBefore(cadence: Cadence, phase: number): number {
  * needs no memory and never emits an action `reduce` would ignore.
  */
 export function cadencePolicy(cadence: Cadence) {
+  const stance = cadence.stance ?? REFERENCE_STANCE;
   return (state: State, content: Content): Action => {
     if (state.ledger.regimen === 'none') {
-      const meet = meetThisMonth(state, content);
-      if (meet !== undefined) return { type: 'enter_tournament', tournament: meet.id };
+      const meet = meetThisMonth(state, content, stance);
+      if (meet !== undefined) return { type: 'enter_tournament', tournament: meet.id, stance };
 
       const phase = creatureAge(state) - meetsBefore(state, content);
       if (isRestMonth(cadence, phase)) return { type: 'rest' };

@@ -15,3 +15,5 @@ Short. One decision per file, numbered, never edited after acceptance
 | [0008](0008-the-farm-outlives-the-creature.md) | The farm outlives the creature |
 | [0009](0009-the-farm-remembers-an-arrival.md) | The farm remembers when its creature arrived (amends 0008) |
 | [0010](0010-the-shrine-hash-is-frozen.md) | The shrine hash is frozen, and its constants are not balance |
+| [0011](0011-the-sim-narrates-the-renderer-paces.md) | The sim narrates, the renderer paces |
+| [0012](0012-a-sample-of-farms-spreads-across-the-year.md) | A sample of farms spreads across the year |

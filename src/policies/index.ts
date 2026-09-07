@@ -53,8 +53,11 @@ export { balanced, restHeavy, trainHeavy };
 // Built per drill by the sweep, deliberately absent from `policies`: they are
 // a measurement instrument, not a way to play (design D13).
 export { focus, focusName } from './focus.ts';
+// Built per technique class by the sweep, and absent from `policies` for the
+// same reason: an instrument, not a way to play (design D13).
+export { stance, stanceName } from './stance.ts';
 export type { Cadence } from './cadence.ts';
-export { cadencePolicy } from './cadence.ts';
+export { cadencePolicy, REFERENCE_STANCE } from './cadence.ts';
 export { alwaysCoach, alwaysCombine, coachThenCombine, noRatchet };
 export { weakestCoach } from './dispositions/always-coach.ts';
 export { chain } from './chain.ts';

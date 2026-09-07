@@ -25,8 +25,12 @@ import {
 } from '@harness/targets';
 import type { PolicyRuns } from '@harness/sweep';
 import {
+  accessState,
+  bestOrFirst,
   breedCounts,
+  centreOrigin,
   chiSquareMilli,
+  classOfStanceName,
   cornerOrigin,
   decidedBest,
   floorShare,
@@ -36,19 +40,34 @@ import {
   originSummary,
   pairShare,
   playBlock,
+  runAccessCells,
   shortSample,
+  stanceNames,
   sweepPolicyNames,
   sweepSample,
 } from '@harness/sweep';
-import { consultShrine, rankIndex } from '@sim/index';
+import { TECHNIQUE_CLASSES } from '@content/schema/index';
+import { consultShrine, innateTechniques, rankIndex } from '@sim/index';
 import { content } from './helpers.ts';
 
 /** A synthetic run set: the same value on every axis, `count` times. */
-function flatRuns(peakRank: number, climbOrder: number, statTotal: number, count = 40): PolicyRuns {
+function flatRuns(
+  peakRank: number,
+  climbOrder: number,
+  statTotal: number,
+  count = 40,
+  known = 1,
+  learned = 0,
+  roundWins = climbOrder,
+): PolicyRuns {
   return {
     peakRank: Array.from({ length: count }, () => peakRank),
     climbOrder: Array.from({ length: count }, () => climbOrder),
     finalStatTotal: Array.from({ length: count }, () => statTotal),
+    techniquesKnown: Array.from({ length: count }, () => known),
+    learnedAny: Array.from({ length: count }, () => learned),
+    roundWins: Array.from({ length: count }, () => roundWins),
+    roundsFought: Array.from({ length: count }, () => 1),
   };
 }
 
@@ -88,11 +107,15 @@ describe('the three samples', () => {
     expect(sample.filter((keyword) => keyword.length === 2)).toHaveLength(676);
   });
 
-  it('runs three cadences and one focus policy per drill', () => {
+  it('runs three cadences, one focus per drill, and one stance per class', () => {
     const names = sweepPolicyNames(content);
-    expect(names).toHaveLength(3 + content.drills.length);
+    expect(names).toHaveLength(3 + content.drills.length + TECHNIQUE_CLASSES.length);
     expect(names.slice(0, 3)).toEqual(['balanced', 'train-heavy', 'rest-heavy']);
     expect(focusNames(content)).toEqual(content.drills.map((drill) => `focus:${drill.id}`));
+    // Report order: cadences, then drills in content order, then classes in
+    // canonical order.
+    expect(names.slice(3, 3 + content.drills.length)).toEqual([...focusNames(content)]);
+    expect(names.slice(3 + content.drills.length)).toEqual([...stanceNames()]);
   });
 });
 
@@ -128,6 +151,115 @@ describe('the corners', () => {
   });
 });
 
+describe('the centre reading', () => {
+  // The midpoint lane cancels the offset on every axis for any spread, so a
+  // centre reading is the breed itself -- which is what lets the access
+  // experiment hold the stats still while it swaps the technique list.
+  it('is the breed, whatever the bands are', () => {
+    for (const [index, breed] of content.breeds.entries()) {
+      const centre = centreOrigin(index, breed.id, content);
+      expect(centre.breed).toBe(breed.id);
+      expect(centre.base).toEqual({ ...breed.baseStats });
+      expect(centre.affinity).toEqual({ ...breed.affinity });
+      expect(centre.lifespanMonths).toBe(breed.lifespanMonths);
+    }
+  });
+
+  it('is the breed under wider bands too', () => {
+    const wide = {
+      ...content,
+      tuning: {
+        ...content.tuning,
+        shrine: { base: { spread: 5 }, affinity: { spread: 150 }, lifespan: { spread: 7 } },
+      },
+    };
+    for (const [index, breed] of content.breeds.entries()) {
+      const centre = centreOrigin(index, breed.id, wide);
+      expect(centre.base).toEqual({ ...breed.baseStats });
+      expect(centre.lifespanMonths).toBe(breed.lifespanMonths);
+    }
+  });
+});
+
+describe('the access experiment', () => {
+  it('swaps the technique list and nothing a stat block decides', () => {
+    for (const [index, statsBreed] of content.breeds.entries()) {
+      const own = accessState(index, statsBreed.id, statsBreed.id, 1, content);
+      for (const accessBreed of content.breeds) {
+        const swapped = accessState(index, statsBreed.id, accessBreed.id, 1, content);
+
+        // b's numbers.
+        expect(swapped.creature.stats).toEqual({ ...statsBreed.baseStats });
+        expect(swapped.creature.origin.affinity).toEqual({ ...statsBreed.affinity });
+        expect(swapped.creature.lifespan).toBe(statsBreed.lifespanMonths);
+        // a's access.
+        expect(swapped.creature.origin.breed).toBe(accessBreed.id);
+        expect(swapped.creature.techniques).toEqual(innateTechniques(accessBreed.id, content));
+
+        // And nothing else moved: only the breed, the weight it decides, and
+        // the list it decides differ between the cell and its control.
+        expect({ ...swapped.creature, origin: null, weight: 0, techniques: [] }).toEqual({
+          ...own.creature,
+          origin: null,
+          weight: 0,
+          techniques: [],
+        });
+      }
+    }
+  });
+
+  it('covers every ordered pair, on the same seeds, under every stance', () => {
+    const cells = runAccessCells(1, 3, content);
+    const breeds = content.breeds.map((breed) => breed.id);
+    expect(cells).toHaveLength(breeds.length * breeds.length);
+    expect(cells.map((cell) => `${cell.stats}|${cell.access}`)).toEqual(
+      breeds.flatMap((stats) => breeds.map((access) => `${stats}|${access}`)),
+    );
+
+    for (const cell of cells) {
+      expect(Object.keys(cell.byPolicy)).toEqual([...stanceNames()]);
+      for (const runs of Object.values(cell.byPolicy)) {
+        expect(runs.climbOrder).toHaveLength(3);
+        expect(runs.techniquesKnown).toHaveLength(3);
+      }
+    }
+
+    // Paired seeds: the same call twice is the same numbers, so every
+    // comparison between two cells isolates the cell and nothing else.
+    expect(runAccessCells(1, 3, content)).toEqual(cells);
+  });
+
+  it('scores a cell under its decided stance, or the first in the tie-broken order', () => {
+    const names = stanceNames();
+    const [strike, feint, ward] = names;
+    if (strike === undefined || feint === undefined || ward === undefined) {
+      throw new Error('test fixture: three stance policies');
+    }
+
+    const decided = {
+      [strike]: flatRuns(4, 900, 600),
+      [feint]: flatRuns(2, 300, 400),
+      [ward]: flatRuns(2, 300, 400),
+    };
+    expect(bestOrFirst(decided, names, 'roundWins')).toEqual({ name: strike, decided: true });
+
+    const tied = {
+      [strike]: flatRuns(3, 500, 500),
+      [feint]: flatRuns(3, 500, 500),
+      [ward]: flatRuns(3, 500, 500),
+    };
+    // Nothing is decided, but the cell still has to be scored under
+    // something, and the tie-broken order is canonical class order.
+    expect(bestOrFirst(tied, names, 'roundWins')).toEqual({ name: strike, decided: false });
+  });
+
+  it('names the class a stance policy belongs to', () => {
+    expect(stanceNames()).toEqual(['stance:strike', 'stance:feint', 'stance:ward']);
+    expect(classOfStanceName('stance:ward')).toBe('ward');
+    expect(classOfStanceName('focus:stone-haul')).toBeNull();
+  });
+});
+
 describe('the statistics', () => {
   it('counts breeds in content order', () => {
     const first = content.breeds[0]?.id ?? '';
@@ -148,6 +280,10 @@ describe('the statistics', () => {
       peakRank: [floor, floor, floor - 1, floor - 1],
       climbOrder: [0, 0, 0, 0],
       finalStatTotal: [0, 0, 0, 0],
+      techniquesKnown: [1, 1, 1, 1],
+      learnedAny: [0, 0, 0, 0],
+      roundWins: [0, 0, 0, 0],
+      roundsFought: [1, 1, 1, 1],
     };
     expect(floorShare(half)).toBe(500);
     expect(floorShare(flatRuns(floor + 1, 0, 0))).toBe(1000);
@@ -185,22 +321,38 @@ describe('the decided best', () => {
       b: flatRuns(2, 100, 500),
       c: flatRuns(2, 90, 400),
     };
-    expect(decidedBest(runs, names)).toBe('a');
+    expect(decidedBest(runs, names, 'climbOrder')).toBe('a');
   });
 
   it('decides nothing when the field is tied', () => {
     const runs = { a: flatRuns(3, 500, 600), b: flatRuns(3, 500, 600), c: flatRuns(3, 500, 600) };
-    expect(decidedBest(runs, names)).toBeNull();
+    expect(decidedBest(runs, names, 'climbOrder')).toBeNull();
   });
 
   it('decides nothing when the margin is under the effect size', () => {
     // Half the seeds favour `a`, half favour `b`: Cliff's delta near zero.
     const runs = {
-      a: { peakRank: [3, 3], climbOrder: [500, 400], finalStatTotal: [600, 600] },
-      b: { peakRank: [3, 3], climbOrder: [400, 500], finalStatTotal: [600, 600] },
+      a: {
+        peakRank: [3, 3],
+        climbOrder: [500, 400],
+        finalStatTotal: [600, 600],
+        techniquesKnown: [1, 1],
+        learnedAny: [0, 0],
+        roundWins: [0, 0],
+        roundsFought: [1, 1],
+      },
+      b: {
+        peakRank: [3, 3],
+        climbOrder: [400, 500],
+        finalStatTotal: [600, 600],
+        techniquesKnown: [1, 1],
+        learnedAny: [0, 0],
+        roundWins: [0, 0],
+        roundsFought: [1, 1],
+      },
       c: flatRuns(1, 10, 100),
     };
-    expect(decidedBest(runs, ['a', 'b'])).toBeNull();
+    expect(decidedBest(runs, ['a', 'b'], 'climbOrder')).toBeNull();
   });
 
   // Ties on the climb order break on the final stat total, then on the order
@@ -213,7 +365,7 @@ describe('the decided best', () => {
       b: flatRuns(3, 500, 900),
       c: flatRuns(1, 10, 100),
     };
-    expect(decidedBest(runs, names)).toBeNull();
+    expect(decidedBest(runs, names, 'climbOrder')).toBeNull();
   });
 
   it('is a function of the runs, not of the order the names arrive in', () => {
@@ -222,14 +374,14 @@ describe('the decided best', () => {
       b: flatRuns(2, 100, 500),
       c: flatRuns(2, 100, 500),
     };
-    expect(decidedBest(runs, ['a', 'b', 'c'])).toBe('a');
-    expect(decidedBest(runs, ['c', 'b', 'a'])).toBe('a');
-    expect(decidedBest(runs, ['b', 'a', 'c'])).toBe('a');
+    expect(decidedBest(runs, ['a', 'b', 'c'], 'climbOrder')).toBe('a');
+    expect(decidedBest(runs, ['c', 'b', 'a'], 'climbOrder')).toBe('a');
+    expect(decidedBest(runs, ['b', 'a', 'c'], 'climbOrder')).toBe('a');
   });
 
   it('has nothing to decide with fewer than two policies', () => {
-    expect(decidedBest({ a: flatRuns(3, 500, 500) }, names)).toBeNull();
-    expect(decidedBest({}, names)).toBeNull();
+    expect(decidedBest({ a: flatRuns(3, 500, 500) }, names, 'climbOrder')).toBeNull();
+    expect(decidedBest({}, names, 'climbOrder')).toBeNull();
   });
 });
 

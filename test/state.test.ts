@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { STAT_IDS } from '@content/schema/index';
-import { consultShrine, initialState, isAlive, reduce, statTotal } from '@sim/index';
+import {
+  consultShrine,
+  initialState,
+  innateTechniques,
+  isAlive,
+  reduce,
+  STATE_VERSION,
+  statTotal,
+} from '@sim/index';
 import { seedRng } from '@sim/rng';
 import { content, fixtureOrigin, FIXTURE_KEYWORD, freshState, tuning, zeroBandContent } from './helpers.ts';
 
@@ -17,6 +25,8 @@ describe('initial state', () => {
     expect(state.creature.fullness).toBe(tuning.fullness.initial);
     expect(state.creature.weight).toBe(breed?.baseWeight);
     expect(state.creature.rank).toBe('E');
+    expect(state.creature.techniques).toEqual(innateTechniques(fixtureOrigin.breed, content));
+    expect(state.version).toBe(STATE_VERSION);
     expect(state.money).toBe(tuning.money.initial);
     expect(state.month).toBe(0);
     expect(state.arrival).toBe(0);
@@ -72,11 +82,16 @@ describe('initial state', () => {
 describe('serialization', () => {
   it('round-trips through JSON and reduces identically', () => {
     let state = freshState(11);
-    for (let month = 0; month < 5; month += 1) {
+    for (let month = 0; month < 40; month += 1) {
       state = reduce(state, { type: 'train', drill: 'stone-haul', intensity: 'hard' }, content);
       state = reduce(state, { type: 'feed', food: 'honeycake' }, content);
       state = reduce(state, { type: 'advance_month' }, content);
     }
+    // Forty months of one drill is enough to have been taught something, so
+    // the round trip carries a learned list and not only the innate one.
+    expect(state.creature.techniques.length).toBeGreaterThan(
+      innateTechniques(state.creature.origin.breed, content).length,
+    );
 
     const revived = JSON.parse(JSON.stringify(state)) as typeof state;
     expect(revived).toEqual(state);

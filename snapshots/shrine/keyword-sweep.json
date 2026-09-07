@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "seed": 1,
   "keywords": 100,
   "keywordRuns": 40,
@@ -74,10 +74,14 @@
       "baseTotal": 156,
       "affinityTotal": 6279,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
-      "p50PeakRank": 3,
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
-      "bestDrill": "focus:set-forms"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "nd v hvndlt",
@@ -88,8 +92,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "bqneemn ",
@@ -98,10 +106,14 @@
       "baseTotal": 156,
       "affinityTotal": 6142,
       "floorShare": 1000,
-      "p50ClimbOrder": 176,
+      "p50ClimbOrder": 188,
       "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 600,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "stnsah",
@@ -110,10 +122,14 @@
       "baseTotal": 119,
       "affinityTotal": 5871,
       "floorShare": 1000,
-      "p50ClimbOrder": 270,
-      "p50PeakRank": 3,
-      "bestCadence": "train-heavy",
-      "bestDrill": null
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "joxojspdvxyy",
@@ -122,10 +138,14 @@
       "baseTotal": 154,
       "affinityTotal": 5983,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": null
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": " sf",
@@ -134,10 +154,14 @@
       "baseTotal": 147,
       "affinityTotal": 6487,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
-      "p50PeakRank": 3,
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
-      "bestDrill": "focus:set-forms"
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": " wuenzf",
@@ -146,10 +170,14 @@
       "baseTotal": 154,
       "affinityTotal": 6010,
       "floorShare": 1000,
-      "p50ClimbOrder": 188,
-      "p50PeakRank": 2,
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 16,
       "bestCadence": "train-heavy",
-      "bestDrill": null
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "xutxvxit",
@@ -158,10 +186,14 @@
       "baseTotal": 145,
       "affinityTotal": 6130,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "ha",
@@ -172,8 +204,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": null,
-      "bestDrill": null
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
+      "bestCadence": "train-heavy",
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "djd",
@@ -182,10 +218,14 @@
       "baseTotal": 156,
       "affinityTotal": 6203,
       "floorShare": 1000,
-      "p50ClimbOrder": 188,
-      "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "hdaerggvchyy",
@@ -194,10 +234,14 @@
       "baseTotal": 143,
       "affinityTotal": 5616,
       "floorShare": 1000,
-      "p50ClimbOrder": 270,
-      "p50PeakRank": 3,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "sotog",
@@ -208,8 +252,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 16,
       "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": " oxns",
@@ -220,8 +268,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
+      "bestCadence": null,
+      "bestDrill": "focus:stone-haul",
+      "bestStance": null
     },
     {
       "keyword": "navlwyky",
@@ -230,10 +282,14 @@
       "baseTotal": 142,
       "affinityTotal": 6253,
       "floorShare": 1000,
-      "p50ClimbOrder": 184,
-      "p50PeakRank": 2,
-      "bestCadence": null,
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
+      "bestCadence": "train-heavy",
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "ynkwa",
@@ -244,8 +300,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": null
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "tykrp",
@@ -254,10 +314,14 @@
       "baseTotal": 137,
       "affinityTotal": 6404,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": null
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "fxncckk",
@@ -266,10 +330,14 @@
       "baseTotal": 149,
       "affinityTotal": 5696,
       "floorShare": 1000,
-      "p50ClimbOrder": 270,
-      "p50PeakRank": 3,
-      "bestCadence": null,
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 14,
+      "bestCadence": "train-heavy",
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "hkcosaxtgis",
@@ -278,10 +346,14 @@
       "baseTotal": 152,
       "affinityTotal": 5889,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "wcov",
@@ -290,10 +362,14 @@
       "baseTotal": 155,
       "affinityTotal": 6428,
       "floorShare": 1000,
-      "p50ClimbOrder": 184,
-      "p50PeakRank": 2,
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": null,
-      "bestDrill": null
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "usolb",
@@ -302,10 +378,14 @@
       "baseTotal": 141,
       "affinityTotal": 5737,
       "floorShare": 1000,
-      "p50ClimbOrder": 184,
+      "p50ClimbOrder": 188,
       "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": null,
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "pgbevlosce",
@@ -314,10 +394,14 @@
       "baseTotal": 136,
       "affinityTotal": 6239,
       "floorShare": 1000,
-      "p50ClimbOrder": 184,
+      "p50ClimbOrder": 188,
       "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": null,
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "uio",
@@ -326,10 +410,14 @@
       "baseTotal": 137,
       "affinityTotal": 6370,
       "floorShare": 1000,
-      "p50ClimbOrder": 188,
-      "p50PeakRank": 2,
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "eijhhcxms",
@@ -338,10 +426,14 @@
       "baseTotal": 150,
       "affinityTotal": 5625,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 736,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "b",
@@ -352,8 +444,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": null,
-      "bestDrill": null
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 600,
+      "p50RoundsFought": 12,
+      "bestCadence": "train-heavy",
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "gvlnddejzuz",
@@ -362,10 +458,14 @@
       "baseTotal": 142,
       "affinityTotal": 6041,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "olbpc",
@@ -374,10 +474,14 @@
       "baseTotal": 163,
       "affinityTotal": 6184,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "exkh owa",
@@ -386,10 +490,14 @@
       "baseTotal": 143,
       "affinityTotal": 6444,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "cbhyzuoubru",
@@ -398,10 +506,14 @@
       "baseTotal": 142,
       "affinityTotal": 6067,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
-      "p50PeakRank": 3,
-      "bestCadence": null,
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 14,
+      "bestCadence": "train-heavy",
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "cf",
@@ -410,10 +522,14 @@
       "baseTotal": 148,
       "affinityTotal": 6225,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "cr",
@@ -422,10 +538,14 @@
       "baseTotal": 148,
       "affinityTotal": 6499,
       "floorShare": 1000,
-      "p50ClimbOrder": 184,
+      "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": null,
-      "bestDrill": "focus:set-forms"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
+      "bestCadence": "train-heavy",
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "g",
@@ -436,8 +556,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "mlwgfb",
@@ -446,10 +570,14 @@
       "baseTotal": 140,
       "affinityTotal": 6536,
       "floorShare": 1000,
-      "p50ClimbOrder": 188,
-      "p50PeakRank": 2,
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "gpfaik",
@@ -458,10 +586,14 @@
       "baseTotal": 162,
       "affinityTotal": 6377,
       "floorShare": 1000,
-      "p50ClimbOrder": 184,
-      "p50PeakRank": 2,
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 14,
       "bestCadence": null,
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "o",
@@ -470,10 +602,14 @@
       "baseTotal": 136,
       "affinityTotal": 6569,
       "floorShare": 1000,
-      "p50ClimbOrder": 184,
+      "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "balanced",
-      "bestDrill": null
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
+      "bestCadence": "train-heavy",
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "qtqtfsanucz",
@@ -482,10 +618,14 @@
       "baseTotal": 136,
       "affinityTotal": 6038,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
-      "p50PeakRank": 3,
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
-      "bestDrill": "focus:set-forms"
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "mz qclcpmls",
@@ -494,10 +634,14 @@
       "baseTotal": 153,
       "affinityTotal": 5831,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
-      "p50PeakRank": 3,
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
-      "bestDrill": null
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": " r x",
@@ -506,10 +650,14 @@
       "baseTotal": 161,
       "affinityTotal": 6029,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 722,
+      "p50RoundsFought": 19,
+      "bestCadence": null,
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "zm",
@@ -520,8 +668,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "ju",
@@ -530,10 +682,14 @@
       "baseTotal": 147,
       "affinityTotal": 6118,
       "floorShare": 1000,
-      "p50ClimbOrder": 270,
-      "p50PeakRank": 3,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "vs",
@@ -544,8 +700,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 16,
       "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "jmu",
@@ -554,10 +714,14 @@
       "baseTotal": 154,
       "affinityTotal": 6153,
       "floorShare": 1000,
-      "p50ClimbOrder": 282,
-      "p50PeakRank": 3,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "olpkxvcx",
@@ -568,8 +732,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "pqxfjnysfzcl",
@@ -578,10 +746,14 @@
       "baseTotal": 151,
       "affinityTotal": 6499,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "ez",
@@ -592,8 +764,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": null,
-      "bestDrill": null
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 600,
+      "p50RoundsFought": 10,
+      "bestCadence": "train-heavy",
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "etshsoezxnp",
@@ -604,8 +780,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "jsxgfwiayb",
@@ -614,10 +794,14 @@
       "baseTotal": 152,
       "affinityTotal": 6334,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
-      "p50PeakRank": 3,
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 14,
       "bestCadence": null,
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "e",
@@ -626,10 +810,14 @@
       "baseTotal": 153,
       "affinityTotal": 5960,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
+      "p50ClimbOrder": 270,
       "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 16,
       "bestCadence": null,
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "yqliqyez",
@@ -638,10 +826,14 @@
       "baseTotal": 127,
       "affinityTotal": 6483,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
-      "p50PeakRank": 3,
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
-      "bestDrill": "focus:set-forms"
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "rcv",
@@ -650,10 +842,14 @@
       "baseTotal": 137,
       "affinityTotal": 6158,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
-      "p50PeakRank": 3,
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
-      "bestDrill": "focus:set-forms"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "u",
@@ -662,10 +858,14 @@
       "baseTotal": 157,
       "affinityTotal": 6215,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 739,
+      "p50RoundsFought": 19,
+      "bestCadence": null,
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "dvws",
@@ -674,10 +874,14 @@
       "baseTotal": 148,
       "affinityTotal": 6029,
       "floorShare": 1000,
-      "p50ClimbOrder": 270,
-      "p50PeakRank": 3,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": " ",
@@ -688,8 +892,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 16,
       "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "hxmueso",
@@ -698,10 +906,14 @@
       "baseTotal": 140,
       "affinityTotal": 6090,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": null
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "gsmcu",
@@ -710,10 +922,14 @@
       "baseTotal": 157,
       "affinityTotal": 5979,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": null
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "xyo",
@@ -722,10 +938,14 @@
       "baseTotal": 159,
       "affinityTotal": 6130,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
-      "p50PeakRank": 3,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "h lygdjr",
@@ -736,8 +956,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": null,
-      "bestDrill": null
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
+      "bestCadence": "train-heavy",
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "ko za miex",
@@ -746,10 +970,14 @@
       "baseTotal": 141,
       "affinityTotal": 6445,
       "floorShare": 1000,
-      "p50ClimbOrder": 188,
-      "p50PeakRank": 2,
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "lwds",
@@ -758,10 +986,14 @@
       "baseTotal": 157,
       "affinityTotal": 6487,
       "floorShare": 1000,
-      "p50ClimbOrder": 188,
-      "p50PeakRank": 2,
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
-      "bestDrill": null
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "dwyamqnhjxwn",
@@ -770,10 +1002,14 @@
       "baseTotal": 142,
       "affinityTotal": 6183,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
-      "p50PeakRank": 3,
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
-      "bestDrill": "focus:set-forms"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "jokyx",
@@ -782,10 +1018,14 @@
       "baseTotal": 150,
       "affinityTotal": 6020,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": null
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": "train-heavy",
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "w",
@@ -794,10 +1034,14 @@
       "baseTotal": 143,
       "affinityTotal": 6113,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "rxakxdnrnynd",
@@ -806,10 +1050,14 @@
       "baseTotal": 139,
       "affinityTotal": 5668,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "dmu",
@@ -818,10 +1066,14 @@
       "baseTotal": 151,
       "affinityTotal": 6188,
       "floorShare": 1000,
-      "p50ClimbOrder": 188,
-      "p50PeakRank": 2,
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 642,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "iiravfppyb",
@@ -832,8 +1084,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 270,
       "p50PeakRank": 3,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 705,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "j",
@@ -844,8 +1100,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 722,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "lifc y",
@@ -854,10 +1114,14 @@
       "baseTotal": 148,
       "affinityTotal": 6429,
       "floorShare": 1000,
-      "p50ClimbOrder": 364,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "arm",
@@ -866,10 +1130,14 @@
       "baseTotal": 141,
       "affinityTotal": 6404,
       "floorShare": 1000,
-      "p50ClimbOrder": 270,
-      "p50PeakRank": 3,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "tackmxx",
@@ -880,8 +1148,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 360,
       "p50PeakRank": 4,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 23,
       "bestCadence": "balanced",
-      "bestDrill": null
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "xkwqpuxcxzvx",
@@ -890,10 +1162,14 @@
       "baseTotal": 154,
       "affinityTotal": 6117,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 739,
+      "p50RoundsFought": 16,
       "bestCadence": "balanced",
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "wk ",
@@ -902,10 +1178,14 @@
       "baseTotal": 136,
       "affinityTotal": 6452,
       "floorShare": 1000,
-      "p50ClimbOrder": 364,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "ryqitwavcaa",
@@ -914,10 +1194,14 @@
       "baseTotal": 138,
       "affinityTotal": 5794,
       "floorShare": 1000,
-      "p50ClimbOrder": 278,
-      "p50PeakRank": 3,
-      "bestCadence": "balanced",
-      "bestDrill": null
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "obp",
@@ -926,10 +1210,14 @@
       "baseTotal": 164,
       "affinityTotal": 5988,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": null
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "gsr",
@@ -940,8 +1228,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 600,
+      "p50RoundsFought": 12,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "bzzqiaybat",
@@ -950,10 +1242,14 @@
       "baseTotal": 138,
       "affinityTotal": 6465,
       "floorShare": 1000,
-      "p50ClimbOrder": 184,
+      "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "balanced",
-      "bestDrill": null
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 583,
+      "p50RoundsFought": 10,
+      "bestCadence": "train-heavy",
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "yabeaoao",
@@ -962,10 +1258,14 @@
       "baseTotal": 164,
       "affinityTotal": 6412,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
-      "p50PeakRank": 3,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "nsiswvbxk",
@@ -974,10 +1274,14 @@
       "baseTotal": 147,
       "affinityTotal": 6197,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "fvaqsmsd ",
@@ -986,10 +1290,14 @@
       "baseTotal": 158,
       "affinityTotal": 5940,
       "floorShare": 1000,
-      "p50ClimbOrder": 188,
-      "p50PeakRank": 2,
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 14,
       "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "yivbpuiwxfh",
@@ -998,10 +1306,14 @@
       "baseTotal": 145,
       "affinityTotal": 5917,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": null
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "comz",
@@ -1010,10 +1322,14 @@
       "baseTotal": 139,
       "affinityTotal": 6076,
       "floorShare": 1000,
-      "p50ClimbOrder": 278,
-      "p50PeakRank": 3,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "aecu",
@@ -1022,10 +1338,14 @@
       "baseTotal": 138,
       "affinityTotal": 6026,
       "floorShare": 1000,
-      "p50ClimbOrder": 176,
+      "p50ClimbOrder": 188,
       "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 500,
+      "p50RoundsFought": 8,
       "bestCadence": "train-heavy",
-      "bestDrill": null
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "zthkyeuwoy",
@@ -1034,10 +1354,14 @@
       "baseTotal": 143,
       "affinityTotal": 5857,
       "floorShare": 1000,
-      "p50ClimbOrder": 180,
+      "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": null,
-      "bestDrill": "focus:set-forms"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 600,
+      "p50RoundsFought": 11,
+      "bestCadence": "train-heavy",
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "bpkausxd",
@@ -1048,8 +1372,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
+      "bestCadence": "balanced",
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "wjsv vasuqwr",
@@ -1058,10 +1386,14 @@
       "baseTotal": 150,
       "affinityTotal": 5954,
       "floorShare": 1000,
-      "p50ClimbOrder": 188,
-      "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 270,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 692,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "nbdt",
@@ -1072,8 +1404,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "zfqotuzfg",
@@ -1084,8 +1420,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": null,
-      "bestDrill": "focus:set-forms"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 14,
+      "bestCadence": "train-heavy",
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "tm",
@@ -1094,10 +1434,14 @@
       "baseTotal": 132,
       "affinityTotal": 6232,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "jopanhkpy",
@@ -1106,10 +1450,14 @@
       "baseTotal": 145,
       "affinityTotal": 5906,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "anrbdogh",
@@ -1118,10 +1466,14 @@
       "baseTotal": 132,
       "affinityTotal": 6018,
       "floorShare": 1000,
-      "p50ClimbOrder": 270,
-      "p50PeakRank": 3,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 184,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 687,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "gajvvuso v",
@@ -1132,8 +1484,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
       "bestCadence": "train-heavy",
-      "bestDrill": null
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "y ilrz",
@@ -1142,10 +1498,14 @@
       "baseTotal": 136,
       "affinityTotal": 6178,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "geficz fmcxn",
@@ -1154,10 +1514,14 @@
       "baseTotal": 130,
       "affinityTotal": 5796,
       "floorShare": 1000,
-      "p50ClimbOrder": 274,
-      "p50PeakRank": 3,
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
       "bestCadence": null,
-      "bestDrill": "focus:set-forms"
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "qae v",
@@ -1166,10 +1530,14 @@
       "baseTotal": 121,
       "affinityTotal": 6356,
       "floorShare": 1000,
-      "p50ClimbOrder": 176,
+      "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": null
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 583,
+      "p50RoundsFought": 12,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "tyxzdvz",
@@ -1178,10 +1546,14 @@
       "baseTotal": 153,
       "affinityTotal": 5994,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "qkmwt",
@@ -1190,10 +1562,14 @@
       "baseTotal": 146,
       "affinityTotal": 6140,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 714,
+      "p50RoundsFought": 14,
+      "bestCadence": null,
+      "bestDrill": "focus:ridge-circuit",
+      "bestStance": null
     },
     {
       "keyword": "uabte",
@@ -1202,10 +1578,14 @@
       "baseTotal": 134,
       "affinityTotal": 6427,
       "floorShare": 1000,
-      "p50ClimbOrder": 176,
+      "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": null,
-      "bestDrill": "focus:stone-haul"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 500,
+      "p50RoundsFought": 8,
+      "bestCadence": "train-heavy",
+      "bestDrill": "focus:set-forms",
+      "bestStance": null
     },
     {
       "keyword": "szqzhy rw",
@@ -1214,10 +1594,14 @@
       "baseTotal": 149,
       "affinityTotal": 6465,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
-      "bestCadence": "balanced",
-      "bestDrill": "focus:set-forms"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 750,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "yllcozylqgc",
@@ -1226,10 +1610,14 @@
       "baseTotal": 169,
       "affinityTotal": 6156,
       "floorShare": 1000,
-      "p50ClimbOrder": 270,
-      "p50PeakRank": 3,
+      "p50ClimbOrder": 360,
+      "p50PeakRank": 4,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 692,
+      "p50RoundsFought": 18,
       "bestCadence": null,
-      "bestDrill": "focus:stone-haul"
+      "bestDrill": null,
+      "bestStance": "stance:feint"
     },
     {
       "keyword": "nghjxtdrg",
@@ -1238,10 +1626,14 @@
       "baseTotal": 143,
       "affinityTotal": 5944,
       "floorShare": 1000,
-      "p50ClimbOrder": 270,
-      "p50PeakRank": 3,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50ClimbOrder": 188,
+      "p50PeakRank": 2,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "vqtoydgi",
@@ -1252,8 +1644,12 @@
       "floorShare": 1000,
       "p50ClimbOrder": 188,
       "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul"
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 666,
+      "p50RoundsFought": 12,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     },
     {
       "keyword": "kciqnqdrgw",
@@ -1262,10 +1658,14 @@
       "baseTotal": 168,
       "affinityTotal": 6042,
       "floorShare": 1000,
-      "p50ClimbOrder": 188,
-      "p50PeakRank": 2,
-      "bestCadence": "train-heavy",
-      "bestDrill": null
+      "p50ClimbOrder": 274,
+      "p50PeakRank": 3,
+      "p50TechniquesKnown": 5,
+      "p50RoundWins": 692,
+      "p50RoundsFought": 16,
+      "bestCadence": null,
+      "bestDrill": null,
+      "bestStance": null
     }
   ],
   "corners": {
@@ -1294,7 +1694,7 @@
         "affinityTotal": 4800,
         "lifespanMonths": 51,
         "floorShare": 1000,
-        "p50ClimbOrder": 188
+        "p50ClimbOrder": 184
       },
       "ceiling": {
         "breed": "ashvane",
@@ -1302,7 +1702,7 @@
         "affinityTotal": 7200,
         "lifespanMonths": 69,
         "floorShare": 1000,
-        "p50ClimbOrder": 364
+        "p50ClimbOrder": 360
       }
     },
     "mirefox": {
@@ -1312,7 +1712,7 @@
         "affinityTotal": 5000,
         "lifespanMonths": 75,
         "floorShare": 1000,
-        "p50ClimbOrder": 168
+        "p50ClimbOrder": 184
       },
       "ceiling": {
         "breed": "mirefox",
@@ -1325,42 +1725,154 @@
     }
   },
   "spread": {
-    "pairShare": 789,
-    "noiseFloor": 40,
+    "pairShare": 480,
+    "noiseFloor": 10,
     "p50ClimbOrder": {
       "count": 100,
-      "min": 176,
-      "p05": 180,
+      "min": 184,
+      "p05": 188,
       "p25": 188,
-      "p50": 270,
-      "p75": 360,
-      "p95": 360,
-      "max": 364,
-      "meanMilli": 263380
+      "p50": 188,
+      "p75": 188,
+      "p95": 270,
+      "max": 360,
+      "meanMilli": 209480
     }
   },
   "play": {
     "drill": {
-      "decidedShare": 750,
+      "decidedShare": 510,
       "histogram": {
-        "focus:stone-haul": 46,
-        "focus:ridge-circuit": 0,
-        "focus:set-forms": 29,
+        "focus:stone-haul": 1,
+        "focus:ridge-circuit": 28,
+        "focus:set-forms": 22,
         "focus:puzzle-box": 0
       },
-      "modal": "focus:stone-haul",
-      "contrarianShare": 290
+      "modal": "focus:ridge-circuit",
+      "contrarianShare": 230
     },
     "cadence": {
-      "decidedShare": 740,
+      "decidedShare": 320,
       "histogram": {
-        "balanced": 37,
-        "train-heavy": 37,
+        "balanced": 3,
+        "train-heavy": 29,
         "rest-heavy": 0
       },
-      "modal": "balanced",
-      "contrarianShare": 370
+      "modal": "train-heavy",
+      "contrarianShare": 30
+    },
+    "stance": {
+      "decidedShare": 10,
+      "histogram": {
+        "stance:strike": 0,
+        "stance:feint": 1,
+        "stance:ward": 0
+      },
+      "modal": "stance:feint",
+      "contrarianShare": 0
     }
+  },
+  "access": {
+    "cells": [
+      {
+        "stats": "loam-strider",
+        "access": "loam-strider",
+        "bestStance": null,
+        "p50ClimbOrder": 188,
+        "p50RoundWins": 714,
+        "p50RoundsFought": 14,
+        "learnedShare": 1000
+      },
+      {
+        "stats": "loam-strider",
+        "access": "ashvane",
+        "bestStance": null,
+        "p50ClimbOrder": 188,
+        "p50RoundWins": 714,
+        "p50RoundsFought": 14,
+        "learnedShare": 1000
+      },
+      {
+        "stats": "loam-strider",
+        "access": "mirefox",
+        "bestStance": null,
+        "p50ClimbOrder": 188,
+        "p50RoundWins": 714,
+        "p50RoundsFought": 14,
+        "learnedShare": 1000
+      },
+      {
+        "stats": "ashvane",
+        "access": "loam-strider",
+        "bestStance": null,
+        "p50ClimbOrder": 188,
+        "p50RoundWins": 714,
+        "p50RoundsFought": 14,
+        "learnedShare": 1000
+      },
+      {
+        "stats": "ashvane",
+        "access": "ashvane",
+        "bestStance": null,
+        "p50ClimbOrder": 188,
+        "p50RoundWins": 714,
+        "p50RoundsFought": 14,
+        "learnedShare": 1000
+      },
+      {
+        "stats": "ashvane",
+        "access": "mirefox",
+        "bestStance": null,
+        "p50ClimbOrder": 188,
+        "p50RoundWins": 714,
+        "p50RoundsFought": 14,
+        "learnedShare": 1000
+      },
+      {
+        "stats": "mirefox",
+        "access": "loam-strider",
+        "bestStance": null,
+        "p50ClimbOrder": 188,
+        "p50RoundWins": 642,
+        "p50RoundsFought": 12,
+        "learnedShare": 1000
+      },
+      {
+        "stats": "mirefox",
+        "access": "ashvane",
+        "bestStance": null,
+        "p50ClimbOrder": 188,
+        "p50RoundWins": 642,
+        "p50RoundsFought": 12,
+        "learnedShare": 1000
+      },
+      {
+        "stats": "mirefox",
+        "access": "mirefox",
+        "bestStance": null,
+        "p50ClimbOrder": 188,
+        "p50RoundWins": 642,
+        "p50RoundsFought": 12,
+        "learnedShare": 1000
+      }
+    ],
+    "byBreed": [
+      {
+        "breed": "loam-strider",
+        "furthest": "mirefox",
+        "delta": 34
+      },
+      {
+        "breed": "ashvane",
+        "furthest": "mirefox",
+        "delta": 17
+      },
+      {
+        "breed": "mirefox",
+        "furthest": "loam-strider",
+        "delta": 2
+      }
+    ]
   },
   "assertions": [
     {
@@ -1390,14 +1902,26 @@
     {
       "id": "shrine-ceilings-differ",
       "passed": true,
-      "observed": 789,
+      "observed": 480,
       "threshold": 250
     },
     {
       "id": "shrine-play-differs",
       "passed": true,
-      "observed": 290,
+      "observed": 230,
       "threshold": 200
+    },
+    {
+      "id": "no-dominant-technique-class",
+      "passed": false,
+      "observed": 0,
+      "threshold": 100
+    },
+    {
+      "id": "technique-access-differentiates-breeds",
+      "passed": false,
+      "observed": 2,
+      "threshold": 330
     }
   ]
 }

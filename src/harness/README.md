@@ -11,11 +11,19 @@ It has three modes, all on by default (`--mode single | chained | sweep | all`):
   raising `--generations` creatures (default 9) in a line under `balanced`,
   and writes `snapshots/generations/chained-runs.json`. This is the mode that
   can say whether run N+1 is actually better than run N.
-- **sweep** runs `--keywords` sampled keywords (default 100) under seven
-  policies over `--keyword-runs` paired seeds (default 40), hashes
-  `--hash-samples` more for the uniformity test alone (default 100000), and
-  writes `snapshots/shrine/keyword-sweep.json`. This is the mode that can say
-  whether a keyword decides a game or a costume.
+- **sweep** runs `--keywords` sampled keywords (default 100) under ten
+  policies over `--keyword-runs` paired seeds (default 40), runs the access
+  experiment on the same seeds, hashes `--hash-samples` more for the
+  uniformity test alone (default 100000), and writes
+  `snapshots/shrine/keyword-sweep.json`. This is the mode that can say
+  whether a keyword decides a game or a costume, whether any technique class
+  sweeps, and whether a breed's technique list is a costume on its stat block.
+
+  The ten are three cadences, one focus policy per drill, and one stance
+  policy per technique class, in that order. The focus policies ask which
+  drill a creature wants; the stance policies ask which class it wants to
+  fight in. `stance:strike` is `balanced` action for action, because `strike`
+  is the stance the reference cadences already enter in.
 
 All three collect the distributions the sim can currently produce, assert on
 those distributions, and write committed JSON snapshots to `snapshots/` that
@@ -33,9 +41,9 @@ to be a number in that snapshot.
 
 | File | Responsibility |
 | --- | --- |
-| `run.ts` | One lifecycle to `{ lifetimeMonths, peakRank, promotionMonth, finalMoney, finalStatTotal }`, from a keyword or from a state the caller already has. |
+| `run.ts` | One lifecycle to `{ lifetimeMonths, peakRank, promotionMonth, finalMoney, finalStatTotal, techniquesKnown }`, from a keyword or from a state the caller already has. |
 | `reference.ts` | `REFERENCE_KEYWORD`. The one fixture single mode, chained mode, and the CLI share. Fixed blind and not to be changed on account of what it reads to. |
-| `sweep.ts` | The three keyword samples, the per-keyword runs, the breed corners, and every statistic the sweep snapshot carries. |
+| `sweep.ts` | The three keyword samples, the per-keyword runs, the breed corners and centres, the access experiment, and every statistic the sweep snapshot carries. |
 | `generations.ts` | One farm, several creatures: per-creature records dated from each arrival, the climb order, and the calendar's floor on the climb. |
 | `stats.ts` | Nearest-rank percentile summaries and Cliff's delta. Integers only. |
 | `targets.ts` | Assertion thresholds, mirrored from the AGENTS.md balance targets table. |
@@ -64,10 +72,26 @@ about three, so `worker_threads` would be complexity bought with nothing
 (AGENTS.md, "What NOT to build"). If that ever gets uncomfortable,
 `--chain-runs` and `--keywords` are the knobs.
 
-The sweep's **corners** are the one place the harness assembles a state rather
-than asking the sim for one. A corner is the pointwise weakest or strongest
-creature a breed's bands allow, which is a creature no keyword reads to; the
-sim deliberately offers no entry point that would seat one, because that would
-let any client seat any creature and make the shrine a suggestion. A state is
-plain data, so `sweep.ts` builds the farm itself and `runLifecycleFrom` drives
-it.
+The sweep's **corners** and **centres** are the one place the harness
+assembles a state rather than asking the sim for one. A corner is the
+pointwise weakest or strongest creature a breed's bands allow and a centre is
+the breed itself -- the reading every band cancels to -- and neither is a
+creature any keyword reads to. The sim deliberately offers no entry point that
+would seat one, because that would let any client seat any creature and make
+the shrine a suggestion. A state is plain data, so `sweep.ts` builds the farm
+itself and `runLifecycleFrom` drives it.
+
+The **access experiment** is what those centres are for. For each ordered pair
+of breeds `(b, a)` it seats `b`'s centre reading with its `breed` field
+replaced by `a`, so the creature has `b`'s stats, affinities, and lifespan and
+`a`'s innate list and learning access, and runs the cell under the three
+stance policies on the same paired seeds as everything else. Each cell is
+scored under its own decided best stance (or the first in the tie-broken order
+when it decided none), and each breed's row is the largest absolute Cliff's
+delta any other access produced against its own. The diagonal cell is the
+control its row is read against.
+
+The claim is that no breed's technique list is a costume: holding a breed's
+stats still and handing it another breed's list has to change how far it
+climbs. Three breeds, three stances, forty seeds is about a thousand
+lifecycles, which is nothing beside the keyword grid.

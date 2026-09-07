@@ -5,15 +5,16 @@
  * Nothing here is a class and nothing holds a reference to content. A state
  * is exactly what `JSON.stringify` says it is.
  */
-import type { Content, RankId, StatId } from '@content/schema/index.ts';
+import type { Content, RankId, StatId, TechniqueClass } from '@content/schema/index.ts';
 import { RANK_IDS, STAT_IDS } from '@content/schema/index.ts';
 import type { RngState } from './rng.ts';
 import { seedRng } from './rng.ts';
 import type { Origin } from './systems/shrine.ts';
 import { consultShrine } from './systems/shrine.ts';
+import { innateTechniques } from './systems/techniques.ts';
 
 /** Bumped when the shape changes in a way a saved state would notice. */
-export const STATE_VERSION = 5;
+export const STATE_VERSION = 6;
 
 /**
  * Re-exported from the system that produces it. The reading lives beside the
@@ -30,6 +31,8 @@ export type Regimen = 'none' | 'train' | 'rest' | 'compete';
 /** How this month's tournament went. Transient: the ledger clears it. */
 export interface TournamentResult {
   readonly id: string;
+  /** The class the creature led with. Named on entry; the ledger remembers it. */
+  readonly stance: TechniqueClass;
   readonly roundsWon: number;
   readonly won: boolean;
 }
@@ -56,6 +59,15 @@ export interface Creature {
   readonly lifespan: number;
   /** Position on the ladder. Only ever climbed. */
   readonly rank: RankId;
+  /**
+   * The technique ids it knows, in the order it came to know them: its
+   * breed's innate ones in content order, then whatever training taught it.
+   *
+   * Ids rather than techniques, because a state is plain data and content is
+   * an argument. An id content no longer has is skipped in the ring rather
+   * than thrown on, which is what keeps `reduce` total across a content edit.
+   */
+  readonly techniques: readonly string[];
 }
 
 /**
@@ -130,6 +142,10 @@ export function findTournament(content: Content, tournamentId: string) {
   return content.tournaments.find((tournament) => tournament.id === tournamentId);
 }
 
+export function findTechnique(content: Content, techniqueId: string) {
+  return content.techniques.find((technique) => technique.id === techniqueId);
+}
+
 /** The rank every creature starts at: the bottom of the ladder. */
 export function startingRank(): RankId {
   return RANK_IDS[0];
@@ -148,6 +164,10 @@ export function startingRank(): RankId {
  *
  * `stats` is an override rather than a second function: an offspring differs
  * from a newborn in its stats and in nothing else.
+ *
+ * Techniques come from the breed, never from the parent: an offspring
+ * inherits surplus, and a coach teaches nothing. So every arrival starts over
+ * on what it knows, whatever the legacy (generational-ratchet spec).
  */
 export function newborn(origin: Origin, content: Content, stats: Stats = origin.base): Creature {
   const breed = findBreed(content, origin.breed);
@@ -160,6 +180,7 @@ export function newborn(origin: Origin, content: Content, stats: Stats = origin.
     weight: breed?.baseWeight ?? 0,
     lifespan: origin.lifespanMonths,
     rank: startingRank(),
+    techniques: innateTechniques(origin.breed, content),
   };
 }
 
@@ -170,14 +191,21 @@ export function newborn(origin: Origin, content: Content, stats: Stats = origin.
  * shrine touches no RNG, so the state's stream is still derived from the seed
  * alone and two runs of the same seed start bit-identical whatever they are
  * called. Any string is a keyword, the empty one included.
+ *
+ * `startMonth` is which month of the farm's calendar the first creature
+ * arrives in, and it defaults to the first. Time is an input to the reducer,
+ * so where a farm starts on the calendar is an argument like any other; the
+ * harness uses it to spread a sample across the year rather than pinning
+ * every farm to the same phase (ADR 0012). It moves nothing but the clock:
+ * `month` and `arrival` start equal, so the creature's age is 0 either way.
  */
-export function initialState(seed: number, keyword: string, content: Content): State {
+export function initialState(seed: number, keyword: string, content: Content, startMonth = 0): State {
   return {
     version: STATE_VERSION,
     seed,
     rng: seedRng(seed),
-    month: 0,
-    arrival: 0,
+    month: startMonth,
+    arrival: startMonth,
     money: content.tuning.money.initial,
     generation: 0,
     creature: newborn(consultShrine(keyword, content), content),

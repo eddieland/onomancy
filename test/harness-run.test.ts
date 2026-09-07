@@ -7,7 +7,7 @@ import { REFERENCE_KEYWORD } from '@harness/reference';
 import { CLIMBABLE_RANKS, runLifecycle } from '@harness/run';
 import { sweepSample } from '@harness/sweep';
 import { dispositionNames, policies, policyNames } from '@policies/index';
-import { consultShrine, initialState, RANK_IDS, SHRINE_VERSION } from '@sim/index';
+import { consultShrine, initialState, innateTechniques, RANK_IDS, SHRINE_VERSION } from '@sim/index';
 import { content } from './helpers.ts';
 
 const TSX = join(process.cwd(), 'node_modules', '.bin', 'tsx');
@@ -36,6 +36,10 @@ describe('runLifecycle', () => {
       expect(result.peakRank).toBeGreaterThanOrEqual(0);
       expect(result.finalMoney).toBeGreaterThanOrEqual(0);
       expect(Object.keys(result.promotionMonth).sort()).toEqual([...CLIMBABLE_RANKS].sort());
+      // A creature always dies knowing at least what it arrived knowing.
+      const innate = innateTechniques(consultShrine(REFERENCE_KEYWORD, content).breed, content);
+      expect(result.techniquesKnown.length).toBeGreaterThanOrEqual(innate.length);
+      for (const id of innate) expect(result.techniquesKnown).toContain(id);
     }
   });
 
@@ -125,17 +129,36 @@ describe('the harness entry point', () => {
       keyword: string;
       shrineVersion: number;
       tuningVersion: number;
-      policies: Record<string, { promotion: Record<string, unknown> }>;
+      policies: Record<
+        string,
+        {
+          promotion: Record<string, unknown>;
+          techniquesKnown: { min: number };
+          learned: Record<string, number>;
+        }
+      >;
       assertions: { id: string; passed: boolean }[];
     };
 
-    expect(snapshot.version).toBe(3);
+    expect(snapshot.version).toBe(4);
     expect(snapshot.seed).toBe(7);
     expect(snapshot.runs).toBe(20);
     expect(snapshot.keyword).toBe(REFERENCE_KEYWORD);
     expect(snapshot.shrineVersion).toBe(SHRINE_VERSION);
+    // Every innate technique the reference creature's breed lists is known by
+    // every run, and one no breed of its lists is known by none. The block is
+    // a check on the harness as much as a reading of the player.
+    const breed = consultShrine(REFERENCE_KEYWORD, content).breed;
     for (const summaries of Object.values(snapshot.policies)) {
       expect(Object.keys(summaries.promotion).sort()).toEqual([...CLIMBABLE_RANKS].sort());
+      expect(Object.keys(summaries.learned)).toEqual(content.techniques.map((t) => t.id));
+      for (const technique of content.techniques) {
+        if (technique.innate && technique.breeds.includes(breed)) {
+          expect(summaries.learned[technique.id]).toBe(1000);
+        }
+        if (!technique.breeds.includes(breed)) expect(summaries.learned[technique.id]).toBe(0);
+      }
+      expect(summaries.techniquesKnown.min).toBeGreaterThanOrEqual(innateTechniques(breed, content).length);
     }
     expect(snapshot.tuningVersion).toBe(content.tuning.version);
     expect(Object.keys(snapshot.policies)).toEqual([...policyNames].sort());
@@ -242,13 +265,16 @@ describe('chained mode', () => {
       tuningVersion: number;
       dispositions: Record<
         string,
-        { generations: { count: number; offspring: number }[]; increments: unknown[] }
+        {
+          generations: { count: number; offspring: number; techniquesKnown: { min: number } }[];
+          increments: unknown[];
+        }
       >;
       comparisons: Record<string, unknown[]>;
       assertions: { id: string; passed: boolean }[];
     };
 
-    expect(snapshot.version).toBe(2);
+    expect(snapshot.version).toBe(3);
     expect(snapshot.seed).toBe(3);
     expect(snapshot.chainRuns).toBe(5);
     expect(snapshot.generations).toBe(4);
@@ -261,7 +287,13 @@ describe('chained mode', () => {
     for (const [name, taken] of Object.entries(snapshot.dispositions)) {
       expect(taken.generations).toHaveLength(4);
       expect(taken.increments).toHaveLength(3);
-      for (const generation of taken.generations) expect(generation.count).toBe(5);
+      const innate = innateTechniques(consultShrine(REFERENCE_KEYWORD, content).breed, content).length;
+      for (const generation of taken.generations) {
+        expect(generation.count).toBe(5);
+        // Every generation arrives knowing its breed's innate techniques, so
+        // the floor of the summary is that count whatever the ratchet did.
+        expect(generation.techniquesKnown.min).toBeGreaterThanOrEqual(innate);
+      }
       // Only the combining dispositions ever seat an offspring, and never at
       // generation 0: the farm's first creature comes from the shrine.
       expect(taken.generations[0]?.offspring).toBe(0);
@@ -367,11 +399,15 @@ describe('sweep mode', () => {
       keywordRows: { keyword: string; breed: string; floorShare: number }[];
       corners: Record<string, { floor: { floorShare: number }; ceiling: unknown }>;
       spread: { pairShare: number; noiseFloor: number };
-      play: { drill: { contrarianShare: number }; cadence: unknown };
+      play: { drill: { contrarianShare: number }; cadence: unknown; stance: unknown };
+      access: {
+        cells: { stats: string; access: string; learnedShare: number }[];
+        byBreed: { breed: string; delta: number }[];
+      };
       assertions: { id: string }[];
     };
 
-    expect(snapshot.version).toBe(1);
+    expect(snapshot.version).toBe(2);
     expect(snapshot.seed).toBe(2);
     expect(snapshot.keywords).toBe(6);
     expect(snapshot.keywordRuns).toBe(4);
@@ -387,6 +423,15 @@ describe('sweep mode', () => {
     expect(snapshot.keywordRows.map((row) => row.keyword)).toEqual([...sweepSample(2, 6)]);
     expect(Object.keys(snapshot.corners)).toEqual(content.breeds.map((breed) => breed.id));
 
+    // Every ordered pair of breeds gets a cell, and the diagonal is the
+    // breed under its own access -- the control its row is read against.
+    const breeds = content.breeds.map((breed) => breed.id);
+    expect(snapshot.access.cells).toHaveLength(breeds.length * breeds.length);
+    expect(snapshot.access.cells.map((cell) => `${cell.stats}|${cell.access}`)).toEqual(
+      breeds.flatMap((stats) => breeds.map((access) => `${stats}|${access}`)),
+    );
+    expect(snapshot.access.byBreed.map((row) => row.breed)).toEqual(breeds);
+
     expect(snapshot.assertions.map((assertion) => assertion.id)).toEqual([
       'shrine-breeds-are-uniform-hash',
       'shrine-breeds-are-uniform-short',
@@ -394,6 +439,8 @@ describe('sweep mode', () => {
       'shrine-no-dead-corners',
       'shrine-ceilings-differ',
       'shrine-play-differs',
+      'no-dominant-technique-class',
+      'technique-access-differentiates-breeds',
     ]);
   });
 

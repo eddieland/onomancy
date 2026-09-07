@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { climbKey, perfectClimbAge, perfectClimbAgeFor, runFarm } from '@harness/generations';
+import { climbKey, farmStartMonth, perfectClimbAge, perfectClimbAgeFor, runFarm } from '@harness/generations';
 import { REFERENCE_KEYWORD } from '@harness/reference';
 import { chain, dispositionNames, dispositions, policies } from '@policies/index';
 import { consultShrine, RANK_IDS } from '@sim/index';
@@ -111,8 +111,34 @@ describe('runFarm', () => {
       }
       arrival = record.farmMonthAtDeath;
     }
-    // Every generation but the first starts well past farm month 0.
+    // Every generation but the first starts well past the farm's own start.
     expect(line[1]?.farmMonthAtDeath).toBeGreaterThan(line[0]?.lifetimeMonths ?? 0);
+  });
+
+  it('opens in month 0 by default and in the month it is given otherwise', () => {
+    const plain = farm('no-ratchet');
+    const shifted = runFarm(
+      chain(policies.balanced, dispositions['no-ratchet']),
+      1,
+      REFERENCE_KEYWORD,
+      content,
+      GENERATIONS,
+      'no-ratchet',
+      farmStartMonth(1, content),
+    );
+    expect(plain[0]?.farmMonthAtDeath).toBe(plain[0]?.lifetimeMonths);
+    expect(shifted[0]?.farmMonthAtDeath).toBe(farmStartMonth(1, content) + (shifted[0]?.lifetimeMonths ?? 0));
+  });
+
+  it('spreads a sample of farms across every month of the year', () => {
+    // What decorrelates arrival phase from generation index (ADR 0012). With
+    // every farm opening in month 0, generation N is the same phase in every
+    // farm and the calendar reads as a ratchet effect.
+    const year = tuning.calendar.monthsPerYear;
+    const starts = new Set<number>();
+    for (let seed = 1; seed <= year; seed += 1) starts.add(farmStartMonth(seed, content));
+    expect(starts.size).toBe(year);
+    expect(farmStartMonth(-1, content)).toBeGreaterThanOrEqual(0);
   });
 
   it('records the roster as it stood when each creature arrived', () => {

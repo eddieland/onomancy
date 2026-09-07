@@ -75,34 +75,50 @@ pnpm check         # every gate above plus spec validation
 ```
 
 `pnpm sim` prints an `origin:` line -- the keyword, the shrine version that
-read it, the breed, the base stats, the affinities, the starting lifespan --
-then one line per month -- regimen, tournament result, food, the six stats,
-the meters, lifespan, rank, and money -- then a summary with the
-lifetime, the peak rank, the month each rank was first held, the final purse,
-and the final stat total. With `--generations` it drives a whole farm: a
-`succession:` line marks each retirement, every creature gets its own summary
-with ages from its own arrival, and a per-generation table closes the run.
+read it, the breed, the base stats, the affinities, the starting lifespan, the
+innate techniques -- then one line per month -- regimen (`compete:<stance>` on
+a month in the ring), tournament result, food, the six stats, the meters,
+lifespan, rank, money, and whatever that month's training taught -- then a
+summary with the lifetime, the peak rank, the month each rank was first held,
+the final purse, the final stat total, and the techniques it died knowing.
+With `--generations` it drives a whole farm: a `succession:` line marks each
+retirement, every creature gets its own summary with ages from its own
+arrival, and a per-generation table closes the run.
+
+The text output prints **no battle log**: the CLI is not a renderer, and a
+beat name never reaches it. `--json` carries one, in a `battles` array on
+each competing month's record -- derived from the state the meet was entered
+from and stored nowhere (ADR 0011).
 
 `pnpm harness` runs all three modes: 5000 lifecycles per raising policy into
 `snapshots/raising-loop.json`, 2000 nine-generation farms per disposition into
-`snapshots/generations/chained-runs.json`, and 100 sampled keywords under
-seven policies into `snapshots/shrine/keyword-sweep.json`. It exits non-zero if
-a design assertion in any of them fails. The whole thing takes about fourteen
-seconds. The first two modes run on a fixed reference keyword and say so in
-their headers; `--keyword <s>` runs another creature and, like
+`snapshots/generations/chained-runs.json`, and 100 sampled keywords under ten
+policies -- plus the access experiment -- into
+`snapshots/shrine/keyword-sweep.json`. It exits non-zero if a design assertion
+in any of them fails, and three currently do. The whole thing takes about
+twenty-one seconds. The first two modes run on a fixed reference keyword and
+say so in their headers; `--keyword <s>` runs another creature and, like
 `--policy <name>`, prints its summaries and writes nothing.
 
 ## Current status
 
-The raising loop, the tournament ladder, the generational ratchet, and the
-shrine are in: one farm, six actions (`train`, `rest`, `feed`,
-`enter_tournament`, `succeed`, `advance_month`), training and fatigue and
-aging systems, a deterministic stat-based battle resolver, a fixed calendar of
-ranked meets with entry fees and prizes, money, a five-step rank ladder from E
-to A, a coach roster and offspring inheritance, a frozen keyword hash that
-seats every creature in the game, three scripted raising policies and four
-dispositions, the balance harness in three modes, and the headless CLI. No
-techniques or targeting, no UI.
+The raising loop, the tournament ladder, the generational ratchet, the
+shrine, and techniques are in: one farm, six actions (`train`, `rest`,
+`feed`, `enter_tournament`, `succeed`, `advance_month`), training and fatigue
+and aging systems, a technique-driven battle resolver with an emitted battle
+log, a fixed calendar of ranked meets with entry fees and prizes, money, a
+five-step rank ladder from E to A, a coach roster and offspring inheritance,
+a frozen keyword hash that seats every creature in the game, three scripted
+raising policies and four dispositions, the balance harness in three modes,
+and the headless CLI. No targeting, no UI.
+
+**Two of the twenty-three assertions currently fail**, and that is the
+techniques change's deliverable rather than a defect to hide; see "What
+techniques cost, and what they did not buy" below. Both are technique rows,
+both have the same cause -- the creature goes broke around month 19 and never
+fights again, so it fights its whole career knowing only its innate blow --
+and neither can move without a balance pass on the ladder that this change is
+not. CI's harness step is red until that lands.
 
 Rank, not the stat sum, is the harness's primary measure of a build. The
 single-lifecycle mode asserts five things: train-heavy lives shorter, climbs
@@ -205,28 +221,152 @@ What the snapshot says is still open: by generation 2 every creature under
 information and the ladder wants to be taller. The perfect-climb share in the
 snapshot is what makes that legible.
 
+### What techniques cost, and what they did not buy
+
+Techniques are the first feature where *how you raised it* decides *how it
+fights*. Two assertions fail on the committed content, and the snapshots are
+committed with `passed: false` as they are:
+
+| Assertion | Observed | Threshold |
+| --- | --- | --- |
+| `no-dominant-technique-class` | 0 | >= 100 |
+| `technique-access-differentiates-breeds` | 2 | >= 330 |
+
+**The regression proof came first, and it holds.** With `techniques.json`
+reduced to the innate blow alone and every opponent listing only it, every
+pre-existing block of all three snapshots is identical to the file committed
+before this change, number for number, and the fifty pinned resolver vectors
+replay bit for bit. The plain resolver is the `power = scale, accuracy = 0,
+tempo = scale` case exactly, not approximately. A creature that learned
+nothing plays the game it played before.
+
+**The first run on the shipped guesses failed five rows**, and the diagnosis
+was one mistake made eight times: every shipped ward and feint was worth less
+than the action it cost. A ward that spends 0.8 of an action to prevent half
+a hit is worth 0.4 of an attack; a feint at `power` 700 for `tempo` 700 is
+worth exactly what the innate blow is worth and adds only its accuracy. So no
+class but `strike` was ever worth fighting in -- and, worse, every opponent
+that adopted a style got *weaker* than it had been. The C bracket in
+particular went soft enough that `rest-heavy` started clearing it, which
+collapsed `train-heavy-climbs-higher` from 0.992 to 0.191.
+
+The one tuning pass the change allows, on the new keys only, set each
+technique's `power`-to-`tempo` ratio deliberately and softened the two hardest
+styles in the rank B bracket when the rank A reach overshot to 0.001. Four
+rows came back: `train-heavy-climbs-higher` to 0.777, `control-is-flat` to 5,
+`balanced-reaches-rank-a` to 0.098, `shrine-play-differs` to 0.230. No
+threshold and no pre-existing tuning key moved; `tuning.json` is untouched.
+
+**The two new rows read 0, and the reason is not the ladder.** The first
+telling of this section blamed the climb order for saturating, and that was
+the symptom. The cause is in the sweep snapshot, in a field this change added
+so it could not be missed again: `p50RoundsFought` is **14**, over a life of
+64 months.
+
+Walk one creature and it is obvious. It enters a meet in months 1, 2, 3, 7,
+11 and 15, loses at rank C, and its purse -- 100 to start, against a 50 entry
+fee it pays win or lose -- is empty by month 19. `enter_tournament` is
+inapplicable from then on, so it spends the remaining 45 months training for
+meets it can never enter. Its `p50TechniquesKnown` at death is 5, and it
+learned all four of the non-innate ones *after its last fight*. Every creature
+in the population fights its entire career knowing exactly one technique: the
+innate blow.
+
+So techniques are not a costume on a saturated ladder. They are unreachable.
+No stance can differ from another when the only technique ever thrown is
+`plain-blow`, and no breed's access can matter when nothing it grants is ever
+used. The two rows read 0 because they are measuring a system the economy
+never lets the creature reach, and they are right to.
+
+The trap is not in the sim. It is in `meetThisMonth`, which only ever enters a
+meet at the creature's own rank -- so a creature that plateaus loses, pays,
+and never earns again. A player stuck at C drops to a D meet, wins it easily,
+and buys another try at C. Letting the policy do that was tried here: the
+creature then competes all its life, reaches rank A around month 36, and
+fights its late career with a full list. It also breaks three other rows,
+because with a working economy the tournament ladder turns out never to have
+been the difficulty -- the purse was -- and `balanced-reaches-rank-a` goes to
+1.000. Restoring the design's claims from there is a full re-tune of the
+ladder against the creature's own growth curve, with the rank A range and the
+train/rest trade-off moving together. That is a balance project of its own and
+it is not this change; it is filed as its own issue with the diagnosis and a
+saved patch of the attempt.
+
+Two pieces of the groundwork did land, because the rows cannot be read without
+them. `roundWins` is the share of bracket rounds a life took, and it is what
+the two technique rows are now read on: the climb order is peak rank with a
+speed tiebreak, so once a rank pins -- and 75 of 100 keywords pin at the
+calendar's floor -- it reads the same number for every stance forever, and all
+nine cells of the access experiment read exactly 188. `roundsFought` is
+reported beside it, and it is the number that gave the finding away.
+
+#### The ratchet row is fixed, and it was the calendar
+
+`ratchet-does-not-regress` read -19 against a slack of 10. Nothing about the
+ratchet had regressed. A creature lives about 64 months against a 12-month
+year, so each successor arrives about four months later in the year than its
+parent and arrival phase cycles with period three. Phase decides which meets a
+creature meets, so it is worth a few points -- and because every farm in the
+sample opened in month 0, phase was not noise but *perfectly correlated with
+generation index*. Generation 2 was a month-8 creature in all 2000 farms and
+generation 3 a month-0 one.
+
+On the plateau it showed as a cycle rather than a curve. `always-coach` read
+
+    517, 724, 736, 717, 729, 736, 717, 730, 736
+
+and the worst step in it, -19, is what the row reported.
+
+Spreading the sample across the calendar decorrelates the two: each
+generation's pool covers every phase in the same proportion, so phase cancels
+out of the median and a generation-to-generation difference is the ratchet's
+alone. The same run now reads
+
+    515, 730, 736, 737, 736, 736, 737, 737, 736
+
+with a worst regression of -2, the control flat at 514, and all ten chained
+rows passing. One farm read by hand is still a month-0 farm, so
+`pnpm sim --generations` still agrees with `runFarm`. No threshold and no
+`tuning.json` key moved. ADR 0012 has the reasoning.
+
+One measurement worth recording: the whole harness now takes about 21 seconds
+at the defaults, against 14 before. The sweep grew from 3 to 7.5 seconds (three
+more policies and the access experiment) and chained from 9 to 13 (battles run
+longer once wards and cheap tempo are in play). `--keywords` is the knob the
+design named, but it only touches the sweep, so lowering it would cost sample
+quality for about two seconds and still not reach eighteen. The measurement is
+reported instead.
+
 ## Roadmap
 
 1. ~~Sim core + deterministic replay + seeded RNG. No UI.~~ Done for the
    raising loop, the tournament ladder, and the prestige ratchet.
 2. ~~Content schema + validator.~~ Done for breeds, drills, foods,
-   tournaments, and tuning. Techniques are still empty.
+   tournaments, techniques, and tuning.
 3. ~~Balance harness with three player policies and distribution assertions,
    wired into CI before there is a playable game.~~ Done.
-4. ~~Battles, tournaments, money, and rank.~~ Done: a stat-based battle
+4. ~~Battles, tournaments, money, and rank.~~ Done: a technique-driven battle
    resolver, a twelve-meet calendar, entry fees and prizes, and the E-to-A
-   ladder. Techniques and targeting are not in it.
+   ladder. Targeting is not in it.
 5. ~~The prestige ratchet: coaching, combining, and a farm that outlives its
    creature.~~ Done and measured: all ten chained assertions pass.
 6. ~~The shrine: a frozen keyword hash, bounded bands, and a sweep that can
    say whether a keyword decides a game.~~ Done and measured: all six sweep
    assertions pass, and the ceiling and play rows say the shrine is not
    decorative.
-7. A taller ladder. By generation 2 every creature is at the calendar's floor
-   and rank stops telling the generations apart -- and the sweep's play row
-   would say more on a ladder that could tell drills apart at higher ranks.
-8. Ugly text/web UI over the CLI API.
-9. Content scale-up.
+7. ~~Techniques: content, learning, stances, wards, and the emitted battle
+   log.~~ Built and measured. Twenty-one of twenty-three assertions pass; the
+   two technique rows do not, and the finding is item 8's.
+8. An economy the creature can stay in, and a ladder that is the difficulty.
+   The median life fights fourteen rounds in sixty-four months and then cannot
+   afford another entry fee, so every technique it learns is learned after its
+   last fight. Fixing the policy so a broke creature drops a rank to earn makes
+   the creature compete for life -- and reveals that the purse, not the
+   bracket, was the whole of the game's difficulty: rank A reach goes to 1.000.
+   The two together are one balance pass on the ladder against the creature's
+   own growth curve.
+9. Ugly text/web UI over the CLI API.
+10. Content scale-up.
 
 ## Working on it
 

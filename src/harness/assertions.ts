@@ -17,6 +17,8 @@ import {
   SHRINE_CONTRARIAN_SHARE,
   SHRINE_FLOOR_SHARE,
   SHRINE_SPREAD_SHARE,
+  TECHNIQUE_ACCESS_EFFECT_SIZE,
+  TECHNIQUE_CLASS_LIVENESS,
   TRADE_OFF_EFFECT_SIZE,
 } from './targets.ts';
 
@@ -559,6 +561,79 @@ export function contrarianShareAssertions(share: number): readonly AssertionResu
       passed: share >= SHRINE_CONTRARIAN_SHARE,
       observed: share,
       threshold: SHRINE_CONTRARIAN_SHARE,
+    },
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// The technique design assertions. Both take shares and deltas and nothing
+// else, so a test can feed them synthetic inputs.
+// ---------------------------------------------------------------------------
+
+/** One class's share of the sample's decided best stances, in thousandths. */
+export interface ClassShare {
+  readonly className: string;
+  /** Share of *all* sampled keywords, so undecided ones are in the denominator. */
+  readonly share: number;
+}
+
+/** One breed's largest absolute delta against its own technique access. */
+export interface AccessDelta {
+  readonly breed: string;
+  /** `max over other breeds a of |delta(C_b,b, C_b,a)|`, in thousandths. */
+  readonly delta: number;
+}
+
+/**
+ * Design assertion 1: no technique class is strictly dominant.
+ *
+ * Every class must be the decided best stance for at least the liveness share
+ * of sampled keywords. A minimum over the classes rather than a cap on the
+ * modal one: a cap passes a sample in which two classes split everything and
+ * the third never wins, which is a dominance finding about the third class.
+ *
+ * Undecided keywords count against every class and for none, so a sample in
+ * which nothing is decided reads 0 for all three and fails outright -- noise
+ * is not liveness. `observed` is the minimum, and the snapshot names the
+ * class that produced it.
+ */
+export function classLivenessAssertions(shares: readonly ClassShare[]): readonly AssertionResult[] {
+  let lowest = shares.length === 0 ? 0 : Number.POSITIVE_INFINITY;
+  for (const entry of shares) {
+    if (entry.share < lowest) lowest = entry.share;
+  }
+  return [
+    {
+      id: 'no-dominant-technique-class',
+      passed: lowest >= TECHNIQUE_CLASS_LIVENESS,
+      observed: lowest,
+      threshold: TECHNIQUE_CLASS_LIVENESS,
+    },
+  ];
+}
+
+/**
+ * Design assertion 2: a breed's technique list is not a costume.
+ *
+ * For every breed, holding its stats still and handing it another breed's
+ * access must change how far it climbs, at the effect size. A per-breed
+ * minimum rather than a pair share because the claim is about each list; a
+ * maximum over the other lists because two breeds may legitimately share most
+ * of their access and one comparison is enough to show the list matters.
+ *
+ * `observed` is the minimum, and the snapshot names the breed that produced it.
+ */
+export function accessDifferentiationAssertions(deltas: readonly AccessDelta[]): readonly AssertionResult[] {
+  let lowest = deltas.length === 0 ? 0 : Number.POSITIVE_INFINITY;
+  for (const entry of deltas) {
+    if (entry.delta < lowest) lowest = entry.delta;
+  }
+  return [
+    {
+      id: 'technique-access-differentiates-breeds',
+      passed: lowest >= TECHNIQUE_ACCESS_EFFECT_SIZE,
+      observed: lowest,
+      threshold: TECHNIQUE_ACCESS_EFFECT_SIZE,
     },
   ];
 }
