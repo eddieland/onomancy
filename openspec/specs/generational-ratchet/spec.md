@@ -56,7 +56,9 @@ stats as described under each legacy, increment `generation`, set `arrival`
 to `month`, reset `money` to `money.initial`, and leave `month`, the RNG
 state, and the ledger unchanged. The successor SHALL have fatigue 0, stress
 0, fullness `fullness.initial`, weight equal to its origin's breed's
-`baseWeight`, lifespan equal to its `origin.lifespanMonths`, and rank `E`.
+`baseWeight`, lifespan equal to its `origin.lifespanMonths`, rank `E`, and
+`techniques` equal to the innate techniques for its `origin.breed` in
+content order, whatever the dead creature knew and whatever the legacy.
 A succession SHALL consume no RNG draw.
 
 #### Scenario: Living creature cannot be succeeded
@@ -87,6 +89,10 @@ A succession SHALL consume no RNG draw.
 - **WHEN** any applicable `succeed` is reduced
 - **THEN** `month` and the RNG state equal their values before the action, and `arrival` equals `month`
 
+#### Scenario: Techniques are not inherited
+- **WHEN** a dead creature that learned a non-innate technique is succeeded with legacy `offspring` and its own keyword
+- **THEN** the successor's stats carry the inherited surplus and its `techniques` are exactly the innate ones for its breed
+
 ### Requirement: Retiring as a coach
 `succeed(coach, keyword, replace?)` SHALL append an entry
 `{ breed: origin.breed, stats }` taken from the dead creature to `coaches`,
@@ -116,7 +122,8 @@ training gain for stat `s` SHALL be
 numerator `drill.gains[s] × intensity.gain × breed.affinity[s] × penalty × jitter`.
 With an empty roster this equals the existing formula exactly. Coaches
 SHALL affect nothing but training gains: not battle, not meters, not
-lifespan, not money.
+lifespan, not money, and not which techniques a creature may learn or
+knows, except through the stats the gain reaches.
 
 #### Scenario: Empty roster is the old formula
 - **WHEN** a creature with no coaches trains
@@ -139,8 +146,12 @@ lifespan, not money.
 - **THEN** `B[s] ≤ coach.totalCap` for every stat in every state (fast-check property)
 
 #### Scenario: Coaches stay out of the ring
-- **WHEN** two farms are identical except for their rosters and the same tournament is entered from the same RNG state
+- **WHEN** two farms are identical except for their rosters and the same tournament is entered from the same RNG state in the same stance
 - **THEN** the tournament results, the RNG state, money, and every meter are identical
+
+#### Scenario: Coaches teach nothing
+- **WHEN** two farms are identical except for their rosters and both train the same drill from the same RNG state
+- **THEN** the coached creature learns a technique in that action iff its post-gain stats meet the thresholds, exactly as the uncoached one would at the same stats; the roster's contents never appear in `creature.techniques`
 
 ### Requirement: Offspring inherit a fraction of surplus
 `succeed(offspring, keyword)` SHALL seat a successor whose origin is
