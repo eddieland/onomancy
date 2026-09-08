@@ -67,12 +67,12 @@ describe('innate techniques', () => {
 });
 
 describe('learning a technique', () => {
-  // `ram`: taught by `stone-haul`, needs might 45, and only two breeds may
-  // learn it. Everything below is that technique from a different angle.
+  // `ram`: taught by `stone-haul`, gated on might, and only `loam-strider`
+  // may learn it. Everything below is that technique from a different angle.
   const ram = technique('ram');
 
   it('appends it when the drill teaches it and the stats meet it', () => {
-    const state = creatureOf('ashvane', block(50));
+    const state = creatureOf('loam-strider', block(50));
     const learned = learnTechniques(state.creature, ram.drill ?? '', content);
     expect(learned).toContain(ram.id);
     expect(learned[learned.length - 1]).toBe('ram');
@@ -81,7 +81,7 @@ describe('learning a technique', () => {
   });
 
   it('teaches nothing on another drill', () => {
-    const state = creatureOf('ashvane', block(50));
+    const state = creatureOf('loam-strider', block(50));
     for (const drill of content.drills) {
       if (drill.id === ram.drill) continue;
       // Another drill may teach its own, but never this one.
@@ -92,8 +92,8 @@ describe('learning a technique', () => {
   });
 
   it('judges the threshold after the gain', () => {
-    const shortOf = creatureOf('ashvane', block(50, { might: ram.requires.might - 1 }));
-    const justAt = creatureOf('ashvane', block(50, { might: ram.requires.might }));
+    const shortOf = creatureOf('loam-strider', block(50, { might: ram.requires.might - 1 }));
+    const justAt = creatureOf('loam-strider', block(50, { might: ram.requires.might }));
     expect(learnTechniques(shortOf.creature, ram.drill ?? '', content)).not.toContain(ram.id);
     expect(learnTechniques(justAt.creature, ram.drill ?? '', content)).toContain(ram.id);
   });
@@ -105,7 +105,7 @@ describe('learning a technique', () => {
   });
 
   it('never teaches the same technique twice', () => {
-    const state = creatureOf('ashvane', block(50));
+    const state = creatureOf('loam-strider', block(50));
     const once = learnTechniques(state.creature, ram.drill ?? '', content);
     const twice = learnTechniques({ ...state.creature, techniques: once }, ram.drill ?? '', content);
     expect(twice).toBe(once);
@@ -128,15 +128,16 @@ describe('learning through the reducer', () => {
   const stoneHaul: Action = { type: 'train', drill: 'stone-haul', intensity: 'normal' };
 
   it('appends the technique in the same action as the gain', () => {
-    const state = creatureOf('ashvane', block(44, { might: 44 }));
+    const short = technique('ram').requires.might - 1;
+    const state = creatureOf('loam-strider', block(short, { might: short }));
     const after = reduce(state, stoneHaul, content);
-    // The gain carries might over 45 and `ram` is learned in that action.
+    // The gain carries might over the threshold and `ram` is learned in that action.
     expect(after.creature.stats.might).toBeGreaterThanOrEqual(technique('ram').requires.might);
     expect(after.creature.techniques).toContain('ram');
   });
 
   it('leaves every stat, meter, and the RNG exactly where content without it would', () => {
-    const state = creatureOf('ashvane', block(60));
+    const state = creatureOf('loam-strider', block(60));
     const without: Content = {
       ...content,
       techniques: content.techniques.filter((candidate) => candidate.innate),

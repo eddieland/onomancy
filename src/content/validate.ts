@@ -196,8 +196,16 @@ function crossCheckTechniques(content: Content): void {
       if (technique.power > tuning.scale) {
         throw new ContentError(`ward '${technique.id}' prevents more than a whole hit`);
       }
-    } else if (technique.counter !== 0) {
-      throw new ContentError(`${technique.class} '${technique.id}' counters, which only a ward does`);
+      if (technique.bypass !== 0) {
+        throw new ContentError(`ward '${technique.id}' bypasses a ward, which only an attack does`);
+      }
+    } else {
+      if (technique.counter !== 0) {
+        throw new ContentError(`${technique.class} '${technique.id}' counters, which only a ward does`);
+      }
+      if (technique.bypass > tuning.scale) {
+        throw new ContentError(`${technique.class} '${technique.id}' bypasses more than a whole ward`);
+      }
     }
 
     const thresholds = STAT_IDS.reduce((sum, stat) => sum + technique.requires[stat], 0);
@@ -229,6 +237,19 @@ function crossCheckTechniques(content: Content): void {
       (technique) => technique.innate && technique.class !== 'ward' && technique.breeds.includes(breed.id),
     );
     if (!armed) throw new ContentError(`breed '${breed.id}' has no innate attack and arrives unable to act`);
+
+    // Every breed reaches every stance. A breed with nothing in a class fights
+    // that stance in some other one -- selection falls through -- so two of its
+    // three stances are the same policy wearing different names, and the
+    // liveness row is measuring a tie rather than a preference (ADR 0013).
+    for (const className of TECHNIQUE_CLASSES) {
+      const reachable = content.techniques.some(
+        (technique) => technique.class === className && technique.breeds.includes(breed.id),
+      );
+      if (!reachable) {
+        throw new ContentError(`breed '${breed.id}' has no '${className}' and cannot fight in that stance`);
+      }
+    }
   }
 }
 

@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "scale": 1000,
   "stats": { "cap": 999 },
   "calendar": { "monthsPerYear": 12 },
@@ -35,11 +35,11 @@
     "stress": { "threshold": 60, "decay": 1 },
     "fullness": { "threshold": 30, "decay": 1 }
   },
-  "coach": { "slots": 2, "perPoint": 7000, "perStatCap": 600, "totalCap": 600 },
+  "coach": { "slots": 2, "perPoint": 12000, "perStatCap": 950, "totalCap": 950 },
   "shrine": {
     "base": { "spread": 6 },
     "affinity": { "spread": 200 },
     "lifespan": { "spread": 9 }
   },
-  "combine": { "inheritance": 500 }
+  "combine": { "inheritance": 680 }
 }

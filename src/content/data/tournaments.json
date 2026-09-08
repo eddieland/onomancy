@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "tournaments": [
     {
       "id": "crown-meet",
@@ -12,21 +12,21 @@
         {
           "id": "stormharrow",
           "name": "Stormharrow",
-          "stats": { "might": 47, "guard": 43, "pace": 69, "wit": 46, "grit": 44, "poise": 37 },
-          "techniques": ["plain-blow", "flicker"],
+          "stats": { "might": 71, "guard": 66, "pace": 104, "wit": 70, "grit": 66, "poise": 56 },
+          "techniques": ["plain-blow", "snapjaw"],
           "stance": "feint"
         },
         {
           "id": "obsidian-marshal",
           "name": "Obsidian Marshal",
-          "stats": { "might": 49, "guard": 74, "pace": 33, "wit": 41, "grit": 61, "poise": 28 },
+          "stats": { "might": 74, "guard": 112, "pace": 50, "wit": 63, "grit": 93, "poise": 43 },
           "techniques": ["plain-blow", "stone-wall"],
           "stance": "ward"
         },
         {
           "id": "silt-oracle",
           "name": "Silt Oracle",
-          "stats": { "might": 40, "guard": 41, "pace": 45, "wit": 74, "grit": 42, "poise": 44 },
+          "stats": { "might": 61, "guard": 63, "pace": 68, "wit": 112, "grit": 64, "poise": 66 },
           "techniques": ["plain-blow", "mire-step"],
           "stance": "feint"
         }
@@ -67,14 +67,14 @@
         {
           "id": "reed-harrier",
           "name": "Reed Harrier",
-          "stats": { "might": 18, "guard": 16, "pace": 33, "wit": 21, "grit": 23, "poise": 21 },
+          "stats": { "might": 20, "guard": 18, "pace": 36, "wit": 23, "grit": 25, "poise": 23 },
           "techniques": ["plain-blow", "flicker"],
           "stance": "feint"
         },
         {
           "id": "clayback-drone",
           "name": "Clayback Drone",
-          "stats": { "might": 23, "guard": 35, "pace": 14, "wit": 17, "grit": 30, "poise": 13 },
+          "stats": { "might": 25, "guard": 38, "pace": 15, "wit": 19, "grit": 33, "poise": 14 },
           "techniques": ["plain-blow", "set-guard"],
           "stance": "ward"
         }
@@ -91,21 +91,21 @@
         {
           "id": "gorse-runner",
           "name": "Gorse Runner",
-          "stats": { "might": 27, "guard": 24, "pace": 47, "wit": 31, "grit": 32, "poise": 30 },
+          "stats": { "might": 39, "guard": 35, "pace": 68, "wit": 45, "grit": 46, "poise": 44 },
           "techniques": ["plain-blow", "flicker"],
           "stance": "feint"
         },
         {
           "id": "anvil-kite",
           "name": "Anvil Kite",
-          "stats": { "might": 24, "guard": 23, "pace": 30, "wit": 51, "grit": 30, "poise": 33 },
+          "stats": { "might": 35, "guard": 33, "pace": 44, "wit": 74, "grit": 44, "poise": 48 },
           "techniques": ["plain-blow", "mire-step"],
           "stance": "feint"
         },
         {
           "id": "slagfoot",
           "name": "Slagfoot",
-          "stats": { "might": 35, "guard": 52, "pace": 20, "wit": 24, "grit": 43, "poise": 17 },
+          "stats": { "might": 51, "guard": 75, "pace": 29, "wit": 35, "grit": 62, "poise": 25 },
           "techniques": ["plain-blow", "stone-wall"],
           "stance": "ward"
         }
@@ -122,22 +122,22 @@
         {
           "id": "nettle-lancer",
           "name": "Nettle Lancer",
-          "stats": { "might": 57, "guard": 35, "pace": 39, "wit": 37, "grit": 41, "poise": 29 },
-          "techniques": ["plain-blow", "hammerfall"],
+          "stats": { "might": 87, "guard": 54, "pace": 59, "wit": 56, "grit": 64, "poise": 44 },
+          "techniques": ["plain-blow", "ram"],
           "stance": "strike"
         },
         {
           "id": "vellum-adept",
           "name": "Vellum Adept",
-          "stats": { "might": 32, "guard": 33, "pace": 38, "wit": 64, "grit": 35, "poise": 36 },
-          "techniques": ["plain-blow", "flicker"],
+          "stats": { "might": 50, "guard": 51, "pace": 58, "wit": 98, "grit": 54, "poise": 55 },
+          "techniques": ["plain-blow", "mire-step"],
           "stance": "feint"
         },
         {
           "id": "cairn-warden",
           "name": "Cairn Warden",
-          "stats": { "might": 39, "guard": 65, "pace": 25, "wit": 32, "grit": 53, "poise": 24 },
-          "techniques": ["plain-blow", "set-guard"],
+          "stats": { "might": 59, "guard": 100, "pace": 38, "wit": 50, "grit": 81, "poise": 36 },
+          "techniques": ["plain-blow", "stone-wall"],
           "stance": "ward"
         }
       ]
@@ -177,14 +177,14 @@
         {
           "id": "reed-harrier",
           "name": "Reed Harrier",
-          "stats": { "might": 18, "guard": 16, "pace": 33, "wit": 21, "grit": 23, "poise": 21 },
+          "stats": { "might": 20, "guard": 18, "pace": 36, "wit": 23, "grit": 25, "poise": 23 },
           "techniques": ["plain-blow", "flicker"],
           "stance": "feint"
         },
         {
           "id": "clayback-drone",
           "name": "Clayback Drone",
-          "stats": { "might": 23, "guard": 35, "pace": 14, "wit": 17, "grit": 30, "poise": 13 },
+          "stats": { "might": 25, "guard": 38, "pace": 15, "wit": 19, "grit": 33, "poise": 14 },
           "techniques": ["plain-blow", "set-guard"],
           "stance": "ward"
         }
@@ -201,21 +201,21 @@
         {
           "id": "gorse-runner",
           "name": "Gorse Runner",
-          "stats": { "might": 27, "guard": 24, "pace": 47, "wit": 31, "grit": 32, "poise": 30 },
+          "stats": { "might": 39, "guard": 35, "pace": 68, "wit": 45, "grit": 46, "poise": 44 },
           "techniques": ["plain-blow", "flicker"],
           "stance": "feint"
         },
         {
           "id": "anvil-kite",
           "name": "Anvil Kite",
-          "stats": { "might": 24, "guard": 23, "pace": 30, "wit": 51, "grit": 30, "poise": 33 },
+          "stats": { "might": 35, "guard": 33, "pace": 44, "wit": 74, "grit": 44, "poise": 48 },
           "techniques": ["plain-blow", "mire-step"],
           "stance": "feint"
         },
         {
           "id": "slagfoot",
           "name": "Slagfoot",
-          "stats": { "might": 35, "guard": 52, "pace": 20, "wit": 24, "grit": 43, "poise": 17 },
+          "stats": { "might": 51, "guard": 75, "pace": 29, "wit": 35, "grit": 62, "poise": 25 },
           "techniques": ["plain-blow", "stone-wall"],
           "stance": "ward"
         }
@@ -232,22 +232,22 @@
         {
           "id": "nettle-lancer",
           "name": "Nettle Lancer",
-          "stats": { "might": 57, "guard": 35, "pace": 39, "wit": 37, "grit": 41, "poise": 29 },
-          "techniques": ["plain-blow", "hammerfall"],
+          "stats": { "might": 87, "guard": 54, "pace": 59, "wit": 56, "grit": 64, "poise": 44 },
+          "techniques": ["plain-blow", "ram"],
           "stance": "strike"
         },
         {
           "id": "vellum-adept",
           "name": "Vellum Adept",
-          "stats": { "might": 32, "guard": 33, "pace": 38, "wit": 64, "grit": 35, "poise": 36 },
-          "techniques": ["plain-blow", "flicker"],
+          "stats": { "might": 50, "guard": 51, "pace": 58, "wit": 98, "grit": 54, "poise": 55 },
+          "techniques": ["plain-blow", "mire-step"],
           "stance": "feint"
         },
         {
           "id": "cairn-warden",
           "name": "Cairn Warden",
-          "stats": { "might": 39, "guard": 65, "pace": 25, "wit": 32, "grit": 53, "poise": 24 },
-          "techniques": ["plain-blow", "set-guard"],
+          "stats": { "might": 59, "guard": 100, "pace": 38, "wit": 50, "grit": 81, "poise": 36 },
+          "techniques": ["plain-blow", "stone-wall"],
           "stance": "ward"
         }
       ]
@@ -287,14 +287,14 @@
         {
           "id": "reed-harrier",
           "name": "Reed Harrier",
-          "stats": { "might": 18, "guard": 16, "pace": 33, "wit": 21, "grit": 23, "poise": 21 },
+          "stats": { "might": 20, "guard": 18, "pace": 36, "wit": 23, "grit": 25, "poise": 23 },
           "techniques": ["plain-blow", "flicker"],
           "stance": "feint"
         },
         {
           "id": "clayback-drone",
           "name": "Clayback Drone",
-          "stats": { "might": 23, "guard": 35, "pace": 14, "wit": 17, "grit": 30, "poise": 13 },
+          "stats": { "might": 25, "guard": 38, "pace": 15, "wit": 19, "grit": 33, "poise": 14 },
           "techniques": ["plain-blow", "set-guard"],
           "stance": "ward"
         }
@@ -311,21 +311,21 @@
         {
           "id": "gorse-runner",
           "name": "Gorse Runner",
-          "stats": { "might": 27, "guard": 24, "pace": 47, "wit": 31, "grit": 32, "poise": 30 },
+          "stats": { "might": 39, "guard": 35, "pace": 68, "wit": 45, "grit": 46, "poise": 44 },
           "techniques": ["plain-blow", "flicker"],
           "stance": "feint"
         },
         {
           "id": "anvil-kite",
           "name": "Anvil Kite",
-          "stats": { "might": 24, "guard": 23, "pace": 30, "wit": 51, "grit": 30, "poise": 33 },
+          "stats": { "might": 35, "guard": 33, "pace": 44, "wit": 74, "grit": 44, "poise": 48 },
           "techniques": ["plain-blow", "mire-step"],
           "stance": "feint"
         },
         {
           "id": "slagfoot",
           "name": "Slagfoot",
-          "stats": { "might": 35, "guard": 52, "pace": 20, "wit": 24, "grit": 43, "poise": 17 },
+          "stats": { "might": 51, "guard": 75, "pace": 29, "wit": 35, "grit": 62, "poise": 25 },
           "techniques": ["plain-blow", "stone-wall"],
           "stance": "ward"
         }

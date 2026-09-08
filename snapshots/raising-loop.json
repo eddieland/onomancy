@@ -4,63 +4,63 @@
   "runs": 5000,
   "keyword": "reference",
   "shrineVersion": 1,
-  "tuningVersion": 4,
+  "tuningVersion": 5,
   "policies": {
     "balanced": {
       "lifetimeMonths": {
         "count": 5000,
-        "min": 63,
-        "p05": 64,
-        "p25": 64,
-        "p50": 64,
-        "p75": 64,
+        "min": 58,
+        "p05": 61,
+        "p25": 61,
+        "p50": 62,
+        "p75": 62,
         "p95": 64,
         "max": 64,
-        "meanMilli": 63998
+        "meanMilli": 61899
       },
       "peakRank": {
         "count": 5000,
-        "min": 2,
-        "p05": 2,
-        "p25": 2,
+        "min": 3,
+        "p05": 3,
+        "p25": 3,
         "p50": 3,
         "p75": 3,
         "p95": 4,
         "max": 4,
-        "meanMilli": 2833
+        "meanMilli": 3238
       },
       "finalMoney": {
         "count": 5000,
-        "min": 20,
-        "p05": 20,
-        "p25": 20,
-        "p50": 20,
-        "p75": 20,
-        "p95": 20,
-        "max": 2170,
-        "meanMilli": 32590
+        "min": 10,
+        "p05": 130,
+        "p25": 140,
+        "p50": 160,
+        "p75": 170,
+        "p95": 250,
+        "max": 1050,
+        "meanMilli": 185820
       },
       "finalStatTotal": {
         "count": 5000,
-        "min": 479,
-        "p05": 498,
-        "p25": 508,
-        "p50": 516,
-        "p75": 524,
-        "p95": 535,
-        "max": 564,
-        "meanMilli": 516039
+        "min": 346,
+        "p05": 364,
+        "p25": 373,
+        "p50": 382,
+        "p75": 395,
+        "p95": 420,
+        "max": 446,
+        "meanMilli": 385659
       },
       "techniquesKnown": {
         "count": 5000,
-        "min": 5,
-        "p05": 5,
-        "p25": 5,
-        "p50": 5,
-        "p75": 5,
-        "p95": 5,
-        "max": 5,
-        "meanMilli": 5000
+        "min": 4,
+        "p05": 4,
+        "p25": 4,
+        "p50": 4,
+        "p75": 4,
+        "p95": 4,
+        "max": 4,
+        "meanMilli": 4000
       },
       "promotion": {
         "D": {
@@ -86,50 +86,52 @@
           "meanMilli": 2000
         },
         "B": {
-          "count": 3674,
-          "min": 3,
-          "p05": 11,
-          "p25": 15,
-          "p50": 15,
-          "p75": 15,
-          "p95": 15,
-          "max": 15,
-          "meanMilli": 14622
+          "count": 5000,
+          "min": 27,
+          "p05": 35,
+          "p25": 35,
+          "p50": 39,
+          "p75": 43,
+          "p95": 47,
+          "max": 55,
+          "meanMilli": 39646
         },
         "A": {
-          "count": 493,
-          "min": 16,
-          "p05": 20,
-          "p25": 20,
-          "p50": 20,
-          "p75": 20,
-          "p95": 20,
-          "max": 20,
-          "meanMilli": 19853
+          "count": 1190,
+          "min": 44,
+          "p05": 52,
+          "p25": 52,
+          "p50": 56,
+          "p75": 56,
+          "p95": 56,
+          "max": 56,
+          "meanMilli": 54063
         }
       },
       "learned": {
         "plain-blow": 1000,
         "ram": 1000,
-        "hammerfall": 0,
         "flicker": 1000,
-        "mire-step": 0,
-        "set-guard": 1000,
         "stone-wall": 1000,
+        "hammerfall": 0,
+        "ember-jab": 0,
+        "set-guard": 0,
+        "snapjaw": 0,
+        "mire-step": 0,
         "riposte": 0
       }
     },
     "rest-heavy": {
       "lifetimeMonths": {
         "count": 5000,
-        "min": 64,
+        "min": 60,
         "p05": 64,
         "p25": 64,
         "p50": 64,
         "p75": 64,
         "p95": 64,
         "max": 64,
-        "meanMilli": 64000
+        "meanMilli": 63994
       },
       "peakRank": {
         "count": 5000,
@@ -138,42 +140,42 @@
         "p25": 2,
         "p50": 2,
         "p75": 2,
-        "p95": 3,
-        "max": 4,
-        "meanMilli": 2177
+        "p95": 2,
+        "max": 3,
+        "meanMilli": 2022
       },
       "finalMoney": {
         "count": 5000,
-        "min": 0,
+        "min": 20,
         "p05": 20,
         "p25": 20,
         "p50": 20,
         "p75": 20,
-        "p95": 70,
-        "max": 70,
-        "meanMilli": 22540
+        "p95": 20,
+        "max": 270,
+        "meanMilli": 24200
       },
       "finalStatTotal": {
         "count": 5000,
-        "min": 321,
-        "p05": 336,
-        "p25": 343,
-        "p50": 347,
-        "p75": 352,
-        "p95": 358,
-        "max": 370,
-        "meanMilli": 347071
+        "min": 248,
+        "p05": 260,
+        "p25": 266,
+        "p50": 270,
+        "p75": 273,
+        "p95": 279,
+        "max": 320,
+        "meanMilli": 269706
       },
       "techniquesKnown": {
         "count": 5000,
-        "min": 3,
+        "min": 4,
         "p05": 4,
         "p25": 4,
         "p50": 4,
         "p75": 4,
         "p95": 4,
         "max": 4,
-        "meanMilli": 3999
+        "meanMilli": 4000
       },
       "promotion": {
         "D": {
@@ -196,86 +198,78 @@
           "p75": 2,
           "p95": 2,
           "max": 6,
-          "meanMilli": 2044
+          "meanMilli": 2025
         },
         "B": {
-          "count": 884,
-          "min": 7,
-          "p05": 11,
-          "p25": 11,
-          "p50": 15,
-          "p75": 15,
-          "p95": 15,
-          "max": 19,
-          "meanMilli": 13769
+          "count": 112,
+          "min": 47,
+          "p05": 55,
+          "p25": 59,
+          "p50": 63,
+          "p75": 63,
+          "p95": 63,
+          "max": 63,
+          "meanMilli": 60464
         },
-        "A": {
-          "count": 1,
-          "min": 20,
-          "p05": 20,
-          "p25": 20,
-          "p50": 20,
-          "p75": 20,
-          "p95": 20,
-          "max": 20,
-          "meanMilli": 20000
-        }
+        "A": null
       },
       "learned": {
         "plain-blow": 1000,
-        "ram": 999,
-        "hammerfall": 0,
+        "ram": 1000,
         "flicker": 1000,
+        "stone-wall": 1000,
+        "hammerfall": 0,
+        "ember-jab": 0,
+        "set-guard": 0,
+        "snapjaw": 0,
         "mire-step": 0,
-        "set-guard": 1000,
-        "stone-wall": 0,
         "riposte": 0
       }
     },
     "train-heavy": {
       "lifetimeMonths": {
         "count": 5000,
-        "min": 28,
-        "p05": 37,
+        "min": 35,
+        "p05": 36,
         "p25": 38,
         "p50": 38,
         "p75": 38,
-        "p95": 41,
-        "max": 41,
-        "meanMilli": 38239
+        "p95": 38,
+        "max": 38,
+        "meanMilli": 37708
       },
       "peakRank": {
         "count": 5000,
         "min": 2,
-        "p05": 3,
+        "p05": 2,
         "p25": 3,
         "p50": 3,
         "p75": 3,
         "p95": 3,
-        "max": 4,
-        "meanMilli": 2971
+        "max": 3,
+        "meanMilli": 2897
       },
       "finalMoney": {
         "count": 5000,
-        "min": 20,
-        "p05": 20,
-        "p25": 20,
-        "p50": 70,
-        "p75": 70,
-        "p95": 70,
-        "max": 70,
-        "meanMilli": 54640
+        "min": 10,
+        "p05": 10,
+        "p25": 120,
+        "p50": 120,
+        "p75": 120,
+        "p95": 120,
+        "max": 120,
+        "meanMilli": 109162
       },
       "finalStatTotal": {
         "count": 5000,
-        "min": 317,
-        "p05": 375,
-        "p25": 386,
-        "p50": 394,
-        "p75": 403,
-        "p95": 438,
-        "max": 459,
-        "meanMilli": 398136
+        "min": 298,
+        "p05": 318,
+        "p25": 331,
+        "p50": 336,
+        "p75": 341,
+        "p95": 347,
+        "max": 357,
+        "meanMilli": 335206
       },
       "techniquesKnown": {
         "count": 5000,
@@ -283,10 +277,10 @@
         "p05": 4,
         "p25": 4,
         "p50": 4,
-        "p75": 5,
-        "p95": 5,
-        "max": 5,
-        "meanMilli": 4351
+        "p75": 4,
+        "p95": 4,
+        "max": 4,
+        "meanMilli": 4000
       },
       "promotion": {
         "D": {
@@ -312,36 +306,28 @@
           "meanMilli": 2000
         },
         "B": {
-          "count": 4756,
-          "min": 3,
-          "p05": 11,
-          "p25": 11,
-          "p50": 11,
-          "p75": 11,
-          "p95": 15,
-          "max": 15,
-          "meanMilli": 11864
+          "count": 4486,
+          "min": 31,
+          "p05": 31,
+          "p25": 31,
+          "p50": 31,
+          "p75": 31,
+          "p95": 31,
+          "max": 31,
+          "meanMilli": 31000
         },
-        "A": {
-          "count": 101,
-          "min": 20,
-          "p05": 20,
-          "p25": 20,
-          "p50": 20,
-          "p75": 20,
-          "p95": 20,
-          "max": 20,
-          "meanMilli": 20000
-        }
+        "A": null
       },
       "learned": {
         "plain-blow": 1000,
         "ram": 1000,
-        "hammerfall": 0,
         "flicker": 1000,
+        "stone-wall": 1000,
+        "hammerfall": 0,
+        "ember-jab": 0,
+        "set-guard": 0,
+        "snapjaw": 0,
         "mire-step": 0,
-        "set-guard": 1000,
-        "stone-wall": 351,
         "riposte": 0
       }
     }
@@ -349,8 +335,8 @@
   "comparisons": {
     "train-heavy-vs-rest-heavy": {
       "lifetimeMonths": -1000,
-      "peakRank": 777,
-      "finalStatTotal": 995
+      "peakRank": 874,
+      "finalStatTotal": 999
     }
   },
   "assertions": [
@@ -363,25 +349,25 @@
     {
       "id": "train-heavy-climbs-higher",
       "passed": true,
-      "observed": 777,
+      "observed": 874,
       "threshold": 330
     },
     {
       "id": "train-heavy-ends-stronger",
       "passed": true,
-      "observed": 995,
+      "observed": 999,
       "threshold": 330
     },
     {
       "id": "balanced-reaches-rank-a",
       "passed": true,
-      "observed": 98,
+      "observed": 238,
       "threshold": 50
     },
     {
       "id": "money-stays-bounded",
       "passed": true,
-      "observed": -22330,
+      "observed": -27940,
       "threshold": 100
     }
   ]
