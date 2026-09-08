@@ -19,16 +19,17 @@ the RNG state, `month` (months elapsed on the farm, never reset), `arrival`
 `generation`, a `creature` slice (an `origin` holding the shrine version, the
 keyword, the breed id, six base stats, six affinities, and the starting
 lifespan; six stats; `fatigue`, `stress`, `fullness`, `weight`, `lifespan` in
-remaining months, `rank`), a `coaches` roster (each entry a breed id and six
-stats), and a per-month ledger (`regimen`: `none`, `train`, `rest`, or
-`compete`; `fed`: boolean; `tournament`: `null` or `{ id, roundsWon, won }`).
-There is always exactly one creature. Aliveness is derived: alive iff
-`lifespan > 0`. The creature has no `breed` field of its own; its breed is
-`origin.breed`.
+remaining months, `rank`; and `techniques`, the ordered list of technique
+ids it knows), a `coaches` roster (each entry a breed id and six stats), and
+a per-month ledger (`regimen`: `none`, `train`, `rest`, or `compete`; `fed`:
+boolean; `tournament`: `null` or `{ id, stance, roundsWon, won }`). There is
+always exactly one creature. Aliveness is derived: alive iff `lifespan > 0`.
+The creature has no `breed` field of its own; its breed is `origin.breed`.
+No field of `State` holds a battle log or a battle event.
 
 #### Scenario: Initial state from a keyword
 - **WHEN** `initialState(seed, keyword, content)` is called
-- **THEN** `creature.origin` equals `consultShrine(keyword, content)`, stats equal `origin.base`, `lifespan` equals `origin.lifespanMonths`, `fatigue` and `stress` are 0, `fullness` equals `fullness.initial`, `weight` equals the origin's breed's `baseWeight`, `rank` is `E`, `money` equals `money.initial`, `month` is 0, `arrival` is 0, `generation` is 0, `coaches` is empty, `regimen` is `none`, `fed` is false, `tournament` is `null`, and the RNG state is derived from `seed` alone
+- **THEN** `creature.origin` equals `consultShrine(keyword, content)`, stats equal `origin.base`, `lifespan` equals `origin.lifespanMonths`, `fatigue` and `stress` are 0, `fullness` equals `fullness.initial`, `weight` equals the origin's breed's `baseWeight`, `rank` is `E`, `techniques` are the innate techniques for `origin.breed` in content order, `money` equals `money.initial`, `month` is 0, `arrival` is 0, `generation` is 0, `coaches` is empty, `regimen` is `none`, `fed` is false, `tournament` is `null`, and the RNG state is derived from `seed` alone
 
 #### Scenario: Initial state from a breed
 - **WHEN** every `shrine.*.spread` is 0 and `initialState(seed, keyword, content)` is called for a keyword that reads to breed `b`
@@ -39,20 +40,25 @@ There is always exactly one creature. Aliveness is derived: alive iff
 - **THEN** `arrival` is `m0`, `month` is `m0 + k`, and `creatureAge(state)` is `k`, whatever the generation
 
 #### Scenario: State round-trips through JSON
-- **WHEN** any reachable state, including one produced by `succeed` and one whose keyword contains non-ASCII code points, is serialized with `JSON.stringify` and parsed back
+- **WHEN** any reachable state, including one produced by `succeed`, one whose keyword contains non-ASCII code points, and one whose creature has learned techniques, is serialized with `JSON.stringify` and parsed back
 - **THEN** the result is deeply equal to the original and `reduce` on it yields identical results
 
 ### Requirement: Six actions
 The `Action` union SHALL be exactly: `train(drill, intensity)`, `rest`,
-`feed(food)`, `enter_tournament(tournament)`, `succeed(legacy, keyword, replace?)`,
-`advance_month`. `drill`, `food`, and `tournament` are content ids;
-`keyword` is any string, read by the shrine; `intensity` is one of the keys
-of `tuning.intensity`; `legacy` is one of `coach`, `offspring`, `none`;
-`replace` is an optional roster index.
+`feed(food)`, `enter_tournament(tournament, stance)`,
+`succeed(legacy, keyword, replace?)`, `advance_month`. `drill`, `food`, and
+`tournament` are content ids; `keyword` is any string, read by the shrine;
+`intensity` is one of the keys of `tuning.intensity`; `stance` is one of the
+technique classes `strike`, `feint`, `ward`; `legacy` is one of `coach`,
+`offspring`, `none`; `replace` is an optional roster index.
 
 #### Scenario: Action set is closed
 - **WHEN** a value whose `type` is not one of the six is passed to `reduce`
 - **THEN** the type checker rejects it (exhaustive switch)
+
+#### Scenario: Stance set is closed
+- **WHEN** an `enter_tournament` whose `stance` is not one of the three classes is passed to `reduce`
+- **THEN** the type checker rejects it
 
 ### Requirement: The reducer is total and invalid actions are the identity
 `reduce(state, action, content)` SHALL never throw. An action that is not
@@ -115,8 +121,10 @@ which case the gain is `floor(N / scale^4)` exactly). The affinity is the
 creature's own, from its origin, not its breed's. It SHALL then add
 `floor(drill.fatigue × intensity.fatigue / scale)` to fatigue and
 `floor(drill.stress × intensity.stress / scale)` to stress, set `regimen` to
-`train`, and advance the RNG state. All results are clamped to
-`[0, cap]` for their respective caps.
+`train`, advance the RNG state, and then append to `creature.techniques`
+every technique the drill teaches whose thresholds the post-gain stats meet,
+per the techniques spec. All results are clamped to `[0, cap]` for their
+respective caps.
 
 #### Scenario: Gain lands on the primary stat
 - **WHEN** a fresh creature trains a drill at `normal` intensity
@@ -139,12 +147,16 @@ creature's own, from its origin, not its breed's. It SHALL then add
 - **THEN** every stat gain equals the pre-shrine formula evaluated on `breed.affinity[stat]`, bit for bit
 
 #### Scenario: Training consumes exactly one RNG draw
-- **WHEN** a `train` action is reduced
-- **THEN** the RNG state advances by exactly one draw; `rest`, `feed`, `succeed`, and `advance_month` do not advance it; `enter_tournament` advances it by the number of battle actions taken, per the battle-resolution spec
+- **WHEN** a `train` action is reduced, whether or not it teaches a technique
+- **THEN** the RNG state advances by exactly one draw; `rest`, `feed`, `succeed`, and `advance_month` do not advance it; `enter_tournament` advances it by the number of battle actions taken, wards included, per the battle-resolution spec
 
 #### Scenario: Coach term is additive on the numerator
 - **WHEN** a creature trains with a roster whose bonus on the drilled stat is `B`
 - **THEN** the gain equals `floor((N + floor(N / scale) × B) / scale^4)` for the drawn jitter, and the RNG advances by exactly one draw
+
+#### Scenario: Learning follows the gain
+- **WHEN** a `train` action's post-gain stats meet a technique's thresholds on its teaching drill for a breed that may learn it
+- **THEN** the technique's id is appended to `creature.techniques` in the same action, and every stat, meter, and the RNG state are exactly what they would be had the technique not existed
 
 ### Requirement: Rest recovers meters
 `rest` SHALL subtract `fatigue.restRecovery` from fatigue and
@@ -237,19 +249,21 @@ Content SHALL be JSON under `src/content/data` validated by zod:
 `affinity` per stat in scale units, `lifespanMonths`, `baseWeight`),
 `training.json` (4 drills: `id`, `name`, `gains` per stat, `fatigue`,
 `stress`), `foods.json` (3 foods: `id`, `name`, `fullness`, `weight`,
-`stress`), `tournaments.json` (per the tournament-ladder spec), and
-`tuning.json` (every constant named in any spec, including the `battle`,
-`money`, `calendar`, `coach`, `combine`, and `shrine` blocks). All names are
-original. Validation SHALL fail on an unknown key, a missing stat, an
-unrecognized id, `combine.inheritance >= scale`, `coach.totalCap > scale`,
-`coach.perStatCap > coach.totalCap`, `coach.slots < 1`, or a `shrine` band
+`stress`), `tournaments.json` (per the tournament-ladder spec, opponents
+carrying `techniques` and `stance`), `techniques.json` (per the techniques
+spec), and `tuning.json` (every constant named in any spec, including the
+`battle`, `money`, `calendar`, `coach`, `combine`, and `shrine` blocks). All
+names are original. Validation SHALL fail on an unknown key, a missing stat,
+an unrecognized id, `combine.inheritance >= scale`, `coach.totalCap > scale`,
+`coach.perStatCap > coach.totalCap`, `coach.slots < 1`, a `shrine` band
 that could read a base stat below 0 or above `stats.cap`, an affinity below
-1, or a lifespan below 1 for any breed (per the shrine spec).
+1, or a lifespan below 1 for any breed (per the shrine spec), or any
+technique or opponent rule of the techniques spec.
 
 #### Scenario: Shipped content validates
 - **WHEN** `loadContent()` is called on the committed data
-- **THEN** it returns typed content with 3 breeds, 4 drills, 3 foods, at least one tournament per rank, a `coach` block, a `combine` block, a `shrine` block, and every tuning key the sim reads
+- **THEN** it returns typed content with 3 breeds, 4 drills, 3 foods, at least one tournament per rank, at least one technique per class, a `coach` block, a `combine` block, a `shrine` block, and every tuning key the sim reads
 
 #### Scenario: Bad content is rejected
-- **WHEN** a breed omits one of the six stats, or tuning has an extra key, or an opponent omits a stat, or `combine.inheritance` equals `scale`, or `shrine.base.spread` exceeds a breed's lowest base stat
+- **WHEN** a breed omits one of the six stats, or tuning has an extra key, or an opponent omits a stat, or `combine.inheritance` equals `scale`, or `shrine.base.spread` exceeds a breed's lowest base stat, or a technique names an unknown drill
 - **THEN** `loadContent()` throws
