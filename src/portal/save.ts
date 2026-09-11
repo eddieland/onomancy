@@ -74,7 +74,9 @@ const succeedSchema = z
 
 const advanceMonthSchema = z.strictObject({ type: z.literal('advance_month') });
 
-const actionSchema = z.discriminatedUnion('type', [
+export const enterTournamentActionSchema = enterTournamentSchema;
+
+export const actionSchema = z.discriminatedUnion('type', [
   trainSchema,
   restSchema,
   feedSchema,

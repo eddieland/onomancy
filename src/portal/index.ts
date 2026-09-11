@@ -37,5 +37,8 @@ export type {
 } from './views.ts';
 export { calendarView, kitView, meetView, monthView, rosterView, successionView } from './views.ts';
 
+export type { Scene } from './scenes.ts';
+export { SCENES, SCENES_VERSION, SCENE_IDS, sceneById, sceneSession } from './scenes.ts';
+
 export type { Fact, Leaf } from './text.ts';
 export { allMoves, factLine, facts, leaves, renderMeet, renderText } from './text.ts';
