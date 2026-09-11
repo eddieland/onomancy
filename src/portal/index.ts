@@ -14,3 +14,28 @@ export type { Save, SaveRefusal } from './save.ts';
 export { SAVE_VERSION, fromSave, parseSave, refused, saveSchema, toSave } from './save.ts';
 
 export { KEYWORD_CANON_VERSION, canonicalKeyword } from './keyword.ts';
+
+export type { Move } from './moves.ts';
+export { moves, successions } from './moves.ts';
+
+export type {
+  BattleView,
+  CalendarView,
+  CoachView,
+  KitView,
+  KnownView,
+  LedgerView,
+  MeetDayView,
+  MeetView,
+  MeterView,
+  MonthView,
+  ProspectView,
+  ResultView,
+  RosterView,
+  StatView,
+  SuccessionView,
+} from './views.ts';
+export { calendarView, kitView, meetView, monthView, rosterView, successionView } from './views.ts';
+
+export type { Fact, Leaf } from './text.ts';
+export { allMoves, factLine, facts, leaves, renderMeet, renderText } from './text.ts';
