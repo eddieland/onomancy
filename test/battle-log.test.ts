@@ -62,8 +62,11 @@ describe('the battle event log', () => {
     expect(producers).toEqual(['narrateBattle', 'narrateTournament']);
 
     const barrel = declarations(BARREL);
-    expect(barrel).toMatch(/export \{ narrateBattle, resolveBattle \}/);
-    expect(barrel).toMatch(/export \{ narrateTournament, runTournament \}/);
+    // Each narrator is exported beside the resolver it cannot disagree with.
+    // The tournament line also carries `calendar`, which is a query and not a
+    // producer; the match is on the two names, not on the whole line.
+    expect(barrel).toMatch(/export \{[^}]*\bnarrateBattle\b[^}]*\bresolveBattle\b[^}]*\}/);
+    expect(barrel).toMatch(/export \{[^}]*\bnarrateTournament\b[^}]*\brunTournament\b[^}]*\}/);
     expect(barrel).toMatch(/export type \{[\s\S]*\bBattleEvent\b[\s\S]*\bBattleLog\b[\s\S]*\}/);
   });
 

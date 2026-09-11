@@ -68,12 +68,7 @@ module.exports = {
         'The portal arranges facts the sim derives. It may import src/portal, src/sim/index.ts, the content schemas, and zod. Never src/sim/systems, reduce, state, rng, or src/content/validate.ts -- the portal receives content, it does not load it (ADR 0014).',
       from: { path: '^src/portal/' },
       to: {
-        pathNot: [
-          '^src/portal/',
-          '^src/sim/index\\.ts$',
-          '^src/content/schema/',
-          '/node_modules/zod/',
-        ],
+        pathNot: ['^src/portal/', '^src/sim/index\\.ts$', '^src/content/schema/', '/node_modules/zod/'],
       },
     },
     {
@@ -94,8 +89,7 @@ module.exports = {
     {
       name: 'nothing-below-cli-imports-portal',
       severity: 'error',
-      comment:
-        'The portal is for clients. The sim, the content, the policies, and the harness never see it.',
+      comment: 'The portal is for clients. The sim, the content, the policies, and the harness never see it.',
       from: { path: ['^src/sim/', '^src/content/', '^src/policies/', '^src/harness/'] },
       to: { path: '^src/portal/' },
     },
