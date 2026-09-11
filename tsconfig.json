@@ -29,6 +29,7 @@
     "paths": {
       "@sim/*": ["./src/sim/*"],
       "@content/*": ["./src/content/*"],
+      "@portal/*": ["./src/portal/*"],
       "@policies/*": ["./src/policies/*"],
       "@harness/*": ["./src/harness/*"]
     }

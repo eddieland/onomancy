@@ -122,6 +122,48 @@ export default tseslint.config(
     },
   },
 
+  // ---------------------------------------------------------------------
+  // src/portal: the layer both clients go through. As pure as the sim and
+  // for the same reason -- it is the same code under the browser, the play
+  // mode, and the tests, and a clock or a draw in it would make a scene's
+  // golden a different file every run (ADR 0014).
+  //
+  // Not the numeric-literal rule: a renderer that pads a column to a width
+  // has a number in it, and that number is not balance.
+  // ---------------------------------------------------------------------
+  {
+    files: ['src/portal/**/*.ts'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        { object: 'Math', property: 'random', message: 'The portal draws nothing; the sim owns the RNG.' },
+        { object: 'Date', property: 'now', message: 'No wall clock in the portal. Time is an input.' },
+        { object: 'performance', property: 'now', message: 'No wall clock in the portal.' },
+        { object: 'crypto', property: 'randomUUID', message: 'The portal draws nothing.' },
+        { object: 'crypto', property: 'getRandomValues', message: 'The portal draws nothing.' },
+      ],
+      'no-restricted-globals': [
+        'error',
+        { name: 'Date', message: 'No wall clock in the portal. Time is an input.' },
+        { name: 'performance', message: 'No wall clock in the portal.' },
+        { name: 'crypto', message: 'The portal draws nothing.' },
+        { name: 'setTimeout', message: 'The portal is synchronous; the renderer paces (ADR 0011).' },
+        { name: 'setInterval', message: 'The portal is synchronous; the renderer paces (ADR 0011).' },
+        { name: 'queueMicrotask', message: 'The portal is synchronous.' },
+        { name: 'fetch', message: 'No I/O in the portal.' },
+        { name: 'process', message: 'No I/O or environment access in the portal.' },
+        { name: 'console', message: 'No I/O in the portal. Return a string; let the client print it.' },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'AwaitExpression', message: 'The portal is synchronous.' },
+        { selector: 'FunctionDeclaration[async=true]', message: 'The portal is synchronous.' },
+        { selector: 'ArrowFunctionExpression[async=true]', message: 'The portal is synchronous.' },
+        { selector: 'NewExpression[callee.name="Date"]', message: 'No wall clock in the portal.' },
+      ],
+    },
+  },
+
   // Everything outside the sim runs on Node and may do I/O.
   {
     files: ['src/cli/**/*.ts', 'src/harness/**/*.ts', 'tools/**/*.ts', 'test/**/*.ts'],

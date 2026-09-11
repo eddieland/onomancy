@@ -9,6 +9,7 @@ export default defineConfig({
     alias: {
       '@sim/': alias('sim'),
       '@content/': alias('content'),
+      '@portal/': alias('portal'),
       '@policies/': alias('policies'),
       '@harness/': alias('harness'),
     },
