@@ -18,3 +18,5 @@ Short. One decision per file, numbered, never edited after acceptance
 | [0011](0011-the-sim-narrates-the-renderer-paces.md) | The sim narrates, the renderer paces |
 | [0012](0012-a-sample-of-farms-spreads-across-the-year.md) | A sample of farms spreads across the year |
 | [0013](0013-the-ladder-is-the-difficulty.md) | The ladder is the difficulty, and the climb is the measure (amends 0012) |
+| [0014](0014-the-client-is-a-portal.md) | The client is a portal, not an owner |
+| [0015](0015-the-canonical-keyword-is-frozen.md) | The canonical keyword is NFC and trim, and it is frozen |

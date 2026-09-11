@@ -63,8 +63,23 @@ the rule is wrong; change the rule in a separate commit with an ADR.
   paces.
 - No game logic in `src/web`. The web client dispatches actions and renders
   state. It imports the sim only through `src/sim/index.ts`.
+- No game logic in `src/portal` either. The portal arranges facts the sim
+  derives and derives none of its own: a thing that is true of a state under
+  content is a sim query, and only its arrangement is the portal's (ADR
+  0014). `src/portal` imports `src/sim/index.ts`, `src/content/schema`, and
+  zod, and nothing else -- no DOM, no React, no Node built-in, no harness,
+  no policy, no CLI. It does no I/O and holds no `Date`, `crypto`, timer,
+  `fetch`, `console`, `process`, or `async`.
+- No string literal in `src/portal` or `src/web` equals a content id, a stat
+  id, a rank id, a technique class, or an intensity. Those arrive from
+  content and from the schema.
+- `src/web` never constructs an action. Every move on screen is one the
+  portal enumerated, so no object literal in the client carries a `type`
+  from the action union.
 - `src/content` imports nothing from the rest of `src/`.
-- Layering is `web -> cli -> harness -> policies -> sim -> content`. Lower
+- Layering is `web -> cli -> harness -> policies -> sim -> content`, with
+  `cli -> portal -> sim` beside it: the CLI's play mode and the web client
+  are clients of the portal, and nothing below the CLI imports it. Lower
   never imports higher.
 
 ## Workflow rules
@@ -191,7 +206,7 @@ starting point, not because the current value is right.
 - **No monorepo.** No pnpm workspaces, project references, or per-package
   tsconfigs. Directories plus dependency-cruiser are the boundary.
 - **No big-number library** until f64 actually overflows in the harness.
-- **No web UI** until the harness is green.
+- **No second renderer** until the first has played a life.
 - **No LLM at runtime.** It breaks determinism, replay, and the cost model.
   The shrine is a hash.
 - **No multiplayer.**
@@ -201,4 +216,4 @@ starting point, not because the current value is right.
 ## Toolchain
 
 TypeScript strict, Node 22, pnpm (no workspaces), Vitest, fast-check, zod,
-pure-rand, dependency-cruiser, ESLint. Web later: Vite + React + Tailwind.
+pure-rand, dependency-cruiser, ESLint. Web: Vite + React + Tailwind.
