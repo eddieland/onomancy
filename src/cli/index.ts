@@ -8,6 +8,12 @@
  * keyword, so a run with no `--keyword` is the one the committed snapshots
  * were measured on and its numbers can be read against them directly.
  *
+ * With `--play` it reads commands from stdin instead, dispatching each
+ * through the portal and printing the portal's text render after every one.
+ * That mode is a client like the web client is; this one is the sim's own
+ * door, which is why `--keyword` is taken exactly as given here and a keyword
+ * typed at the play prompt is canonicalised (ADR 0015).
+ *
  * With `--generations` it drives a whole farm rather than one creature: each
  * creature runs to death, a disposition policy retires it, and the next one
  * arrives in the same month. Months stay on the farm's clock, so a succession
@@ -30,6 +36,7 @@ import {
 } from '@policies/index.ts';
 import type { DispositionName, Policy } from '@policies/index.ts';
 import { REFERENCE_KEYWORD } from '@harness/reference.ts';
+import { nodeIo, play, startPlay } from './play.ts';
 import type { BattleLog, Origin, Regimen, State, TournamentResult } from '@sim/index.ts';
 import {
   initialState,
@@ -443,7 +450,7 @@ function printFarm(lifecycle: Lifecycle, content: Content): void {
   for (const generation of generations) console.log(formatGenerationRow(generation));
 }
 
-function main(): number {
+async function main(): Promise<number> {
   const { values } = parseArgs({
     options: {
       seed: { type: 'string', default: '1' },
@@ -454,8 +461,29 @@ function main(): number {
       disposition: { type: 'string', default: 'coach-then-combine' },
       keyword: { type: 'string', default: REFERENCE_KEYWORD },
       json: { type: 'boolean', default: false },
+      play: { type: 'boolean', default: false },
+      load: { type: 'string' },
     },
   });
+
+  // Play mode is a client of the portal; headless mode is the sim's door.
+  // They share the flags, the content load, and the exit codes, and nothing
+  // else: the contract of a headless run does not change because this exists.
+  if (values.play) {
+    const content = loadContent();
+    const seed = integer(values.seed, 'seed');
+    await play(
+      startPlay(
+        values.load === undefined
+          ? { seed, keyword: values.keyword }
+          : { seed, keyword: values.keyword, load: values.load },
+        content,
+        nodeIo,
+      ),
+      nodeIo,
+    );
+    return 0;
+  }
 
   if (!isPolicyName(values.policy)) {
     console.error(`sim: unknown policy '${values.policy}'. Available: ${policyNames.join(', ')}`);
@@ -509,7 +537,7 @@ function main(): number {
 }
 
 try {
-  process.exitCode = main();
+  process.exitCode = await main();
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
