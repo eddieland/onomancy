@@ -131,6 +131,45 @@ export function runTournament(
   };
 }
 
+/** A meet and how far off it is, in the sim's own months. */
+export interface CalendarEntry {
+  readonly tournament: Tournament;
+  /**
+   * Months from `state.month` until this meet's month of the year next
+   * falls, in `[0, monthsPerYear)`. 0 means this month.
+   *
+   * Game time, not a duration: it counts months the creature must live
+   * through, and nothing about how long anything takes to draw (ADR 0011).
+   */
+  readonly monthsUntil: number;
+}
+
+/**
+ * Every meet in content with the wait until it comes round, soonest first
+ * and content order within a month.
+ *
+ * The arithmetic is `canEnter`'s own month check, turned from a yes-or-no
+ * into a distance, which is what makes the two agree: an entry is refused
+ * for `wrong_month` exactly when its `monthsUntil` is not 0. A second copy
+ * of the calendar in a client is the thing this function exists to prevent
+ * (ADR 0014).
+ *
+ * Fee, prize, rank, and bracket come along on the tournament itself; whether
+ * the creature can pay or has climbed far enough is `applicability`'s answer
+ * and not restated here.
+ */
+export function calendar(state: State, content: Content): readonly CalendarEntry[] {
+  const perYear = content.tuning.calendar.monthsPerYear;
+  const monthOfYear = state.month % perYear;
+
+  return content.tournaments
+    .map((tournament) => ({
+      tournament,
+      monthsUntil: (tournament.monthOfYear - monthOfYear + perYear) % perYear,
+    }))
+    .sort((left, right) => left.monthsUntil - right.monthsUntil);
+}
+
 /**
  * The same meet, told: one log per battle actually fought, in bracket order,
  * or an empty list when `reduce` would treat the entry as the identity.

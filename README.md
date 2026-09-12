@@ -43,7 +43,14 @@ Layering, top to bottom. Lower layers never import higher ones:
 
 ```
 src/web  ->  src/cli  ->  src/harness  ->  src/policies  ->  src/sim  ->  src/content
+                     \->  src/portal   ->  src/sim
 ```
+
+`src/portal` is the layer both clients go through: the session (which is the
+action log), the save, the canonical keyword, every move with the sim's reason
+for refusing it, the views a screen needs, and a text renderer that prints all
+of them. It arranges facts the sim derives and derives none of its own
+([ADR 0014](docs/decisions/0014-the-client-is-a-portal.md)).
 
 Each directory has a README describing its contract.
 
@@ -60,6 +67,7 @@ pnpm sim --seed 42 --keyword "morning tide" \
 pnpm sim --seed 42 --policy train-heavy --years 6    # capped at six years
 pnpm sim --seed 42 --generations 3 \
          --disposition coach-then-combine            # three creatures, one farm
+pnpm sim --play --seed 42                            # play it by hand, on stdin
 pnpm harness                                         # Monte Carlo, writes snapshots/
 pnpm harness --mode single                           # one creature per run only
 pnpm harness --mode sweep                            # a hundred keywords, no writes elsewhere
@@ -90,6 +98,15 @@ beat name never reaches it. `--json` carries one, in a `battles` array on
 each competing month's record -- derived from the state the meet was entered
 from and stored nowhere (ADR 0011).
 
+`pnpm sim --play` is the other mode, and the other shape: one command per
+line on stdin (`train stone h`, `feed field`, `enter paddock`, `next`,
+`undo`, `moves`, `save`, `quit`), and the portal's whole text render after
+each one -- every fact of every view, one per line, then every move with the
+sim's verdict and, when it refuses, its reason. Ids match by unambiguous
+prefix. It is deterministic under a scripted stdin, so a script and its
+output are a committed golden, and it is the surface an agent reads. See
+[`src/cli/README.md`](src/cli/README.md) for the grammar.
+
 `pnpm harness` runs all three modes: 5000 lifecycles per raising policy into
 `snapshots/raising-loop.json`, 2000 nine-generation farms per disposition into
 `snapshots/generations/chained-runs.json`, and 100 sampled keywords under ten
@@ -110,7 +127,18 @@ log, a fixed calendar of ranked meets with entry fees and prizes, money, a
 five-step rank ladder from E to A, a coach roster and offspring inheritance,
 a frozen keyword hash that seats every creature in the game, three scripted
 raising policies and four dispositions, the balance harness in three modes,
-and the headless CLI. No targeting, no UI.
+and the headless CLI. No targeting, and no graphical UI -- but the game is
+playable by hand: `pnpm sim --play` reads commands from stdin and prints the
+portal's text render of the whole state after each one.
+
+**The React client is blocked on a design brief, deliberately.** The portal
+half of roadmap item 9 is done and stands on its own. The client half needs
+`docs/design.md`'s feel section to name a palette of four to six values, two
+typefaces with roles, a layout concept, and the one memorable element. That
+file is human-written and an agent must not fill it in: an agent cannot see a
+screen ([ADR 0005](docs/decisions/0005-agent-cannot-see-the-game.md)), so
+choosing how the game looks is the one part of this it has no business doing.
+Today the section is TBD, so the work stops there rather than guessing.
 
 **All twenty-three assertions pass.** The two technique rows that were
 committed failing did so because the creature went broke around month 19 and
@@ -437,7 +465,12 @@ ceiling clause exists to handle rather than a reason to build a taller ladder.
    re-tune, the `bypass` field, per-breed technique kits, drills worth
    choosing, and a re-tuned ratchet. All twenty-three assertions pass, and
    the median life fights fifty-two rounds instead of fourteen.
-9. Ugly text/web UI over the CLI API.
+9. Ugly text/web UI over the CLI API. **Half done.** The portal half is in:
+   `src/portal` (the session, the save, the frozen canonical keyword, the
+   move enumeration, the views, the text renderer), six curated scenes with a
+   committed text golden each, and `pnpm sim --play` -- a playable game, on
+   stdin, that an agent can read. The React half waits on a human-written
+   design brief in `docs/design.md`; see below.
 10. Content scale-up.
 
 ## Working on it

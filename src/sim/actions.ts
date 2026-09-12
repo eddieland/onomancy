@@ -2,9 +2,12 @@
  * The Action union. Everything that can happen to the game is one of these,
  * including the passage of time.
  *
- * `isApplicable` is the same predicate `reduce` uses to decide whether an
- * action is the identity. It is exported so policies and the CLI can avoid
- * emitting no-ops rather than discovering them afterwards.
+ * `applicability` is the same predicate `reduce` uses to decide whether an
+ * action is the identity, with the clause that failed named. `isApplicable`
+ * is its boolean. Both are exported so policies, the CLI, and the portal can
+ * avoid emitting no-ops rather than discovering them afterwards -- and so a
+ * screen can say *why* a move is refused without restating a rule that lives
+ * here (ADR 0014).
  */
 import type { Content, Intensity, TechniqueClass } from '@content/schema/index.ts';
 import { rankIndex } from '@content/schema/index.ts';
@@ -69,6 +72,41 @@ export type Action =
   TrainAction | RestAction | FeedAction | EnterTournamentAction | SucceedAction | AdvanceMonthAction;
 
 /**
+ * Why `reduce` would return its input untouched. A closed set, one member
+ * per clause the predicate below checks, and not a tuning value: a client
+ * switches on it exhaustively and gives each one words of its own.
+ *
+ * The order of the union is the order the clauses are checked in, which is
+ * also the order a reason is chosen in when several are true at once: a meet
+ * in the wrong month that the creature is also too poor and too junior for
+ * reads `wrong_month`, because that is the first thing wrong with it.
+ */
+export type InapplicableReason =
+  | 'dead'
+  | 'alive'
+  | 'regimen_spent'
+  | 'already_fed'
+  | 'unknown_drill'
+  | 'unknown_food'
+  | 'unknown_tournament'
+  | 'wrong_month'
+  | 'rank_too_low'
+  | 'cannot_pay'
+  | 'roster_full'
+  | 'bad_replace'
+  | 'no_breeds';
+
+/** Applicable, or the one clause that refused. */
+export type Applicability =
+  { readonly ok: true } | { readonly ok: false; readonly reason: InapplicableReason };
+
+const APPLIES: Applicability = { ok: true };
+
+function refused(reason: InapplicableReason): Applicability {
+  return { ok: false, reason };
+}
+
+/**
  * A tournament is enterable only in its month, at or above its rank, and
  * with the fee in hand. The month check is against the calendar year, so
  * every meet comes round again as long as the creature lives.
@@ -77,18 +115,17 @@ export type Action =
  * to fight, and one the creature knows no technique of simply falls through
  * to what it does know. A stance never makes an entry the identity.
  */
-function canEnter(state: State, tournamentId: string, content: Content): boolean {
-  if (state.ledger.regimen !== 'none') return false;
+function canEnter(state: State, tournamentId: string, content: Content): Applicability {
+  if (state.ledger.regimen !== 'none') return refused('regimen_spent');
 
   const tournament = findTournament(content, tournamentId);
-  if (tournament === undefined) return false;
+  if (tournament === undefined) return refused('unknown_tournament');
 
   const monthOfYear = state.month % content.tuning.calendar.monthsPerYear;
-  return (
-    monthOfYear === tournament.monthOfYear &&
-    rankIndex(state.creature.rank) >= rankIndex(tournament.rank) &&
-    state.money >= tournament.entryFee
-  );
+  if (monthOfYear !== tournament.monthOfYear) return refused('wrong_month');
+  if (rankIndex(state.creature.rank) < rankIndex(tournament.rank)) return refused('rank_too_low');
+  if (state.money < tournament.entryFee) return refused('cannot_pay');
+  return APPLIES;
 }
 
 /**
@@ -98,38 +135,63 @@ function canEnter(state: State, tournamentId: string, content: Content): boolean
  * makes the action inapplicable rather than being silently dropped. The
  * keyword never makes it inapplicable.
  */
-function canSucceed(state: State, action: SucceedAction, content: Content): boolean {
-  if (isAlive(state)) return false;
+function canSucceed(state: State, action: SucceedAction, content: Content): Applicability {
+  if (isAlive(state)) return refused('alive');
   // Every string is a keyword, so the "unknown breed" identity case is gone.
   // What remains is content with nothing for the shrine to choose from, which
   // no loadable file can be: the guard keeps `reduce` total anyway.
-  if (content.breeds.length === 0) return false;
+  if (content.breeds.length === 0) return refused('no_breeds');
 
-  if (action.legacy !== 'coach') return action.replace === undefined;
+  if (action.legacy !== 'coach') {
+    return action.replace === undefined ? APPLIES : refused('bad_replace');
+  }
 
-  if (action.replace === undefined) return state.coaches.length < content.tuning.coach.slots;
-  return Number.isInteger(action.replace) && action.replace >= 0 && action.replace < state.coaches.length;
+  if (action.replace === undefined) {
+    return state.coaches.length < content.tuning.coach.slots ? APPLIES : refused('roster_full');
+  }
+  const names =
+    Number.isInteger(action.replace) && action.replace >= 0 && action.replace < state.coaches.length;
+  return names ? APPLIES : refused('bad_replace');
 }
 
 /**
- * False when `reduce` would return the input state untouched: the creature is
- * dead and the action is not a succession, the month's regimen or feed slot is
- * already spent, or the action names something content does not have.
+ * Whether `reduce` would produce a new state, and when it would not, the one
+ * clause that refused: the creature is dead and the action is not a
+ * succession, the month's regimen or feed slot is already spent, or the
+ * action names something content does not have.
+ *
+ * A refusal is the *first* failing clause, in the order written here. That
+ * order is a promise a client can read: it walks from the categorical (the
+ * creature is dead) through the structural (content has no such drill) to the
+ * contingent (come back with the fee), so the reason a screen shows is the
+ * first thing the player would have to fix.
  */
-export function isApplicable(state: State, action: Action, content: Content): boolean {
+export function applicability(state: State, action: Action, content: Content): Applicability {
   if (action.type === 'succeed') return canSucceed(state, action, content);
-  if (!isAlive(state)) return false;
+  if (!isAlive(state)) return refused('dead');
 
   switch (action.type) {
     case 'train':
-      return state.ledger.regimen === 'none' && findDrill(content, action.drill) !== undefined;
+      if (state.ledger.regimen !== 'none') return refused('regimen_spent');
+      return findDrill(content, action.drill) === undefined ? refused('unknown_drill') : APPLIES;
     case 'rest':
-      return state.ledger.regimen === 'none';
+      return state.ledger.regimen === 'none' ? APPLIES : refused('regimen_spent');
     case 'feed':
-      return !state.ledger.fed && findFood(content, action.food) !== undefined;
+      if (state.ledger.fed) return refused('already_fed');
+      return findFood(content, action.food) === undefined ? refused('unknown_food') : APPLIES;
     case 'enter_tournament':
       return canEnter(state, action.tournament, content);
     case 'advance_month':
-      return true;
+      return APPLIES;
   }
+}
+
+/**
+ * False when `reduce` would return the input state untouched. The boolean
+ * half of `applicability`, and literally its `.ok`: there is one predicate,
+ * so the two can never disagree about a state (a fast-check property says so
+ * at a thousand runs, and the committed snapshots are the backstop).
+ */
+export function isApplicable(state: State, action: Action, content: Content): boolean {
+  return applicability(state, action, content).ok;
 }

@@ -1,0 +1,314 @@
+month
+  month.month  0
+  month.monthOfYear  0
+  month.age  0
+  month.generation  0
+  month.keyword  "reference"
+  month.breed  "loam-strider"
+  month.breedName  "Loam Strider"
+  month.lifespan  64
+  month.rank  "E"
+  month.money  100
+  month.alive  true
+  month.stats.0.id  "might"
+  month.stats.0.value  19
+  month.stats.0.cap  999
+  month.stats.0.bonus  0
+  month.stats.1.id  "guard"
+  month.stats.1.value  28
+  month.stats.1.cap  999
+  month.stats.1.bonus  0
+  month.stats.2.id  "pace"
+  month.stats.2.value  29
+  month.stats.2.cap  999
+  month.stats.2.bonus  0
+  month.stats.3.id  "wit"
+  month.stats.3.value  30
+  month.stats.3.cap  999
+  month.stats.3.bonus  0
+  month.stats.4.id  "grit"
+  month.stats.4.value  29
+  month.stats.4.cap  999
+  month.stats.4.bonus  0
+  month.stats.5.id  "poise"
+  month.stats.5.value  20
+  month.stats.5.cap  999
+  month.stats.5.bonus  0
+  month.fatigue.value  0
+  month.fatigue.cap  100
+  month.stress.value  0
+  month.stress.cap  100
+  month.fullness.value  60
+  month.fullness.cap  100
+  month.weight.value  42
+  month.weight.cap  999
+  month.ledger.regimen  "none"
+  month.ledger.fed  false
+  month.ledger.result  null
+kit
+  kit.known.0.technique  "plain-blow"
+  kit.known.0.name  "Plain Blow"
+  kit.known.0.class  "strike"
+  kit.known.0.innate  true
+  kit.prospects.0.technique  "ram"
+  kit.prospects.0.name  "Ram"
+  kit.prospects.0.class  "strike"
+  kit.prospects.0.drill  "stone-haul"
+  kit.prospects.0.drillName  "Stone Haul"
+  kit.prospects.0.shortfall.0.id  "might"
+  kit.prospects.0.shortfall.0.value  16
+  kit.prospects.0.shortfall.1.id  "guard"
+  kit.prospects.0.shortfall.1.value  0
+  kit.prospects.0.shortfall.2.id  "pace"
+  kit.prospects.0.shortfall.2.value  0
+  kit.prospects.0.shortfall.3.id  "wit"
+  kit.prospects.0.shortfall.3.value  0
+  kit.prospects.0.shortfall.4.id  "grit"
+  kit.prospects.0.shortfall.4.value  0
+  kit.prospects.0.shortfall.5.id  "poise"
+  kit.prospects.0.shortfall.5.value  0
+  kit.prospects.1.technique  "flicker"
+  kit.prospects.1.name  "Flicker"
+  kit.prospects.1.class  "feint"
+  kit.prospects.1.drill  "ridge-circuit"
+  kit.prospects.1.drillName  "Ridge Circuit"
+  kit.prospects.1.shortfall.0.id  "might"
+  kit.prospects.1.shortfall.0.value  0
+  kit.prospects.1.shortfall.1.id  "guard"
+  kit.prospects.1.shortfall.1.value  0
+  kit.prospects.1.shortfall.2.id  "pace"
+  kit.prospects.1.shortfall.2.value  1
+  kit.prospects.1.shortfall.3.id  "wit"
+  kit.prospects.1.shortfall.3.value  0
+  kit.prospects.1.shortfall.4.id  "grit"
+  kit.prospects.1.shortfall.4.value  0
+  kit.prospects.1.shortfall.5.id  "poise"
+  kit.prospects.1.shortfall.5.value  0
+  kit.prospects.2.technique  "stone-wall"
+  kit.prospects.2.name  "Stone Wall"
+  kit.prospects.2.class  "ward"
+  kit.prospects.2.drill  "set-forms"
+  kit.prospects.2.drillName  "Set Forms"
+  kit.prospects.2.shortfall.0.id  "might"
+  kit.prospects.2.shortfall.0.value  0
+  kit.prospects.2.shortfall.1.id  "guard"
+  kit.prospects.2.shortfall.1.value  7
+  kit.prospects.2.shortfall.2.id  "pace"
+  kit.prospects.2.shortfall.2.value  0
+  kit.prospects.2.shortfall.3.id  "wit"
+  kit.prospects.2.shortfall.3.value  0
+  kit.prospects.2.shortfall.4.id  "grit"
+  kit.prospects.2.shortfall.4.value  0
+  kit.prospects.2.shortfall.5.id  "poise"
+  kit.prospects.2.shortfall.5.value  0
+calendar
+  calendar.meets.0.tournament  "crown-meet"
+  calendar.meets.0.name  "Crown Meet"
+  calendar.meets.0.rank  "A"
+  calendar.meets.0.monthsUntil  0
+  calendar.meets.0.fee  200
+  calendar.meets.0.prize  800
+  calendar.meets.0.rounds  3
+  calendar.meets.0.ranked  false
+  calendar.meets.1.tournament  "paddock-trials"
+  calendar.meets.1.name  "Paddock Trials"
+  calendar.meets.1.rank  "E"
+  calendar.meets.1.monthsUntil  1
+  calendar.meets.1.fee  0
+  calendar.meets.1.prize  40
+  calendar.meets.1.rounds  2
+  calendar.meets.1.ranked  true
+  calendar.meets.2.tournament  "coppice-circuit"
+  calendar.meets.2.name  "Coppice Circuit"
+  calendar.meets.2.rank  "D"
+  calendar.meets.2.monthsUntil  2
+  calendar.meets.2.fee  20
+  calendar.meets.2.prize  100
+  calendar.meets.2.rounds  2
+  calendar.meets.2.ranked  false
+  calendar.meets.3.tournament  "kilnyard-open"
+  calendar.meets.3.name  "Kilnyard Open"
+  calendar.meets.3.rank  "C"
+  calendar.meets.3.monthsUntil  3
+  calendar.meets.3.fee  50
+  calendar.meets.3.prize  200
+  calendar.meets.3.rounds  3
+  calendar.meets.3.ranked  false
+  calendar.meets.4.tournament  "greyfell-invitational"
+  calendar.meets.4.name  "Greyfell Invitational"
+  calendar.meets.4.rank  "B"
+  calendar.meets.4.monthsUntil  4
+  calendar.meets.4.fee  100
+  calendar.meets.4.prize  400
+  calendar.meets.4.rounds  3
+  calendar.meets.4.ranked  false
+  calendar.meets.5.tournament  "hedgerow-trials"
+  calendar.meets.5.name  "Hedgerow Trials"
+  calendar.meets.5.rank  "E"
+  calendar.meets.5.monthsUntil  5
+  calendar.meets.5.fee  0
+  calendar.meets.5.prize  40
+  calendar.meets.5.rounds  2
+  calendar.meets.5.ranked  true
+  calendar.meets.6.tournament  "fenmarket-circuit"
+  calendar.meets.6.name  "Fenmarket Circuit"
+  calendar.meets.6.rank  "D"
+  calendar.meets.6.monthsUntil  6
+  calendar.meets.6.fee  20
+  calendar.meets.6.prize  100
+  calendar.meets.6.rounds  2
+  calendar.meets.6.ranked  false
+  calendar.meets.7.tournament  "saltgate-open"
+  calendar.meets.7.name  "Saltgate Open"
+  calendar.meets.7.rank  "C"
+  calendar.meets.7.monthsUntil  7
+  calendar.meets.7.fee  50
+  calendar.meets.7.prize  200
+  calendar.meets.7.rounds  3
+  calendar.meets.7.ranked  false
+  calendar.meets.8.tournament  "ambervale-invitational"
+  calendar.meets.8.name  "Ambervale Invitational"
+  calendar.meets.8.rank  "B"
+  calendar.meets.8.monthsUntil  8
+  calendar.meets.8.fee  100
+  calendar.meets.8.prize  400
+  calendar.meets.8.rounds  3
+  calendar.meets.8.ranked  false
+  calendar.meets.9.tournament  "millpond-trials"
+  calendar.meets.9.name  "Millpond Trials"
+  calendar.meets.9.rank  "E"
+  calendar.meets.9.monthsUntil  9
+  calendar.meets.9.fee  0
+  calendar.meets.9.prize  40
+  calendar.meets.9.rounds  2
+  calendar.meets.9.ranked  true
+  calendar.meets.10.tournament  "drovers-circuit"
+  calendar.meets.10.name  "Drovers Circuit"
+  calendar.meets.10.rank  "D"
+  calendar.meets.10.monthsUntil  10
+  calendar.meets.10.fee  20
+  calendar.meets.10.prize  100
+  calendar.meets.10.rounds  2
+  calendar.meets.10.ranked  false
+  calendar.meets.11.tournament  "thornwick-open"
+  calendar.meets.11.name  "Thornwick Open"
+  calendar.meets.11.rank  "C"
+  calendar.meets.11.monthsUntil  11
+  calendar.meets.11.fee  50
+  calendar.meets.11.prize  200
+  calendar.meets.11.rounds  3
+  calendar.meets.11.ranked  false
+roster
+  roster.slots  2
+  roster.free  2
+succession
+  succession.keyword  "reference"
+  succession.origin.shrine  1
+  succession.origin.breed  "loam-strider"
+  succession.origin.breedName  "Loam Strider"
+  succession.origin.lifespan  64
+  succession.origin.base.0.id  "might"
+  succession.origin.base.0.value  19
+  succession.origin.base.1.id  "guard"
+  succession.origin.base.1.value  28
+  succession.origin.base.2.id  "pace"
+  succession.origin.base.2.value  29
+  succession.origin.base.3.id  "wit"
+  succession.origin.base.3.value  30
+  succession.origin.base.4.id  "grit"
+  succession.origin.base.4.value  29
+  succession.origin.base.5.id  "poise"
+  succession.origin.base.5.value  20
+  succession.origin.affinity.0.id  "might"
+  succession.origin.affinity.0.value  1128
+  succession.origin.affinity.1.id  "guard"
+  succession.origin.affinity.1.value  809
+  succession.origin.affinity.2.id  "pace"
+  succession.origin.affinity.2.value  1056
+  succession.origin.affinity.3.id  "wit"
+  succession.origin.affinity.3.value  1024
+  succession.origin.affinity.4.id  "grit"
+  succession.origin.affinity.4.value  981
+  succession.origin.affinity.5.id  "poise"
+  succession.origin.affinity.5.value  1149
+  succession.asCoach.0.id  "might"
+  succession.asCoach.0.value  228
+  succession.asCoach.1.id  "guard"
+  succession.asCoach.1.value  336
+  succession.asCoach.2.id  "pace"
+  succession.asCoach.2.value  348
+  succession.asCoach.3.id  "wit"
+  succession.asCoach.3.value  360
+  succession.asCoach.4.id  "grit"
+  succession.asCoach.4.value  348
+  succession.asCoach.5.id  "poise"
+  succession.asCoach.5.value  240
+  succession.offspring.0.id  "might"
+  succession.offspring.0.value  19
+  succession.offspring.1.id  "guard"
+  succession.offspring.1.value  28
+  succession.offspring.2.id  "pace"
+  succession.offspring.2.value  29
+  succession.offspring.3.id  "wit"
+  succession.offspring.3.value  30
+  succession.offspring.4.id  "grit"
+  succession.offspring.4.value  29
+  succession.offspring.5.id  "poise"
+  succession.offspring.5.value  20
+moves
+  train drill=stone-haul intensity=light  ok
+  train drill=stone-haul intensity=normal  ok
+  train drill=stone-haul intensity=hard  ok
+  train drill=ridge-circuit intensity=light  ok
+  train drill=ridge-circuit intensity=normal  ok
+  train drill=ridge-circuit intensity=hard  ok
+  train drill=set-forms intensity=light  ok
+  train drill=set-forms intensity=normal  ok
+  train drill=set-forms intensity=hard  ok
+  train drill=puzzle-box intensity=light  ok
+  train drill=puzzle-box intensity=normal  ok
+  train drill=puzzle-box intensity=hard  ok
+  rest  ok
+  feed food=field-mash  ok
+  feed food=river-catch  ok
+  feed food=honeycake  ok
+  enter_tournament tournament=crown-meet stance=strike  refused rank_too_low
+  enter_tournament tournament=crown-meet stance=feint  refused rank_too_low
+  enter_tournament tournament=crown-meet stance=ward  refused rank_too_low
+  enter_tournament tournament=paddock-trials stance=strike  refused wrong_month
+  enter_tournament tournament=paddock-trials stance=feint  refused wrong_month
+  enter_tournament tournament=paddock-trials stance=ward  refused wrong_month
+  enter_tournament tournament=coppice-circuit stance=strike  refused wrong_month
+  enter_tournament tournament=coppice-circuit stance=feint  refused wrong_month
+  enter_tournament tournament=coppice-circuit stance=ward  refused wrong_month
+  enter_tournament tournament=kilnyard-open stance=strike  refused wrong_month
+  enter_tournament tournament=kilnyard-open stance=feint  refused wrong_month
+  enter_tournament tournament=kilnyard-open stance=ward  refused wrong_month
+  enter_tournament tournament=greyfell-invitational stance=strike  refused wrong_month
+  enter_tournament tournament=greyfell-invitational stance=feint  refused wrong_month
+  enter_tournament tournament=greyfell-invitational stance=ward  refused wrong_month
+  enter_tournament tournament=hedgerow-trials stance=strike  refused wrong_month
+  enter_tournament tournament=hedgerow-trials stance=feint  refused wrong_month
+  enter_tournament tournament=hedgerow-trials stance=ward  refused wrong_month
+  enter_tournament tournament=fenmarket-circuit stance=strike  refused wrong_month
+  enter_tournament tournament=fenmarket-circuit stance=feint  refused wrong_month
+  enter_tournament tournament=fenmarket-circuit stance=ward  refused wrong_month
+  enter_tournament tournament=saltgate-open stance=strike  refused wrong_month
+  enter_tournament tournament=saltgate-open stance=feint  refused wrong_month
+  enter_tournament tournament=saltgate-open stance=ward  refused wrong_month
+  enter_tournament tournament=ambervale-invitational stance=strike  refused wrong_month
+  enter_tournament tournament=ambervale-invitational stance=feint  refused wrong_month
+  enter_tournament tournament=ambervale-invitational stance=ward  refused wrong_month
+  enter_tournament tournament=millpond-trials stance=strike  refused wrong_month
+  enter_tournament tournament=millpond-trials stance=feint  refused wrong_month
+  enter_tournament tournament=millpond-trials stance=ward  refused wrong_month
+  enter_tournament tournament=drovers-circuit stance=strike  refused wrong_month
+  enter_tournament tournament=drovers-circuit stance=feint  refused wrong_month
+  enter_tournament tournament=drovers-circuit stance=ward  refused wrong_month
+  enter_tournament tournament=thornwick-open stance=strike  refused wrong_month
+  enter_tournament tournament=thornwick-open stance=feint  refused wrong_month
+  enter_tournament tournament=thornwick-open stance=ward  refused wrong_month
+  advance_month  ok
+  succeed legacy=coach keyword=reference  refused alive
+  succeed legacy=offspring keyword=reference  refused alive
+  succeed legacy=none keyword=reference  refused alive

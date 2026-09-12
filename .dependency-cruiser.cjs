@@ -6,9 +6,12 @@ module.exports = {
   // enforcement. Layering, top to bottom:
   //
   //   web  ->  cli  ->  harness  ->  policies  ->  sim  ->  content
+  //                  \->  portal  ->  sim
   //
   // Lower layers never import from higher ones. `sim` imports only `content`
-  // and pure-rand. `web` sees `sim` only through its public barrel.
+  // and pure-rand. `web` sees `sim` only through its public barrel. The
+  // portal is the layer both clients go through (ADR 0014); it sees the sim
+  // through the same barrel, and nothing below the cli sees it at all.
   // -------------------------------------------------------------------------
   forbidden: [
     {
@@ -57,6 +60,38 @@ module.exports = {
       comment: 'The harness never imports the cli or the web client.',
       from: { path: '^src/harness/' },
       to: { path: ['^src/cli/', '^src/web/'] },
+    },
+    {
+      name: 'portal-imports-only-sim-barrel-and-content',
+      severity: 'error',
+      comment:
+        'The portal arranges facts the sim derives. It may import src/portal, src/sim/index.ts, the content schemas, and zod. Never src/sim/systems, reduce, state, rng, or src/content/validate.ts -- the portal receives content, it does not load it (ADR 0014).',
+      from: { path: '^src/portal/' },
+      to: {
+        pathNot: ['^src/portal/', '^src/sim/index\\.ts$', '^src/content/schema/', '/node_modules/zod/'],
+      },
+    },
+    {
+      name: 'portal-no-node-builtins',
+      severity: 'error',
+      comment: 'No I/O, no clock, no environment in the portal. It is as pure as the sim (ADR 0014).',
+      from: { path: '^src/portal/' },
+      to: { dependencyTypes: ['core'] },
+    },
+    {
+      name: 'portal-no-dom-or-react',
+      severity: 'error',
+      comment:
+        'The portal is framework-free: it is the same layer under the React client, the cli play mode, and the tests. A portal file is .ts, never .tsx.',
+      from: { path: '^src/portal/' },
+      to: { path: ['^react$', '^react-dom', '/node_modules/react', '\\.tsx$'] },
+    },
+    {
+      name: 'nothing-below-cli-imports-portal',
+      severity: 'error',
+      comment: 'The portal is for clients. The sim, the content, the policies, and the harness never see it.',
+      from: { path: ['^src/sim/', '^src/content/', '^src/policies/', '^src/harness/'] },
+      to: { path: '^src/portal/' },
     },
     {
       name: 'cli-never-imports-web',

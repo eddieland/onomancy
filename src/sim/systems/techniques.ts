@@ -76,6 +76,61 @@ export function learnTechniques(creature: Learner, drill: string, content: Conte
 }
 
 /**
+ * A technique the creature's breed may still learn: which one, which drill
+ * teaches it, and how far each stat still is from its threshold.
+ *
+ * A prospect is not a plan. It says what is true of the creature now, and
+ * nothing about whether the drill is worth the month -- that judgment is the
+ * player's and the policy's, and neither belongs in the sim.
+ */
+export interface Prospect {
+  readonly technique: Technique;
+  /** The drill that teaches it. Every prospect has one; see below. */
+  readonly drill: string;
+  /** `max(0, requires[s] - stats[s])` per stat. All zeroes means "next month". */
+  readonly shortfall: Readonly<Record<StatId, number>>;
+}
+
+/**
+ * Everything `creature`'s breed may still learn, in content order.
+ *
+ * Draws nothing and reads nothing but its arguments, so a screen can ask it
+ * every frame and a policy could ask it every month without moving the
+ * stream (AGENTS.md invariant 1).
+ *
+ * It agrees with `learnTechniques` by construction: a prospect whose
+ * shortfall is 0 on every stat is exactly one that training its drill would
+ * append this month, which is the property the techniques spec asserts.
+ *
+ * "May still learn" means a drill teaches it. Content validation makes
+ * `innate` and `drill` exact opposites -- an innate technique names no drill
+ * and has no thresholds -- and a newborn is seated with every innate
+ * technique its breed has, so on every reachable creature "of its breed and
+ * not known" and "of its breed, not known, and taught by a drill" are the
+ * same list. A hand-built creature missing an innate technique is the one
+ * divergence, and it is not a prospect: nothing teaches it.
+ */
+export function techniqueProspects(creature: Learner, content: Content): readonly Prospect[] {
+  const prospects: Prospect[] = [];
+
+  for (const technique of content.techniques) {
+    const drill = technique.drill;
+    if (drill === undefined) continue;
+    if (!technique.breeds.includes(creature.origin.breed)) continue;
+    if (creature.techniques.includes(technique.id)) continue;
+
+    const shortfall: Record<StatId, number> = {} as Record<StatId, number>;
+    for (const stat of STAT_IDS) {
+      const missing = technique.requires[stat] - creature.stats[stat];
+      shortfall[stat] = missing > 0 ? missing : 0;
+    }
+    prospects.push({ technique, drill, shortfall });
+  }
+
+  return prospects;
+}
+
+/**
  * The classes a side considers this action: its stance first, then the rest
  * in canonical order. The canonical order is what decides fallbacks and ties
  * and nothing else -- the stance is what the player named.

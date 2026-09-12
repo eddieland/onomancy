@@ -30,7 +30,7 @@ from here.
 | `math.ts` | Integer division and clamping. The whole of the fixed-point toolkit. |
 | `hash.ts` | The shrine's frozen digest: `keywordDigest`, the lane expander, and the map from a lane onto a band. Never edited (ADR 0010). |
 | `state.ts` | The `State` type, `Coach`, and the re-exported `Origin`. Serializable, versioned, plain data. `newborn` builds an arriving creature from its origin; `initialState` and every succession use it. |
-| `actions.ts` | The `Action` union. Everything the player, a policy, or the clock can do. |
+| `actions.ts` | The `Action` union, and `applicability`: whether `reduce` would do anything, with the clause that refused. |
 | `reduce.ts` | `reduce(state, action, content)`. Total: an inapplicable action returns the input state by reference. Dispatches to `systems/`. |
 | `replay.ts` | `replay(seed, keyword, actions)`. Folds `reduce` over an action log. |
 | `systems/` | One module per mechanic. Pure functions on state slices. |
@@ -52,6 +52,25 @@ frames, or position. A log is a sequence of semantic beats in logical order
 with unitless magnitudes, and the order of the events is the only temporal
 information in it. `resolveBattle` and `narrateBattle` are one loop
 parameterised by a sink, so the outcome and the telling cannot disagree.
+
+**Derived values are functions, never fields.** Five of them are on the
+public surface because something above the sim needs them and nothing else
+may compute them a second time: `coachBonus` and `contribution` (what a
+roster is worth in the gym), `offspringStats` (what an heir starts with),
+`applicability` (whether an action would do anything, and which clause
+refused when it would not), `techniqueProspects` (what this creature's breed
+may still learn, on which drill, and how far off each threshold is), and
+`calendar` (every meet with the months until it next falls). Each is a pure
+function of its arguments, each is tested against the mechanic it must agree
+with -- prospects against `learnTechniques`, the calendar against the entry
+check, applicability against `reduce`'s own identity -- and none of them is a
+field of `State`.
+
+The last three exist because a screen asked for them, which is the rule ADR
+0014 sets: a thing that is true of a state under content is a game fact and
+belongs here even when only a client wants it, because a client that derived
+it instead would be the second copy of a rule nobody is measuring. Arranging
+those facts for a screen is the portal's job and not this layer's.
 
 The state is the farm, not the creature (ADR 0008). It carries a `generation`
 counter, an `arrival` month, and a `coaches` roster alongside the single

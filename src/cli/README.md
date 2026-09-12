@@ -15,6 +15,8 @@ replay the game happens here, headless, with plain text or JSON output.
 | `--generations <n>` | Run `n` creatures on one farm instead of one creature. Ignores `--years` and `--until-death`. |
 | `--disposition <name>` | What to do with a creature that dies: one of the dispositions in `src/policies`. Defaults to `coach-then-combine`. |
 | `--json` | Print the whole run as one JSON document instead of a table. |
+| `--play` | Read commands from stdin and print the portal's render after each. See below. |
+| `--load <path>` | With `--play`, start from the save at that path instead of from the seed and keyword. |
 
 Exit code is 0 on success, non-zero on an unknown policy, an unknown
 disposition, or a bad argument. There is no such thing as a bad keyword: the
@@ -58,4 +60,48 @@ entry with its own `origin`, alongside a top-level `origin` for the farm's
 first creature. The disposition names the line's own keyword, so every
 generation of one farm is the same shrine creature.
 
-The cli may import anything below it. It never imports `src/web`.
+## Play mode
+
+`pnpm sim --play --seed 42`
+
+The same binary, reading commands from stdin instead of driving a policy. It
+dispatches each through the portal and prints the portal's text render after
+every one, so a play session is a sequence of `renderText` outputs and
+nothing else. It is deterministic under a scripted stdin -- the same script
+produces the same bytes -- which is what makes
+`test/fixtures/play-transcript.txt` a golden.
+
+| Command | Does |
+| --- | --- |
+| `train <drill> [<intensity>]` | Spend the month in the gym. Intensity defaults to the middle of the three. |
+| `rest` | Spend the month recovering. |
+| `feed <food>` | The month's one meal. Free, and it does not spend the regimen. |
+| `enter <meet> [<stance>]` | Fight this month's bracket. Stance defaults to the first class in canonical order. |
+| `next` | End the month. |
+| `succeed <legacy> <keyword...>` | Seat the successor. `--replace <slot>` names a roster seat, and belongs only to the coach legacy. |
+| `undo` | Take back the last action, by replaying a shorter log. |
+| `moves` | List what would apply right now, in the words that would produce it. |
+| `save <path>` / `load <path>` | The action log, on disk. |
+| `quit` | Stop. |
+
+Ids are matched by prefix when the prefix is unambiguous, so `train stone`
+and `enter paddock h` work; an exact id always wins over a prefix. An
+ambiguous prefix says which ids it matched. A command whose action the sim
+would refuse prints `refused <reason>` -- the sim's own clause, from
+`applicability` -- and changes nothing. A command that is not one prints the
+list above and changes nothing.
+
+**Flags are exact; prompts are canonical.** `--keyword " x"` seats the
+creature ` x` reads to, spaces and all, because headless mode is the sim's
+own door and the harness runs through it. A keyword typed at a `succeed`
+prompt is canonicalised first -- NFC and trim, and nothing else (ADR 0015) --
+because a player typed it. `--load` reads the keyword the save holds and
+does not touch it either.
+
+Play mode is a client of the portal, the way the web client is: it builds an
+action from words and hands it to `dispatch`, and every number it prints came
+out of `renderText`. Headless mode is the sim's own door. The two share the
+flags, the content load, and the exit codes, and nothing else.
+
+The cli may import anything below it, and the portal beside it. It never
+imports `src/web`.
