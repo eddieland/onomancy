@@ -1,7 +1,12 @@
 # Architecture decision records
 
-Short. One decision per file, numbered, never edited after acceptance
-(supersede instead). Format: Context, Decision, Consequences.
+Short. One decision per file, numbered. An ADR is never edited after
+acceptance. Supersede it instead, with a new ADR that names the one it
+replaces. The format is Context, Decision, Consequences.
+
+An accepted ADR keeps the wording it was accepted with. The documentation
+style in `AGENTS.md` therefore does not apply retroactively here. Write a
+new ADR in that style. Do not restyle an old one.
 
 | # | Decision |
 | --- | --- |
@@ -20,3 +25,9 @@ Short. One decision per file, numbered, never edited after acceptance
 | [0013](0013-the-ladder-is-the-difficulty.md) | The ladder is the difficulty, and the climb is the measure (amends 0012) |
 | [0014](0014-the-client-is-a-portal.md) | The client is a portal, not an owner |
 | [0015](0015-the-canonical-keyword-is-frozen.md) | The canonical keyword is NFC and trim, and it is frozen |
+
+One prediction in ADR 0004 has not held. It expects harness runtime to become a
+cost to manage with `worker_threads`. The harness is still single-threaded, and
+it finishes in about thirty seconds at the defaults. `src/harness/README.md`
+records why that stays the case. An ADR is a record of a decision and not a
+status page, so ADR 0004 keeps its wording.
