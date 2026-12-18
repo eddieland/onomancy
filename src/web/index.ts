@@ -27,8 +27,10 @@ import { restore, store } from './storage.ts'
 const content = loadContent()
 
 function pageRoot(): HTMLElement {
-    const root = document.getElementById('page')
-    if (root === null) throw new Error('index.html has no #page')
+    const root = document.querySelector<HTMLElement>('#page')
+    if (root === null) {
+        throw new Error('index.html has no #page')
+    }
     return root
 }
 
@@ -61,7 +63,9 @@ function farmInUrl(): { readonly seed: number; readonly keyword: string } | unde
     const query = new URLSearchParams(location.search)
     const typed = query.get('seed')
     const keyword = query.get('keyword')
-    if (typed === null || typed.trim() === '' || keyword === null) return undefined
+    if (typed === null || typed.trim() === '' || keyword === null) {
+        return undefined
+    }
     const seed = Number(typed)
     return Number.isSafeInteger(seed) ? { seed, keyword } : undefined
 }
@@ -79,8 +83,12 @@ function showInUrl(session: Session): void {
 function opening(): Session | undefined {
     const stored = restore(content)
     const named = farmInUrl()
-    if (named === undefined) return stored
-    if (stored?.seed === named.seed && stored.keyword === named.keyword) return stored
+    if (named === undefined) {
+        return stored
+    }
+    if (stored?.seed === named.seed && stored.keyword === named.keyword) {
+        return stored
+    }
     return startSession(named.seed, named.keyword, content)
 }
 
@@ -176,5 +184,8 @@ function showFarm(session: Session, successor = session.state.creature.origin.ke
 }
 
 const session = opening()
-if (session === undefined) showShrine()
-else showFarm(session)
+if (session === undefined) {
+    showShrine()
+} else {
+    showFarm(session)
+}

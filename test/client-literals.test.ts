@@ -37,16 +37,18 @@ function sources(dir: string): readonly string[] {
     }
     return entries.flatMap((entry) => {
         const path = join(dir, entry)
-        if (statSync(path).isDirectory()) return sources(path)
-        return /\.tsx?$/.test(entry) ? [path] : []
+        if (statSync(path).isDirectory()) {
+            return sources(path)
+        }
+        return /\.tsx?$/u.test(entry) ? [path] : []
     })
 }
 
 /** A module's code, with block and line comments removed. */
 function declarations(path: string): string {
     return readFileSync(path, 'utf8')
-        .replace(/\/\*[\s\S]*?\*\//g, '')
-        .replace(/\/\/.*$/gm, '')
+        .replaceAll(/\/\*[\s\S]*?\*\//gu, '')
+        .replaceAll(/\/\/.*$/gmu, '')
 }
 
 /**
@@ -58,7 +60,7 @@ function declarations(path: string): string {
  * the ordinary way to write one down, not a parser.
  */
 function literals(path: string): readonly string[] {
-    const matched = declarations(path).match(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g) ?? []
+    const matched = declarations(path).match(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/gu) ?? []
     return matched.map((quoted) => quoted.slice(1, -1))
 }
 
@@ -91,17 +93,19 @@ describe('the portal writes none of the game down', () => {
     })
 
     it('holds no content id, stat, rank, class, or intensity as a literal', () => {
-        expect(files.flatMap(smuggled)).toEqual([])
+        expect(files.flatMap((file) => smuggled(file))).toEqual([])
     })
 
     it('would catch one', () => {
         // The check that the check works: the ban is worth nothing if the reader
         // or the vocabulary is wrong, so insert a stance and look for it.
         const [first] = files
-        if (first === undefined) throw new Error('the portal has no sources')
+        if (first === undefined) {
+            throw new Error('the portal has no sources')
+        }
         const [stance] = TECHNIQUE_CLASSES
         const spiked = `${declarations(first)}\nconst stance = '${stance}';\n`
-        const found = (spiked.match(/'(?:[^'\\\n]|\\.)*'/g) ?? [])
+        const found = (spiked.match(/'(?:[^'\\\n]|\\.)*'/gu) ?? [])
             .map((quoted) => quoted.slice(1, -1))
             .filter((literal) => VOCABULARY.has(literal))
         expect(found).toContain(stance)
@@ -112,7 +116,7 @@ describe('the client builds no action', () => {
     const files = sources(WEB)
 
     it('holds no content id, stat, rank, class, or intensity as a literal', () => {
-        expect(files.flatMap(smuggled)).toEqual([])
+        expect(files.flatMap((file) => smuggled(file))).toEqual([])
     })
 
     it('carries no action literal in any object', () => {
@@ -123,7 +127,7 @@ describe('the client builds no action', () => {
         const offenders = files.flatMap((file) => {
             const source = declarations(file)
             return actionTypes.flatMap((type) =>
-                new RegExp(`type\\s*:\\s*['"\`]${type}['"\`]`).test(source) ? [{ file, type }] : [],
+                new RegExp(`type\\s*:\\s*['"\`]${type}['"\`]`, 'u').test(source) ? [{ file, type }] : [],
             )
         })
         expect(offenders).toEqual([])

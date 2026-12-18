@@ -26,7 +26,9 @@ const { battle, scale } = tuning
 function drawsBetween(start: RngState, end: RngState): number {
     let state = start
     for (let draws = 0; draws <= battle.maxActions; draws += 1) {
-        if (JSON.stringify(state) === JSON.stringify(end)) return draws
+        if (JSON.stringify(state) === JSON.stringify(end)) {
+            return draws
+        }
         state = nextInt(state, 0, scale - 1)[1]
     }
     return -1

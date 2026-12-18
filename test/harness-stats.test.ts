@@ -44,7 +44,7 @@ describe('summarize', () => {
     })
 
     it('refuses an empty sample', () => {
-        expect(() => summarize([])).toThrow(/empty sample/)
+        expect(() => summarize([])).toThrow(/empty sample/u)
     })
 })
 
@@ -77,7 +77,7 @@ describe('cliffsDelta', () => {
     })
 
     it('refuses an empty sample', () => {
-        expect(() => cliffsDelta([], [1])).toThrow(/empty sample/)
-        expect(() => cliffsDelta([1], [])).toThrow(/empty sample/)
+        expect(() => cliffsDelta([], [1])).toThrow(/empty sample/u)
+        expect(() => cliffsDelta([1], [])).toThrow(/empty sample/u)
     })
 })

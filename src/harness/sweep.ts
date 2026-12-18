@@ -69,12 +69,17 @@ const CENTRE_LANE = (LANE_MAX + 1) / 2
 /** The cadence every asserted row is read under. */
 const REFERENCE_CADENCE: PolicyName = 'balanced'
 
+/** A text's code points, one entry each. */
+function codePoints(text: string): readonly string[] {
+    return [...text]
+}
+
 /**
  * The sweep sample's alphabet: what players type. Lowercase letters and the
  * space, nothing else, because a keyword drawn from the whole of Unicode is
  * not a keyword anybody would enter at a shrine.
  */
-const SWEEP_ALPHABET = Array.from('abcdefghijklmnopqrstuvwxyz ')
+const SWEEP_ALPHABET = codePoints('abcdefghijklmnopqrstuvwxyz ')
 const SWEEP_MIN_LENGTH = 1
 const SWEEP_MAX_LENGTH = 12
 
@@ -84,7 +89,7 @@ const SWEEP_MAX_LENGTH = 12
  * UTF-16 code units instead.
  */
 const HASH_ALPHABET = [
-    ...Array.from("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -'"),
+    ...codePoints("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -'"),
     'á',
     'é',
     'ö',
@@ -103,7 +108,7 @@ const HASH_MIN_LENGTH = 1
 const HASH_MAX_LENGTH = 16
 
 /** The short sample's alphabet, enumerated rather than drawn. */
-const SHORT_ALPHABET = Array.from('abcdefghijklmnopqrstuvwxyz')
+const SHORT_ALPHABET = codePoints('abcdefghijklmnopqrstuvwxyz')
 
 /** One keyword's runs under one policy: what every statistic is computed from. */
 export interface PolicyRuns {
@@ -192,7 +197,9 @@ export function sweepSample(seed: number, count: number): readonly string[] {
     const attempts = count * MILLI
     for (let attempt = 0; drawn.length < count && attempt < attempts; attempt += 1) {
         const keyword = drawKeyword(generator, SWEEP_ALPHABET, SWEEP_MIN_LENGTH, SWEEP_MAX_LENGTH)
-        if (seen.has(keyword)) continue
+        if (seen.has(keyword)) {
+            continue
+        }
         seen.add(keyword)
         drawn.push(keyword)
     }
@@ -217,9 +224,13 @@ export function hashSample(seed: number, count: number): readonly string[] {
  */
 export function shortSample(): readonly string[] {
     const keywords: string[] = []
-    for (const first of SHORT_ALPHABET) keywords.push(first)
     for (const first of SHORT_ALPHABET) {
-        for (const second of SHORT_ALPHABET) keywords.push(first + second)
+        keywords.push(first)
+    }
+    for (const first of SHORT_ALPHABET) {
+        for (const second of SHORT_ALPHABET) {
+            keywords.push(first + second)
+        }
     }
     return keywords
 }
@@ -235,9 +246,15 @@ export function shortSample(): readonly string[] {
  */
 export function sweepPolicies(content: Content): ReadonlyMap<string, Policy> {
     const built = new Map<string, Policy>()
-    for (const name of CADENCES) built.set(name, policies[name])
-    for (const [index, drill] of content.drills.entries()) built.set(focusName(drill.id), focus(index))
-    for (const className of TECHNIQUE_CLASSES) built.set(stanceName(className), stance(className))
+    for (const name of CADENCES) {
+        built.set(name, policies[name])
+    }
+    for (const [index, drill] of content.drills.entries()) {
+        built.set(focusName(drill.id), focus(index))
+    }
+    for (const className of TECHNIQUE_CLASSES) {
+        built.set(stanceName(className), stance(className))
+    }
     return built
 }
 
@@ -253,7 +270,7 @@ export function focusNames(content: Content): readonly string[] {
 
 /** The stance policy names alone, in canonical class order. */
 export function stanceNames(): readonly string[] {
-    return TECHNIQUE_CLASSES.map(stanceName)
+    return TECHNIQUE_CLASSES.map((className) => stanceName(className))
 }
 
 /** The class a stance policy name belongs to. */
@@ -334,7 +351,9 @@ export function runKeyword(
 export function cornerOrigin(breedIndex: number, breed: string, ceiling: boolean, content: Content): Origin {
     const count = laneCount(content)
     const drawn: number[] = []
-    for (let index = 0; index < count; index += 1) drawn.push(ceiling ? LANE_MAX : 0)
+    for (let index = 0; index < count; index += 1) {
+        drawn.push(ceiling ? LANE_MAX : 0)
+    }
     // Lane 0 chooses the breed, so it is the one lane that is not a corner.
     drawn[0] = breedLane(breedIndex, content)
     return readOrigin(`corner:${ceiling ? 'ceiling' : 'floor'}:${breed}`, drawn, content)
@@ -362,7 +381,9 @@ function breedLane(breedIndex: number, content: Content): number {
 export function centreOrigin(breedIndex: number, breed: string, content: Content): Origin {
     const count = laneCount(content)
     const drawn: number[] = []
-    for (let index = 0; index < count; index += 1) drawn.push(CENTRE_LANE)
+    for (let index = 0; index < count; index += 1) {
+        drawn.push(CENTRE_LANE)
+    }
     // Lane 0 chooses the breed, so it is the one lane that is not a centre.
     drawn[0] = breedLane(breedIndex, content)
     return readOrigin(`centre:${breed}`, drawn, content)
@@ -466,7 +487,9 @@ export function breedCounts(origins: readonly string[], content: Content): reado
     const index = new Map(content.breeds.map((breed, at) => [breed.id, at]))
     for (const breed of origins) {
         const at = index.get(breed)
-        if (at === undefined) continue
+        if (at === undefined) {
+            continue
+        }
         counts[at] = (counts[at] ?? 0) + 1
     }
     return counts
@@ -477,7 +500,9 @@ export function breedCounts(origins: readonly string[], content: Content): reado
  * `E = N / k` written so the numerator is an integer, reported in thousandths.
  */
 export function chiSquareMilli(counts: readonly number[], size: number): number {
-    if (size === 0 || counts.length === 0) return 0
+    if (size === 0 || counts.length === 0) {
+        return 0
+    }
     const breeds = counts.length
     let total = 0
     for (const observed of counts) {
@@ -489,7 +514,9 @@ export function chiSquareMilli(counts: readonly number[], size: number): number 
 
 /** Share of runs whose peak rank is at or above the floor rank, in thousandths. */
 export function floorShare(runs: PolicyRuns): number {
-    if (runs.peakRank.length === 0) return 0
+    if (runs.peakRank.length === 0) {
+        return 0
+    }
     const floor = rankIndex(SHRINE_FLOOR_RANK)
     const reached = runs.peakRank.filter((rank) => rank >= floor).length
     return Math.trunc((reached * MILLI) / runs.peakRank.length)
@@ -510,9 +537,13 @@ export function pairShare(distributions: readonly (readonly number[])[]): number
         for (let right = left + 1; right < distributions.length; right += 1) {
             const a = distributions[left]
             const b = distributions[right]
-            if (a === undefined || b === undefined || a.length === 0 || b.length === 0) continue
+            if (a === undefined || b === undefined || a.length === 0 || b.length === 0) {
+                continue
+            }
             pairs += 1
-            if (Math.abs(cliffsDelta(a, b)) >= SHRINE_EFFECT_SIZE) differing += 1
+            if (Math.abs(cliffsDelta(a, b)) >= SHRINE_EFFECT_SIZE) {
+                differing += 1
+            }
         }
     }
     return pairs === 0 ? 0 : Math.trunc((differing * MILLI) / pairs)
@@ -526,12 +557,16 @@ export function pairShare(distributions: readonly (readonly number[])[]): number
 export function noiseFloor(distributions: readonly (readonly number[])[]): number {
     let counted = 0
     let differing = 0
-    for (const distribution of distributions) {
-        const even = distribution.filter((_value, index) => index % 2 === 0)
-        const odd = distribution.filter((_value, index) => index % 2 === 1)
-        if (even.length === 0 || odd.length === 0) continue
+    for (const outcomes of distributions) {
+        const even = outcomes.filter((_value, index) => index % 2 === 0)
+        const odd = outcomes.filter((_value, index) => index % 2 === 1)
+        if (even.length === 0 || odd.length === 0) {
+            continue
+        }
         counted += 1
-        if (Math.abs(cliffsDelta(even, odd)) >= SHRINE_EFFECT_SIZE) differing += 1
+        if (Math.abs(cliffsDelta(even, odd)) >= SHRINE_EFFECT_SIZE) {
+            differing += 1
+        }
     }
     return counted === 0 ? 0 : Math.trunc((differing * MILLI) / counted)
 }
@@ -579,20 +614,30 @@ export function orderedByMeasure(
 ): readonly string[] {
     const present = names.filter((name) => (runs[name]?.[measure].length ?? 0) > 0)
 
-    return [...present].sort((left, right) => {
+    return [...present].toSorted((left, right) => {
         const a = runs[left]
         const b = runs[right]
-        if (a === undefined || b === undefined) return 0
+        if (a === undefined || b === undefined) {
+            return 0
+        }
         for (const key of measureOrder(measure)) {
             const byMedian = summarize(distribution(b, key)).p50 - summarize(distribution(a, key)).p50
-            if (byMedian !== 0) return byMedian
+            if (byMedian !== 0) {
+                return byMedian
+            }
             const byMean = summarize(distribution(b, key)).meanMilli - summarize(distribution(a, key)).meanMilli
-            if (byMean !== 0) return byMean
+            if (byMean !== 0) {
+                return byMean
+            }
         }
         const byStrength = summarize(b.finalStatTotal).p50 - summarize(a.finalStatTotal).p50
-        if (byStrength !== 0) return byStrength
+        if (byStrength !== 0) {
+            return byStrength
+        }
         const byStrengthMean = summarize(b.finalStatTotal).meanMilli - summarize(a.finalStatTotal).meanMilli
-        if (byStrengthMean !== 0) return byStrengthMean
+        if (byStrengthMean !== 0) {
+            return byStrengthMean
+        }
         return names.indexOf(left) - names.indexOf(right)
     })
 }
@@ -615,11 +660,15 @@ export function decidedBest(
     const ordered = orderedByMeasure(runs, names, measure)
     const best = ordered[0]
     const runnerUp = ordered[1]
-    if (best === undefined || runnerUp === undefined) return null
+    if (best === undefined || runnerUp === undefined) {
+        return null
+    }
 
     const bestRuns = runs[best]
     const runnerUpRuns = runs[runnerUp]
-    if (bestRuns === undefined || runnerUpRuns === undefined) return null
+    if (bestRuns === undefined || runnerUpRuns === undefined) {
+        return null
+    }
 
     const margin = cliffsDelta(distribution(bestRuns, measure), distribution(runnerUpRuns, measure))
     return margin >= SHRINE_EFFECT_SIZE ? best : null
@@ -640,7 +689,9 @@ export function bestOrFirst(
     measure: SweepMeasure,
 ): { readonly name: string | null; readonly decided: boolean } {
     const decided = decidedBest(runs, names, measure)
-    if (decided !== null) return { name: decided, decided: true }
+    if (decided !== null) {
+        return { name: decided, decided: true }
+    }
     return { name: orderedByMeasure(runs, names, measure)[0] ?? null, decided: false }
 }
 
@@ -671,11 +722,15 @@ export interface PlayBlock {
  */
 export function playBlock(bests: readonly (string | null)[], names: readonly string[]): PlayBlock {
     const histogram: Record<string, number> = {}
-    for (const name of names) histogram[name] = 0
+    for (const name of names) {
+        histogram[name] = 0
+    }
 
     let decided = 0
     for (const best of bests) {
-        if (best === null) continue
+        if (best === null) {
+            continue
+        }
         decided += 1
         histogram[best] = (histogram[best] ?? 0) + 1
     }

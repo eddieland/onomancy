@@ -58,7 +58,9 @@ describe('initial state', () => {
         const state = initialState(4, FIXTURE_KEYWORD, zeroBandContent)
         const origin = state.creature.origin
         const breed = zeroBandContent.breeds.find((candidate) => candidate.id === origin.breed)
-        if (breed === undefined) throw new Error('the shrine named a breed content does not have')
+        if (breed === undefined) {
+            throw new Error('the shrine named a breed content does not have')
+        }
 
         expect(state.creature.stats).toEqual({ ...breed.baseStats })
         expect(origin.affinity).toEqual({ ...breed.affinity })

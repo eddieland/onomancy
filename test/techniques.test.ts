@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 /**
  * What a creature knows, how it came to know it, and which of it comes out.
  *
@@ -77,7 +77,7 @@ describe('learning a technique', () => {
         const state = creatureOf('loam-strider', block(50))
         const learned = learnTechniques(state.creature, ram.drill ?? '', content)
         expect(learned).toContain(ram.id)
-        expect(learned[learned.length - 1]).toBe('ram')
+        expect(learned.at(-1)).toBe('ram')
         // Everything it already knew is still there, in order.
         expect(learned.slice(0, state.creature.techniques.length)).toEqual(state.creature.techniques)
     })
@@ -85,7 +85,9 @@ describe('learning a technique', () => {
     it('teaches nothing on another drill', () => {
         const state = creatureOf('loam-strider', block(50))
         for (const drill of content.drills) {
-            if (drill.id === ram.drill) continue
+            if (drill.id === ram.drill) {
+                continue
+            }
             // Another drill may teach its own, but never this one.
             expect(learnTechniques(state.creature, drill.id, content)).not.toContain(ram.id)
         }

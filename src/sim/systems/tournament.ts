@@ -75,7 +75,9 @@ function fightBracket(challenger: Combatant, tournament: Tournament, content: Co
     for (const opponent of tournament.opponents) {
         const outcome = resolveBattle(challenger, opponentFor(opponent, content), content.tuning, state)
         state = outcome.rng
-        if (outcome.winner === 'opponent') return { roundsWon, won: false, rng: state }
+        if (outcome.winner === 'opponent') {
+            return { roundsWon, won: false, rng: state }
+        }
         roundsWon += 1
     }
 
@@ -158,7 +160,7 @@ export function calendar(state: State, content: Content): readonly CalendarEntry
             tournament,
             monthsUntil: (tournament.monthOfYear - monthOfYear + perYear) % perYear,
         }))
-        .sort((left, right) => left.monthsUntil - right.monthsUntil)
+        .toSorted((left, right) => left.monthsUntil - right.monthsUntil)
 }
 
 /**
@@ -171,9 +173,13 @@ export function calendar(state: State, content: Content): readonly CalendarEntry
  * ledger's `roundsWon` and `won` by construction (ADR 0011).
  */
 export function narrateTournament(state: State, action: EnterTournamentAction, content: Content): readonly BattleLog[] {
-    if (!isApplicable(state, action, content)) return []
+    if (!isApplicable(state, action, content)) {
+        return []
+    }
     const tournament = findTournament(content, action.tournament)
-    if (tournament === undefined) return []
+    if (tournament === undefined) {
+        return []
+    }
 
     const challenger = challengerFor(state, action.stance, content)
     const logs: BattleLog[] = []
@@ -183,7 +189,9 @@ export function narrateTournament(state: State, action: EnterTournamentAction, c
         const told = narrateBattle(challenger, opponentFor(opponent, content), content.tuning, rng)
         rng = told.rng
         logs.push(told.log)
-        if (told.winner === 'opponent') break
+        if (told.winner === 'opponent') {
+            break
+        }
     }
 
     return logs

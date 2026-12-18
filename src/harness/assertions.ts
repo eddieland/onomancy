@@ -172,7 +172,9 @@ function gate(delta: number, lead: number): Gate {
 function worst(gates: readonly Gate[]): Gate {
     let tightest: Gate = { observed: 0, threshold: 0, margin: Number.POSITIVE_INFINITY }
     for (const candidate of gates) {
-        if (candidate.margin < tightest.margin) tightest = candidate
+        if (candidate.margin < tightest.margin) {
+            tightest = candidate
+        }
     }
     return tightest
 }
@@ -181,7 +183,9 @@ function worst(gates: readonly Gate[]): Gate {
 function best(gates: readonly Gate[]): Gate {
     let loosest: Gate = { observed: 0, threshold: 0, margin: Number.NEGATIVE_INFINITY }
     for (const candidate of gates) {
-        if (candidate.margin > loosest.margin) loosest = candidate
+        if (candidate.margin > loosest.margin) {
+            loosest = candidate
+        }
     }
     return loosest
 }
@@ -221,7 +225,9 @@ export function ratchetClimbAssertions(samples: ChainedSamples): readonly Assert
     for (let generation = 1; generation < last; generation += 1) {
         const now = line[generation]
         const before = line[generation - 1]
-        if (now === undefined || before === undefined) continue
+        if (now === undefined || before === undefined) {
+            continue
+        }
 
         const climbDelta = cliffsDelta(now.climbOrder, before.climbOrder)
         const atCeiling = before.perfectClimb >= RATCHET_CEILING_SHARE
@@ -275,12 +281,14 @@ export function decelerationAssertions(samples: ChainedSamples): readonly Assert
 
     for (const name of RATCHETING) {
         const line = generationsOf(samples, name)
-        const medians = line.map(medianStatTotal)
+        const medians = line.map((entry) => medianStatTotal(entry))
         const half = Math.floor((line.length - 1) / 2)
 
         for (let generation = 1; generation < medians.length; generation += 1) {
             const step = (medians[generation] ?? 0) - (medians[generation - 1] ?? 0)
-            if (step < worstRegression) worstRegression = step
+            if (step < worstRegression) {
+                worstRegression = step
+            }
         }
 
         const early = (medians[half] ?? 0) - (medians[0] ?? 0)
@@ -293,7 +301,9 @@ export function decelerationAssertions(samples: ChainedSamples): readonly Assert
         }
 
         for (const generation of line) {
-            if (generation.capHit > worstCapHit) worstCapHit = generation.capHit
+            if (generation.capHit > worstCapHit) {
+                worstCapHit = generation.capHit
+            }
         }
     }
 
@@ -338,7 +348,9 @@ export function dominanceAssertions(samples: ChainedSamples): readonly Assertion
     for (let generation = 1; generation < span; generation += 1) {
         const a = coach[generation]
         const b = combine[generation]
-        if (a === undefined || b === undefined) continue
+        if (a === undefined || b === undefined) {
+            continue
+        }
 
         const delta = cliffsDelta(a.finalStatTotal, b.finalStatTotal)
         const lead = medianStatTotal(a) - medianStatTotal(b)
@@ -402,7 +414,9 @@ export function controlAssertions(samples: ChainedSamples): readonly AssertionRe
     let worstDrift = 0
     for (const generation of line) {
         const drift = Math.abs(medianStatTotal(generation) - first)
-        if (drift > worstDrift) worstDrift = drift
+        if (drift > worstDrift) {
+            worstDrift = drift
+        }
     }
 
     return [
@@ -503,11 +517,11 @@ export function floorShareAssertions(
         { id: 'shrine-no-dead-keywords', shares: overSample },
         { id: 'shrine-no-dead-corners', shares: overCorners },
     ].map(({ id, shares }) => {
-        const worst = weakest(shares)
+        const share = weakest(shares)
         return {
             id,
-            passed: worst >= SHRINE_FLOOR_SHARE,
-            observed: worst,
+            passed: share >= SHRINE_FLOOR_SHARE,
+            observed: share,
             threshold: SHRINE_FLOOR_SHARE,
         }
     })
@@ -515,10 +529,14 @@ export function floorShareAssertions(
 
 /** The lowest share in a list. An empty list has nothing alive in it. */
 function weakest(shares: readonly FloorShare[]): number {
-    if (shares.length === 0) return 0
+    if (shares.length === 0) {
+        return 0
+    }
     let lowest = Number.POSITIVE_INFINITY
     for (const entry of shares) {
-        if (entry.share < lowest) lowest = entry.share
+        if (entry.share < lowest) {
+            lowest = entry.share
+        }
     }
     return lowest
 }
@@ -598,7 +616,9 @@ export interface AccessDelta {
 export function classLivenessAssertions(shares: readonly ClassShare[]): readonly AssertionResult[] {
     let lowest = shares.length === 0 ? 0 : Number.POSITIVE_INFINITY
     for (const entry of shares) {
-        if (entry.share < lowest) lowest = entry.share
+        if (entry.share < lowest) {
+            lowest = entry.share
+        }
     }
     return [
         {
@@ -624,7 +644,9 @@ export function classLivenessAssertions(shares: readonly ClassShare[]): readonly
 export function accessDifferentiationAssertions(deltas: readonly AccessDelta[]): readonly AssertionResult[] {
     let lowest = deltas.length === 0 ? 0 : Number.POSITIVE_INFINITY
     for (const entry of deltas) {
-        if (entry.delta < lowest) lowest = entry.delta
+        if (entry.delta < lowest) {
+            lowest = entry.delta
+        }
     }
     return [
         {

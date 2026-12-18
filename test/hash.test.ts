@@ -10,7 +10,7 @@
  * It stays as a unit test because it is cheap, and because it is the same
  * statistic the harness asserts on a hundred times the sample.
  */
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { uniformInt } from 'pure-rand/distribution/uniformInt'
 import { xoroshiro128plus } from 'pure-rand/generator/xoroshiro128plus'
 import { describe, expect, it } from 'vitest'
@@ -25,7 +25,7 @@ const RUNS = { numRuns: 1000 }
  * about spreading a string is warning about exactly the behaviour wanted.
  */
 function codePoints(text: string): readonly string[] {
-    return Array.from(text)
+    return [...text]
 }
 
 /** Alphabet the harness's hash sample draws from, including an astral code point. */
@@ -186,8 +186,12 @@ describe('laneToRange', () => {
                     const wide = narrow + widening
                     const offsetNarrow = laneToRange(value, -narrow, narrow)
                     const offsetWide = laneToRange(value, -wide, wide)
-                    if (offsetNarrow > 0) expect(offsetWide).toBeGreaterThanOrEqual(offsetNarrow)
-                    if (offsetNarrow < 0) expect(offsetWide).toBeLessThanOrEqual(offsetNarrow)
+                    if (offsetNarrow > 0) {
+                        expect(offsetWide).toBeGreaterThanOrEqual(offsetNarrow)
+                    }
+                    if (offsetNarrow < 0) {
+                        expect(offsetWide).toBeLessThanOrEqual(offsetNarrow)
+                    }
                 },
             ),
             RUNS,
@@ -217,7 +221,9 @@ describe('the digest spreads keywords evenly over breeds', () => {
                 keyword += HASH_ALPHABET[uniformInt(generator, 0, HASH_ALPHABET.length - 1)] ?? ''
             }
             const breed = counts[breedIndex(keyword)]
-            if (breed !== undefined) counts[breedIndex(keyword)] = breed + 1
+            if (breed !== undefined) {
+                counts[breedIndex(keyword)] = breed + 1
+            }
         }
 
         expect(chiSquareMilli(counts, size)).toBeLessThanOrEqual(CHI_SQUARE_CRITICAL_MILLI)
@@ -228,15 +234,23 @@ describe('the digest spreads keywords evenly over breeds', () => {
     it('passes chi-square at 0.01 over every one- and two-letter keyword', () => {
         const letters = 'abcdefghijklmnopqrstuvwxyz'
         const keywords: string[] = []
-        for (const first of letters) keywords.push(first)
-        for (const first of letters) for (const second of letters) keywords.push(first + second)
+        for (const first of letters) {
+            keywords.push(first)
+        }
+        for (const first of letters) {
+            for (const second of letters) {
+                keywords.push(first + second)
+            }
+        }
 
         expect(keywords).toHaveLength(702)
 
         const counts = [0, 0, 0]
         for (const keyword of keywords) {
             const breed = counts[breedIndex(keyword)]
-            if (breed !== undefined) counts[breedIndex(keyword)] = breed + 1
+            if (breed !== undefined) {
+                counts[breedIndex(keyword)] = breed + 1
+            }
         }
 
         expect(chiSquareMilli(counts, keywords.length)).toBeLessThanOrEqual(CHI_SQUARE_CRITICAL_MILLI)

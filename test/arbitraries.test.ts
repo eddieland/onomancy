@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { actionArbitrary, deadFarmArbitrary } from './arbitraries.ts'
@@ -14,17 +14,21 @@ describe('the action arbitrary', () => {
             { numRuns: 500 },
         )
 
-        expect([...seen].sort()).toEqual(['advance_month', 'enter_tournament', 'feed', 'rest', 'succeed', 'train'])
+        expect([...seen].toSorted()).toEqual(['advance_month', 'enter_tournament', 'feed', 'rest', 'succeed', 'train'])
     })
 
     it('names a keyword, a legacy, and a replacement index or none', () => {
         fc.assert(
             fc.property(actionArbitrary(content), (action) => {
-                if (action.type !== 'succeed') return
+                if (action.type !== 'succeed') {
+                    return
+                }
                 // Any string is a keyword: there is nothing to check but the type.
                 expect(typeof action.keyword).toBe('string')
                 expect(['coach', 'offspring', 'none']).toContain(action.legacy)
-                if (action.replace !== undefined) expect(Number.isInteger(action.replace)).toBe(true)
+                if (action.replace !== undefined) {
+                    expect(Number.isInteger(action.replace)).toBe(true)
+                }
             }),
             { numRuns: 500 },
         )
@@ -34,7 +38,9 @@ describe('the action arbitrary', () => {
         const ids = new Set(content.tournaments.map((tournament) => tournament.id))
         fc.assert(
             fc.property(actionArbitrary(content), (action) => {
-                if (action.type === 'enter_tournament') expect(ids.has(action.tournament)).toBe(true)
+                if (action.type === 'enter_tournament') {
+                    expect(ids.has(action.tournament)).toBe(true)
+                }
             }),
             { numRuns: 200 },
         )

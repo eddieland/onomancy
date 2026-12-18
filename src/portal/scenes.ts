@@ -61,6 +61,8 @@ export function sceneById(id: string): Scene | undefined {
  */
 export function sceneSession(id: string, content: Content): Session | undefined {
     const scene = sceneById(id)
-    if (scene === undefined) return undefined
+    if (scene === undefined) {
+        return undefined
+    }
     return scene.actions.reduce(dispatch, startSession(scene.seed, scene.keyword, content))
 }

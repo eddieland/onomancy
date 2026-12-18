@@ -92,6 +92,9 @@ one, the rule is wrong. Change the rule in a separate commit with an ADR.
   harness` writes to the working tree. A gate that edits tracked files is a bad
   local default. Run it deliberately when tuning changes, per the rule above. A
   new gate goes in both sets or neither.
+- The lint is strict. Fix the code, and do not loosen `.oxlintrc.json`. A rule
+  that is off there carries a comment with the reason. A line that must break a
+  rule carries `oxlint-disable-next-line`, the name of the rule, and the reason.
 - Do not edit `docs/design.md`. A human writes it.
 - Do not edit `src/sim/hash.ts`. The shrine hash is frozen (ADR 0010). A new
   hash is a new version beside it.
@@ -261,5 +264,5 @@ starting point, not because the current value is right.
 ## Toolchain
 
 TypeScript strict, Node 22, pnpm (no workspaces), Vitest, fast-check, zod,
-pure-rand, dependency-cruiser, ESLint. The web client will use Vite, React,
-and Tailwind.
+pure-rand, dependency-cruiser, oxlint, oxfmt. The web client will use Vite,
+React, and Tailwind.

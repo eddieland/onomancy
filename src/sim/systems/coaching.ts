@@ -39,15 +39,21 @@ export function contribution(coach: Coach, tuning: Tuning): Stats {
 export function coachBonus(coaches: readonly Coach[], tuning: Tuning): Stats {
     const { totalCap } = tuning.coach
     const bonus: Record<StatId, number> = {} as Record<StatId, number>
-    for (const stat of STAT_IDS) bonus[stat] = 0
+    for (const stat of STAT_IDS) {
+        bonus[stat] = 0
+    }
 
     for (const coach of coaches) {
         const per = contribution(coach, tuning)
-        for (const stat of STAT_IDS) bonus[stat] += per[stat]
+        for (const stat of STAT_IDS) {
+            bonus[stat] += per[stat]
+        }
     }
 
     for (const stat of STAT_IDS) {
-        if (bonus[stat] > totalCap) bonus[stat] = totalCap
+        if (bonus[stat] > totalCap) {
+            bonus[stat] = totalCap
+        }
     }
     return bonus
 }
@@ -70,9 +76,13 @@ export function withCoach(
     tuning: Tuning,
 ): readonly Coach[] {
     if (replace === undefined) {
-        if (coaches.length >= tuning.coach.slots) return coaches
+        if (coaches.length >= tuning.coach.slots) {
+            return coaches
+        }
         return [...coaches, coach]
     }
-    if (!Number.isInteger(replace) || replace < 0 || replace >= coaches.length) return coaches
+    if (!Number.isInteger(replace) || replace < 0 || replace >= coaches.length) {
+        return coaches
+    }
     return coaches.map((seated, index) => (index === replace ? coach : seated))
 }

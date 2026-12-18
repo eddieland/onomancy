@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { STAT_IDS } from '@content/schema/index'
@@ -185,15 +185,17 @@ describe('the roster view is the roster', () => {
     })
 })
 
-describe('the meet view is the narration', () => {
-    /** A state standing on the day of the free rank E meet, with the fee in hand. */
-    function onMeetDay(): { state: State; action: EnterTournamentAction } {
-        const meet = content.tournaments.find((candidate) => candidate.rank === 'E')
-        if (meet === undefined) throw new Error('test fixture: content has no rank E meet')
-        const state = withFarm({ ...freshState(42), month: meet.monthOfYear }, { money: 500 })
-        return { state, action: { type: 'enter_tournament', tournament: meet.id, stance: 'strike' } }
+/** A state standing on the day of the free rank E meet, with the fee in hand. */
+function onMeetDay(): { state: State; action: EnterTournamentAction } {
+    const meet = content.tournaments.find((candidate) => candidate.rank === 'E')
+    if (meet === undefined) {
+        throw new Error('test fixture: content has no rank E meet')
     }
+    const state = withFarm({ ...freshState(42), month: meet.monthOfYear }, { money: 500 })
+    return { state, action: { type: 'enter_tournament', tournament: meet.id, stance: 'strike' } }
+}
 
+describe('the meet view is the narration', () => {
     it('is one battle per log, each battle the log`s events in order', () => {
         const { state, action } = onMeetDay()
         const logs = narrateTournament(state, action, content)
@@ -256,24 +258,24 @@ describe('the succession view is the three futures', () => {
     })
 })
 
+function declarations(path: string): string {
+    return readFileSync(path, 'utf8')
+        .replaceAll(/\/\*[\s\S]*?\*\//gu, '')
+        .replaceAll(/\/\/.*$/gmu, '')
+}
+
+function split(source: string): string {
+    return source.replaceAll(/([a-z0-9])([A-Z])/gu, '$1 $2').replaceAll('_', ' ')
+}
+
 describe('no view names a presentation concept', () => {
     const VIEWS = join('src', 'portal', 'views.ts')
 
-    function declarations(path: string): string {
-        return readFileSync(path, 'utf8')
-            .replace(/\/\*[\s\S]*?\*\//g, '')
-            .replace(/\/\/.*$/gm, '')
-    }
-
-    function split(source: string): string {
-        return source.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ')
-    }
-
     const BANNED =
-        /\b(?:time|timing|frame|frames|duration|ms|seconds|position|x|y|colour|color|animation|sprite|pixel|layout|width|height)\b/i
+        /\b(?:time|timing|frame|frames|duration|ms|seconds|position|x|y|colour|color|animation|sprite|pixel|layout|width|height)\b/iu
 
     it('names none of them in any identifier', () => {
-        expect(BANNED.exec(split(declarations(VIEWS)))?.[0] ?? null).toBe(null)
+        expect(BANNED.exec(split(declarations(VIEWS)))?.[0] ?? null).toBeNull()
     })
 
     it('would catch one smuggled in as half an identifier', () => {
@@ -282,7 +284,9 @@ describe('no view names a presentation concept', () => {
 
     it('holds no value that names one either', () => {
         const sample = allViews(deadFarm(42, 1), 'heir')
-        const values = JSON.stringify(sample).match(/"[^"]*"/g) ?? []
-        for (const value of values) expect(BANNED.test(split(value))).toBe(false)
+        const values = JSON.stringify(sample).match(/"[^"]*"/gu) ?? []
+        for (const value of values) {
+            expect(BANNED.test(split(value))).toBe(false)
+        }
     })
 })

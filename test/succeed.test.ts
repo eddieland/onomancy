@@ -2,8 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import { STAT_IDS } from '@content/schema/index'
 import type { Action, State } from '@sim/index'
-import { creatureAge, innateTechniques, isApplicable, offspringStats, reduce, statTotal } from '@sim/index'
-import { consultShrine } from '@sim/index'
+import {
+    creatureAge,
+    innateTechniques,
+    isApplicable,
+    offspringStats,
+    reduce,
+    statTotal,
+    consultShrine,
+} from '@sim/index'
 
 import {
     content,
@@ -284,7 +291,7 @@ describe('a succession costs nothing but a generation', () => {
         expect(after.creature.lifespan).toBe(fixtureOrigin.lifespanMonths)
         // The dead creature is reachable only through the roster, never as itself.
         expect(after.creature).not.toEqual(before.creature)
-        expect(after.coaches[after.coaches.length - 1]?.stats).toEqual({ ...before.creature.stats })
+        expect(after.coaches.at(-1)?.stats).toEqual({ ...before.creature.stats })
     })
 
     it('leaves the successor free to live its own months', () => {

@@ -64,10 +64,18 @@ export function learnTechniques(creature: Learner, drill: string, content: Conte
     let learned: string[] | null = null
 
     for (const technique of content.techniques) {
-        if (technique.drill !== drill) continue
-        if (!technique.breeds.includes(creature.origin.breed)) continue
-        if (known.includes(technique.id)) continue
-        if (!meetsThresholds(technique, creature.stats)) continue
+        if (technique.drill !== drill) {
+            continue
+        }
+        if (!technique.breeds.includes(creature.origin.breed)) {
+            continue
+        }
+        if (known.includes(technique.id)) {
+            continue
+        }
+        if (!meetsThresholds(technique, creature.stats)) {
+            continue
+        }
         learned ??= [...known]
         learned.push(technique.id)
     }
@@ -115,14 +123,20 @@ export function techniqueProspects(creature: Learner, content: Content): readonl
 
     for (const technique of content.techniques) {
         const drill = technique.drill
-        if (drill === undefined) continue
-        if (!technique.breeds.includes(creature.origin.breed)) continue
-        if (creature.techniques.includes(technique.id)) continue
+        if (drill === undefined) {
+            continue
+        }
+        if (!technique.breeds.includes(creature.origin.breed)) {
+            continue
+        }
+        if (creature.techniques.includes(technique.id)) {
+            continue
+        }
 
         const shortfall: Record<StatId, number> = {} as Record<StatId, number>
         for (const stat of STAT_IDS) {
             const missing = technique.requires[stat] - creature.stats[stat]
-            shortfall[stat] = missing > 0 ? missing : 0
+            shortfall[stat] = Math.max(missing, 0)
         }
         prospects.push({ technique, drill, shortfall })
     }
@@ -164,13 +178,21 @@ export function selectTechnique(
     warded: boolean,
 ): Technique | undefined {
     for (const className of classOrder(stance)) {
-        if (warded && className === 'ward') continue
+        if (warded && className === 'ward') {
+            continue
+        }
         let best: Technique | undefined
         for (const technique of known) {
-            if (technique.class !== className) continue
-            if (best === undefined || technique.power > best.power) best = technique
+            if (technique.class !== className) {
+                continue
+            }
+            if (best === undefined || technique.power > best.power) {
+                best = technique
+            }
         }
-        if (best !== undefined) return best
+        if (best !== undefined) {
+            return best
+        }
     }
     return undefined
 }

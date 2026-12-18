@@ -3,7 +3,7 @@
 The pure, deterministic, tick-based simulation core. The whole game is
 `reduce(state, action) -> state`.
 
-ESLint and dependency-cruiser enforce the rules below. `AGENTS.md` restates
+oxlint and dependency-cruiser enforce the rules below. `AGENTS.md` restates
 them.
 
 - `src/sim` imports only from `src/sim`, `src/content`, and `pure-rand`.

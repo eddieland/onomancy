@@ -23,7 +23,9 @@ const EXPECTED_IDS = ['first-month', 'full-kit', 'meet-month', 'purse-empty', 'd
 /** The scene's session, or a failure that names the scene. */
 function sessionOf(id: string): Session {
     const session = sceneSession(id, content)
-    if (session === undefined) throw new Error(`no scene '${id}'`)
+    if (session === undefined) {
+        throw new Error(`no scene '${id}'`)
+    }
     return session
 }
 
@@ -72,7 +74,9 @@ describe('each scene meets its condition', () => {
         const scene = sceneById('meet-month')
         const { state } = sessionOf('meet-month')
         const entry = scene?.entry
-        if (entry === undefined) throw new Error('the meet scene names no entry')
+        if (entry === undefined) {
+            throw new Error('the meet scene names no entry')
+        }
 
         expect(applicability(state, entry, content)).toEqual({ ok: true })
         const meet = content.tournaments.find((candidate) => candidate.id === entry.tournament)
@@ -146,7 +150,9 @@ describe('the scene goldens', () => {
 
     it('renders the meet scene`s battles as their committed golden', async () => {
         const entry = sceneById('meet-month')?.entry
-        if (entry === undefined) throw new Error('the meet scene names no entry')
+        if (entry === undefined) {
+            throw new Error('the meet scene names no entry')
+        }
         await expect(renderMeet(sessionOf('meet-month').state, entry, content)).toMatchFileSnapshot(
             join(goldens, 'meet-month.meet.txt'),
         )

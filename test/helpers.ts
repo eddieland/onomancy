@@ -10,7 +10,9 @@ export const content = loadContent()
 export const { tuning } = content
 
 function required<T>(value: T | undefined, what: string): T {
-    if (value === undefined) throw new Error(`test fixture: content has no ${what}`)
+    if (value === undefined) {
+        throw new Error(`test fixture: content has no ${what}`)
+    }
     return value
 }
 
@@ -94,7 +96,7 @@ export function combatant(
     return {
         stats,
         fatigue: options.fatigue ?? 0,
-        techniques: (options.techniques ?? [PLAIN_BLOW]).map(technique),
+        techniques: (options.techniques ?? [PLAIN_BLOW]).map((id) => technique(id)),
         stance: options.stance ?? 'strike',
     }
 }
@@ -126,7 +128,9 @@ export function deadFarm(
         while (state.creature.lifespan > 0) {
             state = reduce(state, balanced(state, content), content)
         }
-        if (done >= successions) return state
+        if (done >= successions) {
+            return state
+        }
         const full = legacy === 'coach' && state.coaches.length >= tuning.coach.slots
         state = reduce(
             state,

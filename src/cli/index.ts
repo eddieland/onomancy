@@ -168,14 +168,20 @@ function driveCreature(
     // Rank is watched between reductions: the state says which rank a creature
     // holds, never the month it earned it.
     const promotionMonth: Record<string, number | null> = {}
-    for (const rank of CLIMBABLE_RANKS) promotionMonth[rank] = null
+    for (const rank of CLIMBABLE_RANKS) {
+        promotionMonth[rank] = null
+    }
 
     while (state.creature.lifespan > 0 && state.month - arrivedAtMonth < maxMonths) {
         const action = policy(state, content)
-        if (action.type === 'feed') food = action.food
+        if (action.type === 'feed') {
+            food = action.food
+        }
         // Narrated from the state the meet is entered from, and before it is:
         // the log is a function of that state and this action (ADR 0011).
-        if (action.type === 'enter_tournament') battles = narrateTournament(state, action, content)
+        if (action.type === 'enter_tournament') {
+            battles = narrateTournament(state, action, content)
+        }
 
         const next = reduce(state, action, content)
         if (next === state) {
@@ -187,7 +193,7 @@ function driveCreature(
         // What the month taught is the difference between the two lists, which
         // the CLI observes the same way it observes a promotion.
         if (next.creature.techniques.length > state.creature.techniques.length) {
-            learned = [...learned, ...next.creature.techniques.slice(state.creature.techniques.length)]
+            learned.push(...next.creature.techniques.slice(state.creature.techniques.length))
         }
 
         if (action.type === 'advance_month') {
@@ -267,7 +273,9 @@ function driveFarm(
         generations.push(run.generation)
         months.push(...run.generation.months)
         state = run.state
-        if (index === count - 1) break
+        if (index === count - 1) {
+            break
+        }
 
         const action = policy(state, content)
         const next = reduce(state, action, content)
@@ -286,8 +294,10 @@ function driveFarm(
         })
     }
 
-    const last = generations[generations.length - 1]
-    if (last === undefined) throw new Error('sim: --generations must be at least 1')
+    const last = generations.at(-1)
+    if (last === undefined) {
+        throw new Error('sim: --generations must be at least 1')
+    }
 
     return {
         seed,
@@ -304,7 +314,9 @@ function driveFarm(
 
 /** `won 2` / `lost 1` / `-`: the result and how far the bracket got. */
 function formatResult(result: TournamentResult | null): string {
-    if (result === null) return '-'
+    if (result === null) {
+        return '-'
+    }
     return `${result.won ? 'won' : 'lost'} ${String(result.roundsWon)}`
 }
 
@@ -383,7 +395,7 @@ function formatGenerationRow(generation: Generation): string {
 function integer(raw: string, label: string): number {
     const value = Number(raw)
     if (!Number.isSafeInteger(value)) {
-        throw new Error(`sim: --${label} must be an integer, got '${raw}'`)
+        throw new TypeError(`sim: --${label} must be an integer, got '${raw}'`)
     }
     return value
 }
@@ -416,7 +428,9 @@ function formatOrigin(origin: Origin, content: Content): string {
 function printLifecycle(lifecycle: Lifecycle, content: Content): void {
     console.log(`seed ${String(lifecycle.seed)}  policy ${lifecycle.policy}`)
     console.log(formatOrigin(lifecycle.origin, content))
-    for (const record of lifecycle.months) console.log(formatMonth(record))
+    for (const record of lifecycle.months) {
+        console.log(formatMonth(record))
+    }
     console.log(formatSummary(lifecycle.summary))
 }
 
@@ -435,13 +449,19 @@ function printFarm(lifecycle: Lifecycle, content: Content): void {
     console.log(formatOrigin(lifecycle.origin, content))
 
     for (const [index, generation] of generations.entries()) {
-        for (const record of generation.months) console.log(formatMonth(record))
+        for (const record of generation.months) {
+            console.log(formatMonth(record))
+        }
         console.log(formatSummary(generation.summary))
         const succession = successions[index]
-        if (succession !== undefined) console.log(formatSuccession(succession))
+        if (succession !== undefined) {
+            console.log(formatSuccession(succession))
+        }
     }
 
-    for (const generation of generations) console.log(formatGenerationRow(generation))
+    for (const generation of generations) {
+        console.log(formatGenerationRow(generation))
+    }
 }
 
 async function main(): Promise<number> {
@@ -498,7 +518,9 @@ async function main(): Promise<number> {
     // nothing to say about it and are ignored rather than reinterpreted.
     if (values.generations !== undefined) {
         const count = integer(values.generations, 'generations')
-        if (count < 1) throw new Error(`sim: --generations must be at least 1, got '${values.generations}'`)
+        if (count < 1) {
+            throw new Error(`sim: --generations must be at least 1, got '${values.generations}'`)
+        }
 
         const farm = driveFarm(values.policy, values.disposition, seed, values.keyword, count, content)
         if (values.json) {
@@ -510,7 +532,9 @@ async function main(): Promise<number> {
     }
 
     const years = integer(values.years, 'years')
-    if (years <= 0) throw new Error(`sim: --years must be positive, got '${values.years}'`)
+    if (years <= 0) {
+        throw new Error(`sim: --years must be positive, got '${values.years}'`)
+    }
 
     // --until-death wins if both are given.
     const maxMonths = values['until-death'] ? Number.POSITIVE_INFINITY : years * content.tuning.calendar.monthsPerYear

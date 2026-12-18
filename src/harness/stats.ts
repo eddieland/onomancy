@@ -33,13 +33,17 @@ function percentile(sorted: readonly number[], percent: number): number {
     const rank = Math.ceil((percent * sorted.length) / PERCENT)
     const index = Math.min(Math.max(rank - 1, 0), sorted.length - 1)
     const value = sorted[index]
-    if (value === undefined) throw new Error('harness: percentile of an empty sample')
+    if (value === undefined) {
+        throw new Error('harness: percentile of an empty sample')
+    }
     return value
 }
 
 export function summarize(values: readonly number[]): Summary {
-    if (values.length === 0) throw new Error('harness: cannot summarize an empty sample')
-    const sorted = [...values].sort((a, b) => a - b)
+    if (values.length === 0) {
+        throw new Error('harness: cannot summarize an empty sample')
+    }
+    const sorted = [...values].toSorted((a, b) => a - b)
     const sum = sorted.reduce((total, value) => total + value, 0)
 
     return {
@@ -62,8 +66,11 @@ function countBelow(sorted: readonly number[], value: number): number {
     while (low < high) {
         const mid = (low + high) >> 1
         const at = sorted[mid]
-        if (at !== undefined && at < value) low = mid + 1
-        else high = mid
+        if (at !== undefined && at < value) {
+            low = mid + 1
+        } else {
+            high = mid
+        }
     }
     return low
 }
@@ -75,8 +82,11 @@ function countAtOrBelow(sorted: readonly number[], value: number): number {
     while (low < high) {
         const mid = (low + high) >> 1
         const at = sorted[mid]
-        if (at !== undefined && at <= value) low = mid + 1
-        else high = mid
+        if (at !== undefined && at <= value) {
+            low = mid + 1
+        } else {
+            high = mid
+        }
     }
     return low
 }
@@ -93,7 +103,7 @@ export function cliffsDelta(a: readonly number[], b: readonly number[]): number 
     if (a.length === 0 || b.length === 0) {
         throw new Error('harness: cannot compare an empty sample')
     }
-    const sorted = [...b].sort((x, y) => x - y)
+    const sorted = [...b].toSorted((x, y) => x - y)
 
     let greater = 0
     let less = 0

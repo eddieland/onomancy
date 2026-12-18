@@ -71,8 +71,12 @@ function enterable(state: State, tournament: Tournament, content: Content, stanc
 function ownRankFloorFee(state: State, content: Content): number {
     let cheapest = Number.POSITIVE_INFINITY
     for (const tournament of content.tournaments) {
-        if (tournament.rank !== state.creature.rank) continue
-        if (tournament.entryFee < cheapest) cheapest = tournament.entryFee
+        if (tournament.rank !== state.creature.rank) {
+            continue
+        }
+        if (tournament.entryFee < cheapest) {
+            cheapest = tournament.entryFee
+        }
     }
     return cheapest
 }
@@ -101,16 +105,26 @@ function meetThisMonth(state: State, content: Content, stance: TechniqueClass): 
     const own = content.tournaments.find(
         (tournament) => tournament.rank === state.creature.rank && enterable(state, tournament, content, stance),
     )
-    if (own !== undefined) return own
-    if (state.money >= ownRankFloorFee(state, content)) return undefined
+    if (own !== undefined) {
+        return own
+    }
+    if (state.money >= ownRankFloorFee(state, content)) {
+        return undefined
+    }
 
     // Below its rank, highest first: the deepest bracket the purse can still
     // reach is the one that pays best and teaches most.
     let best: Tournament | undefined
     for (const tournament of content.tournaments) {
-        if (rankIndex(tournament.rank) >= rankIndex(state.creature.rank)) continue
-        if (!enterable(state, tournament, content, stance)) continue
-        if (best === undefined || rankIndex(tournament.rank) > rankIndex(best.rank)) best = tournament
+        if (rankIndex(tournament.rank) >= rankIndex(state.creature.rank)) {
+            continue
+        }
+        if (!enterable(state, tournament, content, stance)) {
+            continue
+        }
+        if (best === undefined || rankIndex(tournament.rank) > rankIndex(best.rank)) {
+            best = tournament
+        }
     }
     return best
 }
@@ -142,7 +156,9 @@ function meetsBefore(state: State, content: Content): number {
 
     let tail = 0
     for (let month = state.arrival + wholeYears * monthsPerYear; month < state.month; month += 1) {
-        if (months.has(month % monthsPerYear)) tail += 1
+        if (months.has(month % monthsPerYear)) {
+            tail += 1
+        }
     }
     return wholeYears * months.size + tail
 }
@@ -157,7 +173,9 @@ function trainingsBefore(cadence: Cadence, phase: number): number {
     const completed = Math.floor(phase / cadence.period)
     let withinCurrent = 0
     for (let step = 0; step < phase % cadence.period; step += 1) {
-        if (!cadence.restPhases.includes(step)) withinCurrent += 1
+        if (!cadence.restPhases.includes(step)) {
+            withinCurrent += 1
+        }
     }
     return completed * perPeriod + withinCurrent
 }
@@ -172,20 +190,28 @@ export function cadencePolicy(cadence: Cadence) {
     return (state: State, content: Content): Action => {
         if (state.ledger.regimen === 'none') {
             const meet = meetThisMonth(state, content, stance)
-            if (meet !== undefined) return { type: 'enter_tournament', tournament: meet.id, stance }
+            if (meet !== undefined) {
+                return { type: 'enter_tournament', tournament: meet.id, stance }
+            }
 
             const phase = creatureAge(state) - meetsBefore(state, content)
-            if (isRestMonth(cadence, phase)) return { type: 'rest' }
+            if (isRestMonth(cadence, phase)) {
+                return { type: 'rest' }
+            }
             const index = cadence.drill ?? trainingsBefore(cadence, phase) % content.drills.length
             const drill = content.drills[index]
             // Content guarantees at least one drill; resting is the honest fallback.
-            if (drill === undefined) return { type: 'rest' }
+            if (drill === undefined) {
+                return { type: 'rest' }
+            }
             return { type: 'train', drill: drill.id, intensity: TRAINING_INTENSITY }
         }
 
         if (!state.ledger.fed) {
             const food = content.foods[0]
-            if (food !== undefined) return { type: 'feed', food: food.id }
+            if (food !== undefined) {
+                return { type: 'feed', food: food.id }
+            }
         }
 
         return { type: 'advance_month' }

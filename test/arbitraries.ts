@@ -3,7 +3,7 @@
  * the ids the committed content actually has, so a generated sequence
  * exercises the systems rather than the unknown-id branch.
  */
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 
 import type { Content } from '@content/schema/index'
 import { INTENSITIES, TECHNIQUE_CLASSES } from '@content/schema/index'
@@ -80,6 +80,15 @@ export function actionSequenceArbitrary(content: Content): fc.Arbitrary<Action[]
 /** Seeds fast-check draws from. Kept small and integral; the RNG is seeded, not random. */
 export const seedArbitrary = fc.integer({ min: -100_000, max: 100_000 })
 
+/** `start` played by the balanced policy until its creature dies. */
+function liveOut(start: State, content: Content): State {
+    let state = start
+    while (state.creature.lifespan > 0) {
+        state = reduce(state, balanced(state, content), content)
+    }
+    return state
+}
+
 /**
  * A farm at its creature's death, optionally after a succession or two.
  *
@@ -98,12 +107,8 @@ export function deadFarmArbitrary(content: Content): fc.Arbitrary<State> {
             keywordArbitrary,
         )
         .map(([seed, successions, legacy, first, successor]) => {
-            let state = initialState(seed, first, content)
-            for (let done = 0; ; done += 1) {
-                while (state.creature.lifespan > 0) {
-                    state = reduce(state, balanced(state, content), content)
-                }
-                if (done >= successions) return state
+            let state = liveOut(initialState(seed, first, content), content)
+            for (let done = 0; done < successions; done += 1) {
                 const full = legacy === 'coach' && state.coaches.length >= content.tuning.coach.slots
                 state = reduce(
                     state,
@@ -112,6 +117,8 @@ export function deadFarmArbitrary(content: Content): fc.Arbitrary<State> {
                         : { type: 'succeed', legacy, keyword: successor },
                     content,
                 )
+                state = liveOut(state, content)
             }
+            return state
         })
 }

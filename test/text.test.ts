@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 /**
  * The text renderer is complete and deterministic.
  *
@@ -118,14 +118,16 @@ describe('same state, same page', () => {
         expect(page.endsWith('\n')).toBe(true)
         for (const line of page.split('\n').slice(0, -1)) {
             // A section header, or an indented fact. Nothing else.
-            expect(/^(?:\S.*|\s{2}\S.*)$/.test(line)).toBe(true)
+            expect(/^(?:\S.*|\s{2}\S.*)$/u.test(line)).toBe(true)
         }
     })
 })
 
 describe('the meet, told', () => {
     const meet = content.tournaments.find((candidate) => candidate.rank === 'E')
-    if (meet === undefined) throw new Error('test fixture: content has no rank E meet')
+    if (meet === undefined) {
+        throw new Error('test fixture: content has no rank E meet')
+    }
     const action: EnterTournamentAction = { type: 'enter_tournament', tournament: meet.id, stance: 'strike' }
     const state = withFarm({ ...freshState(42), month: meet.monthOfYear }, { money: 500 })
 
@@ -139,7 +141,7 @@ describe('the meet, told', () => {
             for (const [index, event] of log.events.entries()) {
                 const line = `  meet.battles.${String(round)}.beats.${String(index)}.beat  ${JSON.stringify(event.beat)}`
                 const at = page.indexOf(line, cursor)
-                expect({ line, found: at >= 0 }).toEqual({ line, found: true })
+                expect({ line, found: at !== -1 }).toEqual({ line, found: true })
                 cursor = at
             }
         }

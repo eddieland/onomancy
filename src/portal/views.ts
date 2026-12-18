@@ -167,7 +167,9 @@ export function kitView(state: State, content: Content): KitView {
     const known = creature.techniques.flatMap((id): KnownView[] => {
         const technique = content.techniques.find((candidate) => candidate.id === id)
         // An id this content no longer has is skipped, the way the ring skips it.
-        if (technique === undefined) return []
+        if (technique === undefined) {
+            return []
+        }
         return [{ technique: id, name: technique.name, class: technique.class, innate: technique.innate }]
     })
 

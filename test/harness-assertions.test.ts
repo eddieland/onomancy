@@ -35,7 +35,9 @@ function verdicts(deltas: TradeOffInput) {
 
 function reach(value: number): boolean {
     const [assertion] = rankProgressionAssertions(value)
-    if (assertion === undefined) throw new Error('no rank progression assertion')
+    if (assertion === undefined) {
+        throw new Error('no rank progression assertion')
+    }
     return assertion.passed
 }
 
@@ -204,7 +206,9 @@ function verdictsOf(assertions: readonly { id: string; passed: boolean }[]) {
 
 function observedOf(assertions: readonly { id: string; observed: number }[], id: string): number {
     const found = assertions.find((a) => a.id === id)
-    if (found === undefined) throw new Error(`no assertion '${id}'`)
+    if (found === undefined) {
+        throw new Error(`no assertion '${id}'`)
+    }
     return found.observed
 }
 
@@ -364,7 +368,9 @@ describe('the deceleration assertions', () => {
     it('tolerates a wobble no deeper than the slack', () => {
         const wobbling = [...SATURATING]
         const before = wobbling[4]
-        if (before === undefined) throw new Error('fixture lost a generation')
+        if (before === undefined) {
+            throw new Error('fixture lost a generation')
+        }
         wobbling[5] = generation((before.finalStatTotal[SPREAD] ?? 0) - RATCHET_SLACK, 700)
         expect(
             verdictsOf(decelerationAssertions(healthy({ 'always-coach': wobbling })))['ratchet-does-not-regress'],
@@ -396,7 +402,9 @@ describe('the no-dominant-disposition assertions', () => {
 
     it('fails when mixing ends within the minimum lead of a pure option', () => {
         const rival = healthy()['coach-then-combine']
-        if (rival === undefined) throw new Error('fixture lost a disposition')
+        if (rival === undefined) {
+            throw new Error('fixture lost a disposition')
+        }
         const close = rival.map((g) => generation(g.finalStatTotal[SPREAD] ?? 0, g.climbOrder[SPREAD] ?? 0))
         const result = dominanceAssertions(healthy({ 'always-combine': close }))
         expect(verdictsOf(result)['both-beat-either']).toBe(false)

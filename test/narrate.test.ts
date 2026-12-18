@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 /**
  * The renderer contract, as properties.
  *
@@ -38,7 +38,9 @@ const seedArbitrary = fc.integer({ min: -100_000, max: 100_000 })
 function drawsBetween(start: RngState, end: RngState): number {
     let state = start
     for (let draws = 0; draws <= battle.maxActions; draws += 1) {
-        if (JSON.stringify(state) === JSON.stringify(end)) return draws
+        if (JSON.stringify(state) === JSON.stringify(end)) {
+            return draws
+        }
         state = nextInt(state, 0, scale - 1)[1]
     }
     return -1
@@ -81,10 +83,14 @@ describe('the log carries nothing but semantic beats', () => {
                 expect(['self', 'opponent']).toContain(log.winner)
 
                 for (const event of log.events) {
-                    expect(Object.keys(event).sort()).toEqual([...ALLOWED[event.beat]].sort())
+                    expect(Object.keys(event).toSorted()).toEqual([...ALLOWED[event.beat]].toSorted())
                     expect(['self', 'opponent']).toContain(event.side)
-                    if (event.beat === 'impact') expect(IMPACT_OUTCOMES).toContain(event.outcome)
-                    if (event.beat === 'reaction') expect(REACTION_OUTCOMES).toContain(event.outcome)
+                    if (event.beat === 'impact') {
+                        expect(IMPACT_OUTCOMES).toContain(event.outcome)
+                    }
+                    if (event.beat === 'reaction') {
+                        expect(REACTION_OUTCOMES).toContain(event.outcome)
+                    }
                     if (event.beat !== 'wind_up') {
                         expect(Number.isSafeInteger(event.magnitude)).toBe(true)
                         expect(event.magnitude).toBeGreaterThanOrEqual(0)
@@ -105,7 +111,9 @@ describe('the log carries nothing but semantic beats', () => {
                     opponent: new Set(opponent.techniques.map((technique) => technique.id)),
                 }
                 for (const event of log.events) {
-                    if (event.beat !== 'wind_up' && event.beat !== 'impact') continue
+                    if (event.beat !== 'wind_up' && event.beat !== 'impact') {
+                        continue
+                    }
                     expect(known[event.side].has(event.technique)).toBe(true)
                 }
             }),
@@ -114,54 +122,68 @@ describe('the log carries nothing but semantic beats', () => {
     })
 })
 
-describe('the beats follow a grammar', () => {
-    /**
-     * `fatigue* (wind_up (impact reaction{0,2})?)*`, walked. Returns the number
-     * of `wind_up` beats, which must equal the draws the battle consumed.
-     */
-    function walk(events: readonly BattleEvent[]): number {
-        let at = 0
-        while (events[at]?.beat === 'fatigue') at += 1
-
-        let windUps = 0
-        while (at < events.length) {
-            const windUp = events[at]
-            expect(windUp?.beat).toBe('wind_up')
-            windUps += 1
-            at += 1
-
-            const impact = events[at]
-            if (impact === undefined || impact.beat === 'wind_up') continue
-            expect(impact.beat).toBe('impact')
-            at += 1
-            if (impact.beat !== 'impact') continue
-
-            const reactions: BattleEvent[] = []
-            while (events[at]?.beat === 'reaction') {
-                const reaction = events[at]
-                if (reaction !== undefined) reactions.push(reaction)
-                at += 1
-            }
-            expect(reactions.length).toBeLessThanOrEqual(2)
-
-            const outcomes = reactions.map((event) => (event.beat === 'reaction' ? event.outcome : ''))
-            if (impact.outcome === 'evaded') expect(outcomes).toEqual([])
-            if (impact.outcome === 'clean' || impact.outcome === 'glancing') {
-                expect(outcomes).toEqual(['staggered'])
-                // A clean hit's reaction repeats its impact.
-                const staggered = reactions[0]
-                expect(staggered?.beat === 'reaction' ? staggered.magnitude : -1).toBe(impact.magnitude)
-            }
-            if (impact.outcome === 'blocked') {
-                expect(outcomes[0]).toBe('held')
-                if (outcomes.length === 2) expect(outcomes[1]).toBe('countered')
-            }
-            // Every reaction is the defender's, and the impact is the attacker's.
-            for (const reaction of reactions) expect(reaction.side).not.toBe(impact.side)
-        }
-        return windUps
+/**
+ * `fatigue* (wind_up (impact reaction{0,2})?)*`, walked. Returns the number
+ * of `wind_up` beats, which must equal the draws the battle consumed.
+ */
+function walk(events: readonly BattleEvent[]): number {
+    let at = 0
+    while (events[at]?.beat === 'fatigue') {
+        at += 1
     }
 
+    let windUps = 0
+    while (at < events.length) {
+        const windUp = events[at]
+        expect(windUp?.beat).toBe('wind_up')
+        windUps += 1
+        at += 1
+
+        const impact = events[at]
+        if (impact === undefined || impact.beat === 'wind_up') {
+            continue
+        }
+        expect(impact.beat).toBe('impact')
+        at += 1
+        if (impact.beat !== 'impact') {
+            continue
+        }
+
+        const reactions: BattleEvent[] = []
+        while (events[at]?.beat === 'reaction') {
+            const reaction = events[at]
+            if (reaction !== undefined) {
+                reactions.push(reaction)
+            }
+            at += 1
+        }
+        expect(reactions.length).toBeLessThanOrEqual(2)
+
+        const outcomes = reactions.map((event) => (event.beat === 'reaction' ? event.outcome : ''))
+        if (impact.outcome === 'evaded') {
+            expect(outcomes).toEqual([])
+        }
+        if (impact.outcome === 'clean' || impact.outcome === 'glancing') {
+            expect(outcomes).toEqual(['staggered'])
+            // A clean hit's reaction repeats its impact.
+            const staggered = reactions[0]
+            expect(staggered?.beat === 'reaction' ? staggered.magnitude : -1).toBe(impact.magnitude)
+        }
+        if (impact.outcome === 'blocked') {
+            expect(outcomes[0]).toBe('held')
+            if (outcomes.length === 2) {
+                expect(outcomes[1]).toBe('countered')
+            }
+        }
+        // Every reaction is the defender's, and the impact is the attacker's.
+        for (const reaction of reactions) {
+            expect(reaction.side).not.toBe(impact.side)
+        }
+    }
+    return windUps
+}
+
+describe('the beats follow a grammar', () => {
     it('holds over arbitrary battles, with one wind-up per draw', () => {
         fc.assert(
             fc.property(combatantArbitrary, combatantArbitrary, seedArbitrary, (challenger, opponent, seed) => {
@@ -178,7 +200,7 @@ describe('the beats follow a grammar', () => {
         const tired = (stats: Stats): Combatant => ({
             stats,
             fatigue: battle.fatiguePenalty.threshold,
-            techniques: [...content.techniques.filter((technique) => technique.id === 'plain-blow')],
+            techniques: content.techniques.filter((technique) => technique.id === 'plain-blow'),
             stance: 'strike',
         })
         const block = Object.fromEntries(STAT_IDS.map((stat) => [stat, 25])) as Record<StatId, number>
@@ -196,7 +218,7 @@ describe('the beats follow a grammar', () => {
         const rested: Combatant = {
             stats: block,
             fatigue: battle.fatiguePenalty.threshold - 1,
-            techniques: [...content.techniques.filter((technique) => technique.id === 'plain-blow')],
+            techniques: content.techniques.filter((technique) => technique.id === 'plain-blow'),
             stance: 'strike',
         }
         const { log } = narrateBattle(rested, rested, tuning, seedRng(1))

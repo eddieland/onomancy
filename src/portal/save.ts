@@ -156,7 +156,9 @@ export function fromSave(save: Save, content: Content): { session: Session; skip
         const next = dispatch(session, action)
         // `dispatch` returns the same session by reference on the identity, which
         // is the sim's own answer to "did this do anything".
-        if (next === session) skipped += 1
+        if (next === session) {
+            skipped += 1
+        }
         session = next
     }
 
@@ -169,7 +171,9 @@ export function fromSave(save: Save, content: Content): { session: Session; skip
  */
 export function parseSave(value: unknown): Save | SaveRefusal {
     const result = saveSchema.safeParse(value)
-    if (result.success) return result.data
+    if (result.success) {
+        return result.data
+    }
     const [issue] = result.error.issues
     const where = issue === undefined || issue.path.length === 0 ? '' : `${issue.path.join('.')}: `
     return { error: `${where}${issue?.message ?? 'not a save'}` }

@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { STAT_IDS } from '@content/schema/index'
@@ -13,21 +13,21 @@ function fingerprint(coach: Coach): string {
     return JSON.stringify([coach.breed, coach.stats])
 }
 
+function expectBounded(state: State): void {
+    expect(state.coaches.length).toBeLessThanOrEqual(tuning.coach.slots)
+    const bonus = coachBonus(state.coaches, tuning)
+    for (const stat of STAT_IDS) {
+        expect(bonus[stat]).toBeGreaterThanOrEqual(0)
+        expect(bonus[stat]).toBeLessThanOrEqual(tuning.coach.totalCap)
+    }
+}
+
 /**
  * AGENTS.md invariant 7. The ratchet is bounded by construction -- a capped
  * roster, a capped bonus, an inheritance fraction below 1 -- and these are the
  * properties that say so over states the reducer can actually reach.
  */
 describe('the ratchet is bounded', () => {
-    function expectBounded(state: State): void {
-        expect(state.coaches.length).toBeLessThanOrEqual(tuning.coach.slots)
-        const bonus = coachBonus(state.coaches, tuning)
-        for (const stat of STAT_IDS) {
-            expect(bonus[stat]).toBeGreaterThanOrEqual(0)
-            expect(bonus[stat]).toBeLessThanOrEqual(tuning.coach.totalCap)
-        }
-    }
-
     it('holds the roster and the bonus after every action of a random sequence', () => {
         fc.assert(
             fc.property(seedArbitrary, actionSequenceArbitrary(content), (seed, actions) => {
@@ -70,7 +70,9 @@ describe('the ratchet is bounded', () => {
                     const surplus = Math.max(0, parent.creature.stats[stat] - from.base[stat])
                     const inherited = child.creature.stats[stat] - to.base[stat]
                     expect(inherited).toBeLessThanOrEqual(surplus)
-                    if (surplus > 0) expect(inherited).toBeLessThan(surplus)
+                    if (surplus > 0) {
+                        expect(inherited).toBeLessThan(surplus)
+                    }
                 }
             }),
             { numRuns: 500 },
@@ -97,7 +99,9 @@ describe('the ratchet is bounded', () => {
             fc.property(keywordArbitrary, (keyword) => {
                 const origin = consultShrine(keyword, content)
                 const breed = content.breeds.find((candidate) => candidate.id === origin.breed)
-                if (breed === undefined) throw new Error('the shrine named a breed content does not have')
+                if (breed === undefined) {
+                    throw new Error('the shrine named a breed content does not have')
+                }
 
                 for (const stat of STAT_IDS) {
                     expect(Math.abs(origin.base[stat] - breed.baseStats[stat])).toBeLessThanOrEqual(shrine.base.spread)
@@ -132,7 +136,9 @@ describe('coach entries are immutable once written', () => {
                     // Entries survive unless this very action replaced one of them.
                     const replaced = action.type === 'succeed' && action.legacy === 'coach' ? action.replace : undefined
                     for (let slot = 0; slot < seen.length; slot += 1) {
-                        if (slot === replaced) continue
+                        if (slot === replaced) {
+                            continue
+                        }
                         expect(after[slot]).toBe(seen[slot])
                     }
                     expect(after.length).toBeGreaterThanOrEqual(seen.length)

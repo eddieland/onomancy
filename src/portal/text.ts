@@ -41,8 +41,12 @@ function isLeaf(value: unknown): value is Leaf {
  * drift apart.
  */
 export function leaves(view: unknown, prefix = ''): readonly Fact[] {
-    if (isLeaf(view)) return [{ path: prefix, value: view }]
-    if (view === undefined) return []
+    if (isLeaf(view)) {
+        return [{ path: prefix, value: view }]
+    }
+    if (view === undefined) {
+        return []
+    }
 
     const under = (key: string) => (prefix === '' ? key : `${prefix}.${key}`)
 
@@ -66,7 +70,7 @@ export function factLine(fact: Fact): string {
  * `keyword` line would pass with one of them missing.
  */
 function section(title: string, view: unknown): readonly string[] {
-    return [title, ...leaves(view, title).map(factLine)]
+    return [title, ...leaves(view, title).map((fact) => factLine(fact))]
 }
 
 /**
@@ -103,8 +107,8 @@ export function renderText(state: State, content: Content): string {
         ...section('roster', rosterView(state, content)),
         ...section('succession', successionView(state, content, keyword)),
         'moves',
-        ...moves(state, content).map(moveLine),
-        ...successions(state, content, keyword).map(moveLine),
+        ...moves(state, content).map((move) => moveLine(move)),
+        ...successions(state, content, keyword).map((move) => moveLine(move)),
         '',
     ].join('\n')
 }

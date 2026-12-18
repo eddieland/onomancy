@@ -58,8 +58,12 @@ describe('the golden log', () => {
         // quietly narrow what the fixture guards.
         const beats = new Set(golden.log.events.map((event) => event.beat))
         const outcomes = new Set(golden.log.events.flatMap((event) => ('outcome' in event ? [event.outcome] : [])))
-        for (const beat of BEATS) expect([...beats]).toContain(beat)
-        for (const outcome of OUTCOMES) expect([...outcomes]).toContain(outcome)
+        for (const beat of BEATS) {
+            expect([...beats]).toContain(beat)
+        }
+        for (const outcome of OUTCOMES) {
+            expect([...outcomes]).toContain(outcome)
+        }
     })
 
     it('names only techniques the fixture brought into the ring', () => {
@@ -68,7 +72,9 @@ describe('the golden log', () => {
             opponent: new Set(golden.opponent.techniques),
         }
         for (const event of golden.log.events) {
-            if (!('technique' in event)) continue
+            if (!('technique' in event)) {
+                continue
+            }
             expect(known[event.side as 'self' | 'opponent'].has(event.technique)).toBe(true)
         }
     })

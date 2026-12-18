@@ -84,11 +84,16 @@ function unknown(message: string): Command {
  */
 function resolve<T extends string>(prefix: string, ids: readonly T[], kind: string): T | { readonly error: string } {
     const matched = ids.filter((id) => id === prefix)
-    if (matched.length === 0) matched.push(...ids.filter((id) => id.startsWith(prefix)))
+    if (matched.length === 0) {
+        matched.push(...ids.filter((id) => id.startsWith(prefix)))
+    }
     const [only] = matched
-    if (only === undefined) return { error: `no ${kind} starts with '${prefix}'` }
-    if (matched.length > 1)
+    if (only === undefined) {
+        return { error: `no ${kind} starts with '${prefix}'` }
+    }
+    if (matched.length > 1) {
         return { error: `'${prefix}' names ${String(matched.length)} ${kind}s: ${matched.join(', ')}` }
+    }
     return only
 }
 
@@ -106,77 +111,104 @@ function isError(value: string | { readonly error: string }): value is { readonl
 export function parseCommand(line: string, session: Session): Command {
     const words = line
         .trim()
-        .split(/\s+/)
+        .split(/\s+/u)
         .filter((word) => word !== '')
     const [verb, ...rest] = words
-    if (verb === undefined) return { kind: 'blank' }
+    if (verb === undefined) {
+        return { kind: 'blank' }
+    }
 
     const { content } = session
 
     switch (verb) {
         case 'train': {
             const [named, intensity] = rest
-            if (named === undefined) return unknown('train needs a drill')
+            if (named === undefined) {
+                return unknown('train needs a drill')
+            }
             const drill = resolve(
                 named,
                 content.drills.map((entry) => entry.id),
                 'drill',
             )
-            if (isError(drill)) return unknown(drill.error)
+            if (isError(drill)) {
+                return unknown(drill.error)
+            }
             if (intensity === undefined) {
                 return { kind: 'action', action: { type: 'train', drill, intensity: DEFAULT_INTENSITY } }
             }
             const chosen = resolve(intensity, INTENSITIES, 'intensity')
-            if (isError(chosen)) return unknown(chosen.error)
+            if (isError(chosen)) {
+                return unknown(chosen.error)
+            }
             return { kind: 'action', action: { type: 'train', drill, intensity: chosen } }
         }
-        case 'rest':
+        case 'rest': {
             return { kind: 'action', action: { type: 'rest' } }
+        }
         case 'feed': {
             const [named] = rest
-            if (named === undefined) return unknown('feed needs a food')
+            if (named === undefined) {
+                return unknown('feed needs a food')
+            }
             const food = resolve(
                 named,
                 content.foods.map((entry) => entry.id),
                 'food',
             )
-            if (isError(food)) return unknown(food.error)
+            if (isError(food)) {
+                return unknown(food.error)
+            }
             return { kind: 'action', action: { type: 'feed', food } }
         }
         case 'enter': {
             const [named, stance] = rest
-            if (named === undefined) return unknown('enter needs a meet')
+            if (named === undefined) {
+                return unknown('enter needs a meet')
+            }
             const tournament = resolve(
                 named,
                 content.tournaments.map((entry) => entry.id),
                 'meet',
             )
-            if (isError(tournament)) return unknown(tournament.error)
+            if (isError(tournament)) {
+                return unknown(tournament.error)
+            }
             if (stance === undefined) {
                 return { kind: 'action', action: { type: 'enter_tournament', tournament, stance: DEFAULT_STANCE } }
             }
             const chosen = resolve(stance, TECHNIQUE_CLASSES, 'stance')
-            if (isError(chosen)) return unknown(chosen.error)
+            if (isError(chosen)) {
+                return unknown(chosen.error)
+            }
             return { kind: 'action', action: { type: 'enter_tournament', tournament, stance: chosen } }
         }
-        case 'next':
+        case 'next': {
             return { kind: 'action', action: { type: 'advance_month' } }
-        case 'succeed':
+        }
+        case 'succeed': {
             return parseSucceed(rest)
-        case 'undo':
+        }
+        case 'undo': {
             return { kind: 'undo' }
-        case 'moves':
+        }
+        case 'moves': {
             return { kind: 'moves' }
+        }
         case 'save':
         case 'load': {
             const [path] = rest
-            if (path === undefined) return unknown(`${verb} needs a path`)
+            if (path === undefined) {
+                return unknown(`${verb} needs a path`)
+            }
             return { kind: verb, path }
         }
-        case 'quit':
+        case 'quit': {
             return { kind: 'quit' }
-        default:
+        }
+        default: {
             return unknown(`no command '${verb}'`)
+        }
     }
 }
 
@@ -203,13 +235,19 @@ function parseSucceed(rest: readonly string[]): Command {
             index += 1
             continue
         }
-        if (word !== undefined) words.push(word)
+        if (word !== undefined) {
+            words.push(word)
+        }
     }
 
     const [named, ...keywordWords] = words
-    if (named === undefined) return unknown('succeed needs a legacy')
+    if (named === undefined) {
+        return unknown('succeed needs a legacy')
+    }
     const legacy = resolve(named, LEGACIES, 'legacy')
-    if (isError(legacy)) return unknown(legacy.error)
+    if (isError(legacy)) {
+        return unknown(legacy.error)
+    }
 
     const keyword = canonicalKeyword(keywordWords.join(' '))
     return {
@@ -229,7 +267,9 @@ export interface PlayIo {
 }
 
 export const nodeIo: PlayIo = {
-    write: (text) => process.stdout.write(text),
+    write: (text) => {
+        process.stdout.write(text)
+    },
     readFile: (path) => readFileSync(path, 'utf8'),
     writeFile: (path, text) => {
         writeFileSync(path, text)
@@ -239,18 +279,24 @@ export const nodeIo: PlayIo = {
 /** One move, as the `moves` command lists it: the words that would produce it. */
 function moveWords(action: Action): string {
     switch (action.type) {
-        case 'train':
+        case 'train': {
             return `train ${action.drill} ${action.intensity}`
-        case 'rest':
+        }
+        case 'rest': {
             return 'rest'
-        case 'feed':
+        }
+        case 'feed': {
             return `feed ${action.food}`
-        case 'enter_tournament':
+        }
+        case 'enter_tournament': {
             return `enter ${action.tournament} ${action.stance}`
-        case 'advance_month':
+        }
+        case 'advance_month': {
             return 'next'
-        case 'succeed':
+        }
+        case 'succeed': {
             return `succeed ${action.legacy}${action.replace === undefined ? '' : ` --replace ${String(action.replace)}`} ${action.keyword}`
+        }
     }
 }
 
@@ -269,13 +315,16 @@ export function step(
     const stay = (next: Session = session) => ({ session: next, quit: false })
 
     switch (command.kind) {
-        case 'blank':
+        case 'blank': {
             return stay()
-        case 'quit':
+        }
+        case 'quit': {
             return { session, quit: true }
-        case 'unknown':
+        }
+        case 'unknown': {
             io.write(`? ${command.message}\n${COMMANDS.map((line) => `  ${line}`).join('\n')}\n`)
             return stay()
+        }
         case 'moves': {
             const keyword = session.state.creature.origin.keyword
             const open = [
@@ -313,7 +362,9 @@ export function step(
         }
         case 'load': {
             const loaded = loadFrom(command.path, session.content, io)
-            if (loaded === undefined) return stay()
+            if (loaded === undefined) {
+                return stay()
+            }
             io.write(renderText(loaded.state, loaded.content))
             return stay(loaded)
         }
@@ -363,7 +414,9 @@ export function startPlay(
 ): Session {
     if (options.load !== undefined) {
         const loaded = loadFrom(options.load, content, io)
-        if (loaded !== undefined) return loaded
+        if (loaded !== undefined) {
+            return loaded
+        }
     }
     // The flag is exact. Only a keyword typed at the prompt is canonicalised.
     return startSession(options.seed, options.keyword, content)
@@ -385,7 +438,9 @@ export async function play(start: Session, io: PlayIo = nodeIo): Promise<void> {
         io.write(`> ${line}\n`)
         const outcome = step(session, parseCommand(line, session), io)
         session = outcome.session
-        if (outcome.quit) break
+        if (outcome.quit) {
+            break
+        }
     }
     lines.close()
 }

@@ -66,7 +66,9 @@ export function trainStats(
     const stats: Record<StatId, number> = { ...creature.stats }
     for (const stat of STAT_IDS) {
         const base = drill.gains[stat]
-        if (base === 0) continue
+        if (base === 0) {
+            continue
+        }
         const numerator = base * gainMultiplier * creature.origin.affinity[stat] * penalty * jitter
         const coached = numerator + idiv(numerator, scale) * bonus[stat]
         stats[stat] = clamp(creature.stats[stat] + idiv(coached, denominator), 0, tuning.stats.cap)

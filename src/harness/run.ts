@@ -45,7 +45,9 @@ export interface RunResult {
  * (ADR 0012).
  */
 export function roundWinShare(result: RunResult, scale: number): number {
-    if (result.roundsFought === 0) return 0
+    if (result.roundsFought === 0) {
+        return 0
+    }
     return Math.trunc((result.roundsWon * scale) / result.roundsFought)
 }
 
@@ -87,7 +89,9 @@ export function runLifecycleFrom(policy: Policy, start: State, content: Content,
     // Rank is observed between reductions rather than reconstructed afterwards:
     // the state carries the rank a creature holds, not the month it earned it.
     const promotionMonth: Record<string, number | null> = {}
-    for (const rank of CLIMBABLE_RANKS) promotionMonth[rank] = null
+    for (const rank of CLIMBABLE_RANKS) {
+        promotionMonth[rank] = null
+    }
 
     // Meets are counted between reductions for the same reason ranks are: the
     // ledger carries the meet this month held, and `advance_month` clears it, so

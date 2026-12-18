@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 /**
  * Moves are enumerated by the portal and judged by the sim.
  *
@@ -43,28 +43,28 @@ describe('applicable moves apply, and the rest do not', () => {
     })
 })
 
+/** The shipped content with the collections cut down. */
+function trimmed(drills: number, foods: number, tournaments: number): Content {
+    return {
+        ...content,
+        drills: content.drills.slice(0, drills),
+        foods: content.foods.slice(0, foods),
+        tournaments: content.tournaments.slice(0, tournaments),
+    }
+}
+
+function counts(state: State, against: Content) {
+    const listed = moves(state, against)
+    return {
+        train: listed.filter((move) => move.action.type === 'train').length,
+        rest: listed.filter((move) => move.action.type === 'rest').length,
+        feed: listed.filter((move) => move.action.type === 'feed').length,
+        enter: listed.filter((move) => move.action.type === 'enter_tournament').length,
+        month: listed.filter((move) => move.action.type === 'advance_month').length,
+    }
+}
+
 describe('the list is content-driven', () => {
-    /** The shipped content with the collections cut down. */
-    function trimmed(drills: number, foods: number, tournaments: number): Content {
-        return {
-            ...content,
-            drills: content.drills.slice(0, drills),
-            foods: content.foods.slice(0, foods),
-            tournaments: content.tournaments.slice(0, tournaments),
-        }
-    }
-
-    function counts(state: State, against: Content) {
-        const listed = moves(state, against)
-        return {
-            train: listed.filter((move) => move.action.type === 'train').length,
-            rest: listed.filter((move) => move.action.type === 'rest').length,
-            feed: listed.filter((move) => move.action.type === 'feed').length,
-            enter: listed.filter((move) => move.action.type === 'enter_tournament').length,
-            month: listed.filter((move) => move.action.type === 'advance_month').length,
-        }
-    }
-
     it('counts one train per drill and intensity, one feed per food, one entry per meet and stance', () => {
         expect(counts(freshState(), content)).toEqual({
             train: content.drills.length * INTENSITIES.length,
@@ -140,8 +140,10 @@ describe('a dead creature', () => {
         const seats = listed.flatMap((move) =>
             move.action.type === 'succeed' && move.action.legacy === 'coach' ? [move.action.replace] : [],
         )
-        expect(seats).toEqual([...Array(tuning.coach.slots).keys()])
-        for (const move of listed) expect(move.applicability.ok).toBe(true)
+        expect(seats).toEqual(Array.from({ length: tuning.coach.slots }, (_seat, index) => index))
+        for (const move of listed) {
+            expect(move.applicability.ok).toBe(true)
+        }
     })
 
     it('offers one coach succession with no seat named while the roster has room', () => {
@@ -153,7 +155,7 @@ describe('a dead creature', () => {
             'none',
         ])
         for (const move of listed) {
-            expect(move.action.type === 'succeed' && move.action.replace).toBe(undefined)
+            expect(move.action.type === 'succeed' && move.action.replace).toBeUndefined()
         }
     })
 

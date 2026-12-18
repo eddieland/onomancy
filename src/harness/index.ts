@@ -25,8 +25,15 @@ import type { DispositionName, PolicyName } from '@policies/index.ts'
 import { chain, dispositionNames, dispositions, isPolicyName, policies, policyNames } from '@policies/index.ts'
 import { consultShrine, rankIndex, SHRINE_VERSION } from '@sim/index.ts'
 
-import type { AssertionResult, ChainedSamples, GenerationDistributions } from './assertions.ts'
-import type { AccessDelta, ClassShare, FloorShare, UniformitySample } from './assertions.ts'
+import type {
+    AssertionResult,
+    ChainedSamples,
+    GenerationDistributions,
+    AccessDelta,
+    ClassShare,
+    FloorShare,
+    UniformitySample,
+} from './assertions.ts'
 import {
     accessDifferentiationAssertions,
     ceilingSpreadAssertions,
@@ -100,7 +107,7 @@ function isMode(name: string): name is Mode {
 }
 
 /** The rank the design assertion measures reach to: the top of the ladder. */
-const TOP_RANK = CLIMBABLE_RANKS[CLIMBABLE_RANKS.length - 1] ?? 'A'
+const TOP_RANK = CLIMBABLE_RANKS.at(-1) ?? 'A'
 
 interface PolicySample {
     readonly lifetimeMonths: number[]
@@ -148,9 +155,13 @@ function sample(name: PolicyName, seed: number, keyword: string, runs: number, c
     const finalStatTotal: number[] = []
     const techniquesKnown: number[] = []
     const promotion: Record<string, number[]> = {}
-    for (const rank of CLIMBABLE_RANKS) promotion[rank] = []
+    for (const rank of CLIMBABLE_RANKS) {
+        promotion[rank] = []
+    }
     const learned: Record<string, number> = {}
-    for (const technique of content.techniques) learned[technique.id] = 0
+    for (const technique of content.techniques) {
+        learned[technique.id] = 0
+    }
     let worstOverrun = Number.NEGATIVE_INFINITY
 
     for (let i = 0; i < runs; i += 1) {
@@ -161,16 +172,22 @@ function sample(name: PolicyName, seed: number, keyword: string, runs: number, c
         finalStatTotal.push(result.finalStatTotal)
         techniquesKnown.push(result.techniquesKnown.length)
         for (const id of result.techniquesKnown) {
-            if (Object.hasOwn(learned, id)) learned[id] = (learned[id] ?? 0) + 1
+            if (Object.hasOwn(learned, id)) {
+                learned[id] = (learned[id] ?? 0) + 1
+            }
         }
 
         for (const rank of CLIMBABLE_RANKS) {
             const month = result.promotionMonth[rank]
-            if (month !== null && month !== undefined) promotion[rank]?.push(month)
+            if (month !== null && month !== undefined) {
+                promotion[rank]?.push(month)
+            }
         }
 
         const overrun = result.finalMoney - result.lifetimeMonths * content.tuning.money.boundPerMonth
-        if (overrun > worstOverrun) worstOverrun = overrun
+        if (overrun > worstOverrun) {
+            worstOverrun = overrun
+        }
     }
 
     return {
@@ -196,7 +213,7 @@ function positiveInt(raw: string, label: string): number {
 function integer(raw: string, label: string): number {
     const value = Number(raw)
     if (!Number.isSafeInteger(value)) {
-        throw new Error(`harness: --${label} must be an integer, got '${raw}'`)
+        throw new TypeError(`harness: --${label} must be an integer, got '${raw}'`)
     }
     return value
 }
@@ -255,9 +272,11 @@ function buildSnapshot(
     samples: ReadonlyMap<PolicyName, PolicySample>,
 ): Snapshot {
     const summaries: Record<string, MetricSummaries> = {}
-    for (const name of [...samples.keys()].sort()) {
+    for (const name of [...samples.keys()].toSorted()) {
         const taken = samples.get(name)
-        if (taken === undefined) continue
+        if (taken === undefined) {
+            continue
+        }
         summaries[name] = summarizePolicy(taken, content)
     }
 
@@ -385,7 +404,9 @@ interface ChainedSnapshot {
 
 function emptyGenerationSample(): GenerationSample {
     const promotion: Record<string, number[]> = {}
-    for (const rank of CLIMBABLE_RANKS) promotion[rank] = []
+    for (const rank of CLIMBABLE_RANKS) {
+        promotion[rank] = []
+    }
     return {
         lifetimeMonths: [],
         peakRank: [],
@@ -415,11 +436,19 @@ function record(into: GenerationSample, result: GenerationResult): void {
     into.techniquesKnown.push(result.techniquesKnown.length)
     for (const rank of CLIMBABLE_RANKS) {
         const age = result.promotionAge[rank]
-        if (age !== null && age !== undefined) into.promotion[rank]?.push(age)
+        if (age !== null && age !== undefined) {
+            into.promotion[rank]?.push(age)
+        }
     }
-    if (result.offspring) into.offspring += 1
-    if (result.capHit) into.capHit += 1
-    if (result.perfectClimb) into.perfectClimb += 1
+    if (result.offspring) {
+        into.offspring += 1
+    }
+    if (result.capHit) {
+        into.capHit += 1
+    }
+    if (result.perfectClimb) {
+        into.perfectClimb += 1
+    }
 }
 
 /**
@@ -456,11 +485,15 @@ function sampleChained(
         )
         for (const result of line) {
             const into = perGeneration[result.generation]
-            if (into === undefined) continue
+            if (into === undefined) {
+                continue
+            }
             record(into, result)
 
             const overrun = result.finalMoney - result.farmMonthAtDeath * content.tuning.money.boundPerMonth
-            if (overrun > worstOverrun) worstOverrun = overrun
+            if (overrun > worstOverrun) {
+                worstOverrun = overrun
+            }
         }
     }
 
@@ -511,7 +544,9 @@ function increments(taken: DispositionSample): readonly Increment[] {
     for (let generation = 1; generation < taken.generations.length; generation += 1) {
         const now = taken.generations[generation]
         const before = taken.generations[generation - 1]
-        if (now === undefined || before === undefined) continue
+        if (now === undefined || before === undefined) {
+            continue
+        }
         rows.push({
             generation,
             climbOrder: cliffsDelta(now.climbOrder, before.climbOrder),
@@ -538,7 +573,9 @@ function compare(a: DispositionSample, b: DispositionSample): readonly Compariso
     for (let generation = 0; generation < span; generation += 1) {
         const left = a.generations[generation]
         const right = b.generations[generation]
-        if (left === undefined || right === undefined) continue
+        if (left === undefined || right === undefined) {
+            continue
+        }
         rows.push({
             generation,
             climbOrder: cliffsDelta(left.climbOrder, right.climbOrder),
@@ -566,7 +603,9 @@ function buildChainedSnapshot(
 
     for (const name of dispositionNames) {
         const taken = samples.get(name)
-        if (taken === undefined) throw new Error(`harness: the chained assertions need '${name}'`)
+        if (taken === undefined) {
+            throw new Error(`harness: the chained assertions need '${name}'`)
+        }
         perDisposition[name] = {
             generations: taken.generations.map(summarizeGeneration),
             increments: increments(taken),
@@ -578,7 +617,9 @@ function buildChainedSnapshot(
     for (const [left, right] of COMPARISON_PAIRS) {
         const a = samples.get(left)
         const b = samples.get(right)
-        if (a === undefined || b === undefined) continue
+        if (a === undefined || b === undefined) {
+            continue
+        }
         comparisons[`${left}-vs-${right}`] = compare(a, b)
     }
 
@@ -624,13 +665,17 @@ function report(label: string, assertions: readonly AssertionResult[]): boolean 
         )
     }
     const passed = assertions.every((assertion) => assertion.passed)
-    if (!passed) console.log(`  ${label}: at least one assertion failed`)
+    if (!passed) {
+        console.log(`  ${label}: at least one assertion failed`)
+    }
     return passed
 }
 
 function runSingle(seed: number, runs: number, keyword: string, out: string, content: Content): boolean {
     const samples = new Map<PolicyName, PolicySample>()
-    for (const name of policyNames) samples.set(name, sample(name, seed, keyword, runs, content))
+    for (const name of policyNames) {
+        samples.set(name, sample(name, seed, keyword, runs, content))
+    }
 
     const snapshot = buildSnapshot(seed, runs, keyword, content, samples)
     const path = join(out, SNAPSHOT_FILE)
@@ -764,7 +809,9 @@ interface SweepSnapshot {
 /** Breed counts keyed by breed id, in content order, for the snapshot. */
 function countsByBreed(counts: readonly number[], content: Content): Record<string, number> {
     const keyed: Record<string, number> = {}
-    for (const [index, breed] of content.breeds.entries()) keyed[breed.id] = counts[index] ?? 0
+    for (const [index, breed] of content.breeds.entries()) {
+        keyed[breed.id] = counts[index] ?? 0
+    }
     return keyed
 }
 
@@ -791,7 +838,9 @@ function cornerRow(corner: Corner): CornerRow {
 function keywordRow(runs: KeywordRuns, content: Content): KeywordRow {
     const summary = originSummary(runs.origin)
     const reference = runs.byPolicy[REFERENCE_CADENCE]
-    if (reference === undefined) throw new Error('harness: the sweep needs the reference cadence')
+    if (reference === undefined) {
+        throw new Error('harness: the sweep needs the reference cadence')
+    }
 
     return {
         keyword: runs.keyword,
@@ -820,7 +869,9 @@ function keywordRow(runs: KeywordRuns, content: Content): KeywordRow {
 /** Share of a run set that knew a non-innate technique at death, in thousandths. */
 function learnedShareOf(runs: PolicyRuns): number {
     const total = runs.learnedAny.length
-    if (total === 0) return 0
+    if (total === 0) {
+        return 0
+    }
     const learned = runs.learnedAny.reduce((sum, value) => sum + value, 0)
     return Math.trunc((learned * MILLI) / total)
 }
@@ -852,7 +903,9 @@ function accessBlock(
     for (const cell of cells) {
         const best = bestOrFirst(cell.byPolicy, stances, 'climbOrder')
         const runs = best.name === null ? undefined : cell.byPolicy[best.name]
-        if (runs === undefined) continue
+        if (runs === undefined) {
+            continue
+        }
         scored.set(`${cell.stats}|${cell.access}`, runs)
         rows.push({
             stats: cell.stats,
@@ -872,9 +925,13 @@ function accessBlock(
         let largest = 0
         if (own !== undefined) {
             for (const other of content.breeds) {
-                if (other.id === breed.id) continue
+                if (other.id === breed.id) {
+                    continue
+                }
                 const swapped = scored.get(`${breed.id}|${other.id}`)
-                if (swapped === undefined) continue
+                if (swapped === undefined) {
+                    continue
+                }
                 const moved = Math.abs(cliffsDelta(own.climbOrder, swapped.climbOrder))
                 if (moved > largest || furthest === null) {
                     largest = moved
@@ -922,7 +979,9 @@ function buildSweepSnapshot(
     for (const [index, breed] of content.breeds.entries()) {
         const floor = floors[index]
         const ceiling = ceilings[index]
-        if (floor === undefined || ceiling === undefined) continue
+        if (floor === undefined || ceiling === undefined) {
+            continue
+        }
         corners[breed.id] = { floor: cornerRow(floor), ceiling: cornerRow(ceiling) }
     }
 
@@ -935,12 +994,12 @@ function buildSweepSnapshot(
         shrineVersion: SHRINE_VERSION,
         tuningVersion: content.tuning.version,
         uniformity: Object.fromEntries(
-            uniformity.map((sample) => [
-                sample.name,
+            uniformity.map((drawn) => [
+                drawn.name,
                 {
-                    size: sample.size,
-                    counts: countsByBreed(sample.counts, content),
-                    chiSquareMilli: sample.chiSquareMilli,
+                    size: drawn.size,
+                    counts: countsByBreed(drawn.counts, content),
+                    chiSquareMilli: drawn.chiSquareMilli,
                 },
             ]),
         ),

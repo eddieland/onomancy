@@ -19,6 +19,8 @@ import type { Action, State } from '@sim/index.ts'
  */
 export function coachThenCombine(state: State, _content: Content): Action {
     const keyword = state.creature.origin.keyword
-    if (state.coaches.length === 0) return { type: 'succeed', legacy: 'coach', keyword }
+    if (state.coaches.length === 0) {
+        return { type: 'succeed', legacy: 'coach', keyword }
+    }
     return { type: 'succeed', legacy: 'offspring', keyword }
 }

@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 /**
  * What a drill would still teach.
  *
@@ -116,7 +116,9 @@ describe('the shortfall is the distance', () => {
 
     it('never goes negative on a creature that is far past the threshold', () => {
         for (const prospect of techniqueProspects(taughtBreed(block(999)), content)) {
-            for (const stat of STAT_IDS) expect(prospect.shortfall[stat]).toBe(0)
+            for (const stat of STAT_IDS) {
+                expect(prospect.shortfall[stat]).toBe(0)
+            }
         }
     })
 })

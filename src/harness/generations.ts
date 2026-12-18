@@ -16,7 +16,7 @@ import { initialState, nextRank, RANK_IDS, rankIndex, reduce, startingRank, stat
 import { CLIMBABLE_RANKS } from './run.ts'
 
 /** The top of the ladder: the rank a perfect climb ends at. */
-const TOP_RANK: RankId = RANK_IDS[RANK_IDS.length - 1] ?? 'A'
+const TOP_RANK: RankId = RANK_IDS.at(-1) ?? 'A'
 
 /** Age each rank above `E` was first held, or null for one never reached. */
 export type PromotionAges = Readonly<Record<string, number | null>>
@@ -72,18 +72,26 @@ export function perfectClimbAgeFor(rank: RankId, arrivalMonth: number, content: 
     const limit = RANK_IDS.length * monthsPerYear
 
     let held: RankId = startingRank()
-    if (rankIndex(held) >= rankIndex(rank)) return 0
+    if (rankIndex(held) >= rankIndex(rank)) {
+        return 0
+    }
 
     for (let age = 0; age <= limit; age += 1) {
         const monthOfYear = (arrivalMonth + age) % monthsPerYear
-        const meet = content.tournaments.find(
-            (tournament) => tournament.rank === held && tournament.monthOfYear === monthOfYear,
-        )
-        if (meet === undefined) continue
+        if (!hasMeet(held, monthOfYear, content)) {
+            continue
+        }
         held = nextRank(held)
-        if (rankIndex(held) >= rankIndex(rank)) return age
+        if (rankIndex(held) >= rankIndex(rank)) {
+            return age
+        }
     }
     return limit
+}
+
+/** Whether the calendar holds a meet of `rank` in `monthOfYear`. */
+function hasMeet(rank: RankId, monthOfYear: number, content: Content): boolean {
+    return content.tournaments.some((tournament) => tournament.rank === rank && tournament.monthOfYear === monthOfYear)
 }
 
 /** The floor for the top of the ladder: what "a perfect climb" means outright. */
@@ -168,7 +176,9 @@ function observe(
     // Rank is observed between reductions rather than reconstructed afterwards:
     // the state carries the rank a creature holds, not when it earned it.
     const promotionAge: Record<string, number | null> = {}
-    for (const rank of CLIMBABLE_RANKS) promotionAge[rank] = null
+    for (const rank of CLIMBABLE_RANKS) {
+        promotionAge[rank] = null
+    }
     let monthsToPeak = 0
 
     let state = start
@@ -239,7 +249,9 @@ export function runFarm(
         const observed = observe(state, policy, content, offspring, policyName)
         results.push(observed.result)
         state = observed.state
-        if (generation === generations - 1) break
+        if (generation === generations - 1) {
+            break
+        }
 
         const succession = policy(state, content)
         const next = reduce(state, succession, content)
