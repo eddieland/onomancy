@@ -15,20 +15,21 @@
  * `stance('strike')` is `balanced` action for action, because `strike` is
  * what the reference cadence already enters in (design D6); a test says so.
  */
-import type { TechniqueClass } from '@content/schema/index.ts';
-import type { Cadence } from './cadence.ts';
-import { cadencePolicy } from './cadence.ts';
-import type { Policy } from './types.ts';
+import type { TechniqueClass } from '@content/schema/index.ts'
+
+import type { Cadence } from './cadence.ts'
+import { cadencePolicy } from './cadence.ts'
+import type { Policy } from './types.ts'
 
 /** The `balanced` cadence: alternate train and rest over non-tournament months. */
-const BALANCED_CADENCE: Cadence = { period: 2, restPhases: [1] };
+const BALANCED_CADENCE: Cadence = { period: 2, restPhases: [1] }
 
 /** A policy that enters every applicable meet in `className`. */
 export function stance(className: TechniqueClass): Policy {
-  return cadencePolicy({ ...BALANCED_CADENCE, stance: className });
+    return cadencePolicy({ ...BALANCED_CADENCE, stance: className })
 }
 
 /** What the sweep calls the stance policy for a class. */
 export function stanceName(className: TechniqueClass): string {
-  return `stance:${className}`;
+    return `stance:${className}`
 }

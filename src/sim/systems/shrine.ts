@@ -14,13 +14,14 @@
  * keyword is special, there is no lookup table, and there are no reserved
  * words -- which is the whole claim ADR 0007 makes about the shrine.
  */
-import type { Content, StatId } from '@content/schema/index.ts';
-import { STAT_IDS } from '@content/schema/index.ts';
-import type { Digest } from '../hash.ts';
-import { keywordDigest, lane, laneToRange, SHRINE_VERSION } from '../hash.ts';
+import type { Content, StatId } from '@content/schema/index.ts'
+import { STAT_IDS } from '@content/schema/index.ts'
+
+import type { Digest } from '../hash.ts'
+import { keywordDigest, lane, laneToRange, SHRINE_VERSION } from '../hash.ts'
 
 /** A value per stat. Structurally the `Stats` of `state.ts`. */
-type Block = Readonly<Record<StatId, number>>;
+type Block = Readonly<Record<StatId, number>>
 
 /**
  * Everything the shrine decided about a creature, carried in its state.
@@ -35,24 +36,24 @@ type Block = Readonly<Record<StatId, number>>;
  * `version` is here so a state says which shrine read it.
  */
 export interface Origin {
-  /** The `SHRINE_VERSION` that produced this reading. */
-  readonly version: number;
-  /** The keyword, exactly as given: no trimming, no folding, no normalisation. */
-  readonly keyword: string;
-  readonly breed: string;
-  /** Stats the creature is born with: its breed's, offset by the shrine. */
-  readonly base: Block;
-  /** Its own training multipliers, in scale units. Not its breed's. */
-  readonly affinity: Block;
-  /** Starting lifespan in months: its breed's, offset by the shrine. */
-  readonly lifespanMonths: number;
+    /** The `SHRINE_VERSION` that produced this reading. */
+    readonly version: number
+    /** The keyword, exactly as given: no trimming, no folding, no normalisation. */
+    readonly keyword: string
+    readonly breed: string
+    /** Stats the creature is born with: its breed's, offset by the shrine. */
+    readonly base: Block
+    /** Its own training multipliers, in scale units. Not its breed's. */
+    readonly affinity: Block
+    /** Starting lifespan in months: its breed's, offset by the shrine. */
+    readonly lifespanMonths: number
 }
 
 /** Lane 0 chooses the breed; the offsets follow it. */
-const BREED_LANE = 0;
-const FIRST_BASE_LANE = 1;
-const FIRST_AFFINITY_LANE = FIRST_BASE_LANE + STAT_IDS.length;
-const LIFESPAN_LANE = FIRST_AFFINITY_LANE + STAT_IDS.length;
+const BREED_LANE = 0
+const FIRST_BASE_LANE = 1
+const FIRST_AFFINITY_LANE = FIRST_BASE_LANE + STAT_IDS.length
+const LIFESPAN_LANE = FIRST_AFFINITY_LANE + STAT_IDS.length
 
 /**
  * Lanes a reading consumes: one for the breed, one per stat for the base
@@ -64,14 +65,14 @@ const LIFESPAN_LANE = FIRST_AFFINITY_LANE + STAT_IDS.length;
  * content-driven rather than the fixed `STAT_IDS`.
  */
 export function laneCount(_content: Content): number {
-  return 2 + 2 * STAT_IDS.length;
+    return 2 + 2 * STAT_IDS.length
 }
 
 /** The first `count` lanes of a digest, in order. */
 export function lanes(digest: Digest, count: number): readonly number[] {
-  const drawn: number[] = [];
-  for (let index = 0; index < count; index += 1) drawn.push(lane(digest, index));
-  return drawn;
+    const drawn: number[] = []
+    for (let index = 0; index < count; index += 1) drawn.push(lane(digest, index))
+    return drawn
 }
 
 /**
@@ -86,27 +87,27 @@ export function lanes(digest: Digest, count: number): readonly number[] {
  * rather than replacing it.
  */
 export function readOrigin(keyword: string, drawn: readonly number[], content: Content): Origin {
-  const { shrine } = content.tuning;
-  const breeds = content.breeds;
-  const chosen = breeds[laneToRange(drawn[BREED_LANE] ?? 0, 0, breeds.length - 1)];
-  if (chosen === undefined) throw new Error('sim: content has no breeds');
+    const { shrine } = content.tuning
+    const breeds = content.breeds
+    const chosen = breeds[laneToRange(drawn[BREED_LANE] ?? 0, 0, breeds.length - 1)]
+    if (chosen === undefined) throw new Error('sim: content has no breeds')
 
-  const base: Record<StatId, number> = { ...chosen.baseStats };
-  const affinity: Record<StatId, number> = { ...chosen.affinity };
+    const base: Record<StatId, number> = { ...chosen.baseStats }
+    const affinity: Record<StatId, number> = { ...chosen.affinity }
 
-  for (const [index, stat] of STAT_IDS.entries()) {
-    const baseLane = drawn[FIRST_BASE_LANE + index] ?? 0;
-    const affinityLane = drawn[FIRST_AFFINITY_LANE + index] ?? 0;
-    base[stat] = chosen.baseStats[stat] + laneToRange(baseLane, -shrine.base.spread, shrine.base.spread);
-    affinity[stat] =
-      chosen.affinity[stat] + laneToRange(affinityLane, -shrine.affinity.spread, shrine.affinity.spread);
-  }
+    for (const [index, stat] of STAT_IDS.entries()) {
+        const baseLane = drawn[FIRST_BASE_LANE + index] ?? 0
+        const affinityLane = drawn[FIRST_AFFINITY_LANE + index] ?? 0
+        base[stat] = chosen.baseStats[stat] + laneToRange(baseLane, -shrine.base.spread, shrine.base.spread)
+        affinity[stat] =
+            chosen.affinity[stat] + laneToRange(affinityLane, -shrine.affinity.spread, shrine.affinity.spread)
+    }
 
-  const lifespanLane = drawn[LIFESPAN_LANE] ?? 0;
-  const lifespanMonths =
-    chosen.lifespanMonths + laneToRange(lifespanLane, -shrine.lifespan.spread, shrine.lifespan.spread);
+    const lifespanLane = drawn[LIFESPAN_LANE] ?? 0
+    const lifespanMonths =
+        chosen.lifespanMonths + laneToRange(lifespanLane, -shrine.lifespan.spread, shrine.lifespan.spread)
 
-  return { version: SHRINE_VERSION, keyword, breed: chosen.id, base, affinity, lifespanMonths };
+    return { version: SHRINE_VERSION, keyword, breed: chosen.id, base, affinity, lifespanMonths }
 }
 
 /**
@@ -119,5 +120,5 @@ export function readOrigin(keyword: string, drawn: readonly number[], content: C
  * ones. That is what makes this function total without a clamp.
  */
 export function consultShrine(keyword: string, content: Content): Origin {
-  return readOrigin(keyword, lanes(keywordDigest(keyword), laneCount(content)), content);
+    return readOrigin(keyword, lanes(keywordDigest(keyword), laneCount(content)), content)
 }

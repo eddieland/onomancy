@@ -16,25 +16,26 @@
  * is a second, independent bound, and the harness's cap-hit assertion exists
  * to prove the first one did the work.
  */
-import type { StatId, Tuning } from '@content/schema/index.ts';
-import { STAT_IDS } from '@content/schema/index.ts';
-import { clamp, idiv } from '../math.ts';
-import type { Stats } from '../state.ts';
-import type { Origin } from './shrine.ts';
+import type { StatId, Tuning } from '@content/schema/index.ts'
+import { STAT_IDS } from '@content/schema/index.ts'
+
+import { clamp, idiv } from '../math.ts'
+import type { Stats } from '../state.ts'
+import type { Origin } from './shrine.ts'
 
 /**
  * The stats an offspring of `parent` arrives with. No RNG draw: inheritance
  * is exact, so a succession is replayable without touching the stream.
  */
 export function offspringStats(parent: Stats, from: Origin, to: Origin, tuning: Tuning): Stats {
-  const { inheritance } = tuning.combine;
-  const stats: Record<StatId, number> = {} as Record<StatId, number>;
+    const { inheritance } = tuning.combine
+    const stats: Record<StatId, number> = {} as Record<StatId, number>
 
-  for (const stat of STAT_IDS) {
-    const surplus = parent[stat] - from.base[stat];
-    const inherited = surplus > 0 ? idiv(surplus * inheritance, tuning.scale) : 0;
-    stats[stat] = clamp(to.base[stat] + inherited, 0, tuning.stats.cap);
-  }
+    for (const stat of STAT_IDS) {
+        const surplus = parent[stat] - from.base[stat]
+        const inherited = surplus > 0 ? idiv(surplus * inheritance, tuning.scale) : 0
+        stats[stat] = clamp(to.base[stat] + inherited, 0, tuning.stats.cap)
+    }
 
-  return stats;
+    return stats
 }

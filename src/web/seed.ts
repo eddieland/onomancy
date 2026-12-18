@@ -3,5 +3,5 @@
  * here, once. The session then records it, so every later state is a replay.
  */
 export function drawSeed(): number {
-  return Date.now() >>> 0;
+    return Date.now() >>> 0
 }

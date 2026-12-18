@@ -8,8 +8,8 @@
  * calendar phase shift, say, the day lifetimes stop dividing the year -- and
  * every other chained assertion is confounded until it is explained.
  */
-import type { Content } from '@content/schema/index.ts';
-import type { Action, State } from '@sim/index.ts';
+import type { Content } from '@content/schema/index.ts'
+import type { Action, State } from '@sim/index.ts'
 
 /**
  * The line keeps the name it started with: every disposition names
@@ -20,5 +20,5 @@ import type { Action, State } from '@sim/index.ts';
  * to the shrine).
  */
 export function noRatchet(state: State, _content: Content): Action {
-  return { type: 'succeed', legacy: 'none', keyword: state.creature.origin.keyword };
+    return { type: 'succeed', legacy: 'none', keyword: state.creature.origin.keyword }
 }

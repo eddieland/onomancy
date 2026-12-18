@@ -8,19 +8,20 @@
  * caller can detect a no-op with `===` and a replay of a nonsense log still
  * terminates (ADR 0002).
  */
-import type { Content } from '@content/schema/index.ts';
-import type { Action, EnterTournamentAction, FeedAction, SucceedAction, TrainAction } from './actions.ts';
-import { isApplicable } from './actions.ts';
-import type { State } from './state.ts';
-import { findDrill, findFood, findTournament, newborn } from './state.ts';
-import { applyAging } from './systems/aging.ts';
-import { withCoach } from './systems/coaching.ts';
-import { offspringStats } from './systems/combine.ts';
-import { applyFeed, applyPassiveStep, applyRest, applyTrainingCost } from './systems/fatigue.ts';
-import { consultShrine } from './systems/shrine.ts';
-import { learnTechniques } from './systems/techniques.ts';
-import { runTournament } from './systems/tournament.ts';
-import { trainStats } from './systems/training.ts';
+import type { Content } from '@content/schema/index.ts'
+
+import type { Action, EnterTournamentAction, FeedAction, SucceedAction, TrainAction } from './actions.ts'
+import { isApplicable } from './actions.ts'
+import type { State } from './state.ts'
+import { findDrill, findFood, findTournament, newborn } from './state.ts'
+import { applyAging } from './systems/aging.ts'
+import { withCoach } from './systems/coaching.ts'
+import { offspringStats } from './systems/combine.ts'
+import { applyFeed, applyPassiveStep, applyRest, applyTrainingCost } from './systems/fatigue.ts'
+import { consultShrine } from './systems/shrine.ts'
+import { learnTechniques } from './systems/techniques.ts'
+import { runTournament } from './systems/tournament.ts'
+import { trainStats } from './systems/training.ts'
 
 /**
  * A month in the gym: the gain, the cost, and then whatever the month taught.
@@ -32,49 +33,44 @@ import { trainStats } from './systems/training.ts';
  * not it taught anything (design D5).
  */
 function train(state: State, action: TrainAction, content: Content): State {
-  const drill = findDrill(content, action.drill);
-  if (drill === undefined) return state;
+    const drill = findDrill(content, action.drill)
+    if (drill === undefined) return state
 
-  const { tuning } = content;
-  const outcome = trainStats(state.creature, drill, action.intensity, state.coaches, tuning, state.rng);
-  const worked = applyTrainingCost(
-    { ...state.creature, stats: outcome.stats },
-    drill,
-    action.intensity,
-    tuning,
-  );
+    const { tuning } = content
+    const outcome = trainStats(state.creature, drill, action.intensity, state.coaches, tuning, state.rng)
+    const worked = applyTrainingCost({ ...state.creature, stats: outcome.stats }, drill, action.intensity, tuning)
 
-  return {
-    ...state,
-    rng: outcome.rng,
-    creature: { ...worked, techniques: learnTechniques(worked, drill.id, content) },
-    ledger: { ...state.ledger, regimen: 'train' },
-  };
+    return {
+        ...state,
+        rng: outcome.rng,
+        creature: { ...worked, techniques: learnTechniques(worked, drill.id, content) },
+        ledger: { ...state.ledger, regimen: 'train' },
+    }
 }
 
 function rest(state: State, content: Content): State {
-  return {
-    ...state,
-    creature: applyRest(state.creature, content.tuning),
-    ledger: { ...state.ledger, regimen: 'rest' },
-  };
+    return {
+        ...state,
+        creature: applyRest(state.creature, content.tuning),
+        ledger: { ...state.ledger, regimen: 'rest' },
+    }
 }
 
 function feed(state: State, action: FeedAction, content: Content): State {
-  const food = findFood(content, action.food);
-  if (food === undefined) return state;
+    const food = findFood(content, action.food)
+    if (food === undefined) return state
 
-  return {
-    ...state,
-    creature: applyFeed(state.creature, food, content.tuning),
-    ledger: { ...state.ledger, fed: true },
-  };
+    return {
+        ...state,
+        creature: applyFeed(state.creature, food, content.tuning),
+        ledger: { ...state.ledger, fed: true },
+    }
 }
 
 function enterTournament(state: State, action: EnterTournamentAction, content: Content): State {
-  const tournament = findTournament(content, action.tournament);
-  if (tournament === undefined) return state;
-  return runTournament(state, tournament, action.stance, content);
+    const tournament = findTournament(content, action.tournament)
+    if (tournament === undefined) return state
+    return runTournament(state, tournament, action.stance, content)
 }
 
 /**
@@ -103,32 +99,32 @@ function enterTournament(state: State, action: EnterTournamentAction, content: C
  * ratchet is coaches and offspring alone (ADR 0009).
  */
 function succeed(state: State, action: SucceedAction, content: Content): State {
-  const parent = state.creature.origin;
-  const origin = consultShrine(action.keyword, content);
+    const parent = state.creature.origin
+    const origin = consultShrine(action.keyword, content)
 
-  const stats =
-    action.legacy === 'offspring'
-      ? offspringStats(state.creature.stats, parent, origin, content.tuning)
-      : origin.base;
+    const stats =
+        action.legacy === 'offspring'
+            ? offspringStats(state.creature.stats, parent, origin, content.tuning)
+            : origin.base
 
-  const coaches =
-    action.legacy === 'coach'
-      ? withCoach(
-          state.coaches,
-          { breed: parent.breed, stats: { ...state.creature.stats } },
-          action.replace,
-          content.tuning,
-        )
-      : state.coaches;
+    const coaches =
+        action.legacy === 'coach'
+            ? withCoach(
+                  state.coaches,
+                  { breed: parent.breed, stats: { ...state.creature.stats } },
+                  action.replace,
+                  content.tuning,
+              )
+            : state.coaches
 
-  return {
-    ...state,
-    arrival: state.month,
-    money: content.tuning.money.initial,
-    generation: state.generation + 1,
-    creature: newborn(origin, content, stats),
-    coaches,
-  };
+    return {
+        ...state,
+        arrival: state.month,
+        money: content.tuning.money.initial,
+        generation: state.generation + 1,
+        creature: newborn(origin, content, stats),
+        coaches,
+    }
 }
 
 /**
@@ -137,33 +133,33 @@ function succeed(state: State, action: SucceedAction, content: Content): State {
  * over. The order matters -- mistreatment is judged on the drifted meters.
  */
 function advanceMonth(state: State, content: Content): State {
-  const { tuning } = content;
-  const drifted = applyPassiveStep(state.creature, tuning);
-  const aged = applyAging(drifted, tuning);
+    const { tuning } = content
+    const drifted = applyPassiveStep(state.creature, tuning)
+    const aged = applyAging(drifted, tuning)
 
-  return {
-    ...state,
-    month: state.month + 1,
-    creature: aged,
-    ledger: { regimen: 'none', fed: false, tournament: null },
-  };
+    return {
+        ...state,
+        month: state.month + 1,
+        creature: aged,
+        ledger: { regimen: 'none', fed: false, tournament: null },
+    }
 }
 
 export function reduce(state: State, action: Action, content: Content): State {
-  if (!isApplicable(state, action, content)) return state;
+    if (!isApplicable(state, action, content)) return state
 
-  switch (action.type) {
-    case 'train':
-      return train(state, action, content);
-    case 'rest':
-      return rest(state, content);
-    case 'feed':
-      return feed(state, action, content);
-    case 'enter_tournament':
-      return enterTournament(state, action, content);
-    case 'succeed':
-      return succeed(state, action, content);
-    case 'advance_month':
-      return advanceMonth(state, content);
-  }
+    switch (action.type) {
+        case 'train':
+            return train(state, action, content)
+        case 'rest':
+            return rest(state, content)
+        case 'feed':
+            return feed(state, action, content)
+        case 'enter_tournament':
+            return enterTournament(state, action, content)
+        case 'succeed':
+            return succeed(state, action, content)
+        case 'advance_month':
+            return advanceMonth(state, content)
+    }
 }

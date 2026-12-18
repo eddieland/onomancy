@@ -12,23 +12,24 @@
  * agent that cannot see a screen check one, because the same leaf walk runs
  * against the accessibility tree of the React client.
  */
-import type { Content } from '@content/schema/index.ts';
-import type { EnterTournamentAction, State } from '@sim/index.ts';
-import type { Move } from './moves.ts';
-import { moves, successions } from './moves.ts';
-import { calendarView, kitView, meetView, monthView, rosterView, successionView } from './views.ts';
+import type { Content } from '@content/schema/index.ts'
+import type { EnterTournamentAction, State } from '@sim/index.ts'
+
+import type { Move } from './moves.ts'
+import { moves, successions } from './moves.ts'
+import { calendarView, kitView, meetView, monthView, rosterView, successionView } from './views.ts'
 
 /** What a walk bottoms out at. Everything a view holds is one of these. */
-export type Leaf = string | number | boolean | null;
+export type Leaf = string | number | boolean | null
 
 export interface Fact {
-  /** Dotted path to the value: `stats.0.value`, `ledger.result.won`. */
-  readonly path: string;
-  readonly value: Leaf;
+    /** Dotted path to the value: `stats.0.value`, `ledger.result.won`. */
+    readonly path: string
+    readonly value: Leaf
 }
 
 function isLeaf(value: unknown): value is Leaf {
-  return value === null || ['string', 'number', 'boolean'].includes(typeof value);
+    return value === null || ['string', 'number', 'boolean'].includes(typeof value)
 }
 
 /**
@@ -40,20 +41,20 @@ function isLeaf(value: unknown): value is Leaf {
  * drift apart.
  */
 export function leaves(view: unknown, prefix = ''): readonly Fact[] {
-  if (isLeaf(view)) return [{ path: prefix, value: view }];
-  if (view === undefined) return [];
+    if (isLeaf(view)) return [{ path: prefix, value: view }]
+    if (view === undefined) return []
 
-  const under = (key: string) => (prefix === '' ? key : `${prefix}.${key}`);
+    const under = (key: string) => (prefix === '' ? key : `${prefix}.${key}`)
 
-  if (Array.isArray(view)) {
-    return (view as readonly unknown[]).flatMap((entry, index) => leaves(entry, under(String(index))));
-  }
-  return Object.entries(view as Record<string, unknown>).flatMap(([key, entry]) => leaves(entry, under(key)));
+    if (Array.isArray(view)) {
+        return (view as readonly unknown[]).flatMap((entry, index) => leaves(entry, under(String(index))))
+    }
+    return Object.entries(view as Record<string, unknown>).flatMap(([key, entry]) => leaves(entry, under(key)))
 }
 
 /** `  month.stats.0.value  19`. Two spaces, so a value with a space in it still reads. */
 export function factLine(fact: Fact): string {
-  return `  ${fact.path}  ${JSON.stringify(fact.value)}`;
+    return `  ${fact.path}  ${JSON.stringify(fact.value)}`
 }
 
 /**
@@ -65,7 +66,7 @@ export function factLine(fact: Fact): string {
  * `keyword` line would pass with one of them missing.
  */
 function section(title: string, view: unknown): readonly string[] {
-  return [title, ...leaves(view, title).map(factLine)];
+    return [title, ...leaves(view, title).map(factLine)]
 }
 
 /**
@@ -75,12 +76,12 @@ function section(title: string, view: unknown): readonly string[] {
  * shows it here without this function knowing the field exists.
  */
 function moveLine(move: Move): string {
-  const { type, ...payload } = move.action as { type: string } & Record<string, Leaf>;
-  const fields = leaves(payload)
-    .map((fact) => `${fact.path}=${String(fact.value)}`)
-    .join(' ');
-  const verdict = move.applicability.ok ? 'ok' : `refused ${move.applicability.reason}`;
-  return `  ${[type, fields].filter((part) => part !== '').join(' ')}  ${verdict}`;
+    const { type, ...payload } = move.action as { type: string } & Record<string, Leaf>
+    const fields = leaves(payload)
+        .map((fact) => `${fact.path}=${String(fact.value)}`)
+        .join(' ')
+    const verdict = move.applicability.ok ? 'ok' : `refused ${move.applicability.reason}`
+    return `  ${[type, fields].filter((part) => part !== '').join(' ')}  ${verdict}`
 }
 
 /**
@@ -93,24 +94,24 @@ function moveLine(move: Move): string {
  * fact worth printing.
  */
 export function renderText(state: State, content: Content): string {
-  const keyword = state.creature.origin.keyword;
+    const keyword = state.creature.origin.keyword
 
-  return [
-    ...section('month', monthView(state, content)),
-    ...section('kit', kitView(state, content)),
-    ...section('calendar', calendarView(state, content)),
-    ...section('roster', rosterView(state, content)),
-    ...section('succession', successionView(state, content, keyword)),
-    'moves',
-    ...moves(state, content).map(moveLine),
-    ...successions(state, content, keyword).map(moveLine),
-    '',
-  ].join('\n');
+    return [
+        ...section('month', monthView(state, content)),
+        ...section('kit', kitView(state, content)),
+        ...section('calendar', calendarView(state, content)),
+        ...section('roster', rosterView(state, content)),
+        ...section('succession', successionView(state, content, keyword)),
+        'moves',
+        ...moves(state, content).map(moveLine),
+        ...successions(state, content, keyword).map(moveLine),
+        '',
+    ].join('\n')
 }
 
 /** The meet this entry would be: the same walk over the meet view. */
 export function renderMeet(state: State, action: EnterTournamentAction, content: Content): string {
-  return [...section('meet', meetView(state, action, content)), ''].join('\n');
+    return [...section('meet', meetView(state, action, content)), ''].join('\n')
 }
 
 /**
@@ -121,18 +122,18 @@ export function renderMeet(state: State, action: EnterTournamentAction, content:
  * `0` would pass on anything.
  */
 export function facts(state: State, content: Content): readonly Fact[] {
-  const keyword = state.creature.origin.keyword;
-  return [
-    ...leaves(monthView(state, content), 'month'),
-    ...leaves(kitView(state, content), 'kit'),
-    ...leaves(calendarView(state, content), 'calendar'),
-    ...leaves(rosterView(state, content), 'roster'),
-    ...leaves(successionView(state, content, keyword), 'succession'),
-  ];
+    const keyword = state.creature.origin.keyword
+    return [
+        ...leaves(monthView(state, content), 'month'),
+        ...leaves(kitView(state, content), 'kit'),
+        ...leaves(calendarView(state, content), 'calendar'),
+        ...leaves(rosterView(state, content), 'roster'),
+        ...leaves(successionView(state, content, keyword), 'succession'),
+    ]
 }
 
 /** Every move and succession this state offers, in the order the page lists them. */
 export function allMoves(state: State, content: Content): readonly Move[] {
-  const keyword = state.creature.origin.keyword;
-  return [...moves(state, content), ...successions(state, content, keyword)];
+    const keyword = state.creature.origin.keyword
+    return [...moves(state, content), ...successions(state, content, keyword)]
 }

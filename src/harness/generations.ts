@@ -7,50 +7,50 @@
  * the farm's month counter never resets and a generation-3 creature promoted
  * in farm month 220 has not taken 220 months to do it.
  */
-import type { Content, RankId } from '@content/schema/index.ts';
-import { STAT_IDS } from '@content/schema/index.ts';
-import type { Policy } from '@policies/index.ts';
-import type { State } from '@sim/index.ts';
-import { initialState, nextRank, RANK_IDS, rankIndex, reduce, startingRank, statTotal } from '@sim/index.ts';
+import type { Content, RankId } from '@content/schema/index.ts'
+import { STAT_IDS } from '@content/schema/index.ts'
+import type { Policy } from '@policies/index.ts'
+import type { State } from '@sim/index.ts'
+import { initialState, nextRank, RANK_IDS, rankIndex, reduce, startingRank, statTotal } from '@sim/index.ts'
 
-import { CLIMBABLE_RANKS } from './run.ts';
+import { CLIMBABLE_RANKS } from './run.ts'
 
 /** The top of the ladder: the rank a perfect climb ends at. */
-const TOP_RANK: RankId = RANK_IDS[RANK_IDS.length - 1] ?? 'A';
+const TOP_RANK: RankId = RANK_IDS[RANK_IDS.length - 1] ?? 'A'
 
 /** Age each rank above `E` was first held, or null for one never reached. */
-export type PromotionAges = Readonly<Record<string, number | null>>;
+export type PromotionAges = Readonly<Record<string, number | null>>
 
 export interface GenerationResult {
-  /** 0 for the farm's first creature. */
-  readonly generation: number;
-  /** Months this creature lived. */
-  readonly lifetimeMonths: number;
-  /** Highest rank held, as an ordinal. Rank never falls, so it died holding it. */
-  readonly peakRank: number;
-  /** Age at which the peak rank was first held. 0 for a creature that never promoted. */
-  readonly monthsToPeak: number;
-  /** Months beyond the calendar's floor for that peak rank. 0 is a perfect climb. */
-  readonly monthsBeyondFloor: number;
-  /** For each rank above `E`, the age it was first held. */
-  readonly promotionAge: PromotionAges;
-  /** Peak rank and speed as one total order, higher is better. See `climbKey`. */
-  readonly climbOrder: number;
-  readonly finalStatTotal: number;
-  /** The technique ids it knew at death, in the order it came to know them. */
-  readonly techniquesKnown: readonly string[];
-  /** The farm's purse when this creature died. It belongs to the farm, not to it. */
-  readonly finalMoney: number;
-  /** Farm month at this creature's death. What the money bound is read against. */
-  readonly farmMonthAtDeath: number;
-  /** True when any of the six stats sat at `stats.cap` at death. */
-  readonly capHit: boolean;
-  /** True when this creature arrived as an offspring rather than a newborn. */
-  readonly offspring: boolean;
-  /** Coaches seated when this creature arrived. */
-  readonly coachesAtArrival: number;
-  /** True when it held rank `A` no later than the calendar's floor age. */
-  readonly perfectClimb: boolean;
+    /** 0 for the farm's first creature. */
+    readonly generation: number
+    /** Months this creature lived. */
+    readonly lifetimeMonths: number
+    /** Highest rank held, as an ordinal. Rank never falls, so it died holding it. */
+    readonly peakRank: number
+    /** Age at which the peak rank was first held. 0 for a creature that never promoted. */
+    readonly monthsToPeak: number
+    /** Months beyond the calendar's floor for that peak rank. 0 is a perfect climb. */
+    readonly monthsBeyondFloor: number
+    /** For each rank above `E`, the age it was first held. */
+    readonly promotionAge: PromotionAges
+    /** Peak rank and speed as one total order, higher is better. See `climbKey`. */
+    readonly climbOrder: number
+    readonly finalStatTotal: number
+    /** The technique ids it knew at death, in the order it came to know them. */
+    readonly techniquesKnown: readonly string[]
+    /** The farm's purse when this creature died. It belongs to the farm, not to it. */
+    readonly finalMoney: number
+    /** Farm month at this creature's death. What the money bound is read against. */
+    readonly farmMonthAtDeath: number
+    /** True when any of the six stats sat at `stats.cap` at death. */
+    readonly capHit: boolean
+    /** True when this creature arrived as an offspring rather than a newborn. */
+    readonly offspring: boolean
+    /** Coaches seated when this creature arrived. */
+    readonly coachesAtArrival: number
+    /** True when it held rank `A` no later than the calendar's floor age. */
+    readonly perfectClimb: boolean
 }
 
 /**
@@ -66,29 +66,29 @@ export interface GenerationResult {
  * which is why the climb order is measured relative to this (ADR 0009).
  */
 export function perfectClimbAgeFor(rank: RankId, arrivalMonth: number, content: Content): number {
-  const monthsPerYear = content.tuning.calendar.monthsPerYear;
-  // Every rank has a meet (content validation says so), so the worst case is
-  // one promotion a year. The bound only keeps a broken calendar from hanging.
-  const limit = RANK_IDS.length * monthsPerYear;
+    const monthsPerYear = content.tuning.calendar.monthsPerYear
+    // Every rank has a meet (content validation says so), so the worst case is
+    // one promotion a year. The bound only keeps a broken calendar from hanging.
+    const limit = RANK_IDS.length * monthsPerYear
 
-  let held: RankId = startingRank();
-  if (rankIndex(held) >= rankIndex(rank)) return 0;
+    let held: RankId = startingRank()
+    if (rankIndex(held) >= rankIndex(rank)) return 0
 
-  for (let age = 0; age <= limit; age += 1) {
-    const monthOfYear = (arrivalMonth + age) % monthsPerYear;
-    const meet = content.tournaments.find(
-      (tournament) => tournament.rank === held && tournament.monthOfYear === monthOfYear,
-    );
-    if (meet === undefined) continue;
-    held = nextRank(held);
-    if (rankIndex(held) >= rankIndex(rank)) return age;
-  }
-  return limit;
+    for (let age = 0; age <= limit; age += 1) {
+        const monthOfYear = (arrivalMonth + age) % monthsPerYear
+        const meet = content.tournaments.find(
+            (tournament) => tournament.rank === held && tournament.monthOfYear === monthOfYear,
+        )
+        if (meet === undefined) continue
+        held = nextRank(held)
+        if (rankIndex(held) >= rankIndex(rank)) return age
+    }
+    return limit
 }
 
 /** The floor for the top of the ladder: what "a perfect climb" means outright. */
 export function perfectClimbAge(arrivalMonth: number, content: Content): number {
-  return perfectClimbAgeFor(TOP_RANK, arrivalMonth, content);
+    return perfectClimbAgeFor(TOP_RANK, arrivalMonth, content)
 }
 
 /**
@@ -109,9 +109,9 @@ export function perfectClimbAge(arrivalMonth: number, content: Content): number 
  * One integer rather than a pair because Cliff's delta wants a scalar.
  */
 export function climbKey(peakRank: number, excessMonths: number, content: Content): number {
-  const longest =
-    Math.max(...content.breeds.map((breed) => breed.lifespanMonths)) + content.tuning.shrine.lifespan.spread;
-  return peakRank * (longest + 1) - excessMonths;
+    const longest =
+        Math.max(...content.breeds.map((breed) => breed.lifespanMonths)) + content.tuning.shrine.lifespan.spread
+    return peakRank * (longest + 1) - excessMonths
 }
 
 /**
@@ -137,8 +137,8 @@ export function climbKey(peakRank: number, excessMonths: number, content: Conten
  * from its seed alone.
  */
 export function farmStartMonth(seed: number, content: Content): number {
-  const year = content.tuning.calendar.monthsPerYear;
-  return ((seed % year) + year) % year;
+    const year = content.tuning.calendar.monthsPerYear
+    return ((seed % year) + year) % year
 }
 
 /**
@@ -147,70 +147,69 @@ export function farmStartMonth(seed: number, content: Content): number {
  * Either way the reducer's identity is the exact condition.
  */
 function assertProgress(before: State, after: State, policyName: string): void {
-  if (before === after) {
-    throw new Error(
-      `harness: policy '${policyName}' emitted an action with no effect at farm month ${String(before.month)}`,
-    );
-  }
+    if (before === after) {
+        throw new Error(
+            `harness: policy '${policyName}' emitted an action with no effect at farm month ${String(before.month)}`,
+        )
+    }
 }
 
 /** Drives one creature to death and measures it, dating everything from its arrival. */
 function observe(
-  start: State,
-  policy: Policy,
-  content: Content,
-  offspring: boolean,
-  policyName: string,
+    start: State,
+    policy: Policy,
+    content: Content,
+    offspring: boolean,
+    policyName: string,
 ): { readonly result: GenerationResult; readonly state: State } {
-  const arrivalMonth = start.month;
-  const coachesAtArrival = start.coaches.length;
+    const arrivalMonth = start.month
+    const coachesAtArrival = start.coaches.length
 
-  // Rank is observed between reductions rather than reconstructed afterwards:
-  // the state carries the rank a creature holds, not when it earned it.
-  const promotionAge: Record<string, number | null> = {};
-  for (const rank of CLIMBABLE_RANKS) promotionAge[rank] = null;
-  let monthsToPeak = 0;
+    // Rank is observed between reductions rather than reconstructed afterwards:
+    // the state carries the rank a creature holds, not when it earned it.
+    const promotionAge: Record<string, number | null> = {}
+    for (const rank of CLIMBABLE_RANKS) promotionAge[rank] = null
+    let monthsToPeak = 0
 
-  let state = start;
-  while (state.creature.lifespan > 0) {
-    const next = reduce(state, policy(state, content), content);
-    assertProgress(state, next, policyName);
-    if (next.creature.rank !== state.creature.rank) {
-      const age = next.month - arrivalMonth;
-      promotionAge[next.creature.rank] = age;
-      monthsToPeak = age;
+    let state = start
+    while (state.creature.lifespan > 0) {
+        const next = reduce(state, policy(state, content), content)
+        assertProgress(state, next, policyName)
+        if (next.creature.rank !== state.creature.rank) {
+            const age = next.month - arrivalMonth
+            promotionAge[next.creature.rank] = age
+            monthsToPeak = age
+        }
+        state = next
     }
-    state = next;
-  }
 
-  const peakRank = rankIndex(state.creature.rank);
-  const topAge = promotionAge[TOP_RANK];
-  const floor = perfectClimbAgeFor(state.creature.rank, arrivalMonth, content);
-  // The floor is the fastest the calendar allows, so this cannot go negative;
-  // the clamp is against a content change making it lie, not against arithmetic.
-  const monthsBeyondFloor = Math.max(0, monthsToPeak - floor);
+    const peakRank = rankIndex(state.creature.rank)
+    const topAge = promotionAge[TOP_RANK]
+    const floor = perfectClimbAgeFor(state.creature.rank, arrivalMonth, content)
+    // The floor is the fastest the calendar allows, so this cannot go negative;
+    // the clamp is against a content change making it lie, not against arithmetic.
+    const monthsBeyondFloor = Math.max(0, monthsToPeak - floor)
 
-  return {
-    result: {
-      generation: state.generation,
-      lifetimeMonths: state.month - arrivalMonth,
-      peakRank,
-      monthsToPeak,
-      monthsBeyondFloor,
-      promotionAge,
-      climbOrder: climbKey(peakRank, monthsBeyondFloor, content),
-      finalStatTotal: statTotal(state.creature.stats),
-      techniquesKnown: state.creature.techniques,
-      finalMoney: state.money,
-      farmMonthAtDeath: state.month,
-      capHit: STAT_IDS.some((stat) => state.creature.stats[stat] >= content.tuning.stats.cap),
-      offspring,
-      coachesAtArrival,
-      perfectClimb:
-        topAge !== null && topAge !== undefined && topAge <= perfectClimbAge(arrivalMonth, content),
-    },
-    state,
-  };
+    return {
+        result: {
+            generation: state.generation,
+            lifetimeMonths: state.month - arrivalMonth,
+            peakRank,
+            monthsToPeak,
+            monthsBeyondFloor,
+            promotionAge,
+            climbOrder: climbKey(peakRank, monthsBeyondFloor, content),
+            finalStatTotal: statTotal(state.creature.stats),
+            techniquesKnown: state.creature.techniques,
+            finalMoney: state.money,
+            farmMonthAtDeath: state.month,
+            capHit: STAT_IDS.some((stat) => state.creature.stats[stat] >= content.tuning.stats.cap),
+            offspring,
+            coachesAtArrival,
+            perfectClimb: topAge !== null && topAge !== undefined && topAge <= perfectClimbAge(arrivalMonth, content),
+        },
+        state,
+    }
 }
 
 /**
@@ -224,30 +223,30 @@ function observe(
  * *sample* of farms spreads across the calendar (ADR 0012).
  */
 export function runFarm(
-  policy: Policy,
-  seed: number,
-  keyword: string,
-  content: Content,
-  generations: number,
-  policyName = 'anonymous',
-  startMonth = 0,
+    policy: Policy,
+    seed: number,
+    keyword: string,
+    content: Content,
+    generations: number,
+    policyName = 'anonymous',
+    startMonth = 0,
 ): readonly GenerationResult[] {
-  let state = initialState(seed, keyword, content, startMonth);
-  const results: GenerationResult[] = [];
-  let offspring = false;
+    let state = initialState(seed, keyword, content, startMonth)
+    const results: GenerationResult[] = []
+    let offspring = false
 
-  for (let generation = 0; generation < generations; generation += 1) {
-    const observed = observe(state, policy, content, offspring, policyName);
-    results.push(observed.result);
-    state = observed.state;
-    if (generation === generations - 1) break;
+    for (let generation = 0; generation < generations; generation += 1) {
+        const observed = observe(state, policy, content, offspring, policyName)
+        results.push(observed.result)
+        state = observed.state
+        if (generation === generations - 1) break
 
-    const succession = policy(state, content);
-    const next = reduce(state, succession, content);
-    assertProgress(state, next, policyName);
-    offspring = succession.type === 'succeed' && succession.legacy === 'offspring';
-    state = next;
-  }
+        const succession = policy(state, content)
+        const next = reduce(state, succession, content)
+        assertProgress(state, next, policyName)
+        offspring = succession.type === 'succeed' && succession.legacy === 'offspring'
+        state = next
+    }
 
-  return results;
+    return results
 }

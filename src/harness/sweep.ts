@@ -33,27 +33,27 @@
  * Nothing here is a word list and nothing here is curated. The samples are
  * derived from the harness seed, and a keyword is never named in code.
  */
-import { uniformInt } from 'pure-rand/distribution/uniformInt';
-import { xoroshiro128plus } from 'pure-rand/generator/xoroshiro128plus';
+import { uniformInt } from 'pure-rand/distribution/uniformInt'
+import { xoroshiro128plus } from 'pure-rand/generator/xoroshiro128plus'
 
-import type { Content, TechniqueClass } from '@content/schema/index.ts';
-import { TECHNIQUE_CLASSES } from '@content/schema/index.ts';
-import type { Policy, PolicyName } from '@policies/index.ts';
-import { focus, focusName, policies, stance, stanceName } from '@policies/index.ts';
-import type { Origin, State } from '@sim/index.ts';
-import { initialState, LANE_MAX, laneCount, newborn, rankIndex, readOrigin, statTotal } from '@sim/index.ts';
+import type { Content, TechniqueClass } from '@content/schema/index.ts'
+import { TECHNIQUE_CLASSES } from '@content/schema/index.ts'
+import type { Policy, PolicyName } from '@policies/index.ts'
+import { focus, focusName, policies, stance, stanceName } from '@policies/index.ts'
+import type { Origin, State } from '@sim/index.ts'
+import { initialState, LANE_MAX, laneCount, newborn, rankIndex, readOrigin, statTotal } from '@sim/index.ts'
 
-import { climbKey, perfectClimbAgeFor } from './generations.ts';
-import type { RunResult } from './run.ts';
-import { CLIMBABLE_RANKS, roundWinShare, runLifecycle, runLifecycleFrom } from './run.ts';
-import type { Summary } from './stats.ts';
-import { cliffsDelta, summarize } from './stats.ts';
-import { SHRINE_EFFECT_SIZE, SHRINE_FLOOR_RANK } from './targets.ts';
+import { climbKey, perfectClimbAgeFor } from './generations.ts'
+import type { RunResult } from './run.ts'
+import { CLIMBABLE_RANKS, roundWinShare, runLifecycle, runLifecycleFrom } from './run.ts'
+import type { Summary } from './stats.ts'
+import { cliffsDelta, summarize } from './stats.ts'
+import { SHRINE_EFFECT_SIZE, SHRINE_FLOOR_RANK } from './targets.ts'
 
-const MILLI = 1000;
+const MILLI = 1000
 
 /** The three cadence policies, in the order the sweep reports them. */
-const CADENCES: readonly PolicyName[] = ['balanced', 'train-heavy', 'rest-heavy'];
+const CADENCES: readonly PolicyName[] = ['balanced', 'train-heavy', 'rest-heavy']
 
 /**
  * The lane that reads to offset 0 on every axis, for any spread.
@@ -64,19 +64,19 @@ const CADENCES: readonly PolicyName[] = ['balanced', 'train-heavy', 'rest-heavy'
  * whatever the band's width. A corner is the pointwise extreme of a breed;
  * this is its centre, and it is the breed itself.
  */
-const CENTRE_LANE = (LANE_MAX + 1) / 2;
+const CENTRE_LANE = (LANE_MAX + 1) / 2
 
 /** The cadence every asserted row is read under. */
-const REFERENCE_CADENCE: PolicyName = 'balanced';
+const REFERENCE_CADENCE: PolicyName = 'balanced'
 
 /**
  * The sweep sample's alphabet: what players type. Lowercase letters and the
  * space, nothing else, because a keyword drawn from the whole of Unicode is
  * not a keyword anybody would enter at a shrine.
  */
-const SWEEP_ALPHABET = Array.from('abcdefghijklmnopqrstuvwxyz ');
-const SWEEP_MIN_LENGTH = 1;
-const SWEEP_MAX_LENGTH = 12;
+const SWEEP_ALPHABET = Array.from('abcdefghijklmnopqrstuvwxyz ')
+const SWEEP_MIN_LENGTH = 1
+const SWEEP_MAX_LENGTH = 12
 
 /**
  * The hash sample's alphabet: wider, so the code-point path is exercised. The
@@ -84,66 +84,66 @@ const SWEEP_MAX_LENGTH = 12;
  * UTF-16 code units instead.
  */
 const HASH_ALPHABET = [
-  ...Array.from("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -'"),
-  'á',
-  'é',
-  'ö',
-  'ß',
-  'ñ',
-  'ç',
-  'ø',
-  'å',
-  'ж',
-  'δ',
-  'ア',
-  '中',
-  '\u{1F300}',
-];
-const HASH_MIN_LENGTH = 1;
-const HASH_MAX_LENGTH = 16;
+    ...Array.from("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -'"),
+    'á',
+    'é',
+    'ö',
+    'ß',
+    'ñ',
+    'ç',
+    'ø',
+    'å',
+    'ж',
+    'δ',
+    'ア',
+    '中',
+    '\u{1F300}',
+]
+const HASH_MIN_LENGTH = 1
+const HASH_MAX_LENGTH = 16
 
 /** The short sample's alphabet, enumerated rather than drawn. */
-const SHORT_ALPHABET = Array.from('abcdefghijklmnopqrstuvwxyz');
+const SHORT_ALPHABET = Array.from('abcdefghijklmnopqrstuvwxyz')
 
 /** One keyword's runs under one policy: what every statistic is computed from. */
 export interface PolicyRuns {
-  /** Peak rank as an ordinal, one entry per seed. */
-  readonly peakRank: readonly number[];
-  /** Peak rank and speed as one integer per seed, higher is better. */
-  readonly climbOrder: readonly number[];
-  readonly finalStatTotal: readonly number[];
-  /** How many techniques it knew at death, one entry per seed. */
-  readonly techniquesKnown: readonly number[];
-  /**
-   * Share of bracket rounds won over the life, in thousandths, one entry per
-   * seed. The measure with resolution inside a rank, and the one the two
-   * technique rows are read on (ADR 0012).
-   */
-  readonly roundWins: readonly number[];
-  /**
-   * Bracket rounds fought over the life, one entry per seed. Reported beside
-   * the share because the share alone cannot tell a creature that fought well
-   * from one that barely fought: on the committed content the median life
-   * fights fourteen rounds in sixty-four months and then goes broke (ADR 0012).
-   */
-  readonly roundsFought: readonly number[];
-  /** 1 per run that knew a technique it was not born with, 0 otherwise. */
-  readonly learnedAny: readonly number[];
+    /** Peak rank as an ordinal, one entry per seed. */
+    readonly peakRank: readonly number[]
+    /** Peak rank and speed as one integer per seed, higher is better. */
+    readonly climbOrder: readonly number[]
+    readonly finalStatTotal: readonly number[]
+    /** How many techniques it knew at death, one entry per seed. */
+    readonly techniquesKnown: readonly number[]
+    /**
+     * Share of bracket rounds won over the life, in thousandths, one entry per
+     * seed. The measure with resolution inside a rank, and the one the two
+     * technique rows are read on (ADR 0012).
+     */
+    readonly roundWins: readonly number[]
+    /**
+     * Bracket rounds fought over the life, one entry per seed. Reported beside
+     * the share because the share alone cannot tell a creature that fought well
+     * from one that barely fought: on the committed content the median life
+     * fights fourteen rounds in sixty-four months and then goes broke (ADR 0012).
+     */
+    readonly roundsFought: readonly number[]
+    /** 1 per run that knew a technique it was not born with, 0 otherwise. */
+    readonly learnedAny: readonly number[]
 }
 
 /** Everything the sweep measured about one keyword. */
 export interface KeywordRuns {
-  readonly keyword: string;
-  readonly origin: Origin;
-  /** Runs under each sweep policy, keyed by policy name. */
-  readonly byPolicy: Readonly<Record<string, PolicyRuns>>;
+    readonly keyword: string
+    readonly origin: Origin
+    /** Runs under each sweep policy, keyed by policy name. */
+    readonly byPolicy: Readonly<Record<string, PolicyRuns>>
 }
 
 /** A breed's weakest or strongest reading, and how it ran. */
 export interface Corner {
-  readonly breed: string;
-  readonly origin: Origin;
-  readonly runs: PolicyRuns;
+    readonly breed: string
+    readonly origin: Origin
+    readonly runs: PolicyRuns
 }
 
 /**
@@ -156,9 +156,9 @@ export interface Corner {
  * against.
  */
 export interface AccessCell {
-  readonly stats: string;
-  readonly access: string;
-  readonly byPolicy: Readonly<Record<string, PolicyRuns>>;
+    readonly stats: string
+    readonly access: string
+    readonly byPolicy: Readonly<Record<string, PolicyRuns>>
 }
 
 // ---------------------------------------------------------------------------
@@ -167,20 +167,15 @@ export interface AccessCell {
 // ---------------------------------------------------------------------------
 
 /** pure-rand's generator, which the harness threads rather than the sim. */
-type Generator = ReturnType<typeof xoroshiro128plus>;
+type Generator = ReturnType<typeof xoroshiro128plus>
 
-function drawKeyword(
-  generator: Generator,
-  alphabet: readonly string[],
-  minLength: number,
-  maxLength: number,
-): string {
-  const length = uniformInt(generator, minLength, maxLength);
-  let keyword = '';
-  for (let index = 0; index < length; index += 1) {
-    keyword += alphabet[uniformInt(generator, 0, alphabet.length - 1)] ?? '';
-  }
-  return keyword;
+function drawKeyword(generator: Generator, alphabet: readonly string[], minLength: number, maxLength: number): string {
+    const length = uniformInt(generator, minLength, maxLength)
+    let keyword = ''
+    for (let index = 0; index < length; index += 1) {
+        keyword += alphabet[uniformInt(generator, 0, alphabet.length - 1)] ?? ''
+    }
+    return keyword
 }
 
 /**
@@ -189,31 +184,31 @@ function drawKeyword(
  * every pair share.
  */
 export function sweepSample(seed: number, count: number): readonly string[] {
-  const generator = xoroshiro128plus(seed);
-  const seen = new Set<string>();
-  const drawn: string[] = [];
-  // Redraws are rare (26^1..26^12 against a hundred draws) but a broken
-  // alphabet would spin here, so the attempt budget is finite.
-  const attempts = count * MILLI;
-  for (let attempt = 0; drawn.length < count && attempt < attempts; attempt += 1) {
-    const keyword = drawKeyword(generator, SWEEP_ALPHABET, SWEEP_MIN_LENGTH, SWEEP_MAX_LENGTH);
-    if (seen.has(keyword)) continue;
-    seen.add(keyword);
-    drawn.push(keyword);
-  }
-  return drawn;
+    const generator = xoroshiro128plus(seed)
+    const seen = new Set<string>()
+    const drawn: string[] = []
+    // Redraws are rare (26^1..26^12 against a hundred draws) but a broken
+    // alphabet would spin here, so the attempt budget is finite.
+    const attempts = count * MILLI
+    for (let attempt = 0; drawn.length < count && attempt < attempts; attempt += 1) {
+        const keyword = drawKeyword(generator, SWEEP_ALPHABET, SWEEP_MIN_LENGTH, SWEEP_MAX_LENGTH)
+        if (seen.has(keyword)) continue
+        seen.add(keyword)
+        drawn.push(keyword)
+    }
+    return drawn
 }
 
 /** `count` keywords for the uniformity test alone. Hashed, never simulated. */
 export function hashSample(seed: number, count: number): readonly string[] {
-  // A stream of its own, so changing `--keywords` does not move the hash
-  // sample and changing `--hash-samples` does not move the sweep sample.
-  const generator = xoroshiro128plus(seed + 1);
-  const drawn: string[] = [];
-  for (let index = 0; index < count; index += 1) {
-    drawn.push(drawKeyword(generator, HASH_ALPHABET, HASH_MIN_LENGTH, HASH_MAX_LENGTH));
-  }
-  return drawn;
+    // A stream of its own, so changing `--keywords` does not move the hash
+    // sample and changing `--hash-samples` does not move the sweep sample.
+    const generator = xoroshiro128plus(seed + 1)
+    const drawn: string[] = []
+    for (let index = 0; index < count; index += 1) {
+        drawn.push(drawKeyword(generator, HASH_ALPHABET, HASH_MIN_LENGTH, HASH_MAX_LENGTH))
+    }
+    return drawn
 }
 
 /**
@@ -221,12 +216,12 @@ export function hashSample(seed: number, count: number): readonly string[] {
  * similar keywords are where a weak hash shows first.
  */
 export function shortSample(): readonly string[] {
-  const keywords: string[] = [];
-  for (const first of SHORT_ALPHABET) keywords.push(first);
-  for (const first of SHORT_ALPHABET) {
-    for (const second of SHORT_ALPHABET) keywords.push(first + second);
-  }
-  return keywords;
+    const keywords: string[] = []
+    for (const first of SHORT_ALPHABET) keywords.push(first)
+    for (const first of SHORT_ALPHABET) {
+        for (const second of SHORT_ALPHABET) keywords.push(first + second)
+    }
+    return keywords
 }
 
 // ---------------------------------------------------------------------------
@@ -239,31 +234,31 @@ export function shortSample(): readonly string[] {
  * creature wants; the stance policies ask which class it wants to fight in.
  */
 export function sweepPolicies(content: Content): ReadonlyMap<string, Policy> {
-  const built = new Map<string, Policy>();
-  for (const name of CADENCES) built.set(name, policies[name]);
-  for (const [index, drill] of content.drills.entries()) built.set(focusName(drill.id), focus(index));
-  for (const className of TECHNIQUE_CLASSES) built.set(stanceName(className), stance(className));
-  return built;
+    const built = new Map<string, Policy>()
+    for (const name of CADENCES) built.set(name, policies[name])
+    for (const [index, drill] of content.drills.entries()) built.set(focusName(drill.id), focus(index))
+    for (const className of TECHNIQUE_CLASSES) built.set(stanceName(className), stance(className))
+    return built
 }
 
 /** The names of those policies, in report order. */
 export function sweepPolicyNames(content: Content): readonly string[] {
-  return [...sweepPolicies(content).keys()];
+    return [...sweepPolicies(content).keys()]
 }
 
 /** The focus policy names alone, in content order. */
 export function focusNames(content: Content): readonly string[] {
-  return content.drills.map((drill) => focusName(drill.id));
+    return content.drills.map((drill) => focusName(drill.id))
 }
 
 /** The stance policy names alone, in canonical class order. */
 export function stanceNames(): readonly string[] {
-  return TECHNIQUE_CLASSES.map(stanceName);
+    return TECHNIQUE_CLASSES.map(stanceName)
 }
 
 /** The class a stance policy name belongs to. */
 export function classOfStanceName(name: string): TechniqueClass | null {
-  return TECHNIQUE_CLASSES.find((className) => stanceName(className) === name) ?? null;
+    return TECHNIQUE_CLASSES.find((className) => stanceName(className) === name) ?? null
 }
 
 /**
@@ -273,64 +268,57 @@ export function classOfStanceName(name: string): TechniqueClass | null {
  * a line of generations.
  */
 function climbOrderOf(peakRank: number, monthsToPeak: number, content: Content): number {
-  const rank = CLIMBABLE_RANKS[peakRank - 1];
-  const floor = rank === undefined ? 0 : perfectClimbAgeFor(rank, 0, content);
-  return climbKey(peakRank, Math.max(0, monthsToPeak - floor), content);
+    const rank = CLIMBABLE_RANKS[peakRank - 1]
+    const floor = rank === undefined ? 0 : perfectClimbAgeFor(rank, 0, content)
+    return climbKey(peakRank, Math.max(0, monthsToPeak - floor), content)
 }
 
 /** One keyword (or corner, or access cell) under one policy, over `runs` paired seeds. */
-function runPolicy(
-  start: (seed: number) => RunResult,
-  seed: number,
-  runs: number,
-  content: Content,
-): PolicyRuns {
-  const peakRank: number[] = [];
-  const climbOrder: number[] = [];
-  const finalStatTotal: number[] = [];
-  const techniquesKnown: number[] = [];
-  const learnedAny: number[] = [];
-  const roundWins: number[] = [];
-  const roundsFought: number[] = [];
-  const taught = new Set(
-    content.techniques.filter((technique) => !technique.innate).map((technique) => technique.id),
-  );
+function runPolicy(start: (seed: number) => RunResult, seed: number, runs: number, content: Content): PolicyRuns {
+    const peakRank: number[] = []
+    const climbOrder: number[] = []
+    const finalStatTotal: number[] = []
+    const techniquesKnown: number[] = []
+    const learnedAny: number[] = []
+    const roundWins: number[] = []
+    const roundsFought: number[] = []
+    const taught = new Set(content.techniques.filter((technique) => !technique.innate).map((technique) => technique.id))
 
-  for (let index = 0; index < runs; index += 1) {
-    const result = start(seed + index);
-    const rank = CLIMBABLE_RANKS[result.peakRank - 1];
-    const monthsToPeak = rank === undefined ? 0 : (result.promotionMonth[rank] ?? 0);
-    peakRank.push(result.peakRank);
-    climbOrder.push(climbOrderOf(result.peakRank, monthsToPeak, content));
-    finalStatTotal.push(result.finalStatTotal);
-    techniquesKnown.push(result.techniquesKnown.length);
-    learnedAny.push(result.techniquesKnown.some((id) => taught.has(id)) ? 1 : 0);
-    roundWins.push(roundWinShare(result, MILLI));
-    roundsFought.push(result.roundsFought);
-  }
+    for (let index = 0; index < runs; index += 1) {
+        const result = start(seed + index)
+        const rank = CLIMBABLE_RANKS[result.peakRank - 1]
+        const monthsToPeak = rank === undefined ? 0 : (result.promotionMonth[rank] ?? 0)
+        peakRank.push(result.peakRank)
+        climbOrder.push(climbOrderOf(result.peakRank, monthsToPeak, content))
+        finalStatTotal.push(result.finalStatTotal)
+        techniquesKnown.push(result.techniquesKnown.length)
+        learnedAny.push(result.techniquesKnown.some((id) => taught.has(id)) ? 1 : 0)
+        roundWins.push(roundWinShare(result, MILLI))
+        roundsFought.push(result.roundsFought)
+    }
 
-  return { peakRank, climbOrder, finalStatTotal, techniquesKnown, learnedAny, roundWins, roundsFought };
+    return { peakRank, climbOrder, finalStatTotal, techniquesKnown, learnedAny, roundWins, roundsFought }
 }
 
 /** One keyword under all ten policies, on the same seed set for each. */
 export function runKeyword(
-  keyword: string,
-  seed: number,
-  runs: number,
-  content: Content,
-  built: ReadonlyMap<string, Policy>,
-  origin: Origin,
+    keyword: string,
+    seed: number,
+    runs: number,
+    content: Content,
+    built: ReadonlyMap<string, Policy>,
+    origin: Origin,
 ): KeywordRuns {
-  const byPolicy: Record<string, PolicyRuns> = {};
-  for (const [name, policy] of built) {
-    byPolicy[name] = runPolicy(
-      (runSeed) => runLifecycle(policy, runSeed, keyword, content, name),
-      seed,
-      runs,
-      content,
-    );
-  }
-  return { keyword, origin, byPolicy };
+    const byPolicy: Record<string, PolicyRuns> = {}
+    for (const [name, policy] of built) {
+        byPolicy[name] = runPolicy(
+            (runSeed) => runLifecycle(policy, runSeed, keyword, content, name),
+            seed,
+            runs,
+            content,
+        )
+    }
+    return { keyword, origin, byPolicy }
 }
 
 /**
@@ -344,12 +332,12 @@ export function runKeyword(
  * reading of a breed kills keywords nobody drew.
  */
 export function cornerOrigin(breedIndex: number, breed: string, ceiling: boolean, content: Content): Origin {
-  const count = laneCount(content);
-  const drawn: number[] = [];
-  for (let index = 0; index < count; index += 1) drawn.push(ceiling ? LANE_MAX : 0);
-  // Lane 0 chooses the breed, so it is the one lane that is not a corner.
-  drawn[0] = breedLane(breedIndex, content);
-  return readOrigin(`corner:${ceiling ? 'ceiling' : 'floor'}:${breed}`, drawn, content);
+    const count = laneCount(content)
+    const drawn: number[] = []
+    for (let index = 0; index < count; index += 1) drawn.push(ceiling ? LANE_MAX : 0)
+    // Lane 0 chooses the breed, so it is the one lane that is not a corner.
+    drawn[0] = breedLane(breedIndex, content)
+    return readOrigin(`corner:${ceiling ? 'ceiling' : 'floor'}:${breed}`, drawn, content)
 }
 
 /**
@@ -357,8 +345,8 @@ export function cornerOrigin(breedIndex: number, breed: string, ceiling: boolean
  * so the choice is exact rather than approximate.
  */
 function breedLane(breedIndex: number, content: Content): number {
-  const breeds = content.breeds.length;
-  return Math.ceil((breedIndex * (LANE_MAX + 1)) / breeds);
+    const breeds = content.breeds.length
+    return Math.ceil((breedIndex * (LANE_MAX + 1)) / breeds)
 }
 
 /**
@@ -372,12 +360,12 @@ function breedLane(breedIndex: number, content: Content): number {
  * back whatever the bands are.
  */
 export function centreOrigin(breedIndex: number, breed: string, content: Content): Origin {
-  const count = laneCount(content);
-  const drawn: number[] = [];
-  for (let index = 0; index < count; index += 1) drawn.push(CENTRE_LANE);
-  // Lane 0 chooses the breed, so it is the one lane that is not a centre.
-  drawn[0] = breedLane(breedIndex, content);
-  return readOrigin(`centre:${breed}`, drawn, content);
+    const count = laneCount(content)
+    const drawn: number[] = []
+    for (let index = 0; index < count; index += 1) drawn.push(CENTRE_LANE)
+    // Lane 0 chooses the breed, so it is the one lane that is not a centre.
+    drawn[0] = breedLane(breedIndex, content)
+    return readOrigin(`centre:${breed}`, drawn, content)
 }
 
 /**
@@ -388,8 +376,8 @@ export function centreOrigin(breedIndex: number, breed: string, content: Content
  * by the corner's newborn. Nothing about the sim's surface moves for it.
  */
 function cornerState(origin: Origin, seed: number, content: Content): State {
-  const start = initialState(seed, origin.keyword, content);
-  return { ...start, creature: newborn(origin, content) };
+    const start = initialState(seed, origin.keyword, content)
+    return { ...start, creature: newborn(origin, content) }
 }
 
 /**
@@ -404,37 +392,31 @@ function cornerState(origin: Origin, seed: number, content: Content): State {
  * in how the cell climbs is the technique list and nothing else.
  */
 export function accessState(
-  statsBreed: number,
-  statsBreedId: string,
-  accessBreedId: string,
-  seed: number,
-  content: Content,
+    statsBreed: number,
+    statsBreedId: string,
+    accessBreedId: string,
+    seed: number,
+    content: Content,
 ): State {
-  const centre = centreOrigin(statsBreed, statsBreedId, content);
-  const origin: Origin = { ...centre, breed: accessBreedId };
-  const start = initialState(seed, origin.keyword, content);
-  return { ...start, creature: newborn(origin, content) };
+    const centre = centreOrigin(statsBreed, statsBreedId, content)
+    const origin: Origin = { ...centre, breed: accessBreedId }
+    const start = initialState(seed, origin.keyword, content)
+    return { ...start, creature: newborn(origin, content) }
 }
 
 /** Both corners of every breed, under the reference cadence, on the same seeds. */
-export function runCorners(
-  seed: number,
-  runs: number,
-  content: Content,
-  ceiling: boolean,
-): readonly Corner[] {
-  const policy = policies[REFERENCE_CADENCE];
-  return content.breeds.map((breed, index) => {
-    const origin = cornerOrigin(index, breed.id, ceiling, content);
-    const runsOf = runPolicy(
-      (runSeed) =>
-        runLifecycleFrom(policy, cornerState(origin, runSeed, content), content, REFERENCE_CADENCE),
-      seed,
-      runs,
-      content,
-    );
-    return { breed: breed.id, origin, runs: runsOf };
-  });
+export function runCorners(seed: number, runs: number, content: Content, ceiling: boolean): readonly Corner[] {
+    const policy = policies[REFERENCE_CADENCE]
+    return content.breeds.map((breed, index) => {
+        const origin = cornerOrigin(index, breed.id, ceiling, content)
+        const runsOf = runPolicy(
+            (runSeed) => runLifecycleFrom(policy, cornerState(origin, runSeed, content), content, REFERENCE_CADENCE),
+            seed,
+            runs,
+            content,
+        )
+        return { breed: breed.id, origin, runs: runsOf }
+    })
 }
 
 /**
@@ -446,31 +428,31 @@ export function runCorners(
  * thousand lifecycles, which is nothing beside the keyword grid.
  */
 export function runAccessCells(seed: number, runs: number, content: Content): readonly AccessCell[] {
-  const cells: AccessCell[] = [];
-  const stances = TECHNIQUE_CLASSES.map((className) => [stanceName(className), stance(className)] as const);
+    const cells: AccessCell[] = []
+    const stances = TECHNIQUE_CLASSES.map((className) => [stanceName(className), stance(className)] as const)
 
-  for (const [index, statsBreed] of content.breeds.entries()) {
-    for (const accessBreed of content.breeds) {
-      const byPolicy: Record<string, PolicyRuns> = {};
-      for (const [name, policy] of stances) {
-        byPolicy[name] = runPolicy(
-          (runSeed) =>
-            runLifecycleFrom(
-              policy,
-              accessState(index, statsBreed.id, accessBreed.id, runSeed, content),
-              content,
-              name,
-            ),
-          seed,
-          runs,
-          content,
-        );
-      }
-      cells.push({ stats: statsBreed.id, access: accessBreed.id, byPolicy });
+    for (const [index, statsBreed] of content.breeds.entries()) {
+        for (const accessBreed of content.breeds) {
+            const byPolicy: Record<string, PolicyRuns> = {}
+            for (const [name, policy] of stances) {
+                byPolicy[name] = runPolicy(
+                    (runSeed) =>
+                        runLifecycleFrom(
+                            policy,
+                            accessState(index, statsBreed.id, accessBreed.id, runSeed, content),
+                            content,
+                            name,
+                        ),
+                    seed,
+                    runs,
+                    content,
+                )
+            }
+            cells.push({ stats: statsBreed.id, access: accessBreed.id, byPolicy })
+        }
     }
-  }
 
-  return cells;
+    return cells
 }
 
 // ---------------------------------------------------------------------------
@@ -480,14 +462,14 @@ export function runAccessCells(seed: number, runs: number, content: Content): re
 
 /** Breed counts over a sample of keywords, in content order. */
 export function breedCounts(origins: readonly string[], content: Content): readonly number[] {
-  const counts = content.breeds.map(() => 0);
-  const index = new Map(content.breeds.map((breed, at) => [breed.id, at]));
-  for (const breed of origins) {
-    const at = index.get(breed);
-    if (at === undefined) continue;
-    counts[at] = (counts[at] ?? 0) + 1;
-  }
-  return counts;
+    const counts = content.breeds.map(() => 0)
+    const index = new Map(content.breeds.map((breed, at) => [breed.id, at]))
+    for (const breed of origins) {
+        const at = index.get(breed)
+        if (at === undefined) continue
+        counts[at] = (counts[at] ?? 0) + 1
+    }
+    return counts
 }
 
 /**
@@ -495,22 +477,22 @@ export function breedCounts(origins: readonly string[], content: Content): reado
  * `E = N / k` written so the numerator is an integer, reported in thousandths.
  */
 export function chiSquareMilli(counts: readonly number[], size: number): number {
-  if (size === 0 || counts.length === 0) return 0;
-  const breeds = counts.length;
-  let total = 0;
-  for (const observed of counts) {
-    const deviation = breeds * observed - size;
-    total += (deviation * deviation) / (breeds * size);
-  }
-  return Math.floor(MILLI * total);
+    if (size === 0 || counts.length === 0) return 0
+    const breeds = counts.length
+    let total = 0
+    for (const observed of counts) {
+        const deviation = breeds * observed - size
+        total += (deviation * deviation) / (breeds * size)
+    }
+    return Math.floor(MILLI * total)
 }
 
 /** Share of runs whose peak rank is at or above the floor rank, in thousandths. */
 export function floorShare(runs: PolicyRuns): number {
-  if (runs.peakRank.length === 0) return 0;
-  const floor = rankIndex(SHRINE_FLOOR_RANK);
-  const reached = runs.peakRank.filter((rank) => rank >= floor).length;
-  return Math.trunc((reached * MILLI) / runs.peakRank.length);
+    if (runs.peakRank.length === 0) return 0
+    const floor = rankIndex(SHRINE_FLOOR_RANK)
+    const reached = runs.peakRank.filter((rank) => rank >= floor).length
+    return Math.trunc((reached * MILLI) / runs.peakRank.length)
 }
 
 /**
@@ -522,18 +504,18 @@ export function floorShare(runs: PolicyRuns): number {
  * have a real difference to talk about".
  */
 export function pairShare(distributions: readonly (readonly number[])[]): number {
-  let pairs = 0;
-  let differing = 0;
-  for (let left = 0; left < distributions.length; left += 1) {
-    for (let right = left + 1; right < distributions.length; right += 1) {
-      const a = distributions[left];
-      const b = distributions[right];
-      if (a === undefined || b === undefined || a.length === 0 || b.length === 0) continue;
-      pairs += 1;
-      if (Math.abs(cliffsDelta(a, b)) >= SHRINE_EFFECT_SIZE) differing += 1;
+    let pairs = 0
+    let differing = 0
+    for (let left = 0; left < distributions.length; left += 1) {
+        for (let right = left + 1; right < distributions.length; right += 1) {
+            const a = distributions[left]
+            const b = distributions[right]
+            if (a === undefined || b === undefined || a.length === 0 || b.length === 0) continue
+            pairs += 1
+            if (Math.abs(cliffsDelta(a, b)) >= SHRINE_EFFECT_SIZE) differing += 1
+        }
     }
-  }
-  return pairs === 0 ? 0 : Math.trunc((differing * MILLI) / pairs);
+    return pairs === 0 ? 0 : Math.trunc((differing * MILLI) / pairs)
 }
 
 /**
@@ -542,16 +524,16 @@ export function pairShare(distributions: readonly (readonly number[])[]): number
  * can tell a real spread from a sample too small to see one.
  */
 export function noiseFloor(distributions: readonly (readonly number[])[]): number {
-  let counted = 0;
-  let differing = 0;
-  for (const distribution of distributions) {
-    const even = distribution.filter((_value, index) => index % 2 === 0);
-    const odd = distribution.filter((_value, index) => index % 2 === 1);
-    if (even.length === 0 || odd.length === 0) continue;
-    counted += 1;
-    if (Math.abs(cliffsDelta(even, odd)) >= SHRINE_EFFECT_SIZE) differing += 1;
-  }
-  return counted === 0 ? 0 : Math.trunc((differing * MILLI) / counted);
+    let counted = 0
+    let differing = 0
+    for (const distribution of distributions) {
+        const even = distribution.filter((_value, index) => index % 2 === 0)
+        const odd = distribution.filter((_value, index) => index % 2 === 1)
+        if (even.length === 0 || odd.length === 0) continue
+        counted += 1
+        if (Math.abs(cliffsDelta(even, odd)) >= SHRINE_EFFECT_SIZE) differing += 1
+    }
+    return counted === 0 ? 0 : Math.trunc((differing * MILLI) / counted)
 }
 
 /**
@@ -568,15 +550,15 @@ export function noiseFloor(distributions: readonly (readonly number[])[]): numbe
  * keywords pin their rank at the calendar's floor, and a pinned step function
  * reads 0 for every stance forever (ADR 0012).
  */
-export type SweepMeasure = 'climbOrder' | 'roundWins';
+export type SweepMeasure = 'climbOrder' | 'roundWins'
 
 /** The measures a race reads, most significant first. */
 function measureOrder(primary: SweepMeasure): readonly SweepMeasure[] {
-  return primary === 'climbOrder' ? ['climbOrder', 'roundWins'] : ['roundWins', 'climbOrder'];
+    return primary === 'climbOrder' ? ['climbOrder', 'roundWins'] : ['roundWins', 'climbOrder']
 }
 
 function distribution(runs: PolicyRuns, measure: SweepMeasure): readonly number[] {
-  return measure === 'climbOrder' ? runs.climbOrder : runs.roundWins;
+    return measure === 'climbOrder' ? runs.climbOrder : runs.roundWins
 }
 
 /**
@@ -591,28 +573,28 @@ function distribution(runs: PolicyRuns, measure: SweepMeasure): readonly number[
  * a stance.
  */
 export function orderedByMeasure(
-  runs: Readonly<Record<string, PolicyRuns>>,
-  names: readonly string[],
-  measure: SweepMeasure,
+    runs: Readonly<Record<string, PolicyRuns>>,
+    names: readonly string[],
+    measure: SweepMeasure,
 ): readonly string[] {
-  const present = names.filter((name) => (runs[name]?.[measure].length ?? 0) > 0);
+    const present = names.filter((name) => (runs[name]?.[measure].length ?? 0) > 0)
 
-  return [...present].sort((left, right) => {
-    const a = runs[left];
-    const b = runs[right];
-    if (a === undefined || b === undefined) return 0;
-    for (const key of measureOrder(measure)) {
-      const byMedian = summarize(distribution(b, key)).p50 - summarize(distribution(a, key)).p50;
-      if (byMedian !== 0) return byMedian;
-      const byMean = summarize(distribution(b, key)).meanMilli - summarize(distribution(a, key)).meanMilli;
-      if (byMean !== 0) return byMean;
-    }
-    const byStrength = summarize(b.finalStatTotal).p50 - summarize(a.finalStatTotal).p50;
-    if (byStrength !== 0) return byStrength;
-    const byStrengthMean = summarize(b.finalStatTotal).meanMilli - summarize(a.finalStatTotal).meanMilli;
-    if (byStrengthMean !== 0) return byStrengthMean;
-    return names.indexOf(left) - names.indexOf(right);
-  });
+    return [...present].sort((left, right) => {
+        const a = runs[left]
+        const b = runs[right]
+        if (a === undefined || b === undefined) return 0
+        for (const key of measureOrder(measure)) {
+            const byMedian = summarize(distribution(b, key)).p50 - summarize(distribution(a, key)).p50
+            if (byMedian !== 0) return byMedian
+            const byMean = summarize(distribution(b, key)).meanMilli - summarize(distribution(a, key)).meanMilli
+            if (byMean !== 0) return byMean
+        }
+        const byStrength = summarize(b.finalStatTotal).p50 - summarize(a.finalStatTotal).p50
+        if (byStrength !== 0) return byStrength
+        const byStrengthMean = summarize(b.finalStatTotal).meanMilli - summarize(a.finalStatTotal).meanMilli
+        if (byStrengthMean !== 0) return byStrengthMean
+        return names.indexOf(left) - names.indexOf(right)
+    })
 }
 
 /**
@@ -626,21 +608,21 @@ export function orderedByMeasure(
  * of "every creature plays the same".
  */
 export function decidedBest(
-  runs: Readonly<Record<string, PolicyRuns>>,
-  names: readonly string[],
-  measure: SweepMeasure,
+    runs: Readonly<Record<string, PolicyRuns>>,
+    names: readonly string[],
+    measure: SweepMeasure,
 ): string | null {
-  const ordered = orderedByMeasure(runs, names, measure);
-  const best = ordered[0];
-  const runnerUp = ordered[1];
-  if (best === undefined || runnerUp === undefined) return null;
+    const ordered = orderedByMeasure(runs, names, measure)
+    const best = ordered[0]
+    const runnerUp = ordered[1]
+    if (best === undefined || runnerUp === undefined) return null
 
-  const bestRuns = runs[best];
-  const runnerUpRuns = runs[runnerUp];
-  if (bestRuns === undefined || runnerUpRuns === undefined) return null;
+    const bestRuns = runs[best]
+    const runnerUpRuns = runs[runnerUp]
+    if (bestRuns === undefined || runnerUpRuns === undefined) return null
 
-  const margin = cliffsDelta(distribution(bestRuns, measure), distribution(runnerUpRuns, measure));
-  return margin >= SHRINE_EFFECT_SIZE ? best : null;
+    const margin = cliffsDelta(distribution(bestRuns, measure), distribution(runnerUpRuns, measure))
+    return margin >= SHRINE_EFFECT_SIZE ? best : null
 }
 
 /**
@@ -653,30 +635,30 @@ export function decidedBest(
  * fallback is the same answer with the margin requirement dropped.
  */
 export function bestOrFirst(
-  runs: Readonly<Record<string, PolicyRuns>>,
-  names: readonly string[],
-  measure: SweepMeasure,
+    runs: Readonly<Record<string, PolicyRuns>>,
+    names: readonly string[],
+    measure: SweepMeasure,
 ): { readonly name: string | null; readonly decided: boolean } {
-  const decided = decidedBest(runs, names, measure);
-  if (decided !== null) return { name: decided, decided: true };
-  return { name: orderedByMeasure(runs, names, measure)[0] ?? null, decided: false };
+    const decided = decidedBest(runs, names, measure)
+    if (decided !== null) return { name: decided, decided: true }
+    return { name: orderedByMeasure(runs, names, measure)[0] ?? null, decided: false }
 }
 
 /** The distribution a race on `measure` reads off one run set. */
 export function measuredBy(runs: PolicyRuns, measure: SweepMeasure): readonly number[] {
-  return distribution(runs, measure);
+    return distribution(runs, measure)
 }
 
 /** How one axis of play is distributed over the sample. */
 export interface PlayBlock {
-  /** Share of keywords whose best is decided at the effect size, in thousandths. */
-  readonly decidedShare: number;
-  /** Count per policy of the decided bests, in the order the names were given. */
-  readonly histogram: Readonly<Record<string, number>>;
-  /** The most common decided best, first in the given order on a tie. */
-  readonly modal: string | null;
-  /** Share of *all* keywords whose decided best is not the modal one. */
-  readonly contrarianShare: number;
+    /** Share of keywords whose best is decided at the effect size, in thousandths. */
+    readonly decidedShare: number
+    /** Count per policy of the decided bests, in the order the names were given. */
+    readonly histogram: Readonly<Record<string, number>>
+    /** The most common decided best, first in the given order on a tie. */
+    readonly modal: string | null
+    /** Share of *all* keywords whose decided best is not the modal one. */
+    readonly contrarianShare: number
 }
 
 /**
@@ -688,53 +670,53 @@ export interface PlayBlock {
  * so it belongs in the denominator.
  */
 export function playBlock(bests: readonly (string | null)[], names: readonly string[]): PlayBlock {
-  const histogram: Record<string, number> = {};
-  for (const name of names) histogram[name] = 0;
+    const histogram: Record<string, number> = {}
+    for (const name of names) histogram[name] = 0
 
-  let decided = 0;
-  for (const best of bests) {
-    if (best === null) continue;
-    decided += 1;
-    histogram[best] = (histogram[best] ?? 0) + 1;
-  }
-
-  let modal: string | null = null;
-  let highest = 0;
-  for (const name of names) {
-    const count = histogram[name] ?? 0;
-    if (count > highest) {
-      highest = count;
-      modal = name;
+    let decided = 0
+    for (const best of bests) {
+        if (best === null) continue
+        decided += 1
+        histogram[best] = (histogram[best] ?? 0) + 1
     }
-  }
 
-  const contrarian = bests.filter((best) => best !== null && best !== modal).length;
-  const total = bests.length;
+    let modal: string | null = null
+    let highest = 0
+    for (const name of names) {
+        const count = histogram[name] ?? 0
+        if (count > highest) {
+            highest = count
+            modal = name
+        }
+    }
 
-  return {
-    decidedShare: total === 0 ? 0 : Math.trunc((decided * MILLI) / total),
-    histogram,
-    modal,
-    contrarianShare: total === 0 ? 0 : Math.trunc((contrarian * MILLI) / total),
-  };
+    const contrarian = bests.filter((best) => best !== null && best !== modal).length
+    const total = bests.length
+
+    return {
+        decidedShare: total === 0 ? 0 : Math.trunc((decided * MILLI) / total),
+        histogram,
+        modal,
+        contrarianShare: total === 0 ? 0 : Math.trunc((contrarian * MILLI) / total),
+    }
 }
 
 /** Base total, affinity total, and lifespan of an origin: the snapshot's shorthand. */
 export function originSummary(origin: Origin): {
-  readonly baseTotal: number;
-  readonly affinityTotal: number;
-  readonly lifespanMonths: number;
+    readonly baseTotal: number
+    readonly affinityTotal: number
+    readonly lifespanMonths: number
 } {
-  return {
-    baseTotal: statTotal(origin.base),
-    affinityTotal: statTotal(origin.affinity),
-    lifespanMonths: origin.lifespanMonths,
-  };
+    return {
+        baseTotal: statTotal(origin.base),
+        affinityTotal: statTotal(origin.affinity),
+        lifespanMonths: origin.lifespanMonths,
+    }
 }
 
 /** Summaries of a set of values, or `null` when there is nothing to summarize. */
 export function summaryOrNull(values: readonly number[]): Summary | null {
-  return values.length === 0 ? null : summarize(values);
+    return values.length === 0 ? null : summarize(values)
 }
 
-export { CADENCES, REFERENCE_CADENCE };
+export { CADENCES, REFERENCE_CADENCE }

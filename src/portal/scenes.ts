@@ -12,42 +12,44 @@
  * test is not a test to fix: it means a sim or content change broke a scene's
  * premise, and the answer is to regenerate and read the diff.
  */
-import { z } from 'zod';
-import type { Content } from '@content/schema/index.ts';
-import type { Session } from './session.ts';
-import { actionSchema, enterTournamentActionSchema } from './save.ts';
-import { dispatch, startSession } from './session.ts';
-import data from './scenes.json';
+import { z } from 'zod'
 
-export const SCENES_VERSION = 1;
+import type { Content } from '@content/schema/index.ts'
+
+import { actionSchema, enterTournamentActionSchema } from './save.ts'
+import data from './scenes.json'
+import type { Session } from './session.ts'
+import { dispatch, startSession } from './session.ts'
+
+export const SCENES_VERSION = 1
 
 const sceneSchema = z.strictObject({
-  id: z.string().min(1),
-  /** What the scene is for, in a few words. Shown by the gallery. */
-  title: z.string().min(1),
-  /** Why this state is the one worth looking at. */
-  note: z.string().min(1),
-  seed: z.int(),
-  keyword: z.string(),
-  actions: z.array(actionSchema).readonly(),
-  /** For a meet scene: the entry whose battles are the thing to look at. */
-  entry: enterTournamentActionSchema.optional(),
-});
+    id: z.string().min(1),
+    /** What the scene is for, in a few words. Shown by the gallery. */
+    title: z.string().min(1),
+    /** Why this state is the one worth looking at. */
+    note: z.string().min(1),
+    seed: z.int(),
+    keyword: z.string(),
+    actions: z.array(actionSchema).readonly(),
+    /** For a meet scene: the entry whose battles are the thing to look at. */
+    entry: enterTournamentActionSchema.optional(),
+})
 
 const scenesFileSchema = z.strictObject({
-  version: z.int().positive(),
-  scenes: z.array(sceneSchema).min(1).readonly(),
-});
+    version: z.int().positive(),
+    scenes: z.array(sceneSchema).min(1).readonly(),
+})
 
-export type Scene = z.infer<typeof sceneSchema>;
+export type Scene = z.infer<typeof sceneSchema>
 
 /** Validated on load: a committed fixture that does not parse is a build error. */
-export const SCENES: readonly Scene[] = scenesFileSchema.parse(data).scenes;
+export const SCENES: readonly Scene[] = scenesFileSchema.parse(data).scenes
 
-export const SCENE_IDS: readonly string[] = SCENES.map((scene) => scene.id);
+export const SCENE_IDS: readonly string[] = SCENES.map((scene) => scene.id)
 
 export function sceneById(id: string): Scene | undefined {
-  return SCENES.find((scene) => scene.id === id);
+    return SCENES.find((scene) => scene.id === id)
 }
 
 /**
@@ -58,7 +60,7 @@ export function sceneById(id: string): Scene | undefined {
  * are dropped, and the session is the replay of what remains.
  */
 export function sceneSession(id: string, content: Content): Session | undefined {
-  const scene = sceneById(id);
-  if (scene === undefined) return undefined;
-  return scene.actions.reduce(dispatch, startSession(scene.seed, scene.keyword, content));
+    const scene = sceneById(id)
+    if (scene === undefined) return undefined
+    return scene.actions.reduce(dispatch, startSession(scene.seed, scene.keyword, content))
 }

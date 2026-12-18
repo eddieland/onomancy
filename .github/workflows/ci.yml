@@ -45,7 +45,7 @@ jobs:
         run: pnpm test
 
       - name: format
-        run: pnpm format:check
+        run: pnpm fmt:check
 
       - name: specs
         run: pnpm specs

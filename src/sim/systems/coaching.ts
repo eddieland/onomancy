@@ -10,20 +10,21 @@
  * capped, twice -- once per coach, once across the roster. That is invariant
  * 7 by construction; the harness asserts it anyway.
  */
-import type { StatId, Tuning } from '@content/schema/index.ts';
-import { STAT_IDS } from '@content/schema/index.ts';
-import { idiv } from '../math.ts';
-import type { Coach, Stats } from '../state.ts';
+import type { StatId, Tuning } from '@content/schema/index.ts'
+import { STAT_IDS } from '@content/schema/index.ts'
+
+import { idiv } from '../math.ts'
+import type { Coach, Stats } from '../state.ts'
 
 /** What one coach is worth per stat, in scale units. Capped per stat. */
 export function contribution(coach: Coach, tuning: Tuning): Stats {
-  const { perPoint, perStatCap } = tuning.coach;
-  const per: Record<StatId, number> = {} as Record<StatId, number>;
-  for (const stat of STAT_IDS) {
-    const raw = idiv(coach.stats[stat] * perPoint, tuning.scale);
-    per[stat] = raw > perStatCap ? perStatCap : raw;
-  }
-  return per;
+    const { perPoint, perStatCap } = tuning.coach
+    const per: Record<StatId, number> = {} as Record<StatId, number>
+    for (const stat of STAT_IDS) {
+        const raw = idiv(coach.stats[stat] * perPoint, tuning.scale)
+        per[stat] = raw > perStatCap ? perStatCap : raw
+    }
+    return per
 }
 
 /**
@@ -36,25 +37,25 @@ export function contribution(coach: Coach, tuning: Tuning): Stats {
  * one that shipped before the ratchet.
  */
 export function coachBonus(coaches: readonly Coach[], tuning: Tuning): Stats {
-  const { totalCap } = tuning.coach;
-  const bonus: Record<StatId, number> = {} as Record<StatId, number>;
-  for (const stat of STAT_IDS) bonus[stat] = 0;
+    const { totalCap } = tuning.coach
+    const bonus: Record<StatId, number> = {} as Record<StatId, number>
+    for (const stat of STAT_IDS) bonus[stat] = 0
 
-  for (const coach of coaches) {
-    const per = contribution(coach, tuning);
-    for (const stat of STAT_IDS) bonus[stat] += per[stat];
-  }
+    for (const coach of coaches) {
+        const per = contribution(coach, tuning)
+        for (const stat of STAT_IDS) bonus[stat] += per[stat]
+    }
 
-  for (const stat of STAT_IDS) {
-    if (bonus[stat] > totalCap) bonus[stat] = totalCap;
-  }
-  return bonus;
+    for (const stat of STAT_IDS) {
+        if (bonus[stat] > totalCap) bonus[stat] = totalCap
+    }
+    return bonus
 }
 
 /** Sum of a coach's contributions across the six stats. How policies rank one. */
 export function contributionTotal(coach: Coach, tuning: Tuning): number {
-  const per = contribution(coach, tuning);
-  return STAT_IDS.reduce((total, stat) => total + per[stat], 0);
+    const per = contribution(coach, tuning)
+    return STAT_IDS.reduce((total, stat) => total + per[stat], 0)
 }
 
 /**
@@ -63,15 +64,15 @@ export function contributionTotal(coach: Coach, tuning: Tuning): number {
  * so the caller's applicability check and this one cannot disagree.
  */
 export function withCoach(
-  coaches: readonly Coach[],
-  coach: Coach,
-  replace: number | undefined,
-  tuning: Tuning,
+    coaches: readonly Coach[],
+    coach: Coach,
+    replace: number | undefined,
+    tuning: Tuning,
 ): readonly Coach[] {
-  if (replace === undefined) {
-    if (coaches.length >= tuning.coach.slots) return coaches;
-    return [...coaches, coach];
-  }
-  if (!Number.isInteger(replace) || replace < 0 || replace >= coaches.length) return coaches;
-  return coaches.map((seated, index) => (index === replace ? coach : seated));
+    if (replace === undefined) {
+        if (coaches.length >= tuning.coach.slots) return coaches
+        return [...coaches, coach]
+    }
+    if (!Number.isInteger(replace) || replace < 0 || replace >= coaches.length) return coaches
+    return coaches.map((seated, index) => (index === replace ? coach : seated))
 }

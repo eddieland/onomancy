@@ -4,8 +4,8 @@
  *
  * Never seats a coach, so its curve is inheritance alone.
  */
-import type { Content } from '@content/schema/index.ts';
-import type { Action, State } from '@sim/index.ts';
+import type { Content } from '@content/schema/index.ts'
+import type { Action, State } from '@sim/index.ts'
 
 /**
  * The line keeps the name it started with: every disposition names
@@ -16,5 +16,5 @@ import type { Action, State } from '@sim/index.ts';
  * to the shrine).
  */
 export function alwaysCombine(state: State, _content: Content): Action {
-  return { type: 'succeed', legacy: 'offspring', keyword: state.creature.origin.keyword };
+    return { type: 'succeed', legacy: 'offspring', keyword: state.creature.origin.keyword }
 }

@@ -7,22 +7,22 @@
  * These are test targets, not balance constants, which is why they are here
  * and not in `tuning.json` (design.md D7).
  */
-import type { RankId } from '@content/schema/index.ts';
+import type { RankId } from '@content/schema/index.ts'
 
 /**
  * Minimum Cliff's delta, in thousandths, for train-heavy and rest-heavy to
  * count as meaningfully different on a metric. 330 is the conventional
  * "medium" effect size.
  */
-export const TRADE_OFF_EFFECT_SIZE = 330;
+export const TRADE_OFF_EFFECT_SIZE = 330
 
 /**
  * The share of `balanced` runs whose peak rank is `A`, in thousandths. Two
  * sided on purpose: a floor alone would pass a ladder every run climbs, and
  * "reachable but not guaranteed" is the design claim being asserted.
  */
-export const RANK_A_REACH_MIN = 50;
-export const RANK_A_REACH_MAX = 400;
+export const RANK_A_REACH_MIN = 50
+export const RANK_A_REACH_MAX = 400
 
 // ---------------------------------------------------------------------------
 // The generational ratchet. Same rule as above: the AGENTS.md balance targets
@@ -34,17 +34,17 @@ export const RANK_A_REACH_MAX = 400;
  * out-climbing the one before it. Equal to `TRADE_OFF_EFFECT_SIZE` today and
  * separate so the two can move apart: they measure different claims.
  */
-export const RATCHET_EFFECT_SIZE = 330;
+export const RATCHET_EFFECT_SIZE = 330
 
 /** Generations the climb assertion covers: 0 through `RATCHET_GENERATIONS - 1`. */
-export const RATCHET_GENERATIONS = 6;
+export const RATCHET_GENERATIONS = 6
 
 /**
  * Perfect-climb share, in thousandths, at which "improve" becomes "hold". Once
  * this much of a generation reaches the top rank at the calendar's floor age,
  * the climb order has no room left and the next generation can only match it.
  */
-export const RATCHET_CEILING_SHARE = 900;
+export const RATCHET_CEILING_SHARE = 900
 
 /**
  * Minimum median lead in final stat total, in points, for one distribution to
@@ -52,24 +52,24 @@ export const RATCHET_CEILING_SHARE = 900;
  * a 10-point shift is already a medium Cliff's delta; without this floor the
  * crossing assertions would pass on a rounding difference.
  */
-export const RATCHET_MIN_LEAD = 25;
+export const RATCHET_MIN_LEAD = 25
 
 /**
  * Ceiling on the second half of a chain's median gain as a share of the first
  * half's, in thousandths. This is the deceleration the design claims: a
  * monotone approach to a ceiling, not a compounding curve.
  */
-export const RATCHET_DECAY_HALF = 500;
+export const RATCHET_DECAY_HALF = 500
 
 /** Slack in stat points on the deceleration and no-regression comparisons. */
-export const RATCHET_SLACK = 10;
+export const RATCHET_SLACK = 10
 
 /**
  * Ceiling on the share of a generation with any stat at `stats.cap`, in
  * thousandths. A curve that is flat because the clamp caught it has not
  * decelerated, and this is what tells the two apart.
  */
-export const RATCHET_CAP_HIT_MAX = 50;
+export const RATCHET_CAP_HIT_MAX = 50
 
 // ---------------------------------------------------------------------------
 // The shrine sweep. Same rule again: the AGENTS.md balance targets table is
@@ -82,13 +82,13 @@ export const RATCHET_CAP_HIT_MAX = 50;
  * balance number: the hash is frozen, so this row is not tunable and a failure
  * is a bug in `src/sim/hash.ts` rather than a finding (ADR 0010, design D17).
  */
-export const SHRINE_UNIFORMITY_ALPHA_MILLI = 10;
+export const SHRINE_UNIFORMITY_ALPHA_MILLI = 10
 
 /**
  * The rank a keyword's creature must be able to reach for the keyword not to
  * be a dead draw. `C` is the middle of the ladder.
  */
-export const SHRINE_FLOOR_RANK: RankId = 'C';
+export const SHRINE_FLOOR_RANK: RankId = 'C'
 
 /**
  * Share of a keyword's `balanced` runs that must reach the floor rank, in
@@ -97,21 +97,21 @@ export const SHRINE_FLOOR_RANK: RankId = 'C';
  * whose creature reaches `C` once in forty seeds is dead for the player
  * holding it.
  */
-export const SHRINE_FLOOR_SHARE = 500;
+export const SHRINE_FLOOR_SHARE = 500
 
 /**
  * Cliff's delta, in thousandths, at which two keywords or two policies count
  * as different. Equal to `TRADE_OFF_EFFECT_SIZE` today and separate so the two
  * can move apart: they measure different claims.
  */
-export const SHRINE_EFFECT_SIZE = 330;
+export const SHRINE_EFFECT_SIZE = 330
 
 /**
  * Share of keyword pairs that must differ on the climb order, in thousandths.
  * A quarter of the time, two players comparing keywords have a real difference
  * to talk about.
  */
-export const SHRINE_SPREAD_SHARE = 250;
+export const SHRINE_SPREAD_SHARE = 250
 
 /**
  * Share of *all* sampled keywords whose decided best drill differs from the
@@ -119,7 +119,7 @@ export const SHRINE_SPREAD_SHARE = 250;
  * whether the shrine is decorative: undecided keywords count against it and
  * never for it, so a sample in which nothing is decided fails outright.
  */
-export const SHRINE_CONTRARIAN_SHARE = 200;
+export const SHRINE_CONTRARIAN_SHARE = 200
 
 // ---------------------------------------------------------------------------
 // Techniques. Same rule again: the AGENTS.md balance targets table is the
@@ -138,7 +138,7 @@ export const SHRINE_CONTRARIAN_SHARE = 200;
  * dominance finding about the third class. Undecided keywords count against
  * every class and for none, so noise cannot pass it.
  */
-export const TECHNIQUE_CLASS_LIVENESS = 100;
+export const TECHNIQUE_CLASS_LIVENESS = 100
 
 /**
  * Cliff's delta on the climb order, in thousandths, at which one breed's
@@ -146,7 +146,7 @@ export const TECHNIQUE_CLASS_LIVENESS = 100;
  * `SHRINE_EFFECT_SIZE` today and separate so the two can move apart: they
  * measure different claims.
  */
-export const TECHNIQUE_ACCESS_EFFECT_SIZE = 330;
+export const TECHNIQUE_ACCESS_EFFECT_SIZE = 330
 
 /**
  * Chi-square critical values at significance 0.01, in thousandths, indexed by
@@ -154,15 +154,13 @@ export const TECHNIQUE_ACCESS_EFFECT_SIZE = 330;
  * what three breeds give). Arithmetic, not a target: the significance is the
  * row in the balance targets table and these are what it means.
  */
-export const CHI_SQUARE_CRITICAL_MILLI: readonly number[] = [
-  6635, 9210, 11345, 13277, 15086, 16812, 18475, 20090,
-];
+export const CHI_SQUARE_CRITICAL_MILLI: readonly number[] = [6635, 9210, 11345, 13277, 15086, 16812, 18475, 20090]
 
 /** The critical value for `degrees` degrees of freedom, in thousandths. */
 export function chiSquareCriticalMilli(degrees: number): number {
-  const value = CHI_SQUARE_CRITICAL_MILLI[degrees - 1];
-  if (value === undefined) {
-    throw new Error(`harness: no chi-square critical value for ${String(degrees)} degrees of freedom`);
-  }
-  return value;
+    const value = CHI_SQUARE_CRITICAL_MILLI[degrees - 1]
+    if (value === undefined) {
+        throw new Error(`harness: no chi-square critical value for ${String(degrees)} degrees of freedom`)
+    }
+    return value
 }
