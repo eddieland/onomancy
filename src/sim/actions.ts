@@ -115,15 +115,25 @@ function refused(reason: InapplicableReason): Applicability {
  * to what it does know. A stance never makes an entry the identity.
  */
 function canEnter(state: State, tournamentId: string, content: Content): Applicability {
-    if (state.ledger.regimen !== 'none') return refused('regimen_spent')
+    if (state.ledger.regimen !== 'none') {
+        return refused('regimen_spent')
+    }
 
     const tournament = findTournament(content, tournamentId)
-    if (tournament === undefined) return refused('unknown_tournament')
+    if (tournament === undefined) {
+        return refused('unknown_tournament')
+    }
 
     const monthOfYear = state.month % content.tuning.calendar.monthsPerYear
-    if (monthOfYear !== tournament.monthOfYear) return refused('wrong_month')
-    if (rankIndex(state.creature.rank) < rankIndex(tournament.rank)) return refused('rank_too_low')
-    if (state.money < tournament.entryFee) return refused('cannot_pay')
+    if (monthOfYear !== tournament.monthOfYear) {
+        return refused('wrong_month')
+    }
+    if (rankIndex(state.creature.rank) < rankIndex(tournament.rank)) {
+        return refused('rank_too_low')
+    }
+    if (state.money < tournament.entryFee) {
+        return refused('cannot_pay')
+    }
     return APPLIES
 }
 
@@ -135,11 +145,15 @@ function canEnter(state: State, tournamentId: string, content: Content): Applica
  * keyword never makes it inapplicable.
  */
 function canSucceed(state: State, action: SucceedAction, content: Content): Applicability {
-    if (isAlive(state)) return refused('alive')
+    if (isAlive(state)) {
+        return refused('alive')
+    }
     // Every string is a keyword, so the "unknown breed" identity case is gone.
     // What remains is content with nothing for the shrine to choose from, which
     // no loadable file can be: the guard keeps `reduce` total anyway.
-    if (content.breeds.length === 0) return refused('no_breeds')
+    if (content.breeds.length === 0) {
+        return refused('no_breeds')
+    }
 
     if (action.legacy !== 'coach') {
         return action.replace === undefined ? APPLIES : refused('bad_replace')
@@ -165,22 +179,35 @@ function canSucceed(state: State, action: SucceedAction, content: Content): Appl
  * first thing the player would have to fix.
  */
 export function applicability(state: State, action: Action, content: Content): Applicability {
-    if (action.type === 'succeed') return canSucceed(state, action, content)
-    if (!isAlive(state)) return refused('dead')
+    if (action.type === 'succeed') {
+        return canSucceed(state, action, content)
+    }
+    if (!isAlive(state)) {
+        return refused('dead')
+    }
 
     switch (action.type) {
-        case 'train':
-            if (state.ledger.regimen !== 'none') return refused('regimen_spent')
+        case 'train': {
+            if (state.ledger.regimen !== 'none') {
+                return refused('regimen_spent')
+            }
             return findDrill(content, action.drill) === undefined ? refused('unknown_drill') : APPLIES
-        case 'rest':
+        }
+        case 'rest': {
             return state.ledger.regimen === 'none' ? APPLIES : refused('regimen_spent')
-        case 'feed':
-            if (state.ledger.fed) return refused('already_fed')
+        }
+        case 'feed': {
+            if (state.ledger.fed) {
+                return refused('already_fed')
+            }
             return findFood(content, action.food) === undefined ? refused('unknown_food') : APPLIES
-        case 'enter_tournament':
+        }
+        case 'enter_tournament': {
             return canEnter(state, action.tournament, content)
-        case 'advance_month':
+        }
+        case 'advance_month': {
             return APPLIES
+        }
     }
 }
 

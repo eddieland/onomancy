@@ -71,7 +71,9 @@ export function laneCount(_content: Content): number {
 /** The first `count` lanes of a digest, in order. */
 export function lanes(digest: Digest, count: number): readonly number[] {
     const drawn: number[] = []
-    for (let index = 0; index < count; index += 1) drawn.push(lane(digest, index))
+    for (let index = 0; index < count; index += 1) {
+        drawn.push(lane(digest, index))
+    }
     return drawn
 }
 
@@ -90,7 +92,9 @@ export function readOrigin(keyword: string, drawn: readonly number[], content: C
     const { shrine } = content.tuning
     const breeds = content.breeds
     const chosen = breeds[laneToRange(drawn[BREED_LANE] ?? 0, 0, breeds.length - 1)]
-    if (chosen === undefined) throw new Error('sim: content has no breeds')
+    if (chosen === undefined) {
+        throw new Error('sim: content has no breeds')
+    }
 
     const base: Record<StatId, number> = { ...chosen.baseStats }
     const affinity: Record<StatId, number> = { ...chosen.affinity }

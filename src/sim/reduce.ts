@@ -34,7 +34,9 @@ import { trainStats } from './systems/training.ts'
  */
 function train(state: State, action: TrainAction, content: Content): State {
     const drill = findDrill(content, action.drill)
-    if (drill === undefined) return state
+    if (drill === undefined) {
+        return state
+    }
 
     const { tuning } = content
     const outcome = trainStats(state.creature, drill, action.intensity, state.coaches, tuning, state.rng)
@@ -58,7 +60,9 @@ function rest(state: State, content: Content): State {
 
 function feed(state: State, action: FeedAction, content: Content): State {
     const food = findFood(content, action.food)
-    if (food === undefined) return state
+    if (food === undefined) {
+        return state
+    }
 
     return {
         ...state,
@@ -69,7 +73,9 @@ function feed(state: State, action: FeedAction, content: Content): State {
 
 function enterTournament(state: State, action: EnterTournamentAction, content: Content): State {
     const tournament = findTournament(content, action.tournament)
-    if (tournament === undefined) return state
+    if (tournament === undefined) {
+        return state
+    }
     return runTournament(state, tournament, action.stance, content)
 }
 
@@ -146,20 +152,28 @@ function advanceMonth(state: State, content: Content): State {
 }
 
 export function reduce(state: State, action: Action, content: Content): State {
-    if (!isApplicable(state, action, content)) return state
+    if (!isApplicable(state, action, content)) {
+        return state
+    }
 
     switch (action.type) {
-        case 'train':
+        case 'train': {
             return train(state, action, content)
-        case 'rest':
+        }
+        case 'rest': {
             return rest(state, content)
-        case 'feed':
+        }
+        case 'feed': {
             return feed(state, action, content)
-        case 'enter_tournament':
+        }
+        case 'enter_tournament': {
             return enterTournament(state, action, content)
-        case 'succeed':
+        }
+        case 'succeed': {
             return succeed(state, action, content)
-        case 'advance_month':
+        }
+        case 'advance_month': {
             return advanceMonth(state, content)
+        }
     }
 }

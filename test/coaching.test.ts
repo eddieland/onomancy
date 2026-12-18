@@ -53,7 +53,9 @@ describe('a coach is worth its stats', () => {
 
 describe('the roster bonus', () => {
     it('is all zeros for an empty roster', () => {
-        for (const stat of STAT_IDS) expect(coachBonus([], tuning)[stat]).toBe(0)
+        for (const stat of STAT_IDS) {
+            expect(coachBonus([], tuning)[stat]).toBe(0)
+        }
     })
 
     it('sums the seated coaches', () => {
@@ -67,7 +69,9 @@ describe('the roster bonus', () => {
     it('caps the whole roster at totalCap', () => {
         const huge = flatCoach(tuning.stats.cap)
         const bonus = coachBonus([huge, huge], tuning)
-        for (const stat of STAT_IDS) expect(bonus[stat]).toBe(tuning.coach.totalCap)
+        for (const stat of STAT_IDS) {
+            expect(bonus[stat]).toBe(tuning.coach.totalCap)
+        }
     })
 })
 
@@ -99,6 +103,23 @@ describe('seating a coach', () => {
         expect(withCoach(full, third, -1, tuning)).toBe(full)
     })
 })
+
+/**
+ * The highest starting stat at which an uncoached month of `drill` still
+ * lands under `threshold`. Derived rather than pinned so a training or a
+ * coach tuning change moves the fixture rather than breaking the claim it
+ * exists to make.
+ */
+function startShortOf(threshold: number, drill: string): number {
+    const haul: Action = { type: 'train', drill, intensity: 'normal' }
+    for (let start = threshold - 1; start > 0; start -= 1) {
+        const trained = reduce(withCreature(freshState(7), { stats: flatStats(start) }), haul, content)
+        if (trained.creature.stats.might < threshold) {
+            return start
+        }
+    }
+    throw new Error(`test fixture: no start under ${String(threshold)} leaves a bare month short`)
+}
 
 describe('coaches raise training gains', () => {
     it('leaves the formula bit-identical on every drill and intensity with an empty roster', () => {
@@ -140,7 +161,9 @@ describe('coaches raise training gains', () => {
             const bareGain = bareAfter.creature.stats[stat] - bare.creature.stats[stat]
             const coachedGain = coachedAfter.creature.stats[stat] - coached.creature.stats[stat]
             expect(coachedGain).toBeGreaterThanOrEqual(bareGain)
-            if (firstDrill.gains[stat] === 0) expect(coachedGain).toBe(0)
+            if (firstDrill.gains[stat] === 0) {
+                expect(coachedGain).toBe(0)
+            }
         }
         expect(coachedAfter.creature.stats.might).toBeGreaterThan(bareAfter.creature.stats.might)
         expect(coachedAfter.rng).toEqual(bareAfter.rng)
@@ -159,7 +182,9 @@ describe('coaches raise training gains', () => {
         const bonus = coachBonus(coaches, tuning)
 
         for (const stat of STAT_IDS) {
-            if (firstDrill.gains[stat] === 0) continue
+            if (firstDrill.gains[stat] === 0) {
+                continue
+            }
             const numerator =
                 firstDrill.gains[stat] *
                 tuning.intensity.normal.gain *
@@ -192,7 +217,9 @@ describe('coaches raise training gains', () => {
 
     it('stays out of the ring', () => {
         const meet = content.tournaments.find((tournament) => tournament.rank === 'E')
-        if (meet === undefined) throw new Error('content has no E meet')
+        if (meet === undefined) {
+            throw new Error('content has no E meet')
+        }
 
         const atMeet = { ...freshState(7), month: meet.monthOfYear }
         const coached = withFarm(atMeet, { coaches: [flatCoach(tuning.stats.cap), flatCoach(tuning.stats.cap)] })
@@ -206,21 +233,6 @@ describe('coaches raise training gains', () => {
         expect(withRoster.money).toBe(bare.money)
         expect(withRoster.creature).toEqual(bare.creature)
     })
-
-    /**
-     * The highest starting stat at which an uncoached month of `drill` still
-     * lands under `threshold`. Derived rather than pinned so a training or a
-     * coach tuning change moves the fixture rather than breaking the claim it
-     * exists to make.
-     */
-    function startShortOf(threshold: number, drill: string): number {
-        const haul: Action = { type: 'train', drill, intensity: 'normal' }
-        for (let start = threshold - 1; start > 0; start -= 1) {
-            const trained = reduce(withCreature(freshState(7), { stats: flatStats(start) }), haul, content)
-            if (trained.creature.stats.might < threshold) return start
-        }
-        throw new Error(`test fixture: no start under ${String(threshold)} leaves a bare month short`)
-    }
 
     it('teaches nothing: a roster is stats, and never a technique', () => {
         // Two farms whose creatures differ only in what the roster does to the

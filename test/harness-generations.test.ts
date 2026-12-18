@@ -74,8 +74,8 @@ describe('the per-rank floor', () => {
 
     it('rises as the ladder does', () => {
         const floors = (['D', 'C', 'B', 'A'] as const).map((rank) => perfectClimbAgeFor(rank, 0, content))
-        expect(floors).toEqual([...floors].sort((a, b) => a - b))
-        expect(floors[floors.length - 1]).toBe(perfectClimbAge(0, content))
+        expect(floors).toEqual([...floors].toSorted((a, b) => a - b))
+        expect(floors.at(-1)).toBe(perfectClimbAge(0, content))
     })
 })
 
@@ -100,7 +100,9 @@ describe('runFarm', () => {
             expect(record.farmMonthAtDeath).toBe(arrival + record.lifetimeMonths)
             expect(record.monthsToPeak).toBeLessThanOrEqual(record.lifetimeMonths)
             for (const age of Object.values(record.promotionAge)) {
-                if (age === null) continue
+                if (age === null) {
+                    continue
+                }
                 expect(age).toBeGreaterThanOrEqual(0)
                 expect(age).toBeLessThanOrEqual(record.lifetimeMonths)
             }
@@ -131,7 +133,9 @@ describe('runFarm', () => {
         // farm and the calendar reads as a ratchet effect.
         const year = tuning.calendar.monthsPerYear
         const starts = new Set<number>()
-        for (let seed = 1; seed <= year; seed += 1) starts.add(farmStartMonth(seed, content))
+        for (let seed = 1; seed <= year; seed += 1) {
+            starts.add(farmStartMonth(seed, content))
+        }
         expect(starts.size).toBe(year)
         expect(farmStartMonth(-1, content)).toBeGreaterThanOrEqual(0)
     })
@@ -161,13 +165,17 @@ describe('runFarm', () => {
     it('never calls perfect a climb that never reached the top rank', () => {
         for (const name of dispositionNames) {
             for (const record of farm(name)) {
-                if (record.perfectClimb) expect(record.promotionAge['A']).not.toBeNull()
+                if (record.perfectClimb) {
+                    expect(record.promotionAge['A']).not.toBeNull()
+                }
             }
         }
     })
 
     it('rejects a policy that stops making progress', () => {
-        expect(() => runFarm(() => ({ type: 'rest' }), 1, REFERENCE_KEYWORD, content, 2, 'broken')).toThrow(/no effect/)
+        expect(() => runFarm(() => ({ type: 'rest' }), 1, REFERENCE_KEYWORD, content, 2, 'broken')).toThrow(
+            /no effect/u,
+        )
     })
 })
 

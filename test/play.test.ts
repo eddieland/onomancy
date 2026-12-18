@@ -54,7 +54,10 @@ describe('a scripted game is a golden', () => {
             { type: 'train', drill: firstDrill.id, intensity: 'hard' },
             { type: 'feed', food: firstFood.id },
         ]
-        const expected = renderText(applied.reduce(dispatch, startSession(42, 'reference', content)).state, content)
+        const expected = renderText(
+            applied.reduce((farm, action) => dispatch(farm, action), startSession(42, 'reference', content)).state,
+            content,
+        )
 
         const out = play(['--seed', '42'], SCRIPT)
         const lastRender = out.slice(out.lastIndexOf('\nmonth\n') + 1, out.lastIndexOf('> quit\n'))
@@ -71,7 +74,7 @@ describe('a refused move prints its reason', () => {
 
         const start = renderText(startSession(42, 'reference', content).state, content)
         // One render, printed before the command: the state did not move.
-        expect(out.match(/^month$/gm)).toHaveLength(1)
+        expect(out.match(/^month$/gmu)).toHaveLength(1)
         expect(out.startsWith(start)).toBe(true)
     })
 
@@ -121,7 +124,9 @@ describe('save and load are the log', () => {
         expect(first).toContain(`saved 3 action(s) to ${path}`)
 
         const saved = parseSave(JSON.parse(readFileSync(path, 'utf8')))
-        if (refused(saved)) throw new Error(saved.error)
+        if (refused(saved)) {
+            throw new Error(saved.error)
+        }
         expect(saved.actions).toHaveLength(3)
 
         const second = play(['--seed', '42', '--load', path], 'quit\n')

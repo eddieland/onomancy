@@ -2,18 +2,19 @@ import { describe, expect, it } from 'vitest'
 
 import { nextInt, seedRng } from '@sim/rng'
 
+const draw = (seed: number) => {
+    let rng = seedRng(seed)
+    const values: number[] = []
+    for (let i = 0; i < 20; i += 1) {
+        const [value, next] = nextInt(rng, 800, 1200)
+        values.push(value)
+        rng = next
+    }
+    return values
+}
+
 describe('rng', () => {
     it('gives the same sequence for the same seed', () => {
-        const draw = (seed: number) => {
-            let rng = seedRng(seed)
-            const values: number[] = []
-            for (let i = 0; i < 20; i += 1) {
-                const [value, next] = nextInt(rng, 800, 1200)
-                values.push(value)
-                rng = next
-            }
-            return values
-        }
         expect(draw(42)).toEqual(draw(42))
         expect(draw(42)).not.toEqual(draw(43))
     })

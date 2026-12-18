@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 /**
  * The save is the action log.
  *
@@ -9,8 +9,7 @@ import fc from 'fast-check'
  */
 import { describe, expect, it } from 'vitest'
 
-import { fromSave, parseSave, refused, SAVE_VERSION, startSession, toSave } from '@portal/index.ts'
-import { dispatch } from '@portal/index.ts'
+import { fromSave, parseSave, refused, SAVE_VERSION, startSession, toSave, dispatch } from '@portal/index.ts'
 import type { Action } from '@sim/index'
 
 import { actionSequenceArbitrary, keywordArbitrary, seedArbitrary } from './arbitraries.ts'
@@ -25,7 +24,7 @@ function played(seed = 42, keyword = FIXTURE_KEYWORD) {
         { type: 'rest' },
         { type: 'advance_month' },
     ]
-    return log.reduce(dispatch, startSession(seed, keyword, content))
+    return log.reduce((farm, action) => dispatch(farm, action), startSession(seed, keyword, content))
 }
 
 /** A save as it would come back off a disk or out of a text box. */
@@ -36,16 +35,21 @@ function throughJson(value: unknown): unknown {
 describe('the save round trip', () => {
     it('is four fields and nothing else', () => {
         const save = toSave(played())
-        expect(Object.keys(save).sort()).toEqual(['actions', 'keyword', 'seed', 'version'])
+        expect(Object.keys(save).toSorted()).toEqual(['actions', 'keyword', 'seed', 'version'])
         expect(save.version).toBe(SAVE_VERSION)
     })
 
     it('comes back as the same log and the same state', () => {
         fc.assert(
             fc.property(seedArbitrary, keywordArbitrary, actionSequenceArbitrary(content), (seed, keyword, log) => {
-                const session = log.reduce(dispatch, startSession(seed, keyword, content))
+                const session = log.reduce(
+                    (farm, action) => dispatch(farm, action),
+                    startSession(seed, keyword, content),
+                )
                 const parsed = parseSave(throughJson(toSave(session)))
-                if (refused(parsed)) throw new Error(`a session did not survive its own save: ${parsed.error}`)
+                if (refused(parsed)) {
+                    throw new Error(`a session did not survive its own save: ${parsed.error}`)
+                }
 
                 const loaded = fromSave(parsed, content)
                 expect(loaded.session.actions).toEqual(session.actions)
@@ -61,20 +65,24 @@ describe('the save round trip', () => {
         const save = toSave(played(1, ' Fable '))
         expect(save.keyword).toBe(' Fable ')
         const parsed = parseSave(throughJson(save))
-        if (refused(parsed)) throw new Error(parsed.error)
+        if (refused(parsed)) {
+            throw new Error(parsed.error)
+        }
         expect(fromSave(parsed, content).session.state.creature.origin.keyword).toBe(' Fable ')
     })
 })
 
+/** The refusal message, or a failure saying the value was accepted. */
+function refusal(value: unknown): string {
+    const parsed = parseSave(value)
+    if (!refused(parsed)) {
+        throw new Error('parseSave accepted something it should not have')
+    }
+    return parsed.error
+}
+
 describe('a malformed save is refused', () => {
     const save = toSave(played())
-
-    /** The refusal message, or a failure saying the value was accepted. */
-    function refusal(value: unknown): string {
-        const parsed = parseSave(value)
-        if (!refused(parsed)) throw new Error('parseSave accepted something it should not have')
-        return parsed.error
-    }
 
     it('refuses a save missing a field', () => {
         const { keyword: _keyword, ...missing } = save
@@ -103,7 +111,9 @@ describe('a malformed save is refused', () => {
     it('accepts a succession with and without a replacement slot', () => {
         const withSlot = { ...save, actions: [{ type: 'succeed', legacy: 'coach', keyword: 'x', replace: 1 }] }
         const without = { ...save, actions: [{ type: 'succeed', legacy: 'none', keyword: '' }] }
-        for (const value of [withSlot, without]) expect(refused(parseSave(value))).toBe(false)
+        for (const value of [withSlot, without]) {
+            expect(refused(parseSave(value))).toBe(false)
+        }
         // A replacement that is not a roster index at all is not a save.
         expect(refused(parseSave({ ...save, actions: [{ ...withSlot.actions[0], replace: -1 }] }))).toBe(true)
     })

@@ -18,9 +18,15 @@ import type { Creature } from '../state.ts'
 export function monthlyDecay(creature: Creature, tuning: Tuning): number {
     const { mistreatment } = tuning
     let decay = tuning.aging.naturalDecayPerMonth
-    if (creature.fatigue >= mistreatment.fatigue.threshold) decay += mistreatment.fatigue.decay
-    if (creature.stress >= mistreatment.stress.threshold) decay += mistreatment.stress.decay
-    if (creature.fullness < mistreatment.fullness.threshold) decay += mistreatment.fullness.decay
+    if (creature.fatigue >= mistreatment.fatigue.threshold) {
+        decay += mistreatment.fatigue.decay
+    }
+    if (creature.stress >= mistreatment.stress.threshold) {
+        decay += mistreatment.stress.decay
+    }
+    if (creature.fullness < mistreatment.fullness.threshold) {
+        decay += mistreatment.fullness.decay
+    }
     return decay
 }
 

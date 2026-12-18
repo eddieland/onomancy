@@ -32,7 +32,9 @@ interface Block {
 
 function block(name: string, values: readonly number[]): Block {
     const stats: Record<StatId, number> = { might: 0, guard: 0, pace: 0, wit: 0, grit: 0, poise: 0 }
-    for (const [index, stat] of STAT_IDS.entries()) stats[stat] = values[index] ?? 0
+    for (const [index, stat] of STAT_IDS.entries()) {
+        stats[stat] = values[index] ?? 0
+    }
     return { name, stats }
 }
 
@@ -80,13 +82,17 @@ interface Vector {
  */
 function plain(stats: Stats, fatigue: number, content: ReturnType<typeof loadContent>): Combatant {
     const blow = content.techniques.find((candidate) => candidate.innate && candidate.class === 'strike')
-    if (blow === undefined) throw new Error('battle-vectors: content has no innate attack')
+    if (blow === undefined) {
+        throw new Error('battle-vectors: content has no innate attack')
+    }
     return { stats, fatigue, techniques: [blow], stance: 'strike' }
 }
 
 function findBlock(name: string): Block {
     const found = BLOCKS.find((candidate) => candidate.name === name)
-    if (found === undefined) throw new Error(`battle-vectors: no block named '${name}'`)
+    if (found === undefined) {
+        throw new Error(`battle-vectors: no block named '${name}'`)
+    }
     return found
 }
 
@@ -98,7 +104,9 @@ function findBlock(name: string): Block {
 function drawsBetween(before: readonly number[], after: readonly number[], scale: number, limit: number) {
     let state = before
     for (let draws = 0; draws <= limit; draws += 1) {
-        if (JSON.stringify(state) === JSON.stringify(after)) return draws
+        if (JSON.stringify(state) === JSON.stringify(after)) {
+            return draws
+        }
         state = nextInt(state, 0, scale - 1)[1]
     }
     throw new Error('battle-vectors: draw count exceeded battle.maxActions')

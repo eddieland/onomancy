@@ -1,9 +1,12 @@
 {
   // Base config. Shared strictness and path aliases for every target.
   // Do not add project references or per-package tsconfigs; see ADR 0006.
+  // oxlint and editors read this file for every directory, so it holds the types
+  // of both targets. `pnpm typecheck` checks each target with its own types.
   "compilerOptions": {
     "target": "ES2023",
-    "lib": ["ES2023"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "moduleDetection": "force",

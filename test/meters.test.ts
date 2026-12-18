@@ -33,7 +33,9 @@ describe('feeding raises fullness and weight', () => {
     it('applies the food and marks the month fed', () => {
         const before = freshState()
         const treat = content.foods.find((food) => food.stress < 0)
-        if (treat === undefined) throw new Error('content has no calming food')
+        if (treat === undefined) {
+            throw new Error('content has no calming food')
+        }
 
         const after = reduce(withCreature(before, { stress: 40 }), { type: 'feed', food: treat.id }, content)
 
@@ -49,7 +51,9 @@ describe('feeding raises fullness and weight', () => {
     it('clamps fullness at its cap and stress at zero', () => {
         const stuffed = withCreature(freshState(), { fullness: tuning.fullness.cap, stress: 0 })
         const treat = content.foods.find((food) => food.stress < 0)
-        if (treat === undefined) throw new Error('content has no calming food')
+        if (treat === undefined) {
+            throw new Error('content has no calming food')
+        }
 
         const after = reduce(stuffed, { type: 'feed', food: treat.id }, content)
         expect(after.creature.fullness).toBe(tuning.fullness.cap)

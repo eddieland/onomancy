@@ -65,11 +65,17 @@ function driveBalanced(
     let months = 0
 
     while (!(atBoundary(current.state) && done(current.state))) {
-        if (months > limit) throw new Error('scenes: a driver ran past its month limit')
+        if (months > limit) {
+            throw new Error('scenes: a driver ran past its month limit')
+        }
         const action = balanced(current.state, content)
         const next = dispatch(current, action)
-        if (next === current) throw new Error(`scenes: balanced stalled at month ${String(current.state.month)}`)
-        if (action.type === 'advance_month') months += 1
+        if (next === current) {
+            throw new Error(`scenes: balanced stalled at month ${String(current.state.month)}`)
+        }
+        if (action.type === 'advance_month') {
+            months += 1
+        }
         current = next
     }
 
@@ -86,10 +92,16 @@ function ownRankFee(state: State, content: Content): number {
 function ownRankEntry(state: State, content: Content): EnterTournamentAction | undefined {
     for (const move of moves(state, content)) {
         const action = move.action
-        if (action.type !== 'enter_tournament') continue
-        if (!move.applicability.ok) continue
+        if (action.type !== 'enter_tournament') {
+            continue
+        }
+        if (!move.applicability.ok) {
+            continue
+        }
         const meet = content.tournaments.find((candidate) => candidate.id === action.tournament)
-        if (meet?.rank === state.creature.rank) return action
+        if (meet?.rank === state.creature.rank) {
+            return action
+        }
     }
     return undefined
 }
@@ -110,7 +122,9 @@ function ownRankEntry(state: State, content: Content): EnterTournamentAction | u
 function driveGreedy(session: Session, content: Content): Session {
     const drill = content.drills[0]
     const food = content.foods[0]
-    if (drill === undefined) throw new Error('scenes: content has no drills')
+    if (drill === undefined) {
+        throw new Error('scenes: content has no drills')
+    }
 
     let current = session
 
@@ -118,22 +132,32 @@ function driveGreedy(session: Session, content: Content): Session {
         if (atBoundary(current.state) && current.state.money < ownRankFee(current.state, content)) {
             return current
         }
-        if (food !== undefined) current = dispatch(current, { type: 'feed', food: food.id })
+        if (food !== undefined) {
+            current = dispatch(current, { type: 'feed', food: food.id })
+        }
 
         let entered = false
         for (const meet of calendar(current.state, content)) {
-            if (meet.monthsUntil !== 0) continue
-            if (rankIndex(meet.tournament.rank) < rankIndex(current.state.creature.rank)) continue
+            if (meet.monthsUntil !== 0) {
+                continue
+            }
+            if (rankIndex(meet.tournament.rank) < rankIndex(current.state.creature.rank)) {
+                continue
+            }
             const action: Action = {
                 type: 'enter_tournament',
                 tournament: meet.tournament.id,
                 stance: content.techniques[0]?.class ?? 'strike',
             }
-            if (!applicability(current.state, action, content).ok) continue
+            if (!applicability(current.state, action, content).ok) {
+                continue
+            }
             current = dispatch(current, action)
             entered = true
         }
-        if (!entered) current = dispatch(current, { type: 'train', drill: drill.id, intensity: 'hard' })
+        if (!entered) {
+            current = dispatch(current, { type: 'train', drill: drill.id, intensity: 'hard' })
+        }
         current = dispatch(current, { type: 'advance_month' })
     }
 
@@ -175,7 +199,9 @@ const SPECS: readonly SceneSpec[] = [
                 (state) => ownRankEntry(state, content) !== undefined,
             )
             const entry = ownRankEntry(session.state, content)
-            if (entry === undefined) throw new Error('scenes: the meet scene reached no entry')
+            if (entry === undefined) {
+                throw new Error('scenes: the meet scene reached no entry')
+            }
             return { session, entry }
         },
     },
@@ -199,7 +225,9 @@ const SPECS: readonly SceneSpec[] = [
             const dead = toDeath(content)
             const keyword = dead.state.creature.origin.keyword
             const seated = dispatch(dead, { type: 'succeed', legacy: 'coach', keyword })
-            if (seated === dead) throw new Error('scenes: the succession was refused')
+            if (seated === dead) {
+                throw new Error('scenes: the succession was refused')
+            }
             const arrival = seated.state.month
             return {
                 session: driveBalanced(seated, content, (state) => state.month > arrival),
@@ -219,7 +247,8 @@ function main(): void {
             seed: built.session.seed,
             keyword: built.session.keyword,
             actions: built.session.actions,
-            ...(built.entry === undefined ? {} : { entry: built.entry }),
+            // JSON.stringify drops the key when a scene has no entry.
+            entry: built.entry,
         }
     })
 

@@ -41,14 +41,14 @@ describe('pnpm sim', () => {
         expect(status).toBe(0)
 
         const lines = stdout.trimEnd().split('\n')
-        const lastMonth = lines[lines.length - 2]
-        expect(lastMonth).toMatch(/life\s+0 /)
+        const lastMonth = lines.at(-2)
+        expect(lastMonth).toMatch(/life\s+0 /u)
 
         const expected = runLifecycle(policies.balanced, 42, REFERENCE_KEYWORD, content, 'balanced')
         const promotions = CLIMBABLE_RANKS.map(
             (rank) => `${rank} ${expected.promotionMonth[rank] === null ? '-' : String(expected.promotionMonth[rank])}`,
         ).join(' ')
-        expect(lines[lines.length - 1]).toBe(
+        expect(lines.at(-1)).toBe(
             [
                 `summary: lifetimeMonths ${String(expected.lifetimeMonths)}`,
                 `peakRank ${String(RANK_IDS[expected.peakRank])}`,
@@ -71,7 +71,7 @@ describe('pnpm sim', () => {
         const { stdout } = sim(['--seed', '42', '--policy', 'balanced', '--until-death'])
         const months = stdout.split('\n').filter((line) => line.startsWith('month'))
         const learned = months.flatMap((line) => {
-            const named = /learned (\S+)$/.exec(line)?.[1] ?? '-'
+            const named = /learned (\S+)$/u.exec(line)?.[1] ?? '-'
             return named === '-' ? [] : named.split(',')
         })
 
@@ -80,7 +80,9 @@ describe('pnpm sim', () => {
         // the summary's list.
         expect(new Set(learned).size).toBe(learned.length)
         const summary = stdout.trimEnd().split('\n').at(-1) ?? ''
-        for (const id of learned) expect(summary).toContain(id)
+        for (const id of learned) {
+            expect(summary).toContain(id)
+        }
     })
 
     it('shows the months spent competing and what came of them', () => {
@@ -89,9 +91,9 @@ describe('pnpm sim', () => {
         expect(competed.length).toBeGreaterThan(0)
         for (const line of competed) {
             // The regimen carries the stance the creature fought in.
-            expect(line).toMatch(/compete:(?:strike|feint|ward)\s+(?:won|lost) \d/)
-            expect(line).toMatch(/rank [EDCBA]/)
-            expect(line).toMatch(/money\s+\d/)
+            expect(line).toMatch(/compete:(?:strike|feint|ward)\s+(?:won|lost) \d/u)
+            expect(line).toMatch(/rank [EDCBA]/u)
+            expect(line).toMatch(/money\s+\d/u)
         }
     })
 
@@ -117,17 +119,23 @@ describe('pnpm sim', () => {
         expect(competed.length).toBeGreaterThan(0)
         for (const month of competed) {
             const result = month.tournament
-            if (result === null) throw new Error('a competing month has a result')
+            if (result === null) {
+                throw new Error('a competing month has a result')
+            }
             // One log per battle fought: every round won, plus the one that was
             // lost when the bracket did not go all the way.
             const fought = result.won ? result.roundsWon : result.roundsWon + 1
             expect(month.battles).toHaveLength(fought)
             expect(month.battles.filter((log) => log.winner === 'self')).toHaveLength(result.roundsWon)
-            for (const log of month.battles) expect(log.events.length).toBeGreaterThan(0)
+            for (const log of month.battles) {
+                expect(log.events.length).toBeGreaterThan(0)
+            }
         }
         // A month that did not compete narrates nothing.
         for (const month of run.months) {
-            if (month.regimen !== 'compete') expect(month.battles).toEqual([])
+            if (month.regimen !== 'compete') {
+                expect(month.battles).toEqual([])
+            }
         }
     })
 
@@ -170,7 +178,7 @@ describe('pnpm sim', () => {
         expect(run.policy).toBe('rest-heavy')
         expect(run.keyword).toBe(REFERENCE_KEYWORD)
         expect(run.origin).toEqual(consultShrine(REFERENCE_KEYWORD, content))
-        expect(run.months.map((m) => m.month)).toEqual([...Array(12).keys()])
+        expect(run.months.map((m) => m.month)).toEqual(Array.from({ length: 12 }, (_month, index) => index))
         expect(run.months.every((m) => m.food === content.foods[0]?.id)).toBe(true)
     })
 
@@ -185,6 +193,8 @@ describe('pnpm sim', () => {
         expect(sim(['--nonsense']).status).not.toBe(0)
     })
 })
+
+const body = (out: string) => out.split('\n').filter((line) => line.startsWith('month ') || line.startsWith('summary:'))
 
 describe('pnpm sim --generations', () => {
     it('runs three generations and prints one succession line between each pair', () => {
@@ -303,8 +313,6 @@ describe('pnpm sim --generations', () => {
 
         // Same months and the same summary. The chained form adds a disposition to
         // the header and one table row at the end; the run itself is untouched.
-        const body = (out: string) =>
-            out.split('\n').filter((line) => line.startsWith('month ') || line.startsWith('summary:'))
         expect(body(chained)).toEqual(body(plain))
         expect(body(plain).length).toBeGreaterThan(1)
     })
@@ -317,7 +325,7 @@ describe('the keyword is the creature', () => {
 
         const origin = stdout.split('\n')[1] ?? ''
         const expected = consultShrine(REFERENCE_KEYWORD, content)
-        expect(origin).toMatch(/^origin: keyword "reference"/)
+        expect(origin).toMatch(/^origin: keyword "reference"/u)
         expect(origin).toContain(`breed ${expected.breed}`)
         expect(origin).toContain(`lifespan ${String(expected.lifespanMonths)}`)
         expect(origin).toContain(`shrine ${String(expected.version)}`)
@@ -345,7 +353,7 @@ describe('the keyword is the creature', () => {
     it('accepts the empty string as a keyword', () => {
         const { stdout, status } = sim(['--seed', '3', '--policy', 'balanced', '--keyword', '', '--years', '1'])
         expect(status).toBe(0)
-        expect(stdout.split('\n')[1]).toMatch(/^origin: keyword ""/)
+        expect(stdout.split('\n')[1]).toMatch(/^origin: keyword ""/u)
     })
 
     it('carries the origin into --json, and the keyword onto every succession line', () => {
@@ -370,8 +378,12 @@ describe('the keyword is the creature', () => {
         expect(farm.keyword).toBe('fable')
         expect(farm.origin).toEqual(consultShrine('fable', content))
         expect(farm.successions).toHaveLength(2)
-        for (const succession of farm.successions) expect(succession.keyword).toBe('fable')
-        for (const generation of farm.generations) expect(generation.origin.keyword).toBe('fable')
+        for (const succession of farm.successions) {
+            expect(succession.keyword).toBe('fable')
+        }
+        for (const generation of farm.generations) {
+            expect(generation.origin.keyword).toBe('fable')
+        }
     })
 
     it('prints byte-identical output for two identical runs, with or without --keyword', () => {

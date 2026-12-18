@@ -45,7 +45,9 @@ export function moves(state: State, content: Content): readonly Move[] {
         }
     }
     candidates.push({ type: 'rest' })
-    for (const food of content.foods) candidates.push({ type: 'feed', food: food.id })
+    for (const food of content.foods) {
+        candidates.push({ type: 'feed', food: food.id })
+    }
     for (const tournament of content.tournaments) {
         for (const stance of TECHNIQUE_CLASSES) {
             candidates.push({ type: 'enter_tournament', tournament: tournament.id, stance })

@@ -9,7 +9,9 @@ import { content, firstDrill, freshState, tuning, withCreature } from './helpers
 
 function tournamentById(id: string): Tournament {
     const found = content.tournaments.find((tournament) => tournament.id === id)
-    if (found === undefined) throw new Error(`test fixture: content has no tournament '${id}'`)
+    if (found === undefined) {
+        throw new Error(`test fixture: content has no tournament '${id}'`)
+    }
     return found
 }
 
@@ -185,7 +187,9 @@ describe('the stance', () => {
         })
 
         // Every entry was fought, each in its own stance.
-        for (const result of results) expect(result.rounds).toBeGreaterThanOrEqual(0)
+        for (const result of results) {
+            expect(result.rounds).toBeGreaterThanOrEqual(0)
+        }
         // The feint stance uses `flicker`, which is cheaper and more accurate, so
         // it does not spend the same draws the strike stance does.
         expect(results[1]?.rng).not.toBe(results[0]?.rng)
@@ -215,14 +219,18 @@ describe('the stance', () => {
         expect(logs.length).toBeGreaterThan(0)
 
         const first = meet.opponents[0]
-        if (first === undefined) throw new Error('test fixture: the meet has no opponents')
+        if (first === undefined) {
+            throw new Error('test fixture: the meet has no opponents')
+        }
         const named = new Set(
             (logs[0]?.events ?? [])
                 .filter((event) => event.side === 'opponent' && event.beat === 'wind_up')
                 .map((event) => (event.beat === 'wind_up' ? event.technique : '')),
         )
         expect(named.size).toBeGreaterThan(0)
-        for (const id of named) expect(first.techniques).toContain(id)
+        for (const id of named) {
+            expect(first.techniques).toContain(id)
+        }
     })
 })
 
@@ -240,7 +248,7 @@ describe('narrating a meet', () => {
         // The winners agree with the bracket: every round but a lost last one.
         const won = logs.filter((log) => log.winner === 'self').length
         expect(won).toBe(result?.roundsWon)
-        expect(logs[logs.length - 1]?.winner).toBe(result?.won === true ? 'self' : 'opponent')
+        expect(logs.at(-1)?.winner).toBe(result?.won === true ? 'self' : 'opponent')
     })
 
     it('changes nothing: narrating and reducing agree, and neither sees the other', () => {

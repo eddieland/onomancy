@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { STAT_IDS } from '@content/schema/index'
@@ -8,7 +8,9 @@ import { idiv } from '@sim/math'
 import { centreOrigin, content, defaultBreed, flatStats, tuning } from './helpers.ts'
 
 const otherBreed = content.breeds[1]
-if (otherBreed === undefined) throw new Error('content has fewer than two breeds')
+if (otherBreed === undefined) {
+    throw new Error('content has fewer than two breeds')
+}
 
 // The surplus is measured over an origin's base and lands on an origin's base.
 // These two are breed centres, so every expectation below reads as it did
@@ -59,7 +61,9 @@ describe('offspring inherit a fraction of surplus', () => {
 
     it('clamps at the stat cap', () => {
         const capped = offspringStats(flatStats(tuning.stats.cap), parentOrigin, parentOrigin, tuning)
-        for (const stat of STAT_IDS) expect(capped[stat]).toBeLessThanOrEqual(tuning.stats.cap)
+        for (const stat of STAT_IDS) {
+            expect(capped[stat]).toBeLessThanOrEqual(tuning.stats.cap)
+        }
     })
 
     it('never keeps the whole surplus, over random parents and both breeds', () => {
@@ -70,7 +74,9 @@ describe('offspring inherit a fraction of surplus', () => {
                     const surplus = Math.max(0, parent[stat] - parentOrigin.base[stat])
                     const inherited = child[stat] - origin.base[stat]
                     expect(inherited).toBeLessThanOrEqual(surplus)
-                    if (surplus > 0) expect(inherited).toBeLessThan(surplus)
+                    if (surplus > 0) {
+                        expect(inherited).toBeLessThan(surplus)
+                    }
                 }
             }),
             { numRuns: 500 },
@@ -85,8 +91,9 @@ describe('offspring inherit a fraction of surplus', () => {
         let previousSurplus = -1
 
         for (let generation = 0; generation < 20; generation += 1) {
+            const before = stats
             const trained = Object.fromEntries(
-                STAT_IDS.map((stat) => [stat, Math.min(tuning.stats.cap, stats[stat] + gain)]),
+                STAT_IDS.map((stat) => [stat, Math.min(tuning.stats.cap, before[stat] + gain)]),
             ) as unknown as typeof stats
             stats = { ...offspringStats(trained, parentOrigin, parentOrigin, tuning) }
 

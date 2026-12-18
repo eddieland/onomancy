@@ -49,7 +49,9 @@ export function startSession(seed: number, keyword: string, content: Content): S
  */
 export function dispatch(session: Session, action: Action): Session {
     const next = reduce(session.state, action, session.content)
-    if (next === session.state) return session
+    if (next === session.state) {
+        return session
+    }
     return { ...session, actions: [...session.actions, action], state: next }
 }
 
@@ -61,7 +63,9 @@ export function dispatch(session: Session, action: Action): Session {
  * produces is the same one it produced the first time (AGENTS.md invariant 1).
  */
 export function undo(session: Session): Session {
-    if (session.actions.length === 0) return session
+    if (session.actions.length === 0) {
+        return session
+    }
     const actions = session.actions.slice(0, -1)
     return { ...session, actions, state: replay(session.seed, session.keyword, actions, session.content) }
 }
@@ -74,6 +78,6 @@ export function undo(session: Session): Session {
  * and dispatches nothing. Time travel is a shorter replay, never a write.
  */
 export function stateAt(session: Session, count: number): State {
-    const taken = count < 0 ? 0 : count
+    const taken = Math.max(count, 0)
     return replay(session.seed, session.keyword, session.actions.slice(0, taken), session.content)
 }

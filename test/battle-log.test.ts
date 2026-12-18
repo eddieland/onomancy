@@ -26,8 +26,8 @@ const EMITTERS = [BATTLE, TECHNIQUES, TOURNAMENT]
 /** The file with its prose removed, so a doc comment cannot pass or fail a check. */
 function declarations(path: string): string {
     return readFileSync(path, 'utf8')
-        .replace(/\/\*[\s\S]*?\*\//g, '')
-        .replace(/\/\/.*$/gm, '')
+        .replaceAll(/\/\*[\s\S]*?\*\//gu, '')
+        .replaceAll(/\/\/.*$/gmu, '')
 }
 
 /**
@@ -36,7 +36,7 @@ function declarations(path: string): string {
  * concept smuggled in as half an identifier is still smuggled in.
  */
 function split(source: string): string {
-    return source.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ')
+    return source.replaceAll(/([a-z0-9])([A-Z])/gu, '$1 $2').replaceAll('_', ' ')
 }
 
 /** A module's identifiers, prose stripped and compound names broken up. */
@@ -45,20 +45,20 @@ function words(path: string): string {
 }
 
 /** What may not name anything in a module that emits a beat. */
-const BANNED = /\b(?:time|timing|frame|frames|duration|ms|seconds|position|x|y|colour|color|animation|sprite|pixel)\b/i
+const BANNED = /\b(?:time|timing|frame|frames|duration|ms|seconds|position|x|y|colour|color|animation|sprite|pixel)\b/iu
 
 describe('the battle event log', () => {
     it('is declared beside its only emitter', () => {
         const source = declarations(BATTLE)
-        expect(source).toMatch(/export type BattleEvent/)
-        expect(source).toMatch(/export interface BattleLog/)
-        expect(source).toMatch(/export function narrateBattle/)
+        expect(source).toMatch(/export type BattleEvent/u)
+        expect(source).toMatch(/export interface BattleLog/u)
+        expect(source).toMatch(/export function narrateBattle/u)
     })
 
     it('has exactly two producers, both narrators', () => {
         const producers = [
-            ...declarations(BATTLE).matchAll(/export function (narrate\w+)/g),
-            ...declarations(TOURNAMENT).matchAll(/export function (narrate\w+)/g),
+            ...declarations(BATTLE).matchAll(/export function (narrate\w+)/gu),
+            ...declarations(TOURNAMENT).matchAll(/export function (narrate\w+)/gu),
         ].map((match) => match[1])
         expect(producers).toEqual(['narrateBattle', 'narrateTournament'])
 
@@ -66,16 +66,16 @@ describe('the battle event log', () => {
         // Each narrator is exported beside the resolver it cannot disagree with.
         // The tournament line also carries `calendar`, which is a query and not a
         // producer; the match is on the two names, not on the whole line.
-        expect(barrel).toMatch(/export \{[^}]*\bnarrateBattle\b[^}]*\bresolveBattle\b[^}]*\}/)
-        expect(barrel).toMatch(/export \{[^}]*\bnarrateTournament\b[^}]*\brunTournament\b[^}]*\}/)
-        expect(barrel).toMatch(/export type \{[\s\S]*\bBattleEvent\b[\s\S]*\bBattleLog\b[\s\S]*\}/)
+        expect(barrel).toMatch(/export \{[^}]*\bnarrateBattle\b[^}]*\bresolveBattle\b[^}]*\}/u)
+        expect(barrel).toMatch(/export \{[^}]*\bnarrateTournament\b[^}]*\brunTournament\b[^}]*\}/u)
+        expect(barrel).toMatch(/export type \{[\s\S]*\bBattleEvent\b[\s\S]*\bBattleLog\b[\s\S]*\}/u)
     })
 
     it('is never a field of the state', () => {
         const source = declarations(STATE)
-        expect(source).not.toMatch(/\bBattleEvent\b|\bBattleLog\b/)
+        expect(source).not.toMatch(/\bBattleEvent\b|\bBattleLog\b/u)
         // The ledger records what was fought, not how it went beat by beat.
-        expect(source).not.toMatch(/\b(?:log|logs|events|rounds)\b\s*:/)
+        expect(source).not.toMatch(/\b(?:log|logs|events|rounds)\b\s*:/u)
     })
 
     it('names no presentation concept in any emitter', () => {

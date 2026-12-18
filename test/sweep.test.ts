@@ -80,7 +80,7 @@ describe('the three samples', () => {
         for (const keyword of sample) {
             expect(keyword.length).toBeGreaterThanOrEqual(1)
             expect(keyword.length).toBeLessThanOrEqual(12)
-            expect(keyword).toMatch(/^[a-z ]+$/)
+            expect(keyword).toMatch(/^[a-z ]+$/u)
         }
     })
 
@@ -95,7 +95,7 @@ describe('the three samples', () => {
     it('exercises the code-point path in the hash sample', () => {
         const sample = hashSample(1, 5000)
         const astral = sample.some((keyword) =>
-            Array.from(keyword).some((character) => (character.codePointAt(0) ?? 0) > 0xffff),
+            [...keyword].some((character) => (character.codePointAt(0) ?? 0) > 0xffff),
         )
         expect(astral).toBe(true)
     })

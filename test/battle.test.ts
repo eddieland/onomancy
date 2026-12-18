@@ -1,10 +1,9 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import type { StatId, Technique, TechniqueClass } from '@content/schema/index'
 import { STAT_IDS, TECHNIQUE_CLASSES } from '@content/schema/index'
-import type { Combatant, Stats } from '@sim/index'
-import type { BattleEvent } from '@sim/index'
+import type { Combatant, Stats, BattleEvent } from '@sim/index'
 import type { RngState } from '@sim/rng'
 import { nextInt, seedRng } from '@sim/rng'
 import {
@@ -63,7 +62,9 @@ function fighter(block: Stats, known: readonly Technique[], stance: TechniqueCla
 function drawsBetween(start: RngState, end: RngState): number {
     let state = start
     for (let draws = 0; draws <= battle.maxActions; draws += 1) {
-        if (JSON.stringify(state) === JSON.stringify(end)) return draws
+        if (JSON.stringify(state) === JSON.stringify(end)) {
+            return draws
+        }
         state = nextInt(state, 0, scale - 1)[1]
     }
     return -1
@@ -73,7 +74,9 @@ function drawsBetween(start: RngState, end: RngState): number {
 function seedThatHits(): number {
     for (let seed = 1; seed < 1000; seed += 1) {
         const [draw] = nextInt(seedRng(seed), 0, scale - 1)
-        if (draw < battle.hit.max) return seed
+        if (draw < battle.hit.max) {
+            return seed
+        }
     }
     throw new Error('test fixture: no seed rolls a hit')
 }
@@ -247,6 +250,26 @@ describe('resolving a battle', () => {
     })
 })
 
+/**
+ * A ring in which the challenger brings a ward and the opponent brings a
+ * blow. The challenger is faster, so its ward is up before the first blow
+ * lands, and the opponent's every roll is against the ceiling.
+ */
+function warded(ward: Technique, patch: Partial<Record<StatId, number>> = {}, seed = 2) {
+    const holder = fighter(stats({ pace: 30, grit: 999, guard: 0, might: 0 }), [ward, technique(PLAIN_BLOW)], 'ward')
+    const foe = fighter(stats({ pace: 10, might: 90, wit: 999, poise: 0, grit: 999, ...patch }), [
+        technique(PLAIN_BLOW),
+    ])
+    return narrateBattle(holder, foe, tuning, seedRng(seed))
+}
+
+/** The beats from the first `blocked` impact on, which is what a ward is for. */
+function fromFirstBlock(events: readonly BattleEvent[]): readonly BattleEvent[] {
+    const at = events.findIndex((event) => event.beat === 'impact' && event.outcome === 'blocked')
+    expect(at).toBeGreaterThanOrEqual(0)
+    return events.slice(at)
+}
+
 describe('wards', () => {
     /** A ward that stops everything, so the arithmetic has no remainder. */
     const fullWard = invented({ id: 'full-ward', class: 'ward', power: scale, accuracy: 0, counter: 0 })
@@ -258,30 +281,6 @@ describe('wards', () => {
         accuracy: 0,
         counter: scale,
     })
-
-    /**
-     * A ring in which the challenger brings a ward and the opponent brings a
-     * blow. The challenger is faster, so its ward is up before the first blow
-     * lands, and the opponent's every roll is against the ceiling.
-     */
-    function warded(ward: Technique, patch: Partial<Record<StatId, number>> = {}, seed = 2) {
-        const holder = fighter(
-            stats({ pace: 30, grit: 999, guard: 0, might: 0 }),
-            [ward, technique(PLAIN_BLOW)],
-            'ward',
-        )
-        const foe = fighter(stats({ pace: 10, might: 90, wit: 999, poise: 0, grit: 999, ...patch }), [
-            technique(PLAIN_BLOW),
-        ])
-        return narrateBattle(holder, foe, tuning, seedRng(seed))
-    }
-
-    /** The beats from the first `blocked` impact on, which is what a ward is for. */
-    function fromFirstBlock(events: readonly BattleEvent[]): readonly BattleEvent[] {
-        const at = events.findIndex((event) => event.beat === 'impact' && event.outcome === 'blocked')
-        expect(at).toBeGreaterThanOrEqual(0)
-        return events.slice(at)
-    }
 
     it('costs one draw, changes no hit points, and is a wind-up alone', () => {
         const rng = seedRng(2)
@@ -301,9 +300,13 @@ describe('wards', () => {
         // A ward's payoff is the block it produces later, so it is a wind-up on
         // its own: the next event is the next action, never an impact.
         for (const [at, event] of events.entries()) {
-            if (event.beat !== 'wind_up' || event.technique !== fullWard.id) continue
+            if (event.beat !== 'wind_up' || event.technique !== fullWard.id) {
+                continue
+            }
             const next = events[at + 1]
-            if (next !== undefined) expect(next.beat).toBe('wind_up')
+            if (next !== undefined) {
+                expect(next.beat).toBe('wind_up')
+            }
         }
     })
 

@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 /**
  * Applicability, explained.
  *
@@ -102,7 +102,9 @@ describe('applicability', () => {
 describe('the first failing clause is the reason', () => {
     /** The rank D meet: month 2 of the year, and a fee. */
     const coppice = content.tournaments.find((meet) => meet.id === 'coppice-circuit')
-    if (coppice === undefined) throw new Error('test fixture: content has no coppice-circuit')
+    if (coppice === undefined) {
+        throw new Error('test fixture: content has no coppice-circuit')
+    }
 
     const enter: Action = { type: 'enter_tournament', tournament: coppice.id, stance: 'strike' }
 
@@ -119,13 +121,13 @@ describe('the first failing clause is the reason', () => {
         // Climbed far enough, still broke.
         const ranked = withCreature(onTheDay, { rank: coppice.rank })
         expect(reasonOf(ranked, enter)).toBe('cannot_pay')
-        expect(reasonOf(withFarm(ranked, { money: coppice.entryFee }), enter)).toBe(null)
+        expect(reasonOf(withFarm(ranked, { money: coppice.entryFee }), enter)).toBeNull()
     })
 
     it('says regimen_spent before it looks at the calendar at all', () => {
         const paid = withFarm(withCreature(freshState(), { rank: coppice.rank }), { money: coppice.entryFee })
         const onTheDay = { ...paid, month: coppice.monthOfYear }
-        expect(reasonOf(onTheDay, enter)).toBe(null)
+        expect(reasonOf(onTheDay, enter)).toBeNull()
 
         const spent = { ...onTheDay, ledger: { ...onTheDay.ledger, regimen: 'rest' as const } }
         expect(reasonOf(spent, enter)).toBe('regimen_spent')
@@ -165,7 +167,7 @@ describe('the succession clauses', () => {
     it('refuses a full roster with roster_full and names the slot to free', () => {
         const full = withFarm(dead, { coaches: Array.from({ length: tuning.coach.slots }, () => coach) })
         expect(reasonOf(full, { type: 'succeed', legacy: 'coach', keyword: 'x' })).toBe('roster_full')
-        expect(reasonOf(full, { type: 'succeed', legacy: 'coach', keyword: 'x', replace: 0 })).toBe(null)
+        expect(reasonOf(full, { type: 'succeed', legacy: 'coach', keyword: 'x', replace: 0 })).toBeNull()
     })
 
     it('refuses a replacement that names no seated coach, or no roster at all', () => {
@@ -191,7 +193,7 @@ describe('the everyday refusals', () => {
         const fed = reduce(state, { type: 'feed', food: firstFood.id }, content)
         expect(reasonOf(fed, { type: 'feed', food: firstFood.id })).toBe('already_fed')
         // A spent feed slot says nothing about the regimen.
-        expect(reasonOf(fed, { type: 'rest' })).toBe(null)
+        expect(reasonOf(fed, { type: 'rest' })).toBeNull()
     })
 
     it('names the collection an unknown id was looked for in', () => {

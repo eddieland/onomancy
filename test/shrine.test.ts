@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 /**
  * The pinned mappings. These are the contract the frozen hash is frozen
  * against (ADR 0010): a keyword names one creature, forever, and if that ever
@@ -22,7 +22,7 @@ import { content, zeroBandContent } from './helpers.ts'
  * operator, which the lint rule warns about for doing exactly this.
  */
 function codePoints(text: string): readonly string[] {
-    return Array.from(text)
+    return [...text]
 }
 
 /** Anything outside printable ASCII. The cheapest reading of "non-ASCII letters". */
@@ -115,7 +115,9 @@ describe('the reading', () => {
             fc.property(keywordArbitrary, (keyword) => {
                 const origin = consultShrine(keyword, zeroBandContent)
                 const breed = zeroBandContent.breeds.find((candidate) => candidate.id === origin.breed)
-                if (breed === undefined) throw new Error('the shrine named a breed content does not have')
+                if (breed === undefined) {
+                    throw new Error('the shrine named a breed content does not have')
+                }
 
                 expect(origin.base).toEqual({ ...breed.baseStats })
                 expect(origin.affinity).toEqual({ ...breed.affinity })

@@ -16,6 +16,8 @@ import {
     stanceName,
     weakestCoach,
 } from '@policies/index'
+import type { Policy } from '@policies/index'
+import type { Action, State } from '@sim/index'
 import { isApplicable, rankIndex, reduce, statTotal } from '@sim/index'
 
 import { content, deadFarm, flatCoach, freshState, tuning, withCreature, withFarm } from './helpers.ts'
@@ -26,6 +28,23 @@ import { content, deadFarm, flatCoach, freshState, tuning, withCreature, withFar
  * without the calendar interleaved into it.
  */
 const noLadder = { ...content, tournaments: [] }
+
+const trainingMonths = (name: (typeof policyNames)[number], world: typeof content) => {
+    let state = freshState(1)
+    let months = 0
+    let trained = 0
+    while (months < 24) {
+        const action = policies[name](state, world)
+        if (action.type === 'train') {
+            trained += 1
+        }
+        if (action.type === 'advance_month') {
+            months += 1
+        }
+        state = reduce(state, action, world)
+    }
+    return trained
+}
 
 describe('policies are pure and deterministic', () => {
     it('returns deeply equal actions for deeply equal states', () => {
@@ -58,10 +77,12 @@ describe('policies are pure and deterministic', () => {
             let state = freshState(1)
             while (state.creature.lifespan > 0) {
                 const action = policies[name](state, content)
-                if (action.type === 'train') used.add(action.drill)
+                if (action.type === 'train') {
+                    used.add(action.drill)
+                }
                 state = reduce(state, action, content)
             }
-            expect([...used].sort()).toEqual(content.drills.map((drill) => drill.id).sort())
+            expect([...used].toSorted()).toEqual(content.drills.map((drill) => drill.id).toSorted())
         }
     })
 
@@ -86,19 +107,6 @@ describe('policies are pure and deterministic', () => {
     })
 
     it('differ only in cadence: train-heavy trains most, rest-heavy least', () => {
-        const trainingMonths = (name: (typeof policyNames)[number], world: typeof content) => {
-            let state = freshState(1)
-            let months = 0
-            let trained = 0
-            while (months < 24) {
-                const action = policies[name](state, world)
-                if (action.type === 'train') trained += 1
-                if (action.type === 'advance_month') months += 1
-                state = reduce(state, action, world)
-            }
-            return trained
-        }
-
         // With no ladder to interrupt it, the cadence is the whole story.
         expect(trainingMonths('train-heavy', noLadder)).toBe(18)
         expect(trainingMonths('balanced', noLadder)).toBe(12)
@@ -144,7 +152,9 @@ describe('policies work the ladder', () => {
     it('takes a meet over the cadence action whenever it can pay', () => {
         for (const name of policyNames) {
             let state = freshState(5)
-            while (state.month < 1) state = reduce(state, policies[name](state, content), content)
+            while (state.month < 1) {
+                state = reduce(state, policies[name](state, content), content)
+            }
 
             // Month 1 is the rank E meet and a newborn is rank E with the fee in hand.
             expect(state.month).toBe(1)
@@ -176,7 +186,7 @@ describe('policies work the ladder', () => {
                     if (meet !== undefined && meet.rank !== own) {
                         expect(rankIndex(meet.rank)).toBeLessThan(rankIndex(own))
                         dropped += 1
-                        if (state.money >= floorFee(own)) droppedWhileSolvent += 1
+                        droppedWhileSolvent += state.money >= floorFee(own) ? 1 : 0
                     }
                 }
                 state = reduce(state, action, content)
@@ -195,7 +205,9 @@ describe('policies work the ladder', () => {
         const monthOfYear = content.tournaments.find((t) => t.rank === 'D')?.monthOfYear ?? 0
         const drop = content.tournaments.find((t) => t.monthOfYear === monthOfYear && t.rank === 'D')
         const cheap = content.tournaments.find((t) => t.rank === 'E')
-        if (drop === undefined || cheap === undefined) throw new Error('content has no D or E meet')
+        if (drop === undefined || cheap === undefined) {
+            throw new Error('content has no D or E meet')
+        }
         const alsoOpen = { ...cheap, id: 'also-open', monthOfYear }
         // The cheap one first in content order, so "first applicable" would take
         // it and only "highest rank below" takes the other.
@@ -287,11 +299,15 @@ describe('chained policies', () => {
                         state = next
                     }
                     expect(state.generation).toBe(generation)
-                    if (generation === GENERATIONS - 1) break
+                    if (generation === GENERATIONS - 1) {
+                        break
+                    }
 
                     // While dead, the raising policy must not be consulted: every action
                     // it can emit is inapplicable, so a stall would prove it was.
-                    if (isApplicable(state, policies.balanced(state, content), content)) raisedWhileDead += 1
+                    if (isApplicable(state, policies.balanced(state, content), content)) {
+                        raisedWhileDead += 1
+                    }
 
                     const succession = policy(state, content)
                     expect(succession.type).toBe('succeed')
@@ -315,9 +331,13 @@ describe('chained policies', () => {
             let state = freshState(11)
 
             for (let generation = 0; generation < GENERATIONS; generation += 1) {
-                while (state.creature.lifespan > 0) state = reduce(state, policy(state, content), content)
+                while (state.creature.lifespan > 0) {
+                    state = reduce(state, policy(state, content), content)
+                }
                 perGeneration.push(statTotal(state.creature.stats))
-                if (generation < GENERATIONS - 1) state = reduce(state, policy(state, content), content)
+                if (generation < GENERATIONS - 1) {
+                    state = reduce(state, policy(state, content), content)
+                }
             }
             totals.set(name, perGeneration)
         }
@@ -329,6 +349,20 @@ describe('chained policies', () => {
         }
     })
 })
+
+/** Every action `policy` takes over one life. None is a no-op while the creature is alive. */
+function actionsOverALife(policy: Policy, start: State): readonly Action[] {
+    const taken: Action[] = []
+    let state = start
+    while (state.creature.lifespan > 0) {
+        const action = policy(state, content)
+        const next = reduce(state, action, content)
+        expect(next).not.toBe(state)
+        taken.push(action)
+        state = next
+    }
+    return taken
+}
 
 describe('focus policies', () => {
     const drills = content.drills
@@ -342,23 +376,13 @@ describe('focus policies', () => {
             const policy = focus(index)
             for (const keyword of ['reference', 'fable']) {
                 for (const seed of [1, 2, 3]) {
-                    let state = freshState(seed, keyword)
-                    let trained = 0
-
-                    while (state.creature.lifespan > 0) {
-                        const action = policy(state, content)
-                        if (action.type === 'train') {
-                            expect(action.drill).toBe(drill.id)
-                            expect(action.intensity).toBe('normal')
-                            trained += 1
-                        }
-                        const next = reduce(state, action, content)
-                        // No emitted action is a no-op while the creature is alive.
-                        expect(next).not.toBe(state)
-                        state = next
+                    const life = actionsOverALife(policy, freshState(seed, keyword))
+                    const trained = life.filter((action) => action.type === 'train')
+                    expect(trained.length).toBeGreaterThan(0)
+                    for (const action of trained) {
+                        expect(action.drill).toBe(drill.id)
+                        expect(action.intensity).toBe('normal')
                     }
-
-                    expect(trained).toBeGreaterThan(0)
                 }
             }
         }
@@ -397,22 +421,12 @@ describe('stance policies', () => {
             const policy = stance(className)
             for (const keyword of ['reference', 'fable']) {
                 for (const seed of [1, 2, 3]) {
-                    let state = freshState(seed, keyword)
-                    let entered = 0
-
-                    while (state.creature.lifespan > 0) {
-                        const action = policy(state, content)
-                        if (action.type === 'enter_tournament') {
-                            expect(action.stance).toBe(className)
-                            entered += 1
-                        }
-                        const next = reduce(state, action, content)
-                        // No emitted action is a no-op while the creature is alive.
-                        expect(next).not.toBe(state)
-                        state = next
+                    const life = actionsOverALife(policy, freshState(seed, keyword))
+                    const entered = life.filter((action) => action.type === 'enter_tournament')
+                    expect(entered.length).toBeGreaterThan(0)
+                    for (const action of entered) {
+                        expect(action.stance).toBe(className)
                     }
-
-                    expect(entered).toBeGreaterThan(0)
                 }
             }
         }
@@ -438,7 +452,11 @@ describe('stance policies', () => {
     it('is not a registered policy', () => {
         expect(policyNames.some((name) => name.startsWith('stance:'))).toBe(false)
         expect(stanceName('ward')).toBe('stance:ward')
-        expect(TECHNIQUE_CLASSES.map(stanceName)).toEqual(['stance:strike', 'stance:feint', 'stance:ward'])
+        expect(TECHNIQUE_CLASSES.map((className) => stanceName(className))).toEqual([
+            'stance:strike',
+            'stance:feint',
+            'stance:ward',
+        ])
     })
 })
 

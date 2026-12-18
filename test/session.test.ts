@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 /**
  * The session is the action log.
  *
@@ -53,7 +53,9 @@ describe('dispatch is reduce plus an append', () => {
                 const applied: Action[] = []
                 for (const action of log) {
                     const next = dispatch(session, action)
-                    if (next !== session) applied.push(action)
+                    if (next !== session) {
+                        applied.push(action)
+                    }
                     session = next
                 }
                 expect(session.actions).toEqual(applied)
@@ -91,7 +93,7 @@ describe('an inapplicable action leaves the session', () => {
 describe('undo is a shorter replay', () => {
     it('is the replay of the log without its last action', () => {
         const session = [train, feed, { type: 'advance_month' } as const].reduce(
-            dispatch,
+            (farm, action) => dispatch(farm, action),
             startSession(7, FIXTURE_KEYWORD, content),
         )
         const back = undo(session)
@@ -109,8 +111,12 @@ describe('undo is a shorter replay', () => {
             fc.property(seedArbitrary, keywordArbitrary, actionSequenceArbitrary(content), (seed, keyword, log) => {
                 const start = startSession(seed, keyword, content)
                 let session = start
-                for (const action of log) session = dispatch(session, action)
-                while (session.actions.length > 0) session = undo(session)
+                for (const action of log) {
+                    session = dispatch(session, action)
+                }
+                while (session.actions.length > 0) {
+                    session = undo(session)
+                }
                 expect(session.state).toEqual(start.state)
                 expect(session.actions).toEqual([])
             }),

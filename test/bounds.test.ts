@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
 import { STAT_IDS } from '@content/schema/index'
@@ -56,7 +56,9 @@ describe('stats and meters stay within bounds', () => {
                     state.creature.weight,
                     ...STAT_IDS.map((stat) => state.creature.stats[stat]),
                 ]
-                for (const value of numbers) expect(Number.isSafeInteger(value)).toBe(true)
+                for (const value of numbers) {
+                    expect(Number.isSafeInteger(value)).toBe(true)
+                }
             }),
             { numRuns: 300 },
         )

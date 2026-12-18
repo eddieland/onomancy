@@ -62,7 +62,9 @@ export interface BattleOutcome {
  */
 export function effectiveStats(side: Combatant, tuning: Tuning): Stats {
     const { fatiguePenalty } = tuning.battle
-    if (side.fatigue < fatiguePenalty.threshold) return side.stats
+    if (side.fatigue < fatiguePenalty.threshold) {
+        return side.stats
+    }
 
     const worn: Record<StatId, number> = { ...side.stats }
     for (const stat of STAT_IDS) {
@@ -193,9 +195,15 @@ function fighterFor(
  * ready; the stall rule covers both.
  */
 function ticksUntilReady(fighter: Fighter, threshold: number): number {
-    if (fighter.known.length === 0) return Number.POSITIVE_INFINITY
-    if (fighter.tempo >= threshold) return 0
-    if (fighter.pace <= 0) return Number.POSITIVE_INFINITY
+    if (fighter.known.length === 0) {
+        return Number.POSITIVE_INFINITY
+    }
+    if (fighter.tempo >= threshold) {
+        return 0
+    }
+    if (fighter.pace <= 0) {
+        return Number.POSITIVE_INFINITY
+    }
     return idiv(threshold - fighter.tempo + fighter.pace - 1, fighter.pace)
 }
 
@@ -220,8 +228,12 @@ function actionsThisTick(challenger: Fighter, opponent: Fighter, threshold: numb
     if (challengerReady && opponentReady) {
         return opponent.pace > challenger.pace ? [byOpponent, byChallenger] : [byChallenger, byOpponent]
     }
-    if (challengerReady) return [byChallenger]
-    if (opponentReady) return [byOpponent]
+    if (challengerReady) {
+        return [byChallenger]
+    }
+    if (opponentReady) {
+        return [byOpponent]
+    }
     return []
 }
 
@@ -236,7 +248,9 @@ function winnerOnPoints(challenger: Fighter, opponent: Fighter): BattleWinner {
  * off the number without knowing what a hit point is.
  */
 function share(lost: number, maxHp: number, tuning: Tuning): number {
-    if (maxHp <= 0) return 0
+    if (maxHp <= 0) {
+        return 0
+    }
     return clamp(idiv(Math.max(0, lost) * tuning.scale, maxHp), 0, tuning.scale)
 }
 
@@ -280,12 +294,16 @@ function fight(
 
     while (winner === null && actions < battle.maxActions) {
         const skip = Math.min(ticksUntilReady(mine, threshold), ticksUntilReady(yours, threshold))
-        if (!Number.isFinite(skip)) break
+        if (!Number.isFinite(skip)) {
+            break
+        }
         mine.tempo += skip * mine.pace
         yours.tempo += skip * yours.pace
 
         const exchanges = actionsThisTick(mine, yours, threshold)
-        if (exchanges.length === 0) break
+        if (exchanges.length === 0) {
+            break
+        }
 
         // A side that is ready but has nothing it could use -- warded with only
         // wards to its name -- takes no action. If neither side manages one, the
@@ -294,11 +312,15 @@ function fight(
         let acted = false
 
         for (const [attacker, defender] of exchanges) {
-            if (winner !== null || actions >= battle.maxActions) break
+            if (winner !== null || actions >= battle.maxActions) {
+                break
+            }
 
             const technique = selectTechnique(attacker.known, attacker.stance, attacker.ward !== null)
             const move = technique === undefined ? undefined : attacker.moves.get(technique.id)
-            if (technique === undefined || move === undefined) continue
+            if (technique === undefined || move === undefined) {
+                continue
+            }
 
             acted = true
             attacker.tempo -= move.cost
@@ -339,7 +361,9 @@ function fight(
                     magnitude: carried,
                 })
                 sink?.({ beat: 'reaction', side: defender.side, outcome: 'staggered', magnitude: carried })
-                if (defender.hp <= 0) winner = attacker.winner
+                if (defender.hp <= 0) {
+                    winner = attacker.winner
+                }
                 continue
             }
 
@@ -371,7 +395,9 @@ function fight(
                 winner = attacker.winner
                 continue
             }
-            if (ward.counter <= 0) continue
+            if (ward.counter <= 0) {
+                continue
+            }
 
             const answered = idiv(prevented * ward.counter, tuning.scale)
             attacker.hp -= answered
@@ -381,10 +407,14 @@ function fight(
                 outcome: 'countered',
                 magnitude: share(answered, attacker.maxHp, tuning),
             })
-            if (attacker.hp <= 0) winner = defender.winner
+            if (attacker.hp <= 0) {
+                winner = defender.winner
+            }
         }
 
-        if (!acted) break
+        if (!acted) {
+            break
+        }
     }
 
     return { winner: winner ?? winnerOnPoints(mine, yours), rng: state }
@@ -415,7 +445,9 @@ export function narrateBattle(
     rng: RngState,
 ): BattleNarration {
     const events: BattleEvent[] = []
-    const outcome = fight(challenger, opponent, tuning, rng, (event) => events.push(event))
+    const outcome = fight(challenger, opponent, tuning, rng, (event) => {
+        events.push(event)
+    })
     return {
         winner: outcome.winner,
         rng: outcome.rng,

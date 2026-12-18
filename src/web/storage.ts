@@ -23,7 +23,9 @@ export function store(session: Session): void {
 export function restore(content: Content): Session | undefined {
     try {
         const raw = localStorage.getItem(KEY)
-        if (raw === null) return undefined
+        if (raw === null) {
+            return undefined
+        }
         const save = parseSave(JSON.parse(raw))
         return refused(save) ? undefined : fromSave(save, content).session
     } catch {

@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 /**
  * The calendar ahead.
  *
@@ -38,7 +38,9 @@ describe('the calendar agrees with entry', () => {
         fc.assert(
             fc.property(stateArbitrary, (state) => {
                 for (const entry of calendar(state, content)) {
-                    if (entry.monthsUntil !== 0) continue
+                    if (entry.monthsUntil !== 0) {
+                        continue
+                    }
                     expect({ id: entry.tournament.id, refused: refusedForMonth(state, entry.tournament.id) }).toEqual({
                         id: entry.tournament.id,
                         refused: false,
@@ -57,7 +59,9 @@ describe('the calendar agrees with entry', () => {
                 // consulted, which is `applicability`'s order and not a disagreement.
                 const free = { ...state, ledger: { ...state.ledger, regimen: 'none' as const } }
                 for (const entry of calendar(free, content)) {
-                    if (entry.monthsUntil === 0) continue
+                    if (entry.monthsUntil === 0) {
+                        continue
+                    }
                     expect({ id: entry.tournament.id, refused: refusedForMonth(free, entry.tournament.id) }).toEqual({
                         id: entry.tournament.id,
                         refused: true,
@@ -88,14 +92,14 @@ describe('the calendar agrees with entry', () => {
             fc.property(stateArbitrary, (state) => {
                 const listed = calendar(state, content)
                 const waits = listed.map((entry) => entry.monthsUntil)
-                expect(waits).toEqual([...waits].sort((left, right) => left - right))
+                expect(waits).toEqual([...waits].toSorted((left, right) => left - right))
 
                 const order = content.tournaments.map((meet) => meet.id)
                 for (const wait of new Set(waits)) {
                     const sameMonth = listed
                         .filter((entry) => entry.monthsUntil === wait)
                         .map((entry) => order.indexOf(entry.tournament.id))
-                    expect(sameMonth).toEqual([...sameMonth].sort((left, right) => left - right))
+                    expect(sameMonth).toEqual([...sameMonth].toSorted((left, right) => left - right))
                 }
             }),
             { numRuns: 200 },
@@ -103,15 +107,17 @@ describe('the calendar agrees with entry', () => {
     })
 })
 
-describe('the year wraps', () => {
-    /** The wait for `id` from a farm standing in `month`. */
-    function waitFrom(month: number, id: string): number | undefined {
-        const state = { ...freshState(), month }
-        return calendar(state, content).find((entry) => entry.tournament.id === id)?.monthsUntil
-    }
+/** The wait for `id` from a farm standing in `month`. */
+function waitFrom(month: number, id: string): number | undefined {
+    const state = { ...freshState(), month }
+    return calendar(state, content).find((entry) => entry.tournament.id === id)?.monthsUntil
+}
 
+describe('the year wraps', () => {
     const onMonthZero = content.tournaments.find((meet) => meet.monthOfYear === 0)
-    if (onMonthZero === undefined) throw new Error('test fixture: no meet falls on month 0')
+    if (onMonthZero === undefined) {
+        throw new Error('test fixture: no meet falls on month 0')
+    }
 
     it('counts a month-0 meet as one month off from the last month of the year', () => {
         expect(waitFrom(monthsPerYear - 1, onMonthZero.id)).toBe(1)

@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 /**
  * The canonical keyword, pinned.
  *
@@ -29,7 +29,7 @@ describe('what the canonical keyword does', () => {
         // Written as escapes on purpose: the two are indistinguishable on screen,
         // which is the whole reason the rule exists.
         const decomposed = 'ga\u0308nseblu\u0308mchen'
-        const precomposed = 'g\u00e4nsebl\u00fcmchen'
+        const precomposed = 'g\u00E4nsebl\u00FCmchen'
         expect(decomposed).not.toBe(precomposed)
 
         const one = canonicalKeyword(decomposed)
@@ -86,7 +86,9 @@ describe('idempotent and pinned', () => {
         // The check that the check works: an edited expectation is a red test,
         // which is what makes the fixture a freeze and not a formality.
         const [first] = vectors.vectors
-        if (first === undefined) throw new Error('the vector fixture is empty')
+        if (first === undefined) {
+            throw new Error('the vector fixture is empty')
+        }
         expect(canonicalKeyword(first.raw)).not.toBe(`${first.canonical} `)
     })
 

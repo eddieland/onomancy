@@ -36,7 +36,9 @@ interface Corner {
 
 function block(values: Partial<Record<StatId, number>>): Stats {
     const stats: Record<StatId, number> = { might: 0, guard: 0, pace: 0, wit: 0, grit: 0, poise: 0 }
-    for (const stat of STAT_IDS) stats[stat] = values[stat] ?? 0
+    for (const stat of STAT_IDS) {
+        stats[stat] = values[stat] ?? 0
+    }
     return stats
 }
 
@@ -86,7 +88,9 @@ function combatant(corner: Corner, content: Content): Combatant {
         fatigue: corner.fatigue,
         techniques: corner.techniques.map((id) => {
             const technique = content.techniques.find((candidate) => candidate.id === id)
-            if (technique === undefined) throw new Error(`battle-log-golden: content has no technique '${id}'`)
+            if (technique === undefined) {
+                throw new Error(`battle-log-golden: content has no technique '${id}'`)
+            }
             return technique
         }),
         stance: corner.stance,
@@ -116,7 +120,7 @@ function main(): void {
         ...wantedOutcomes.filter((outcome) => !outcomes.has(outcome as never)),
     ]
     if (missing.length > 0) {
-        throw new Error(`battle-log-golden: the chosen battle never shows ` + missing.join(', '))
+        throw new Error(`battle-log-golden: the chosen battle never shows ${missing.join(', ')}`)
     }
 
     const head = JSON.stringify(

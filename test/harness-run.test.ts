@@ -38,11 +38,13 @@ describe('runLifecycle', () => {
             expect(result.finalStatTotal).toBeGreaterThan(0)
             expect(result.peakRank).toBeGreaterThanOrEqual(0)
             expect(result.finalMoney).toBeGreaterThanOrEqual(0)
-            expect(Object.keys(result.promotionMonth).sort()).toEqual([...CLIMBABLE_RANKS].sort())
+            expect(Object.keys(result.promotionMonth).toSorted()).toEqual([...CLIMBABLE_RANKS].toSorted())
             // A creature always dies knowing at least what it arrived knowing.
             const innate = innateTechniques(consultShrine(REFERENCE_KEYWORD, content).breed, content)
             expect(result.techniquesKnown.length).toBeGreaterThanOrEqual(innate.length)
-            for (const id of innate) expect(result.techniquesKnown).toContain(id)
+            for (const id of innate) {
+                expect(result.techniquesKnown).toContain(id)
+            }
         }
     })
 
@@ -92,7 +94,9 @@ describe('runLifecycle', () => {
 
         for (const rank of CLIMBABLE_RANKS) {
             const month = result.promotionMonth[rank]
-            if (month === null) continue
+            if (month === null) {
+                continue
+            }
             expect(month).toBeGreaterThanOrEqual(0)
             expect(month).toBeLessThanOrEqual(result.lifetimeMonths)
         }
@@ -101,9 +105,11 @@ describe('runLifecycle', () => {
     it('rejects a policy that stops making progress', () => {
         expect(() =>
             runLifecycle(() => ({ type: 'feed', food: 'no-such-food' }), 1, REFERENCE_KEYWORD, content, 'broken'),
-        ).toThrow(/no effect/)
+        ).toThrow(/no effect/u)
     })
 })
+
+const read = (dir: string) => readFileSync(join(dir, 'raising-loop.json'), 'utf8')
 
 describe('the harness entry point', () => {
     it('writes a byte-identical snapshot on two identical runs', () => {
@@ -114,7 +120,6 @@ describe('the harness entry point', () => {
         harness(['--mode', 'single', '--runs', '50', '--out', first])
         harness(['--mode', 'single', '--runs', '50', '--out', second])
 
-        const read = (dir: string) => readFileSync(join(dir, 'raising-loop.json'), 'utf8')
         expect(read(second)).toBe(read(first))
     })
 
@@ -149,18 +154,20 @@ describe('the harness entry point', () => {
         // a check on the harness as much as a reading of the player.
         const breed = consultShrine(REFERENCE_KEYWORD, content).breed
         for (const summaries of Object.values(snapshot.policies)) {
-            expect(Object.keys(summaries.promotion).sort()).toEqual([...CLIMBABLE_RANKS].sort())
+            expect(Object.keys(summaries.promotion).toSorted()).toEqual([...CLIMBABLE_RANKS].toSorted())
             expect(Object.keys(summaries.learned)).toEqual(content.techniques.map((t) => t.id))
             for (const technique of content.techniques) {
                 if (technique.innate && technique.breeds.includes(breed)) {
                     expect(summaries.learned[technique.id]).toBe(1000)
                 }
-                if (!technique.breeds.includes(breed)) expect(summaries.learned[technique.id]).toBe(0)
+                if (!technique.breeds.includes(breed)) {
+                    expect(summaries.learned[technique.id]).toBe(0)
+                }
             }
             expect(summaries.techniquesKnown.min).toBeGreaterThanOrEqual(innateTechniques(breed, content).length)
         }
         expect(snapshot.tuningVersion).toBe(content.tuning.version)
-        expect(Object.keys(snapshot.policies)).toEqual([...policyNames].sort())
+        expect(Object.keys(snapshot.policies)).toEqual([...policyNames].toSorted())
         expect(snapshot.assertions.map((a) => a.id)).toEqual([
             'train-heavy-lives-shorter',
             'train-heavy-climbs-higher',
@@ -287,7 +294,9 @@ describe('chained mode', () => {
             // Only the combining dispositions ever seat an offspring, and never at
             // generation 0: the farm's first creature comes from the shrine.
             expect(taken.generations[0]?.offspring).toBe(0)
-            if (name === 'always-combine') expect(taken.generations[1]?.offspring).toBe(1000)
+            if (name === 'always-combine') {
+                expect(taken.generations[1]?.offspring).toBe(1000)
+            }
             if (name === 'no-ratchet' || name === 'always-coach') {
                 expect(taken.generations.every((g) => g.offspring === 0)).toBe(true)
             }

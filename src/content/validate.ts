@@ -32,7 +32,9 @@ function duplicates(ids: readonly string[]): readonly string[] {
     const seen = new Set<string>()
     const dupes = new Set<string>()
     for (const id of ids) {
-        if (seen.has(id)) dupes.add(id)
+        if (seen.has(id)) {
+            dupes.add(id)
+        }
         seen.add(id)
     }
     return [...dupes]
@@ -108,12 +110,16 @@ export function crossCheck(content: Content): void {
 
     for (const [kind, ids] of collections) {
         const dupes = duplicates(ids)
-        if (dupes.length > 0) throw new ContentError(`duplicate ${kind} id: ${dupes.join(', ')}`)
+        if (dupes.length > 0) {
+            throw new ContentError(`duplicate ${kind} id: ${dupes.join(', ')}`)
+        }
     }
 
     for (const drill of content.drills) {
         const total = STAT_IDS.reduce((sum, stat) => sum + drill.gains[stat], 0)
-        if (total === 0) throw new ContentError(`drill '${drill.id}' raises no stat`)
+        if (total === 0) {
+            throw new ContentError(`drill '${drill.id}' raises no stat`)
+        }
     }
 
     crossCheckTechniques(content)
@@ -235,7 +241,9 @@ function crossCheckTechniques(content: Content): void {
         const armed = content.techniques.some(
             (technique) => technique.innate && technique.class !== 'ward' && technique.breeds.includes(breed.id),
         )
-        if (!armed) throw new ContentError(`breed '${breed.id}' has no innate attack and arrives unable to act`)
+        if (!armed) {
+            throw new ContentError(`breed '${breed.id}' has no innate attack and arrives unable to act`)
+        }
 
         // Every breed reaches every stance. A breed with nothing in a class fights
         // that stance in some other one -- selection falls through -- so two of its
@@ -267,7 +275,9 @@ function crossCheckOpponentStyle(
         if (technique === undefined) {
             throw new ContentError(`opponent '${opponent.id}' names unknown technique '${id}'`)
         }
-        if (technique.class !== 'ward') attacks += 1
+        if (technique.class !== 'ward') {
+            attacks += 1
+        }
     }
     if (attacks === 0) {
         throw new ContentError(`opponent '${opponent.id}' knows only wards and could never win a round`)
