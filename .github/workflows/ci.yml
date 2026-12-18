@@ -50,6 +50,9 @@ jobs:
       - name: specs
         run: pnpm specs
 
+      - name: build
+        run: pnpm build
+
       - name: harness
         run: pnpm harness
 

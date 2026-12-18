@@ -79,6 +79,9 @@ pnpm harness                                         # Monte Carlo, writes snaps
 pnpm harness --mode single                           # one creature per run only
 pnpm harness --mode sweep                            # a hundred keywords, no other writes
 
+pnpm dev           # the plain page, in a browser
+pnpm build         # vite, writes dist/
+
 pnpm typecheck
 pnpm lint          # includes the src/sim purity rules
 pnpm boundaries    # dependency-cruiser
@@ -154,7 +157,9 @@ and techniques are all in. That means:
 
 There is no targeting and no graphical UI. The game is still playable by hand.
 `pnpm sim --play` reads commands from stdin. It prints the portal's text
-render of the whole state after each one.
+render of the whole state after each one. `src/web` holds a plain page that
+shows the same render in a browser, with one button per move. It has no style.
+Vercel serves it at `onomancy.eddie.land`, and `ono.eddie.land` redirects there.
 
 **The React client waits on a design brief, deliberately.** The portal half of
 roadmap item 9 is done and stands on its own. The client half needs the feel
