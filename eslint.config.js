@@ -193,7 +193,11 @@ export default tseslint.config(
   // that rule is enforced by review and by dependency-cruiser, not here.
   {
     files: ['src/web/**/*.{ts,tsx}'],
-    languageOptions: { globals: { ...globals.browser } },
+    languageOptions: {
+      globals: { ...globals.browser },
+      // The project service reads tsconfig.json, which has no DOM types.
+      parserOptions: { projectService: false, project: './tsconfig.web.json' },
+    },
   },
 
   // Root config files.
