@@ -16,18 +16,18 @@
  * golden and the accessibility-tree golden are diffs, and an order that
  * depended on anything but content would make both of them noisy.
  */
-import type { Content } from '@content/schema/index.ts';
-import { INTENSITIES, TECHNIQUE_CLASSES } from '@content/schema/index.ts';
-import type { Action, Applicability, State } from '@sim/index.ts';
-import { applicability } from '@sim/index.ts';
+import type { Content } from '@content/schema/index.ts'
+import { INTENSITIES, TECHNIQUE_CLASSES } from '@content/schema/index.ts'
+import type { Action, Applicability, State } from '@sim/index.ts'
+import { applicability } from '@sim/index.ts'
 
 export interface Move {
-  readonly action: Action;
-  readonly applicability: Applicability;
+    readonly action: Action
+    readonly applicability: Applicability
 }
 
 /** The three legacies, in the order a screen offers them. */
-const LEGACIES = ['coach', 'offspring', 'none'] as const;
+const LEGACIES = ['coach', 'offspring', 'none'] as const
 
 /**
  * Every candidate action but a succession, in content order: each drill at
@@ -37,23 +37,23 @@ const LEGACIES = ['coach', 'offspring', 'none'] as const;
  * input and not the portal's to invent; `successions` takes one.
  */
 export function moves(state: State, content: Content): readonly Move[] {
-  const candidates: Action[] = [];
+    const candidates: Action[] = []
 
-  for (const drill of content.drills) {
-    for (const intensity of INTENSITIES) {
-      candidates.push({ type: 'train', drill: drill.id, intensity });
+    for (const drill of content.drills) {
+        for (const intensity of INTENSITIES) {
+            candidates.push({ type: 'train', drill: drill.id, intensity })
+        }
     }
-  }
-  candidates.push({ type: 'rest' });
-  for (const food of content.foods) candidates.push({ type: 'feed', food: food.id });
-  for (const tournament of content.tournaments) {
-    for (const stance of TECHNIQUE_CLASSES) {
-      candidates.push({ type: 'enter_tournament', tournament: tournament.id, stance });
+    candidates.push({ type: 'rest' })
+    for (const food of content.foods) candidates.push({ type: 'feed', food: food.id })
+    for (const tournament of content.tournaments) {
+        for (const stance of TECHNIQUE_CLASSES) {
+            candidates.push({ type: 'enter_tournament', tournament: tournament.id, stance })
+        }
     }
-  }
-  candidates.push({ type: 'advance_month' });
+    candidates.push({ type: 'advance_month' })
 
-  return candidates.map((action) => ({ action, applicability: applicability(state, action, content) }));
+    return candidates.map((action) => ({ action, applicability: applicability(state, action, content) }))
 }
 
 /**
@@ -69,18 +69,18 @@ export function moves(state: State, content: Content): readonly Move[] {
  * portal neither holds it nor normalises it (ADR 0015).
  */
 export function successions(state: State, content: Content, keyword: string): readonly Move[] {
-  const candidates: Action[] = [];
-  const full = state.coaches.length >= content.tuning.coach.slots;
+    const candidates: Action[] = []
+    const full = state.coaches.length >= content.tuning.coach.slots
 
-  for (const legacy of LEGACIES) {
-    if (legacy === 'coach' && full) {
-      for (const [index] of state.coaches.entries()) {
-        candidates.push({ type: 'succeed', legacy, keyword, replace: index });
-      }
-      continue;
+    for (const legacy of LEGACIES) {
+        if (legacy === 'coach' && full) {
+            for (const [index] of state.coaches.entries()) {
+                candidates.push({ type: 'succeed', legacy, keyword, replace: index })
+            }
+            continue
+        }
+        candidates.push({ type: 'succeed', legacy, keyword })
     }
-    candidates.push({ type: 'succeed', legacy, keyword });
-  }
 
-  return candidates.map((action) => ({ action, applicability: applicability(state, action, content) }));
+    return candidates.map((action) => ({ action, applicability: applicability(state, action, content) }))
 }

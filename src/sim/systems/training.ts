@@ -24,17 +24,18 @@
  * which is the band's whole purpose; at zero bands the origin's affinity is
  * the breed's and the gain is the pre-shrine one bit for bit.
  */
-import type { Drill, Intensity, StatId, Tuning } from '@content/schema/index.ts';
-import { STAT_IDS } from '@content/schema/index.ts';
-import { clamp, idiv } from '../math.ts';
-import type { RngState } from '../rng.ts';
-import { nextInt } from '../rng.ts';
-import type { Coach, Creature, Stats } from '../state.ts';
-import { coachBonus } from './coaching.ts';
+import type { Drill, Intensity, StatId, Tuning } from '@content/schema/index.ts'
+import { STAT_IDS } from '@content/schema/index.ts'
+
+import { clamp, idiv } from '../math.ts'
+import type { RngState } from '../rng.ts'
+import { nextInt } from '../rng.ts'
+import type { Coach, Creature, Stats } from '../state.ts'
+import { coachBonus } from './coaching.ts'
 
 export interface TrainingOutcome {
-  readonly stats: Stats;
-  readonly rng: RngState;
+    readonly stats: Stats
+    readonly rng: RngState
 }
 
 /**
@@ -42,36 +43,34 @@ export interface TrainingOutcome {
  * `scale` (no change) below it. Training tired is training badly.
  */
 export function fatiguePenalty(fatigue: number, tuning: Tuning): number {
-  return fatigue >= tuning.fatigue.trainingPenaltyThreshold
-    ? tuning.fatigue.trainingPenaltyMultiplier
-    : tuning.scale;
+    return fatigue >= tuning.fatigue.trainingPenaltyThreshold ? tuning.fatigue.trainingPenaltyMultiplier : tuning.scale
 }
 
 /** The stats after one drill, and the RNG state left behind by its one draw. */
 export function trainStats(
-  creature: Creature,
-  drill: Drill,
-  intensity: Intensity,
-  coaches: readonly Coach[],
-  tuning: Tuning,
-  rng: RngState,
+    creature: Creature,
+    drill: Drill,
+    intensity: Intensity,
+    coaches: readonly Coach[],
+    tuning: Tuning,
+    rng: RngState,
 ): TrainingOutcome {
-  const { scale } = tuning;
-  const [jitter, nextRng] = nextInt(rng, scale - tuning.training.jitter, scale + tuning.training.jitter);
+    const { scale } = tuning
+    const [jitter, nextRng] = nextInt(rng, scale - tuning.training.jitter, scale + tuning.training.jitter)
 
-  const gainMultiplier = tuning.intensity[intensity].gain;
-  const penalty = fatiguePenalty(creature.fatigue, tuning);
-  const denominator = scale * scale * scale * scale;
-  const bonus = coachBonus(coaches, tuning);
+    const gainMultiplier = tuning.intensity[intensity].gain
+    const penalty = fatiguePenalty(creature.fatigue, tuning)
+    const denominator = scale * scale * scale * scale
+    const bonus = coachBonus(coaches, tuning)
 
-  const stats: Record<StatId, number> = { ...creature.stats };
-  for (const stat of STAT_IDS) {
-    const base = drill.gains[stat];
-    if (base === 0) continue;
-    const numerator = base * gainMultiplier * creature.origin.affinity[stat] * penalty * jitter;
-    const coached = numerator + idiv(numerator, scale) * bonus[stat];
-    stats[stat] = clamp(creature.stats[stat] + idiv(coached, denominator), 0, tuning.stats.cap);
-  }
+    const stats: Record<StatId, number> = { ...creature.stats }
+    for (const stat of STAT_IDS) {
+        const base = drill.gains[stat]
+        if (base === 0) continue
+        const numerator = base * gainMultiplier * creature.origin.affinity[stat] * penalty * jitter
+        const coached = numerator + idiv(numerator, scale) * bonus[stat]
+        stats[stat] = clamp(creature.stats[stat] + idiv(coached, denominator), 0, tuning.stats.cap)
+    }
 
-  return { stats, rng: nextRng };
+    return { stats, rng: nextRng }
 }

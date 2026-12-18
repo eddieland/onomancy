@@ -16,28 +16,28 @@
  *
  * `pnpm tsx tools/battle-log-golden.ts`
  */
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-import type { Content, StatId, TechniqueClass } from '@content/schema/index.ts';
-import { STAT_IDS } from '@content/schema/index.ts';
-import { loadContent } from '@content/validate.ts';
-import type { BattleEvent, Combatant, Stats } from '@sim/index.ts';
-import { narrateBattle } from '@sim/index.ts';
-import { seedRng } from '@sim/rng.ts';
+import type { Content, StatId, TechniqueClass } from '@content/schema/index.ts'
+import { STAT_IDS } from '@content/schema/index.ts'
+import { loadContent } from '@content/validate.ts'
+import type { BattleEvent, Combatant, Stats } from '@sim/index.ts'
+import { narrateBattle } from '@sim/index.ts'
+import { seedRng } from '@sim/rng.ts'
 
 interface Corner {
-  readonly name: string;
-  readonly stats: Stats;
-  readonly fatigue: number;
-  readonly techniques: readonly string[];
-  readonly stance: TechniqueClass;
+    readonly name: string
+    readonly stats: Stats
+    readonly fatigue: number
+    readonly techniques: readonly string[]
+    readonly stance: TechniqueClass
 }
 
 function block(values: Partial<Record<StatId, number>>): Stats {
-  const stats: Record<StatId, number> = { might: 0, guard: 0, pace: 0, wit: 0, grit: 0, poise: 0 };
-  for (const stat of STAT_IDS) stats[stat] = values[stat] ?? 0;
-  return stats;
+    const stats: Record<StatId, number> = { might: 0, guard: 0, pace: 0, wit: 0, grit: 0, poise: 0 }
+    for (const stat of STAT_IDS) stats[stat] = values[stat] ?? 0
+    return stats
 }
 
 /**
@@ -57,20 +57,20 @@ function block(values: Partial<Record<StatId, number>>): Stats {
  * every time, which is where `evaded` comes from.
  */
 const CHALLENGER: Corner = {
-  name: 'tired rammer',
-  stats: block({ might: 72, guard: 90, pace: 90, wit: 40, grit: 140, poise: 40 }),
-  fatigue: 60,
-  techniques: ['plain-blow', 'ram'],
-  stance: 'strike',
-};
+    name: 'tired rammer',
+    stats: block({ might: 72, guard: 90, pace: 90, wit: 40, grit: 140, poise: 40 }),
+    fatigue: 60,
+    techniques: ['plain-blow', 'ram'],
+    stance: 'strike',
+}
 
 const OPPONENT: Corner = {
-  name: 'patient wall',
-  stats: block({ might: 30, guard: 50, pace: 30, wit: 40, grit: 60, poise: 40 }),
-  fatigue: 0,
-  techniques: ['plain-blow', 'stone-wall'],
-  stance: 'ward',
-};
+    name: 'patient wall',
+    stats: block({ might: 30, guard: 50, pace: 30, wit: 40, grit: 60, poise: 40 }),
+    fatigue: 0,
+    techniques: ['plain-blow', 'stone-wall'],
+    stance: 'ward',
+}
 
 /**
  * Fixed with the combatants. The battle it produces shows every beat and
@@ -78,59 +78,59 @@ const OPPONENT: Corner = {
  * and it is one whose draws sit close enough to the hit chances that a
  * nudge to `battle.hit.base` moves it.
  */
-const SEED = 16;
+const SEED = 16
 
 function combatant(corner: Corner, content: Content): Combatant {
-  return {
-    stats: corner.stats,
-    fatigue: corner.fatigue,
-    techniques: corner.techniques.map((id) => {
-      const technique = content.techniques.find((candidate) => candidate.id === id);
-      if (technique === undefined) throw new Error(`battle-log-golden: content has no technique '${id}'`);
-      return technique;
-    }),
-    stance: corner.stance,
-  };
+    return {
+        stats: corner.stats,
+        fatigue: corner.fatigue,
+        techniques: corner.techniques.map((id) => {
+            const technique = content.techniques.find((candidate) => candidate.id === id)
+            if (technique === undefined) throw new Error(`battle-log-golden: content has no technique '${id}'`)
+            return technique
+        }),
+        stance: corner.stance,
+    }
 }
 
 /** One event per line, so a diff of the fixture is a diff of the battle. */
 function render(events: readonly BattleEvent[]): string {
-  return events.map((event) => `      ${JSON.stringify(event)}`).join(',\n');
+    return events.map((event) => `      ${JSON.stringify(event)}`).join(',\n')
 }
 
 function main(): void {
-  const content = loadContent();
-  const told = narrateBattle(
-    combatant(CHALLENGER, content),
-    combatant(OPPONENT, content),
-    content.tuning,
-    seedRng(SEED),
-  );
+    const content = loadContent()
+    const told = narrateBattle(
+        combatant(CHALLENGER, content),
+        combatant(OPPONENT, content),
+        content.tuning,
+        seedRng(SEED),
+    )
 
-  const beats = new Set(told.log.events.map((event) => event.beat));
-  const outcomes = new Set(told.log.events.flatMap((event) => ('outcome' in event ? [event.outcome] : [])));
-  const wanted = ['wind_up', 'impact', 'reaction', 'fatigue'];
-  const wantedOutcomes = ['clean', 'glancing', 'blocked', 'evaded', 'staggered', 'held', 'countered'];
-  const missing = [
-    ...wanted.filter((beat) => !beats.has(beat as BattleEvent['beat'])),
-    ...wantedOutcomes.filter((outcome) => !outcomes.has(outcome as never)),
-  ];
-  if (missing.length > 0) {
-    throw new Error(`battle-log-golden: the chosen battle never shows ` + missing.join(', '));
-  }
+    const beats = new Set(told.log.events.map((event) => event.beat))
+    const outcomes = new Set(told.log.events.flatMap((event) => ('outcome' in event ? [event.outcome] : [])))
+    const wanted = ['wind_up', 'impact', 'reaction', 'fatigue']
+    const wantedOutcomes = ['clean', 'glancing', 'blocked', 'evaded', 'staggered', 'held', 'countered']
+    const missing = [
+        ...wanted.filter((beat) => !beats.has(beat as BattleEvent['beat'])),
+        ...wantedOutcomes.filter((outcome) => !outcomes.has(outcome as never)),
+    ]
+    if (missing.length > 0) {
+        throw new Error(`battle-log-golden: the chosen battle never shows ` + missing.join(', '))
+    }
 
-  const head = JSON.stringify(
-    {
-      tuningVersion: content.tuning.version,
-      seed: SEED,
-      challenger: CHALLENGER,
-      opponent: OPPONENT,
-    },
-    null,
-    2,
-  ).slice(1, -1);
+    const head = JSON.stringify(
+        {
+            tuningVersion: content.tuning.version,
+            seed: SEED,
+            challenger: CHALLENGER,
+            opponent: OPPONENT,
+        },
+        null,
+        2,
+    ).slice(1, -1)
 
-  const document = `{${head},
+    const document = `{${head},
   "log": {
     "version": ${String(told.log.version)},
     "winner": ${JSON.stringify(told.log.winner)},
@@ -139,13 +139,11 @@ ${render(told.log.events)}
     ]
   }
 }
-`;
+`
 
-  const path = join('test', 'fixtures', 'battle-log-golden.json');
-  writeFileSync(path, document, 'utf8');
-  console.log(
-    `battle-log-golden: ${String(told.log.events.length)} events, winner ${told.log.winner} -> ${path}`,
-  );
+    const path = join('test', 'fixtures', 'battle-log-golden.json')
+    writeFileSync(path, document, 'utf8')
+    console.log(`battle-log-golden: ${String(told.log.events.length)} events, winner ${told.log.winner} -> ${path}`)
 }
 
-main();
+main()

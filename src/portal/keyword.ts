@@ -24,7 +24,7 @@
  */
 
 /** Bumped only by a new function beside this one. Never by an edit to it. */
-export const KEYWORD_CANON_VERSION = 1;
+export const KEYWORD_CANON_VERSION = 1
 
 /**
  * `raw` as the shrine should see it when a player typed it.
@@ -35,5 +35,5 @@ export const KEYWORD_CANON_VERSION = 1;
  * what whitespace-only input becomes.
  */
 export function canonicalKeyword(raw: string): string {
-  return raw.normalize('NFC').trim();
+    return raw.normalize('NFC').trim()
 }

@@ -14,39 +14,41 @@
  * seventh action added to the sim without a branch here fails `pnpm typecheck`
  * rather than silently refusing every save that uses it.
  */
-import { z } from 'zod';
-import type { Content, Intensity, TechniqueClass } from '@content/schema/index.ts';
-import { INTENSITIES, TECHNIQUE_CLASSES } from '@content/schema/index.ts';
-import type { Action, SucceedAction } from '@sim/index.ts';
-import type { Session } from './session.ts';
-import { dispatch, startSession } from './session.ts';
+import { z } from 'zod'
+
+import type { Content, Intensity, TechniqueClass } from '@content/schema/index.ts'
+import { INTENSITIES, TECHNIQUE_CLASSES } from '@content/schema/index.ts'
+import type { Action, SucceedAction } from '@sim/index.ts'
+
+import type { Session } from './session.ts'
+import { dispatch, startSession } from './session.ts'
 
 /** Bumped when the shape of a save changes. The first save format there has been. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 1
 
 /**
  * The intensities and the stances come from the schema, never from a literal
  * here: they are the game's vocabulary and the portal is not allowed to
  * spell one (AGENTS.md, the client literal ban).
  */
-const intensitySchema: z.ZodType<Intensity> = z.enum(INTENSITIES);
-const stanceSchema: z.ZodType<TechniqueClass> = z.enum(TECHNIQUE_CLASSES);
+const intensitySchema: z.ZodType<Intensity> = z.enum(INTENSITIES)
+const stanceSchema: z.ZodType<TechniqueClass> = z.enum(TECHNIQUE_CLASSES)
 
 const trainSchema = z.strictObject({
-  type: z.literal('train'),
-  drill: z.string(),
-  intensity: intensitySchema,
-});
+    type: z.literal('train'),
+    drill: z.string(),
+    intensity: intensitySchema,
+})
 
-const restSchema = z.strictObject({ type: z.literal('rest') });
+const restSchema = z.strictObject({ type: z.literal('rest') })
 
-const feedSchema = z.strictObject({ type: z.literal('feed'), food: z.string() });
+const feedSchema = z.strictObject({ type: z.literal('feed'), food: z.string() })
 
 const enterTournamentSchema = z.strictObject({
-  type: z.literal('enter_tournament'),
-  tournament: z.string(),
-  stance: stanceSchema,
-});
+    type: z.literal('enter_tournament'),
+    tournament: z.string(),
+    stance: stanceSchema,
+})
 
 /**
  * The one action with an optional field, and the one that needs a transform.
@@ -61,29 +63,29 @@ const enterTournamentSchema = z.strictObject({
  * `pnpm typecheck` right here.
  */
 const succeedSchema = z
-  .strictObject({
-    type: z.literal('succeed'),
-    legacy: z.enum(['coach', 'offspring', 'none']),
-    // Any string is a keyword, the empty one included (ADR 0007).
-    keyword: z.string(),
-    replace: z.int().nonnegative().optional(),
-  })
-  .transform(({ type, legacy, keyword, replace }): SucceedAction =>
-    replace === undefined ? { type, legacy, keyword } : { type, legacy, keyword, replace },
-  );
+    .strictObject({
+        type: z.literal('succeed'),
+        legacy: z.enum(['coach', 'offspring', 'none']),
+        // Any string is a keyword, the empty one included (ADR 0007).
+        keyword: z.string(),
+        replace: z.int().nonnegative().optional(),
+    })
+    .transform(({ type, legacy, keyword, replace }): SucceedAction =>
+        replace === undefined ? { type, legacy, keyword } : { type, legacy, keyword, replace },
+    )
 
-const advanceMonthSchema = z.strictObject({ type: z.literal('advance_month') });
+const advanceMonthSchema = z.strictObject({ type: z.literal('advance_month') })
 
-export const enterTournamentActionSchema = enterTournamentSchema;
+export const enterTournamentActionSchema = enterTournamentSchema
 
 export const actionSchema = z.discriminatedUnion('type', [
-  trainSchema,
-  restSchema,
-  feedSchema,
-  enterTournamentSchema,
-  succeedSchema,
-  advanceMonthSchema,
-]);
+    trainSchema,
+    restSchema,
+    feedSchema,
+    enterTournamentSchema,
+    succeedSchema,
+    advanceMonthSchema,
+])
 
 /**
  * `.readonly()` twice, because every value the portal hands a client is
@@ -92,15 +94,15 @@ export const actionSchema = z.discriminatedUnion('type', [
  * match `Save` below exactly, which is what the assertion checks.
  */
 export const saveSchema = z
-  .strictObject({
-    version: z.int().positive(),
-    seed: z.int(),
-    keyword: z.string(),
-    actions: z.array(actionSchema).readonly(),
-  })
-  .readonly();
+    .strictObject({
+        version: z.int().positive(),
+        seed: z.int(),
+        keyword: z.string(),
+        actions: z.array(actionSchema).readonly(),
+    })
+    .readonly()
 
-export type Save = z.infer<typeof saveSchema>;
+export type Save = z.infer<typeof saveSchema>
 
 /**
  * The schema and the sim, compared by the type checker.
@@ -110,28 +112,28 @@ export type Save = z.infer<typeof saveSchema>;
  * every save that uses it -- and a branch here for an action the sim does not
  * have fails the same way.
  */
-type Mutual<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
-type Expect<T extends true> = T;
-export type SchemaIsTheActionUnion = Expect<Mutual<z.infer<typeof actionSchema>, Action>>;
+type Mutual<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
+type Expect<T extends true> = T
+export type SchemaIsTheActionUnion = Expect<Mutual<z.infer<typeof actionSchema>, Action>>
 
 /** What `parseSave` says instead of throwing. */
 export interface SaveRefusal {
-  readonly error: string;
+    readonly error: string
 }
 
 /** Whether `parseSave` refused. A save has no `error` field, so this is total. */
 export function refused(result: Save | SaveRefusal): result is SaveRefusal {
-  return Object.hasOwn(result, 'error');
+    return Object.hasOwn(result, 'error')
 }
 
 /** The session as four fields. The content it ran under is not one of them. */
 export function toSave(session: Session): Save {
-  return {
-    version: SAVE_VERSION,
-    seed: session.seed,
-    keyword: session.keyword,
-    actions: [...session.actions],
-  };
+    return {
+        version: SAVE_VERSION,
+        seed: session.seed,
+        keyword: session.keyword,
+        actions: [...session.actions],
+    }
 }
 
 /**
@@ -146,19 +148,19 @@ export function toSave(session: Session): Save {
  * hashed, and canonicalising it here would reseat somebody's creature (ADR 0015).
  */
 export function fromSave(save: Save, content: Content): { session: Session; skipped: number } {
-  const start = startSession(save.seed, save.keyword, content);
-  let session = start;
-  let skipped = 0;
+    const start = startSession(save.seed, save.keyword, content)
+    let session = start
+    let skipped = 0
 
-  for (const action of save.actions) {
-    const next = dispatch(session, action);
-    // `dispatch` returns the same session by reference on the identity, which
-    // is the sim's own answer to "did this do anything".
-    if (next === session) skipped += 1;
-    session = next;
-  }
+    for (const action of save.actions) {
+        const next = dispatch(session, action)
+        // `dispatch` returns the same session by reference on the identity, which
+        // is the sim's own answer to "did this do anything".
+        if (next === session) skipped += 1
+        session = next
+    }
 
-  return { session, skipped };
+    return { session, skipped }
 }
 
 /**
@@ -166,9 +168,9 @@ export function fromSave(save: Save, content: Content): { session: Session; skip
  * box is not an exceptional condition.
  */
 export function parseSave(value: unknown): Save | SaveRefusal {
-  const result = saveSchema.safeParse(value);
-  if (result.success) return result.data;
-  const [issue] = result.error.issues;
-  const where = issue === undefined || issue.path.length === 0 ? '' : `${issue.path.join('.')}: `;
-  return { error: `${where}${issue?.message ?? 'not a save'}` };
+    const result = saveSchema.safeParse(value)
+    if (result.success) return result.data
+    const [issue] = result.error.issues
+    const where = issue === undefined || issue.path.length === 0 ? '' : `${issue.path.join('.')}: `
+    return { error: `${where}${issue?.message ?? 'not a save'}` }
 }

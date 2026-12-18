@@ -1,21 +1,22 @@
-import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { fileURLToPath } from 'node:url'
+
+import { defineConfig } from 'vitest/config'
 
 // Mirrors the `paths` block in tsconfig.json. Keep the two in sync.
-const alias = (dir: string) => fileURLToPath(new URL(`./src/${dir}/`, import.meta.url));
+const alias = (dir: string) => fileURLToPath(new URL(`./src/${dir}/`, import.meta.url))
 
 export default defineConfig({
-  resolve: {
-    alias: {
-      '@sim/': alias('sim'),
-      '@content/': alias('content'),
-      '@portal/': alias('portal'),
-      '@policies/': alias('policies'),
-      '@harness/': alias('harness'),
+    resolve: {
+        alias: {
+            '@sim/': alias('sim'),
+            '@content/': alias('content'),
+            '@portal/': alias('portal'),
+            '@policies/': alias('policies'),
+            '@harness/': alias('harness'),
+        },
     },
-  },
-  test: {
-    include: ['test/**/*.test.ts', 'src/**/*.test.ts'],
-    environment: 'node',
-  },
-});
+    test: {
+        include: ['test/**/*.test.ts', 'src/**/*.test.ts'],
+        environment: 'node',
+    },
+})

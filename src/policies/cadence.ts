@@ -23,44 +23,44 @@
  * two readings coincide, which is why the single-lifecycle snapshot did not
  * move when this was fixed.
  */
-import type { Content, Intensity, TechniqueClass, Tournament } from '@content/schema/index.ts';
-import { rankIndex } from '@content/schema/index.ts';
-import type { Action, State } from '@sim/index.ts';
-import { creatureAge, isApplicable } from '@sim/index.ts';
+import type { Content, Intensity, TechniqueClass, Tournament } from '@content/schema/index.ts'
+import { rankIndex } from '@content/schema/index.ts'
+import type { Action, State } from '@sim/index.ts'
+import { creatureAge, isApplicable } from '@sim/index.ts'
 
 export interface Cadence {
-  /** Length of the repeating pattern, in months. */
-  readonly period: number;
-  /** Phases within the period spent resting. Everything else is training. */
-  readonly restPhases: readonly number[];
-  /**
-   * Index in content order of the one drill to train. Absent means the
-   * rotation: every drill in turn, which is what the three cadence policies
-   * do. Present makes the policy a focus policy, which is how the sweep asks
-   * whether two keywords want to be trained differently.
-   */
-  readonly drill?: number;
-  /**
-   * The class every meet is entered in. Absent means `strike`, the innate
-   * class and the one a creature that learned nothing fights in whatever it
-   * names -- so `strike` is the closest thing to neutral a required payload
-   * has, and it is what the reference policies use. Present makes the policy
-   * a stance policy, which is how the sweep asks whether every class is live
-   * (design D6, D13).
-   */
-  readonly stance?: TechniqueClass;
+    /** Length of the repeating pattern, in months. */
+    readonly period: number
+    /** Phases within the period spent resting. Everything else is training. */
+    readonly restPhases: readonly number[]
+    /**
+     * Index in content order of the one drill to train. Absent means the
+     * rotation: every drill in turn, which is what the three cadence policies
+     * do. Present makes the policy a focus policy, which is how the sweep asks
+     * whether two keywords want to be trained differently.
+     */
+    readonly drill?: number
+    /**
+     * The class every meet is entered in. Absent means `strike`, the innate
+     * class and the one a creature that learned nothing fights in whatever it
+     * names -- so `strike` is the closest thing to neutral a required payload
+     * has, and it is what the reference policies use. Present makes the policy
+     * a stance policy, which is how the sweep asks whether every class is live
+     * (design D6, D13).
+     */
+    readonly stance?: TechniqueClass
 }
 
-const TRAINING_INTENSITY: Intensity = 'normal';
+const TRAINING_INTENSITY: Intensity = 'normal'
 
 /** The stance a policy enters in when its cadence names none. */
-export const REFERENCE_STANCE: TechniqueClass = 'strike';
+export const REFERENCE_STANCE: TechniqueClass = 'strike'
 
 /**
  * Whether `tournament` is one `reduce` would accept from `state` this month.
  */
 function enterable(state: State, tournament: Tournament, content: Content, stance: TechniqueClass): boolean {
-  return isApplicable(state, { type: 'enter_tournament', tournament: tournament.id, stance }, content);
+    return isApplicable(state, { type: 'enter_tournament', tournament: tournament.id, stance }, content)
 }
 
 /**
@@ -69,12 +69,12 @@ function enterable(state: State, tournament: Tournament, content: Content, stanc
  * year or any later one, because the fee does not move.
  */
 function ownRankFloorFee(state: State, content: Content): number {
-  let cheapest = Number.POSITIVE_INFINITY;
-  for (const tournament of content.tournaments) {
-    if (tournament.rank !== state.creature.rank) continue;
-    if (tournament.entryFee < cheapest) cheapest = tournament.entryFee;
-  }
-  return cheapest;
+    let cheapest = Number.POSITIVE_INFINITY
+    for (const tournament of content.tournaments) {
+        if (tournament.rank !== state.creature.rank) continue
+        if (tournament.entryFee < cheapest) cheapest = tournament.entryFee
+    }
+    return cheapest
 }
 
 /**
@@ -98,21 +98,21 @@ function ownRankFloorFee(state: State, content: Content): number {
  * the stake down the ladder.
  */
 function meetThisMonth(state: State, content: Content, stance: TechniqueClass): Tournament | undefined {
-  const own = content.tournaments.find(
-    (tournament) => tournament.rank === state.creature.rank && enterable(state, tournament, content, stance),
-  );
-  if (own !== undefined) return own;
-  if (state.money >= ownRankFloorFee(state, content)) return undefined;
+    const own = content.tournaments.find(
+        (tournament) => tournament.rank === state.creature.rank && enterable(state, tournament, content, stance),
+    )
+    if (own !== undefined) return own
+    if (state.money >= ownRankFloorFee(state, content)) return undefined
 
-  // Below its rank, highest first: the deepest bracket the purse can still
-  // reach is the one that pays best and teaches most.
-  let best: Tournament | undefined;
-  for (const tournament of content.tournaments) {
-    if (rankIndex(tournament.rank) >= rankIndex(state.creature.rank)) continue;
-    if (!enterable(state, tournament, content, stance)) continue;
-    if (best === undefined || rankIndex(tournament.rank) > rankIndex(best.rank)) best = tournament;
-  }
-  return best;
+    // Below its rank, highest first: the deepest bracket the purse can still
+    // reach is the one that pays best and teaches most.
+    let best: Tournament | undefined
+    for (const tournament of content.tournaments) {
+        if (rankIndex(tournament.rank) >= rankIndex(state.creature.rank)) continue
+        if (!enterable(state, tournament, content, stance)) continue
+        if (best === undefined || rankIndex(tournament.rank) > rankIndex(best.rank)) best = tournament
+    }
+    return best
 }
 
 /**
@@ -133,33 +133,33 @@ function meetThisMonth(state: State, content: Content, stance: TechniqueClass): 
  * alias on the drill rotation (ADR 0013).
  */
 function meetsBefore(state: State, content: Content): number {
-  const monthsPerYear = content.tuning.calendar.monthsPerYear;
-  const own = content.tournaments.filter((t) => t.rank === state.creature.rank);
-  const months = new Set(own.map((t) => t.monthOfYear));
+    const monthsPerYear = content.tuning.calendar.monthsPerYear
+    const own = content.tournaments.filter((t) => t.rank === state.creature.rank)
+    const months = new Set(own.map((t) => t.monthOfYear))
 
-  const age = creatureAge(state);
-  const wholeYears = Math.floor(age / monthsPerYear);
+    const age = creatureAge(state)
+    const wholeYears = Math.floor(age / monthsPerYear)
 
-  let tail = 0;
-  for (let month = state.arrival + wholeYears * monthsPerYear; month < state.month; month += 1) {
-    if (months.has(month % monthsPerYear)) tail += 1;
-  }
-  return wholeYears * months.size + tail;
+    let tail = 0
+    for (let month = state.arrival + wholeYears * monthsPerYear; month < state.month; month += 1) {
+        if (months.has(month % monthsPerYear)) tail += 1
+    }
+    return wholeYears * months.size + tail
 }
 
 function isRestMonth(cadence: Cadence, phase: number): boolean {
-  return cadence.restPhases.includes(phase % cadence.period);
+    return cadence.restPhases.includes(phase % cadence.period)
 }
 
 /** How many training months happened strictly before cadence position `phase`. */
 function trainingsBefore(cadence: Cadence, phase: number): number {
-  const perPeriod = cadence.period - cadence.restPhases.length;
-  const completed = Math.floor(phase / cadence.period);
-  let withinCurrent = 0;
-  for (let step = 0; step < phase % cadence.period; step += 1) {
-    if (!cadence.restPhases.includes(step)) withinCurrent += 1;
-  }
-  return completed * perPeriod + withinCurrent;
+    const perPeriod = cadence.period - cadence.restPhases.length
+    const completed = Math.floor(phase / cadence.period)
+    let withinCurrent = 0
+    for (let step = 0; step < phase % cadence.period; step += 1) {
+        if (!cadence.restPhases.includes(step)) withinCurrent += 1
+    }
+    return completed * perPeriod + withinCurrent
 }
 
 /**
@@ -168,26 +168,26 @@ function trainingsBefore(cadence: Cadence, phase: number): number {
  * needs no memory and never emits an action `reduce` would ignore.
  */
 export function cadencePolicy(cadence: Cadence) {
-  const stance = cadence.stance ?? REFERENCE_STANCE;
-  return (state: State, content: Content): Action => {
-    if (state.ledger.regimen === 'none') {
-      const meet = meetThisMonth(state, content, stance);
-      if (meet !== undefined) return { type: 'enter_tournament', tournament: meet.id, stance };
+    const stance = cadence.stance ?? REFERENCE_STANCE
+    return (state: State, content: Content): Action => {
+        if (state.ledger.regimen === 'none') {
+            const meet = meetThisMonth(state, content, stance)
+            if (meet !== undefined) return { type: 'enter_tournament', tournament: meet.id, stance }
 
-      const phase = creatureAge(state) - meetsBefore(state, content);
-      if (isRestMonth(cadence, phase)) return { type: 'rest' };
-      const index = cadence.drill ?? trainingsBefore(cadence, phase) % content.drills.length;
-      const drill = content.drills[index];
-      // Content guarantees at least one drill; resting is the honest fallback.
-      if (drill === undefined) return { type: 'rest' };
-      return { type: 'train', drill: drill.id, intensity: TRAINING_INTENSITY };
+            const phase = creatureAge(state) - meetsBefore(state, content)
+            if (isRestMonth(cadence, phase)) return { type: 'rest' }
+            const index = cadence.drill ?? trainingsBefore(cadence, phase) % content.drills.length
+            const drill = content.drills[index]
+            // Content guarantees at least one drill; resting is the honest fallback.
+            if (drill === undefined) return { type: 'rest' }
+            return { type: 'train', drill: drill.id, intensity: TRAINING_INTENSITY }
+        }
+
+        if (!state.ledger.fed) {
+            const food = content.foods[0]
+            if (food !== undefined) return { type: 'feed', food: food.id }
+        }
+
+        return { type: 'advance_month' }
     }
-
-    if (!state.ledger.fed) {
-      const food = content.foods[0];
-      if (food !== undefined) return { type: 'feed', food: food.id };
-    }
-
-    return { type: 'advance_month' };
-  };
 }

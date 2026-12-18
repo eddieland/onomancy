@@ -7,12 +7,13 @@
  * chained policy drops into `runLifecycle`, the CLI, and the tests exactly
  * where an unchained one does.
  */
-import type { Content } from '@content/schema/index.ts';
-import type { Action, State } from '@sim/index.ts';
-import { isAlive } from '@sim/index.ts';
-import type { Disposition, Policy } from './types.ts';
+import type { Content } from '@content/schema/index.ts'
+import type { Action, State } from '@sim/index.ts'
+import { isAlive } from '@sim/index.ts'
+
+import type { Disposition, Policy } from './types.ts'
 
 export function chain(raising: Policy, disposition: Disposition): Policy {
-  return (state: State, content: Content): Action =>
-    isAlive(state) ? raising(state, content) : disposition(state, content);
+    return (state: State, content: Content): Action =>
+        isAlive(state) ? raising(state, content) : disposition(state, content)
 }

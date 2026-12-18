@@ -6,8 +6,8 @@
  * inside the first six is what the ratchet-climbs assertion forbids. The
  * two-slot roster is exercised by `always-coach` instead.
  */
-import type { Content } from '@content/schema/index.ts';
-import type { Action, State } from '@sim/index.ts';
+import type { Content } from '@content/schema/index.ts'
+import type { Action, State } from '@sim/index.ts'
 
 /**
  * The line keeps the name it started with: every disposition names
@@ -18,7 +18,7 @@ import type { Action, State } from '@sim/index.ts';
  * to the shrine).
  */
 export function coachThenCombine(state: State, _content: Content): Action {
-  const keyword = state.creature.origin.keyword;
-  if (state.coaches.length === 0) return { type: 'succeed', legacy: 'coach', keyword };
-  return { type: 'succeed', legacy: 'offspring', keyword };
+    const keyword = state.creature.origin.keyword
+    if (state.coaches.length === 0) return { type: 'succeed', legacy: 'coach', keyword }
+    return { type: 'succeed', legacy: 'offspring', keyword }
 }

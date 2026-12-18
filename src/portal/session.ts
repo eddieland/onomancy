@@ -13,30 +13,30 @@
  * a stack would be a second source of truth about a state the log already
  * determines -- and a whole life replays in milliseconds.
  */
-import type { Content } from '@content/schema/index.ts';
-import type { Action, State } from '@sim/index.ts';
-import { initialState, reduce, replay } from '@sim/index.ts';
+import type { Content } from '@content/schema/index.ts'
+import type { Action, State } from '@sim/index.ts'
+import { initialState, reduce, replay } from '@sim/index.ts'
 
 export interface Session {
-  /** The content this farm is being played under. Never mutated, never saved. */
-  readonly content: Content;
-  readonly seed: number;
-  /**
-   * The keyword the first creature was read from, exactly as the sim hashed
-   * it. Canonicalisation happens above this, at the input boundary, and never
-   * here: a session takes what it is given, so it cannot canonicalise twice
-   * or canonicalise a save (ADR 0015).
-   */
-  readonly keyword: string;
-  /** Every action that applied, in order. The save, and the undo stack.  */
-  readonly actions: readonly Action[];
-  /** Always `replay(seed, keyword, actions, content)`. */
-  readonly state: State;
+    /** The content this farm is being played under. Never mutated, never saved. */
+    readonly content: Content
+    readonly seed: number
+    /**
+     * The keyword the first creature was read from, exactly as the sim hashed
+     * it. Canonicalisation happens above this, at the input boundary, and never
+     * here: a session takes what it is given, so it cannot canonicalise twice
+     * or canonicalise a save (ADR 0015).
+     */
+    readonly keyword: string
+    /** Every action that applied, in order. The save, and the undo stack.  */
+    readonly actions: readonly Action[]
+    /** Always `replay(seed, keyword, actions, content)`. */
+    readonly state: State
 }
 
 /** A farm at month 0, seated with whatever `keyword` reads to. */
 export function startSession(seed: number, keyword: string, content: Content): Session {
-  return { content, seed, keyword, actions: [], state: initialState(seed, keyword, content) };
+    return { content, seed, keyword, actions: [], state: initialState(seed, keyword, content) }
 }
 
 /**
@@ -48,9 +48,9 @@ export function startSession(seed: number, keyword: string, content: Content): S
  * it is why an inapplicable action never reaches the log.
  */
 export function dispatch(session: Session, action: Action): Session {
-  const next = reduce(session.state, action, session.content);
-  if (next === session.state) return session;
-  return { ...session, actions: [...session.actions, action], state: next };
+    const next = reduce(session.state, action, session.content)
+    if (next === session.state) return session
+    return { ...session, actions: [...session.actions, action], state: next }
 }
 
 /**
@@ -61,9 +61,9 @@ export function dispatch(session: Session, action: Action): Session {
  * produces is the same one it produced the first time (AGENTS.md invariant 1).
  */
 export function undo(session: Session): Session {
-  if (session.actions.length === 0) return session;
-  const actions = session.actions.slice(0, -1);
-  return { ...session, actions, state: replay(session.seed, session.keyword, actions, session.content) };
+    if (session.actions.length === 0) return session
+    const actions = session.actions.slice(0, -1)
+    return { ...session, actions, state: replay(session.seed, session.keyword, actions, session.content) }
 }
 
 /**
@@ -74,6 +74,6 @@ export function undo(session: Session): Session {
  * and dispatches nothing. Time travel is a shorter replay, never a write.
  */
 export function stateAt(session: Session, count: number): State {
-  const taken = count < 0 ? 0 : count;
-  return replay(session.seed, session.keyword, session.actions.slice(0, taken), session.content);
+    const taken = count < 0 ? 0 : count
+    return replay(session.seed, session.keyword, session.actions.slice(0, taken), session.content)
 }

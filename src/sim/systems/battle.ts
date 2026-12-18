@@ -25,13 +25,14 @@
  * way -- the moment a number that answers "how long" or "where" lands in this
  * file, replay stops being renderer-independent (ADR 0001, ADR 0011).
  */
-import type { StatId, Technique, TechniqueClass, Tuning } from '@content/schema/index.ts';
-import { STAT_IDS } from '@content/schema/index.ts';
-import { clamp, idiv } from '../math.ts';
-import type { RngState } from '../rng.ts';
-import { nextInt } from '../rng.ts';
-import type { Stats } from '../state.ts';
-import { selectTechnique } from './techniques.ts';
+import type { StatId, Technique, TechniqueClass, Tuning } from '@content/schema/index.ts'
+import { STAT_IDS } from '@content/schema/index.ts'
+
+import { clamp, idiv } from '../math.ts'
+import type { RngState } from '../rng.ts'
+import { nextInt } from '../rng.ts'
+import type { Stats } from '../state.ts'
+import { selectTechnique } from './techniques.ts'
 
 /**
  * One corner of the ring: a stat block, how tired it arrived, what it knows,
@@ -39,19 +40,19 @@ import { selectTechnique } from './techniques.ts';
  * resolved against content; an opponent's is its own.
  */
 export interface Combatant {
-  readonly stats: Stats;
-  readonly fatigue: number;
-  readonly techniques: readonly Technique[];
-  readonly stance: TechniqueClass;
+    readonly stats: Stats
+    readonly fatigue: number
+    readonly techniques: readonly Technique[]
+    readonly stance: TechniqueClass
 }
 
 /** Which corner won. Nothing else about the battle is reported. */
-export type BattleWinner = 'challenger' | 'opponent';
+export type BattleWinner = 'challenger' | 'opponent'
 
 export interface BattleOutcome {
-  readonly winner: BattleWinner;
-  /** The RNG state after exactly one draw per action taken. */
-  readonly rng: RngState;
+    readonly winner: BattleWinner
+    /** The RNG state after exactly one draw per action taken. */
+    readonly rng: RngState
 }
 
 /**
@@ -60,19 +61,19 @@ export interface BattleOutcome {
  * and its own multiplier; these two tune apart.
  */
 export function effectiveStats(side: Combatant, tuning: Tuning): Stats {
-  const { fatiguePenalty } = tuning.battle;
-  if (side.fatigue < fatiguePenalty.threshold) return side.stats;
+    const { fatiguePenalty } = tuning.battle
+    if (side.fatigue < fatiguePenalty.threshold) return side.stats
 
-  const worn: Record<StatId, number> = { ...side.stats };
-  for (const stat of STAT_IDS) {
-    worn[stat] = idiv(side.stats[stat] * fatiguePenalty.multiplier, tuning.scale);
-  }
-  return worn;
+    const worn: Record<StatId, number> = { ...side.stats }
+    for (const stat of STAT_IDS) {
+        worn[stat] = idiv(side.stats[stat] * fatiguePenalty.multiplier, tuning.scale)
+    }
+    return worn
 }
 
 /** Hit points: a flat base plus grit, weighted. */
 export function hitPoints(stats: Stats, tuning: Tuning): number {
-  return tuning.battle.hp.base + idiv(stats.grit * tuning.battle.hp.perGrit, tuning.scale);
+    return tuning.battle.hp.base + idiv(stats.grit * tuning.battle.hp.perGrit, tuning.scale)
 }
 
 /**
@@ -82,9 +83,9 @@ export function hitPoints(stats: Stats, tuning: Tuning): number {
  * whatever is swung at it and never not at all.
  */
 export function rawDamage(attacker: Stats, defender: Stats, tuning: Tuning): number {
-  const { damage } = tuning.battle;
-  const weighted = attacker.might * damage.mightWeight - defender.guard * damage.guardWeight;
-  return weighted <= 0 ? 0 : idiv(weighted, tuning.scale);
+    const { damage } = tuning.battle
+    const weighted = attacker.might * damage.mightWeight - defender.guard * damage.guardWeight
+    return weighted <= 0 ? 0 : idiv(weighted, tuning.scale)
 }
 
 /**
@@ -92,56 +93,46 @@ export function rawDamage(attacker: Stats, defender: Stats, tuning: Tuning): num
  * innate blow is and what the resolver dealt before techniques existed.
  */
 export function damageAgainst(attacker: Stats, defender: Stats, tuning: Tuning): number {
-  return Math.max(tuning.battle.damage.min, rawDamage(attacker, defender, tuning));
+    return Math.max(tuning.battle.damage.min, rawDamage(attacker, defender, tuning))
 }
 
 /** What a technique's `power` makes of the raw blow, before the floor. */
 export function scaledDamage(raw: number, technique: Technique, tuning: Tuning): number {
-  return idiv(raw * technique.power, tuning.scale);
+    return idiv(raw * technique.power, tuning.scale)
 }
 
 /** Damage a technique deals: its scaled blow, floored. */
-export function techniqueDamage(
-  attacker: Stats,
-  defender: Stats,
-  technique: Technique,
-  tuning: Tuning,
-): number {
-  const scaled = scaledDamage(rawDamage(attacker, defender, tuning), technique, tuning);
-  return Math.max(tuning.battle.damage.min, scaled);
+export function techniqueDamage(attacker: Stats, defender: Stats, technique: Technique, tuning: Tuning): number {
+    const scaled = scaledDamage(rawDamage(attacker, defender, tuning), technique, tuning)
+    return Math.max(tuning.battle.damage.min, scaled)
 }
 
 /** Chance to hit, in scale units: wit over the defender's poise, clamped. */
 export function hitChance(attacker: Stats, defender: Stats, tuning: Tuning): number {
-  const { hit } = tuning.battle;
-  const lead = attacker.wit - defender.poise;
-  return clamp(hit.base + lead * hit.perPointLead, hit.min, hit.max);
+    const { hit } = tuning.battle
+    const lead = attacker.wit - defender.poise
+    return clamp(hit.base + lead * hit.perPointLead, hit.min, hit.max)
 }
 
 /** The same, offset by a technique's `accuracy` before the clamp. */
-export function techniqueChance(
-  attacker: Stats,
-  defender: Stats,
-  technique: Technique,
-  tuning: Tuning,
-): number {
-  const { hit } = tuning.battle;
-  const lead = attacker.wit - defender.poise;
-  return clamp(hit.base + lead * hit.perPointLead + technique.accuracy, hit.min, hit.max);
+export function techniqueChance(attacker: Stats, defender: Stats, technique: Technique, tuning: Tuning): number {
+    const { hit } = tuning.battle
+    const lead = attacker.wit - defender.poise
+    return clamp(hit.base + lead * hit.perPointLead + technique.accuracy, hit.min, hit.max)
 }
 
 /** Tempo one use of a technique spends: the ring's threshold, scaled by it. */
 export function tempoCost(technique: Technique, tuning: Tuning): number {
-  return idiv(tuning.battle.tempo.threshold * technique.tempo, tuning.scale);
+    return idiv(tuning.battle.tempo.threshold * technique.tempo, tuning.scale)
 }
 
 /** What one technique is worth to one side against one defender, derived once. */
 interface Move {
-  /** The scaled blow before the floor. Below `damage.min` is a glancing hit. */
-  readonly scaled: number;
-  readonly damage: number;
-  readonly chance: number;
-  readonly cost: number;
+    /** The scaled blow before the floor. Below `damage.min` is a glancing hit. */
+    readonly scaled: number
+    readonly damage: number
+    readonly chance: number
+    readonly cost: number
 }
 
 /**
@@ -150,49 +141,49 @@ interface Move {
  * is raised by a ward technique and spent by the next hit that lands.
  */
 interface Fighter {
-  readonly side: BattleSide;
-  readonly winner: BattleWinner;
-  readonly pace: number;
-  readonly stance: TechniqueClass;
-  readonly known: readonly Technique[];
-  readonly moves: ReadonlyMap<string, Move>;
-  readonly maxHp: number;
-  hp: number;
-  tempo: number;
-  ward: Technique | null;
+    readonly side: BattleSide
+    readonly winner: BattleWinner
+    readonly pace: number
+    readonly stance: TechniqueClass
+    readonly known: readonly Technique[]
+    readonly moves: ReadonlyMap<string, Move>
+    readonly maxHp: number
+    hp: number
+    tempo: number
+    ward: Technique | null
 }
 
 function fighterFor(
-  side: Combatant,
-  own: Stats,
-  theirs: Stats,
-  place: BattleSide,
-  winner: BattleWinner,
-  tuning: Tuning,
+    side: Combatant,
+    own: Stats,
+    theirs: Stats,
+    place: BattleSide,
+    winner: BattleWinner,
+    tuning: Tuning,
 ): Fighter {
-  const maxHp = hitPoints(own, tuning);
-  const moves = new Map<string, Move>();
-  for (const technique of side.techniques) {
-    const scaled = scaledDamage(rawDamage(own, theirs, tuning), technique, tuning);
-    moves.set(technique.id, {
-      scaled,
-      damage: Math.max(tuning.battle.damage.min, scaled),
-      chance: techniqueChance(own, theirs, technique, tuning),
-      cost: tempoCost(technique, tuning),
-    });
-  }
-  return {
-    side: place,
-    winner,
-    pace: own.pace,
-    stance: side.stance,
-    known: side.techniques,
-    moves,
-    maxHp,
-    hp: maxHp,
-    tempo: 0,
-    ward: null,
-  };
+    const maxHp = hitPoints(own, tuning)
+    const moves = new Map<string, Move>()
+    for (const technique of side.techniques) {
+        const scaled = scaledDamage(rawDamage(own, theirs, tuning), technique, tuning)
+        moves.set(technique.id, {
+            scaled,
+            damage: Math.max(tuning.battle.damage.min, scaled),
+            chance: techniqueChance(own, theirs, technique, tuning),
+            cost: tempoCost(technique, tuning),
+        })
+    }
+    return {
+        side: place,
+        winner,
+        pace: own.pace,
+        stance: side.stance,
+        known: side.techniques,
+        moves,
+        maxHp,
+        hp: maxHp,
+        tempo: 0,
+        ward: null,
+    }
 }
 
 /**
@@ -202,18 +193,18 @@ function fighterFor(
  * ready; the stall rule covers both.
  */
 function ticksUntilReady(fighter: Fighter, threshold: number): number {
-  if (fighter.known.length === 0) return Number.POSITIVE_INFINITY;
-  if (fighter.tempo >= threshold) return 0;
-  if (fighter.pace <= 0) return Number.POSITIVE_INFINITY;
-  return idiv(threshold - fighter.tempo + fighter.pace - 1, fighter.pace);
+    if (fighter.known.length === 0) return Number.POSITIVE_INFINITY
+    if (fighter.tempo >= threshold) return 0
+    if (fighter.pace <= 0) return Number.POSITIVE_INFINITY
+    return idiv(threshold - fighter.tempo + fighter.pace - 1, fighter.pace)
 }
 
 function isReady(fighter: Fighter, threshold: number): boolean {
-  return fighter.known.length > 0 && fighter.tempo >= threshold;
+    return fighter.known.length > 0 && fighter.tempo >= threshold
 }
 
 /** One action: who moves, who wears it. */
-type Exchange = readonly [Fighter, Fighter];
+type Exchange = readonly [Fighter, Fighter]
 
 /**
  * Who acts on this tick, in order. Both ready is the interesting case: the
@@ -221,22 +212,22 @@ type Exchange = readonly [Fighter, Fighter];
  * acts at most once per tick however far past the threshold its tempo ran.
  */
 function actionsThisTick(challenger: Fighter, opponent: Fighter, threshold: number): readonly Exchange[] {
-  const byChallenger: Exchange = [challenger, opponent];
-  const byOpponent: Exchange = [opponent, challenger];
-  const challengerReady = isReady(challenger, threshold);
-  const opponentReady = isReady(opponent, threshold);
+    const byChallenger: Exchange = [challenger, opponent]
+    const byOpponent: Exchange = [opponent, challenger]
+    const challengerReady = isReady(challenger, threshold)
+    const opponentReady = isReady(opponent, threshold)
 
-  if (challengerReady && opponentReady) {
-    return opponent.pace > challenger.pace ? [byOpponent, byChallenger] : [byChallenger, byOpponent];
-  }
-  if (challengerReady) return [byChallenger];
-  if (opponentReady) return [byOpponent];
-  return [];
+    if (challengerReady && opponentReady) {
+        return opponent.pace > challenger.pace ? [byOpponent, byChallenger] : [byChallenger, byOpponent]
+    }
+    if (challengerReady) return [byChallenger]
+    if (opponentReady) return [byOpponent]
+    return []
 }
 
 /** Cross-multiplied hit-point fractions. An exact tie goes to the house. */
 function winnerOnPoints(challenger: Fighter, opponent: Fighter): BattleWinner {
-  return challenger.hp * opponent.maxHp > opponent.hp * challenger.maxHp ? 'challenger' : 'opponent';
+    return challenger.hp * opponent.maxHp > opponent.hp * challenger.maxHp ? 'challenger' : 'opponent'
 }
 
 /**
@@ -245,8 +236,8 @@ function winnerOnPoints(challenger: Fighter, opponent: Fighter): BattleWinner {
  * off the number without knowing what a hit point is.
  */
 function share(lost: number, maxHp: number, tuning: Tuning): number {
-  if (maxHp <= 0) return 0;
-  return clamp(idiv(Math.max(0, lost) * tuning.scale, maxHp), 0, tuning.scale);
+    if (maxHp <= 0) return 0
+    return clamp(idiv(Math.max(0, lost) * tuning.scale, maxHp), 0, tuning.scale)
 }
 
 /**
@@ -259,144 +250,144 @@ function share(lost: number, maxHp: number, tuning: Tuning): number {
  * log nobody reads.
  */
 function fight(
-  challenger: Combatant,
-  opponent: Combatant,
-  tuning: Tuning,
-  rng: RngState,
-  sink?: BattleSink,
+    challenger: Combatant,
+    opponent: Combatant,
+    tuning: Tuning,
+    rng: RngState,
+    sink?: BattleSink,
 ): BattleOutcome {
-  const { battle } = tuning;
-  const threshold = battle.tempo.threshold;
-  const ours = effectiveStats(challenger, tuning);
-  const theirs = effectiveStats(opponent, tuning);
+    const { battle } = tuning
+    const threshold = battle.tempo.threshold
+    const ours = effectiveStats(challenger, tuning)
+    const theirs = effectiveStats(opponent, tuning)
 
-  const mine = fighterFor(challenger, ours, theirs, 'self', 'challenger', tuning);
-  const yours = fighterFor(opponent, theirs, ours, 'opponent', 'opponent', tuning);
+    const mine = fighterFor(challenger, ours, theirs, 'self', 'challenger', tuning)
+    const yours = fighterFor(opponent, theirs, ours, 'opponent', 'opponent', tuning)
 
-  // "Arrived tired": the one thing about a side's condition a renderer should
-  // know before the first swing. Self first, then the opponent.
-  const worn = tuning.scale - battle.fatiguePenalty.multiplier;
-  if (challenger.fatigue >= battle.fatiguePenalty.threshold) {
-    sink?.({ beat: 'fatigue', side: 'self', magnitude: clamp(worn, 0, tuning.scale) });
-  }
-  if (opponent.fatigue >= battle.fatiguePenalty.threshold) {
-    sink?.({ beat: 'fatigue', side: 'opponent', magnitude: clamp(worn, 0, tuning.scale) });
-  }
-
-  let winner: BattleWinner | null = null;
-  let actions = 0;
-  let state = rng;
-
-  while (winner === null && actions < battle.maxActions) {
-    const skip = Math.min(ticksUntilReady(mine, threshold), ticksUntilReady(yours, threshold));
-    if (!Number.isFinite(skip)) break;
-    mine.tempo += skip * mine.pace;
-    yours.tempo += skip * yours.pace;
-
-    const exchanges = actionsThisTick(mine, yours, threshold);
-    if (exchanges.length === 0) break;
-
-    // A side that is ready but has nothing it could use -- warded with only
-    // wards to its name -- takes no action. If neither side manages one, the
-    // battle has stalled and the hit-point fractions decide it, exactly as a
-    // ring of statues does.
-    let acted = false;
-
-    for (const [attacker, defender] of exchanges) {
-      if (winner !== null || actions >= battle.maxActions) break;
-
-      const technique = selectTechnique(attacker.known, attacker.stance, attacker.ward !== null);
-      const move = technique === undefined ? undefined : attacker.moves.get(technique.id);
-      if (technique === undefined || move === undefined) continue;
-
-      acted = true;
-      attacker.tempo -= move.cost;
-      sink?.({ beat: 'wind_up', side: attacker.side, technique: technique.id });
-
-      // Every action is one draw, a ward's included, so the draw count still
-      // equals the action count and no property test needs a carve-out.
-      const [draw, next] = nextInt(state, 0, tuning.scale - 1);
-      state = next;
-      actions += 1;
-
-      if (technique.class === 'ward') {
-        attacker.ward = technique;
-        continue;
-      }
-
-      if (draw >= move.chance) {
-        sink?.({
-          beat: 'impact',
-          side: attacker.side,
-          technique: technique.id,
-          outcome: 'evaded',
-          magnitude: 0,
-        });
-        continue;
-      }
-
-      const carried = share(move.damage, defender.maxHp, tuning);
-      const ward = defender.ward;
-
-      if (ward === null) {
-        defender.hp -= move.damage;
-        sink?.({
-          beat: 'impact',
-          side: attacker.side,
-          technique: technique.id,
-          outcome: move.scaled < battle.damage.min ? 'glancing' : 'clean',
-          magnitude: carried,
-        });
-        sink?.({ beat: 'reaction', side: defender.side, outcome: 'staggered', magnitude: carried });
-        if (defender.hp <= 0) winner = attacker.winner;
-        continue;
-      }
-
-      // What the brace stops, less what the blow drives through it. A `bypass`
-      // of 0 is the plain case and leaves `prevented` exactly `power`'s share,
-      // so a content file with no bypass in it resolves as it always did.
-      const stopped = idiv(move.damage * ward.power, tuning.scale);
-      const prevented = stopped - idiv(stopped * technique.bypass, tuning.scale);
-      const through = move.damage - prevented;
-      defender.hp -= through;
-      defender.ward = null;
-      sink?.({
-        beat: 'impact',
-        side: attacker.side,
-        technique: technique.id,
-        outcome: 'blocked',
-        magnitude: carried,
-      });
-      sink?.({
-        beat: 'reaction',
-        side: defender.side,
-        outcome: 'held',
-        magnitude: share(through, defender.maxHp, tuning),
-      });
-
-      // A knockout resolves before the counter: a hit that finishes the
-      // holder is never answered.
-      if (defender.hp <= 0) {
-        winner = attacker.winner;
-        continue;
-      }
-      if (ward.counter <= 0) continue;
-
-      const answered = idiv(prevented * ward.counter, tuning.scale);
-      attacker.hp -= answered;
-      sink?.({
-        beat: 'reaction',
-        side: defender.side,
-        outcome: 'countered',
-        magnitude: share(answered, attacker.maxHp, tuning),
-      });
-      if (attacker.hp <= 0) winner = defender.winner;
+    // "Arrived tired": the one thing about a side's condition a renderer should
+    // know before the first swing. Self first, then the opponent.
+    const worn = tuning.scale - battle.fatiguePenalty.multiplier
+    if (challenger.fatigue >= battle.fatiguePenalty.threshold) {
+        sink?.({ beat: 'fatigue', side: 'self', magnitude: clamp(worn, 0, tuning.scale) })
+    }
+    if (opponent.fatigue >= battle.fatiguePenalty.threshold) {
+        sink?.({ beat: 'fatigue', side: 'opponent', magnitude: clamp(worn, 0, tuning.scale) })
     }
 
-    if (!acted) break;
-  }
+    let winner: BattleWinner | null = null
+    let actions = 0
+    let state = rng
 
-  return { winner: winner ?? winnerOnPoints(mine, yours), rng: state };
+    while (winner === null && actions < battle.maxActions) {
+        const skip = Math.min(ticksUntilReady(mine, threshold), ticksUntilReady(yours, threshold))
+        if (!Number.isFinite(skip)) break
+        mine.tempo += skip * mine.pace
+        yours.tempo += skip * yours.pace
+
+        const exchanges = actionsThisTick(mine, yours, threshold)
+        if (exchanges.length === 0) break
+
+        // A side that is ready but has nothing it could use -- warded with only
+        // wards to its name -- takes no action. If neither side manages one, the
+        // battle has stalled and the hit-point fractions decide it, exactly as a
+        // ring of statues does.
+        let acted = false
+
+        for (const [attacker, defender] of exchanges) {
+            if (winner !== null || actions >= battle.maxActions) break
+
+            const technique = selectTechnique(attacker.known, attacker.stance, attacker.ward !== null)
+            const move = technique === undefined ? undefined : attacker.moves.get(technique.id)
+            if (technique === undefined || move === undefined) continue
+
+            acted = true
+            attacker.tempo -= move.cost
+            sink?.({ beat: 'wind_up', side: attacker.side, technique: technique.id })
+
+            // Every action is one draw, a ward's included, so the draw count still
+            // equals the action count and no property test needs a carve-out.
+            const [draw, next] = nextInt(state, 0, tuning.scale - 1)
+            state = next
+            actions += 1
+
+            if (technique.class === 'ward') {
+                attacker.ward = technique
+                continue
+            }
+
+            if (draw >= move.chance) {
+                sink?.({
+                    beat: 'impact',
+                    side: attacker.side,
+                    technique: technique.id,
+                    outcome: 'evaded',
+                    magnitude: 0,
+                })
+                continue
+            }
+
+            const carried = share(move.damage, defender.maxHp, tuning)
+            const ward = defender.ward
+
+            if (ward === null) {
+                defender.hp -= move.damage
+                sink?.({
+                    beat: 'impact',
+                    side: attacker.side,
+                    technique: technique.id,
+                    outcome: move.scaled < battle.damage.min ? 'glancing' : 'clean',
+                    magnitude: carried,
+                })
+                sink?.({ beat: 'reaction', side: defender.side, outcome: 'staggered', magnitude: carried })
+                if (defender.hp <= 0) winner = attacker.winner
+                continue
+            }
+
+            // What the brace stops, less what the blow drives through it. A `bypass`
+            // of 0 is the plain case and leaves `prevented` exactly `power`'s share,
+            // so a content file with no bypass in it resolves as it always did.
+            const stopped = idiv(move.damage * ward.power, tuning.scale)
+            const prevented = stopped - idiv(stopped * technique.bypass, tuning.scale)
+            const through = move.damage - prevented
+            defender.hp -= through
+            defender.ward = null
+            sink?.({
+                beat: 'impact',
+                side: attacker.side,
+                technique: technique.id,
+                outcome: 'blocked',
+                magnitude: carried,
+            })
+            sink?.({
+                beat: 'reaction',
+                side: defender.side,
+                outcome: 'held',
+                magnitude: share(through, defender.maxHp, tuning),
+            })
+
+            // A knockout resolves before the counter: a hit that finishes the
+            // holder is never answered.
+            if (defender.hp <= 0) {
+                winner = attacker.winner
+                continue
+            }
+            if (ward.counter <= 0) continue
+
+            const answered = idiv(prevented * ward.counter, tuning.scale)
+            attacker.hp -= answered
+            sink?.({
+                beat: 'reaction',
+                side: defender.side,
+                outcome: 'countered',
+                magnitude: share(answered, attacker.maxHp, tuning),
+            })
+            if (attacker.hp <= 0) winner = defender.winner
+        }
+
+        if (!acted) break
+    }
+
+    return { winner: winner ?? winnerOnPoints(mine, yours), rng: state }
 }
 
 /**
@@ -404,12 +395,12 @@ function fight(
  * the tuning, and the RNG state. Reads nothing else and writes nothing.
  */
 export function resolveBattle(
-  challenger: Combatant,
-  opponent: Combatant,
-  tuning: Tuning,
-  rng: RngState,
+    challenger: Combatant,
+    opponent: Combatant,
+    tuning: Tuning,
+    rng: RngState,
 ): BattleOutcome {
-  return fight(challenger, opponent, tuning, rng);
+    return fight(challenger, opponent, tuning, rng)
 }
 
 /**
@@ -418,83 +409,83 @@ export function resolveBattle(
  * arithmetic and not two implementations.
  */
 export function narrateBattle(
-  challenger: Combatant,
-  opponent: Combatant,
-  tuning: Tuning,
-  rng: RngState,
+    challenger: Combatant,
+    opponent: Combatant,
+    tuning: Tuning,
+    rng: RngState,
 ): BattleNarration {
-  const events: BattleEvent[] = [];
-  const outcome = fight(challenger, opponent, tuning, rng, (event) => events.push(event));
-  return {
-    winner: outcome.winner,
-    rng: outcome.rng,
-    log: { version: LOG_VERSION, winner: sideOf(outcome.winner), events },
-  };
+    const events: BattleEvent[] = []
+    const outcome = fight(challenger, opponent, tuning, rng, (event) => events.push(event))
+    return {
+        winner: outcome.winner,
+        rng: outcome.rng,
+        log: { version: LOG_VERSION, winner: sideOf(outcome.winner), events },
+    }
 }
 
 /** Whose action a beat describes. Battles in this game are always two-sided. */
-export type BattleSide = 'self' | 'opponent';
+export type BattleSide = 'self' | 'opponent'
 
 /** How an attempted technique landed. */
-export type ImpactOutcome = 'clean' | 'glancing' | 'blocked' | 'evaded';
+export type ImpactOutcome = 'clean' | 'glancing' | 'blocked' | 'evaded'
 
 /** How the receiving side answered it. */
-export type ReactionOutcome = 'staggered' | 'held' | 'countered';
+export type ReactionOutcome = 'staggered' | 'held' | 'countered'
 
 export interface WindUpEvent {
-  readonly beat: 'wind_up';
-  readonly side: BattleSide;
-  readonly technique: string;
+    readonly beat: 'wind_up'
+    readonly side: BattleSide
+    readonly technique: string
 }
 
 export interface ImpactEvent {
-  readonly beat: 'impact';
-  readonly side: BattleSide;
-  readonly technique: string;
-  readonly outcome: ImpactOutcome;
-  /** Unitless severity in tuning scale units. Not pixels, not seconds. */
-  readonly magnitude: number;
+    readonly beat: 'impact'
+    readonly side: BattleSide
+    readonly technique: string
+    readonly outcome: ImpactOutcome
+    /** Unitless severity in tuning scale units. Not pixels, not seconds. */
+    readonly magnitude: number
 }
 
 export interface ReactionEvent {
-  readonly beat: 'reaction';
-  readonly side: BattleSide;
-  readonly outcome: ReactionOutcome;
-  readonly magnitude: number;
+    readonly beat: 'reaction'
+    readonly side: BattleSide
+    readonly outcome: ReactionOutcome
+    readonly magnitude: number
 }
 
 export interface FatigueEvent {
-  readonly beat: 'fatigue';
-  readonly side: BattleSide;
-  readonly magnitude: number;
+    readonly beat: 'fatigue'
+    readonly side: BattleSide
+    readonly magnitude: number
 }
 
-export type BattleEvent = WindUpEvent | ImpactEvent | ReactionEvent | FatigueEvent;
+export type BattleEvent = WindUpEvent | ImpactEvent | ReactionEvent | FatigueEvent
 
 export interface BattleLog {
-  readonly version: number;
-  /** Which corner won. The events say so only by arithmetic; this says it. */
-  readonly winner: BattleSide;
-  readonly events: readonly BattleEvent[];
+    readonly version: number
+    /** Which corner won. The events say so only by arithmetic; this says it. */
+    readonly winner: BattleSide
+    readonly events: readonly BattleEvent[]
 }
 
 /** What `narrateBattle` returns: the outcome, and the same battle told. */
 export interface BattleNarration {
-  readonly winner: BattleWinner;
-  readonly rng: RngState;
-  readonly log: BattleLog;
+    readonly winner: BattleWinner
+    readonly rng: RngState
+    readonly log: BattleLog
 }
 
 /** Where the beats go. A function argument, so the sim stays pure. */
-export type BattleSink = (event: BattleEvent) => void;
+export type BattleSink = (event: BattleEvent) => void
 
 /**
  * The log shape's version. Stays 1: no version-1 log was ever emitted, so
  * this is the first one (design D11).
  */
-const LOG_VERSION = 1;
+const LOG_VERSION = 1
 
 /** The corner a winner stands in, in the log's vocabulary. */
 function sideOf(winner: BattleWinner): BattleSide {
-  return winner === 'challenger' ? 'self' : 'opponent';
+    return winner === 'challenger' ? 'self' : 'opponent'
 }

@@ -5,38 +5,37 @@
  * Schemas are strict objects, so an unknown key is an error. Anything zod
  * cannot express -- cross-references between files -- is checked here.
  */
-import breedsData from './data/breeds.json';
-import trainingData from './data/training.json';
-import foodsData from './data/foods.json';
-import tournamentsData from './data/tournaments.json';
-import techniquesData from './data/techniques.json';
-import tuningData from './data/tuning.json';
-
-import { breedsFileSchema } from './schema/breed.ts';
-import { trainingFileSchema } from './schema/training.ts';
-import { foodsFileSchema } from './schema/food.ts';
-import { tournamentsFileSchema } from './schema/tournament.ts';
-import { techniquesFileSchema, TECHNIQUE_CLASSES } from './schema/technique.ts';
-import { tuningSchema } from './schema/tuning.ts';
-import { RANK_IDS } from './schema/rank.ts';
-import { STAT_IDS } from './schema/stats.ts';
-import type { Content } from './schema/index.ts';
+import breedsData from './data/breeds.json'
+import foodsData from './data/foods.json'
+import techniquesData from './data/techniques.json'
+import tournamentsData from './data/tournaments.json'
+import trainingData from './data/training.json'
+import tuningData from './data/tuning.json'
+import { breedsFileSchema } from './schema/breed.ts'
+import { foodsFileSchema } from './schema/food.ts'
+import type { Content } from './schema/index.ts'
+import { RANK_IDS } from './schema/rank.ts'
+import { STAT_IDS } from './schema/stats.ts'
+import { techniquesFileSchema, TECHNIQUE_CLASSES } from './schema/technique.ts'
+import { tournamentsFileSchema } from './schema/tournament.ts'
+import { trainingFileSchema } from './schema/training.ts'
+import { tuningSchema } from './schema/tuning.ts'
 
 class ContentError extends Error {
-  constructor(message: string) {
-    super(`content: ${message}`);
-    this.name = 'ContentError';
-  }
+    constructor(message: string) {
+        super(`content: ${message}`)
+        this.name = 'ContentError'
+    }
 }
 
 function duplicates(ids: readonly string[]): readonly string[] {
-  const seen = new Set<string>();
-  const dupes = new Set<string>();
-  for (const id of ids) {
-    if (seen.has(id)) dupes.add(id);
-    seen.add(id);
-  }
-  return [...dupes];
+    const seen = new Set<string>()
+    const dupes = new Set<string>()
+    for (const id of ids) {
+        if (seen.has(id)) dupes.add(id)
+        seen.add(id)
+    }
+    return [...dupes]
 }
 
 /**
@@ -46,51 +45,51 @@ function duplicates(ids: readonly string[]): readonly string[] {
  * content errors rather than balance findings.
  */
 function crossCheckLadder(content: Content): void {
-  const { tuning } = content;
-  /**
-   * Meets of the same rank share a roster, so an opponent id may appear in
-   * several tournaments -- but it must name the same creature every time,
-   * and never twice in one bracket.
-   */
-  const roster = new Map<string, string>();
+    const { tuning } = content
+    /**
+     * Meets of the same rank share a roster, so an opponent id may appear in
+     * several tournaments -- but it must name the same creature every time,
+     * and never twice in one bracket.
+     */
+    const roster = new Map<string, string>()
 
-  for (const tournament of content.tournaments) {
-    const dupes = duplicates(tournament.opponents.map((o) => o.id));
-    if (dupes.length > 0) {
-      throw new ContentError(`tournament '${tournament.id}' lists opponent ${dupes.join(', ')} twice`);
+    for (const tournament of content.tournaments) {
+        const dupes = duplicates(tournament.opponents.map((o) => o.id))
+        if (dupes.length > 0) {
+            throw new ContentError(`tournament '${tournament.id}' lists opponent ${dupes.join(', ')} twice`)
+        }
+        for (const opponent of tournament.opponents) {
+            const shape = JSON.stringify([opponent.name, opponent.stats, opponent.techniques, opponent.stance])
+            const known = roster.get(opponent.id)
+            if (known !== undefined && known !== shape) {
+                throw new ContentError(`opponent id '${opponent.id}' names two different creatures`)
+            }
+            roster.set(opponent.id, shape)
+        }
     }
-    for (const opponent of tournament.opponents) {
-      const shape = JSON.stringify([opponent.name, opponent.stats, opponent.techniques, opponent.stance]);
-      const known = roster.get(opponent.id);
-      if (known !== undefined && known !== shape) {
-        throw new ContentError(`opponent id '${opponent.id}' names two different creatures`);
-      }
-      roster.set(opponent.id, shape);
-    }
-  }
 
-  for (const tournament of content.tournaments) {
-    if (tournament.monthOfYear >= tuning.calendar.monthsPerYear) {
-      throw new ContentError(
-        `tournament '${tournament.id}' falls on month ${String(tournament.monthOfYear)} of a ${String(tuning.calendar.monthsPerYear)}-month year`,
-      );
+    for (const tournament of content.tournaments) {
+        if (tournament.monthOfYear >= tuning.calendar.monthsPerYear) {
+            throw new ContentError(
+                `tournament '${tournament.id}' falls on month ${String(tournament.monthOfYear)} of a ${String(tuning.calendar.monthsPerYear)}-month year`,
+            )
+        }
+        if (tournament.prize > tuning.money.boundPerMonth) {
+            throw new ContentError(`tournament '${tournament.id}' pays more than money.boundPerMonth`)
+        }
+        for (const opponent of tournament.opponents) {
+            if (opponent.stats.pace <= 0) {
+                throw new ContentError(`opponent '${opponent.id}' has no pace and would never act`)
+            }
+            crossCheckOpponentStyle(opponent, content)
+        }
     }
-    if (tournament.prize > tuning.money.boundPerMonth) {
-      throw new ContentError(`tournament '${tournament.id}' pays more than money.boundPerMonth`);
-    }
-    for (const opponent of tournament.opponents) {
-      if (opponent.stats.pace <= 0) {
-        throw new ContentError(`opponent '${opponent.id}' has no pace and would never act`);
-      }
-      crossCheckOpponentStyle(opponent, content);
-    }
-  }
 
-  for (const rank of RANK_IDS) {
-    if (!content.tournaments.some((tournament) => tournament.rank === rank)) {
-      throw new ContentError(`rank '${rank}' has no tournament and is unreachable`);
+    for (const rank of RANK_IDS) {
+        if (!content.tournaments.some((tournament) => tournament.rank === rank)) {
+            throw new ContentError(`rank '${rank}' has no tournament and is unreachable`)
+        }
     }
-  }
 }
 
 /**
@@ -99,64 +98,64 @@ function crossCheckLadder(content: Content): void {
  * can feed it content that must not be committed.
  */
 export function crossCheck(content: Content): void {
-  const collections = [
-    ['breed', content.breeds.map((b) => b.id)],
-    ['drill', content.drills.map((d) => d.id)],
-    ['food', content.foods.map((f) => f.id)],
-    ['tournament', content.tournaments.map((t) => t.id)],
-    ['technique', content.techniques.map((t) => t.id)],
-  ] as const;
+    const collections = [
+        ['breed', content.breeds.map((b) => b.id)],
+        ['drill', content.drills.map((d) => d.id)],
+        ['food', content.foods.map((f) => f.id)],
+        ['tournament', content.tournaments.map((t) => t.id)],
+        ['technique', content.techniques.map((t) => t.id)],
+    ] as const
 
-  for (const [kind, ids] of collections) {
-    const dupes = duplicates(ids);
-    if (dupes.length > 0) throw new ContentError(`duplicate ${kind} id: ${dupes.join(', ')}`);
-  }
-
-  for (const drill of content.drills) {
-    const total = STAT_IDS.reduce((sum, stat) => sum + drill.gains[stat], 0);
-    if (total === 0) throw new ContentError(`drill '${drill.id}' raises no stat`);
-  }
-
-  crossCheckTechniques(content);
-  crossCheckLadder(content);
-
-  const { tuning } = content;
-  if (tuning.fullness.initial > tuning.fullness.cap) {
-    throw new ContentError('fullness.initial exceeds fullness.cap');
-  }
-  if (tuning.fatigue.trainingPenaltyThreshold > tuning.fatigue.cap) {
-    throw new ContentError('fatigue.trainingPenaltyThreshold is unreachable above fatigue.cap');
-  }
-  if (tuning.fatigue.trainingPenaltyMultiplier > tuning.scale) {
-    throw new ContentError('fatigue.trainingPenaltyMultiplier must be a penalty, not a bonus');
-  }
-  if (tuning.training.jitter >= tuning.scale) {
-    throw new ContentError('training.jitter must be smaller than scale');
-  }
-  // Invariant 7, by construction. An offspring that keeps its whole parent's
-  // surplus compounds without limit; a roster that doubles training does the
-  // same more slowly. Both are content errors, not balance findings.
-  if (tuning.combine.inheritance >= tuning.scale) {
-    throw new ContentError('combine.inheritance must be smaller than scale, or the ratchet compounds');
-  }
-  if (tuning.coach.totalCap > tuning.scale) {
-    throw new ContentError('coach.totalCap must not exceed scale');
-  }
-  if (tuning.coach.perStatCap > tuning.coach.totalCap) {
-    throw new ContentError('coach.perStatCap exceeds coach.totalCap and is unreachable');
-  }
-  for (const breed of content.breeds) {
-    if (breed.baseWeight > tuning.weight.cap) {
-      throw new ContentError(`breed '${breed.id}' starts above weight.cap`);
+    for (const [kind, ids] of collections) {
+        const dupes = duplicates(ids)
+        if (dupes.length > 0) throw new ContentError(`duplicate ${kind} id: ${dupes.join(', ')}`)
     }
-    for (const stat of STAT_IDS) {
-      if (breed.baseStats[stat] > tuning.stats.cap) {
-        throw new ContentError(`breed '${breed.id}' starts above stats.cap on ${stat}`);
-      }
-    }
-  }
 
-  crossCheckShrine(content);
+    for (const drill of content.drills) {
+        const total = STAT_IDS.reduce((sum, stat) => sum + drill.gains[stat], 0)
+        if (total === 0) throw new ContentError(`drill '${drill.id}' raises no stat`)
+    }
+
+    crossCheckTechniques(content)
+    crossCheckLadder(content)
+
+    const { tuning } = content
+    if (tuning.fullness.initial > tuning.fullness.cap) {
+        throw new ContentError('fullness.initial exceeds fullness.cap')
+    }
+    if (tuning.fatigue.trainingPenaltyThreshold > tuning.fatigue.cap) {
+        throw new ContentError('fatigue.trainingPenaltyThreshold is unreachable above fatigue.cap')
+    }
+    if (tuning.fatigue.trainingPenaltyMultiplier > tuning.scale) {
+        throw new ContentError('fatigue.trainingPenaltyMultiplier must be a penalty, not a bonus')
+    }
+    if (tuning.training.jitter >= tuning.scale) {
+        throw new ContentError('training.jitter must be smaller than scale')
+    }
+    // Invariant 7, by construction. An offspring that keeps its whole parent's
+    // surplus compounds without limit; a roster that doubles training does the
+    // same more slowly. Both are content errors, not balance findings.
+    if (tuning.combine.inheritance >= tuning.scale) {
+        throw new ContentError('combine.inheritance must be smaller than scale, or the ratchet compounds')
+    }
+    if (tuning.coach.totalCap > tuning.scale) {
+        throw new ContentError('coach.totalCap must not exceed scale')
+    }
+    if (tuning.coach.perStatCap > tuning.coach.totalCap) {
+        throw new ContentError('coach.perStatCap exceeds coach.totalCap and is unreachable')
+    }
+    for (const breed of content.breeds) {
+        if (breed.baseWeight > tuning.weight.cap) {
+            throw new ContentError(`breed '${breed.id}' starts above weight.cap`)
+        }
+        for (const stat of STAT_IDS) {
+            if (breed.baseStats[stat] > tuning.stats.cap) {
+                throw new ContentError(`breed '${breed.id}' starts above stats.cap on ${stat}`)
+            }
+        }
+    }
+
+    crossCheckShrine(content)
 }
 
 /**
@@ -176,81 +175,81 @@ export function crossCheck(content: Content): void {
  * sim has to invent (techniques spec, "Technique content").
  */
 function crossCheckTechniques(content: Content): void {
-  const { tuning } = content;
-  const breeds = new Set(content.breeds.map((breed) => breed.id));
-  const drills = new Set(content.drills.map((drill) => drill.id));
+    const { tuning } = content
+    const breeds = new Set(content.breeds.map((breed) => breed.id))
+    const drills = new Set(content.drills.map((drill) => drill.id))
 
-  for (const technique of content.techniques) {
-    for (const breed of technique.breeds) {
-      if (!breeds.has(breed)) {
-        throw new ContentError(`technique '${technique.id}' lists unknown breed '${breed}'`);
-      }
-    }
-    if (technique.tempo === 0) {
-      throw new ContentError(`technique '${technique.id}' costs no tempo and could be used forever`);
-    }
-    if (technique.class === 'ward') {
-      if (technique.accuracy !== 0) {
-        throw new ContentError(`ward '${technique.id}' has an accuracy, but a ward is never rolled`);
-      }
-      if (technique.power > tuning.scale) {
-        throw new ContentError(`ward '${technique.id}' prevents more than a whole hit`);
-      }
-      if (technique.bypass !== 0) {
-        throw new ContentError(`ward '${technique.id}' bypasses a ward, which only an attack does`);
-      }
-    } else {
-      if (technique.counter !== 0) {
-        throw new ContentError(`${technique.class} '${technique.id}' counters, which only a ward does`);
-      }
-      if (technique.bypass > tuning.scale) {
-        throw new ContentError(`${technique.class} '${technique.id}' bypasses more than a whole ward`);
-      }
+    for (const technique of content.techniques) {
+        for (const breed of technique.breeds) {
+            if (!breeds.has(breed)) {
+                throw new ContentError(`technique '${technique.id}' lists unknown breed '${breed}'`)
+            }
+        }
+        if (technique.tempo === 0) {
+            throw new ContentError(`technique '${technique.id}' costs no tempo and could be used forever`)
+        }
+        if (technique.class === 'ward') {
+            if (technique.accuracy !== 0) {
+                throw new ContentError(`ward '${technique.id}' has an accuracy, but a ward is never rolled`)
+            }
+            if (technique.power > tuning.scale) {
+                throw new ContentError(`ward '${technique.id}' prevents more than a whole hit`)
+            }
+            if (technique.bypass !== 0) {
+                throw new ContentError(`ward '${technique.id}' bypasses a ward, which only an attack does`)
+            }
+        } else {
+            if (technique.counter !== 0) {
+                throw new ContentError(`${technique.class} '${technique.id}' counters, which only a ward does`)
+            }
+            if (technique.bypass > tuning.scale) {
+                throw new ContentError(`${technique.class} '${technique.id}' bypasses more than a whole ward`)
+            }
+        }
+
+        const thresholds = STAT_IDS.reduce((sum, stat) => sum + technique.requires[stat], 0)
+        if (technique.innate) {
+            if (technique.drill !== undefined) {
+                throw new ContentError(`innate technique '${technique.id}' also names a drill that teaches it`)
+            }
+            if (thresholds !== 0) {
+                throw new ContentError(`innate technique '${technique.id}' has a threshold it cannot have met`)
+            }
+        } else {
+            if (technique.drill === undefined) {
+                throw new ContentError(`technique '${technique.id}' is not innate and nothing teaches it`)
+            }
+            if (!drills.has(technique.drill)) {
+                throw new ContentError(`technique '${technique.id}' names unknown drill '${technique.drill}'`)
+            }
+        }
     }
 
-    const thresholds = STAT_IDS.reduce((sum, stat) => sum + technique.requires[stat], 0);
-    if (technique.innate) {
-      if (technique.drill !== undefined) {
-        throw new ContentError(`innate technique '${technique.id}' also names a drill that teaches it`);
-      }
-      if (thresholds !== 0) {
-        throw new ContentError(`innate technique '${technique.id}' has a threshold it cannot have met`);
-      }
-    } else {
-      if (technique.drill === undefined) {
-        throw new ContentError(`technique '${technique.id}' is not innate and nothing teaches it`);
-      }
-      if (!drills.has(technique.drill)) {
-        throw new ContentError(`technique '${technique.id}' names unknown drill '${technique.drill}'`);
-      }
-    }
-  }
-
-  for (const className of TECHNIQUE_CLASSES) {
-    if (!content.techniques.some((technique) => technique.class === className)) {
-      throw new ContentError(`class '${className}' has no technique and is a stance nobody can fight in`);
-    }
-  }
-
-  for (const breed of content.breeds) {
-    const armed = content.techniques.some(
-      (technique) => technique.innate && technique.class !== 'ward' && technique.breeds.includes(breed.id),
-    );
-    if (!armed) throw new ContentError(`breed '${breed.id}' has no innate attack and arrives unable to act`);
-
-    // Every breed reaches every stance. A breed with nothing in a class fights
-    // that stance in some other one -- selection falls through -- so two of its
-    // three stances are the same policy wearing different names, and the
-    // liveness row is measuring a tie rather than a preference (ADR 0013).
     for (const className of TECHNIQUE_CLASSES) {
-      const reachable = content.techniques.some(
-        (technique) => technique.class === className && technique.breeds.includes(breed.id),
-      );
-      if (!reachable) {
-        throw new ContentError(`breed '${breed.id}' has no '${className}' and cannot fight in that stance`);
-      }
+        if (!content.techniques.some((technique) => technique.class === className)) {
+            throw new ContentError(`class '${className}' has no technique and is a stance nobody can fight in`)
+        }
     }
-  }
+
+    for (const breed of content.breeds) {
+        const armed = content.techniques.some(
+            (technique) => technique.innate && technique.class !== 'ward' && technique.breeds.includes(breed.id),
+        )
+        if (!armed) throw new ContentError(`breed '${breed.id}' has no innate attack and arrives unable to act`)
+
+        // Every breed reaches every stance. A breed with nothing in a class fights
+        // that stance in some other one -- selection falls through -- so two of its
+        // three stances are the same policy wearing different names, and the
+        // liveness row is measuring a tie rather than a preference (ADR 0013).
+        for (const className of TECHNIQUE_CLASSES) {
+            const reachable = content.techniques.some(
+                (technique) => technique.class === className && technique.breeds.includes(breed.id),
+            )
+            if (!reachable) {
+                throw new ContentError(`breed '${breed.id}' has no '${className}' and cannot fight in that stance`)
+            }
+        }
+    }
 }
 
 /**
@@ -259,20 +258,20 @@ function crossCheckTechniques(content: Content): void {
  * in the ring (design D12).
  */
 function crossCheckOpponentStyle(
-  opponent: Content['tournaments'][number]['opponents'][number],
-  content: Content,
+    opponent: Content['tournaments'][number]['opponents'][number],
+    content: Content,
 ): void {
-  let attacks = 0;
-  for (const id of opponent.techniques) {
-    const technique = content.techniques.find((candidate) => candidate.id === id);
-    if (technique === undefined) {
-      throw new ContentError(`opponent '${opponent.id}' names unknown technique '${id}'`);
+    let attacks = 0
+    for (const id of opponent.techniques) {
+        const technique = content.techniques.find((candidate) => candidate.id === id)
+        if (technique === undefined) {
+            throw new ContentError(`opponent '${opponent.id}' names unknown technique '${id}'`)
+        }
+        if (technique.class !== 'ward') attacks += 1
     }
-    if (technique.class !== 'ward') attacks += 1;
-  }
-  if (attacks === 0) {
-    throw new ContentError(`opponent '${opponent.id}' knows only wards and could never win a round`);
-  }
+    if (attacks === 0) {
+        throw new ContentError(`opponent '${opponent.id}' knows only wards and could never win a round`)
+    }
 }
 
 /**
@@ -287,37 +286,37 @@ function crossCheckOpponentStyle(
  * finding to be read off a snapshot, it is a file that cannot be loaded.
  */
 function crossCheckShrine(content: Content): void {
-  const { tuning } = content;
-  const { base, affinity, lifespan } = tuning.shrine;
+    const { tuning } = content
+    const { base, affinity, lifespan } = tuning.shrine
 
-  for (const breed of content.breeds) {
-    for (const stat of STAT_IDS) {
-      if (breed.baseStats[stat] - base.spread < 0) {
-        throw new ContentError(`shrine.base.spread can read breed '${breed.id}' below 0 on ${stat}`);
-      }
-      if (breed.baseStats[stat] + base.spread > tuning.stats.cap) {
-        throw new ContentError(`shrine.base.spread can read breed '${breed.id}' above stats.cap on ${stat}`);
-      }
-      if (breed.affinity[stat] - affinity.spread < 1) {
-        throw new ContentError(`shrine.affinity.spread can zero breed '${breed.id}' affinity on ${stat}`);
-      }
+    for (const breed of content.breeds) {
+        for (const stat of STAT_IDS) {
+            if (breed.baseStats[stat] - base.spread < 0) {
+                throw new ContentError(`shrine.base.spread can read breed '${breed.id}' below 0 on ${stat}`)
+            }
+            if (breed.baseStats[stat] + base.spread > tuning.stats.cap) {
+                throw new ContentError(`shrine.base.spread can read breed '${breed.id}' above stats.cap on ${stat}`)
+            }
+            if (breed.affinity[stat] - affinity.spread < 1) {
+                throw new ContentError(`shrine.affinity.spread can zero breed '${breed.id}' affinity on ${stat}`)
+            }
+        }
+        if (breed.lifespanMonths - lifespan.spread < 1) {
+            throw new ContentError(`shrine.lifespan.spread can read breed '${breed.id}' dead on arrival`)
+        }
     }
-    if (breed.lifespanMonths - lifespan.spread < 1) {
-      throw new ContentError(`shrine.lifespan.spread can read breed '${breed.id}' dead on arrival`);
-    }
-  }
 }
 
 /** Parses the committed content. Throws on anything it cannot vouch for. */
 export function loadContent(): Content {
-  const content: Content = {
-    breeds: breedsFileSchema.parse(breedsData).breeds,
-    drills: trainingFileSchema.parse(trainingData).drills,
-    foods: foodsFileSchema.parse(foodsData).foods,
-    tournaments: tournamentsFileSchema.parse(tournamentsData).tournaments,
-    techniques: techniquesFileSchema.parse(techniquesData).techniques,
-    tuning: tuningSchema.parse(tuningData),
-  };
-  crossCheck(content);
-  return content;
+    const content: Content = {
+        breeds: breedsFileSchema.parse(breedsData).breeds,
+        drills: trainingFileSchema.parse(trainingData).drills,
+        foods: foodsFileSchema.parse(foodsData).foods,
+        tournaments: tournamentsFileSchema.parse(tournamentsData).tournaments,
+        techniques: techniquesFileSchema.parse(techniquesData).techniques,
+        tuning: tuningSchema.parse(tuningData),
+    }
+    crossCheck(content)
+    return content
 }

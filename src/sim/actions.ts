@@ -9,24 +9,25 @@
  * screen can say *why* a move is refused without restating a rule that lives
  * here (ADR 0014).
  */
-import type { Content, Intensity, TechniqueClass } from '@content/schema/index.ts';
-import { rankIndex } from '@content/schema/index.ts';
-import type { State } from './state.ts';
-import { findDrill, findFood, findTournament, isAlive } from './state.ts';
+import type { Content, Intensity, TechniqueClass } from '@content/schema/index.ts'
+import { rankIndex } from '@content/schema/index.ts'
+
+import type { State } from './state.ts'
+import { findDrill, findFood, findTournament, isAlive } from './state.ts'
 
 export interface TrainAction {
-  readonly type: 'train';
-  readonly drill: string;
-  readonly intensity: Intensity;
+    readonly type: 'train'
+    readonly drill: string
+    readonly intensity: Intensity
 }
 
 export interface RestAction {
-  readonly type: 'rest';
+    readonly type: 'rest'
 }
 
 export interface FeedAction {
-  readonly type: 'feed';
-  readonly food: string;
+    readonly type: 'feed'
+    readonly food: string
 }
 
 /**
@@ -41,17 +42,17 @@ export interface FeedAction {
  * information passed a worse way.
  */
 export interface EnterTournamentAction {
-  readonly type: 'enter_tournament';
-  readonly tournament: string;
-  readonly stance: TechniqueClass;
+    readonly type: 'enter_tournament'
+    readonly tournament: string
+    readonly stance: TechniqueClass
 }
 
 export interface AdvanceMonthAction {
-  readonly type: 'advance_month';
+    readonly type: 'advance_month'
 }
 
 /** What becomes of the retiring creature. Exactly one of three, never two. */
-export type Legacy = 'coach' | 'offspring' | 'none';
+export type Legacy = 'coach' | 'offspring' | 'none'
 
 /**
  * Retire the dead creature and seat its successor, in one action. The
@@ -61,15 +62,14 @@ export type Legacy = 'coach' | 'offspring' | 'none';
  * `coach` with a full roster.
  */
 export interface SucceedAction {
-  readonly type: 'succeed';
-  readonly legacy: Legacy;
-  /** Any string. The shrine reads it; nothing compares it against a literal. */
-  readonly keyword: string;
-  readonly replace?: number;
+    readonly type: 'succeed'
+    readonly legacy: Legacy
+    /** Any string. The shrine reads it; nothing compares it against a literal. */
+    readonly keyword: string
+    readonly replace?: number
 }
 
-export type Action =
-  TrainAction | RestAction | FeedAction | EnterTournamentAction | SucceedAction | AdvanceMonthAction;
+export type Action = TrainAction | RestAction | FeedAction | EnterTournamentAction | SucceedAction | AdvanceMonthAction
 
 /**
  * Why `reduce` would return its input untouched. A closed set, one member
@@ -82,28 +82,27 @@ export type Action =
  * reads `wrong_month`, because that is the first thing wrong with it.
  */
 export type InapplicableReason =
-  | 'dead'
-  | 'alive'
-  | 'regimen_spent'
-  | 'already_fed'
-  | 'unknown_drill'
-  | 'unknown_food'
-  | 'unknown_tournament'
-  | 'wrong_month'
-  | 'rank_too_low'
-  | 'cannot_pay'
-  | 'roster_full'
-  | 'bad_replace'
-  | 'no_breeds';
+    | 'dead'
+    | 'alive'
+    | 'regimen_spent'
+    | 'already_fed'
+    | 'unknown_drill'
+    | 'unknown_food'
+    | 'unknown_tournament'
+    | 'wrong_month'
+    | 'rank_too_low'
+    | 'cannot_pay'
+    | 'roster_full'
+    | 'bad_replace'
+    | 'no_breeds'
 
 /** Applicable, or the one clause that refused. */
-export type Applicability =
-  { readonly ok: true } | { readonly ok: false; readonly reason: InapplicableReason };
+export type Applicability = { readonly ok: true } | { readonly ok: false; readonly reason: InapplicableReason }
 
-const APPLIES: Applicability = { ok: true };
+const APPLIES: Applicability = { ok: true }
 
 function refused(reason: InapplicableReason): Applicability {
-  return { ok: false, reason };
+    return { ok: false, reason }
 }
 
 /**
@@ -116,16 +115,16 @@ function refused(reason: InapplicableReason): Applicability {
  * to what it does know. A stance never makes an entry the identity.
  */
 function canEnter(state: State, tournamentId: string, content: Content): Applicability {
-  if (state.ledger.regimen !== 'none') return refused('regimen_spent');
+    if (state.ledger.regimen !== 'none') return refused('regimen_spent')
 
-  const tournament = findTournament(content, tournamentId);
-  if (tournament === undefined) return refused('unknown_tournament');
+    const tournament = findTournament(content, tournamentId)
+    if (tournament === undefined) return refused('unknown_tournament')
 
-  const monthOfYear = state.month % content.tuning.calendar.monthsPerYear;
-  if (monthOfYear !== tournament.monthOfYear) return refused('wrong_month');
-  if (rankIndex(state.creature.rank) < rankIndex(tournament.rank)) return refused('rank_too_low');
-  if (state.money < tournament.entryFee) return refused('cannot_pay');
-  return APPLIES;
+    const monthOfYear = state.month % content.tuning.calendar.monthsPerYear
+    if (monthOfYear !== tournament.monthOfYear) return refused('wrong_month')
+    if (rankIndex(state.creature.rank) < rankIndex(tournament.rank)) return refused('rank_too_low')
+    if (state.money < tournament.entryFee) return refused('cannot_pay')
+    return APPLIES
 }
 
 /**
@@ -136,22 +135,21 @@ function canEnter(state: State, tournamentId: string, content: Content): Applica
  * keyword never makes it inapplicable.
  */
 function canSucceed(state: State, action: SucceedAction, content: Content): Applicability {
-  if (isAlive(state)) return refused('alive');
-  // Every string is a keyword, so the "unknown breed" identity case is gone.
-  // What remains is content with nothing for the shrine to choose from, which
-  // no loadable file can be: the guard keeps `reduce` total anyway.
-  if (content.breeds.length === 0) return refused('no_breeds');
+    if (isAlive(state)) return refused('alive')
+    // Every string is a keyword, so the "unknown breed" identity case is gone.
+    // What remains is content with nothing for the shrine to choose from, which
+    // no loadable file can be: the guard keeps `reduce` total anyway.
+    if (content.breeds.length === 0) return refused('no_breeds')
 
-  if (action.legacy !== 'coach') {
-    return action.replace === undefined ? APPLIES : refused('bad_replace');
-  }
+    if (action.legacy !== 'coach') {
+        return action.replace === undefined ? APPLIES : refused('bad_replace')
+    }
 
-  if (action.replace === undefined) {
-    return state.coaches.length < content.tuning.coach.slots ? APPLIES : refused('roster_full');
-  }
-  const names =
-    Number.isInteger(action.replace) && action.replace >= 0 && action.replace < state.coaches.length;
-  return names ? APPLIES : refused('bad_replace');
+    if (action.replace === undefined) {
+        return state.coaches.length < content.tuning.coach.slots ? APPLIES : refused('roster_full')
+    }
+    const names = Number.isInteger(action.replace) && action.replace >= 0 && action.replace < state.coaches.length
+    return names ? APPLIES : refused('bad_replace')
 }
 
 /**
@@ -167,23 +165,23 @@ function canSucceed(state: State, action: SucceedAction, content: Content): Appl
  * first thing the player would have to fix.
  */
 export function applicability(state: State, action: Action, content: Content): Applicability {
-  if (action.type === 'succeed') return canSucceed(state, action, content);
-  if (!isAlive(state)) return refused('dead');
+    if (action.type === 'succeed') return canSucceed(state, action, content)
+    if (!isAlive(state)) return refused('dead')
 
-  switch (action.type) {
-    case 'train':
-      if (state.ledger.regimen !== 'none') return refused('regimen_spent');
-      return findDrill(content, action.drill) === undefined ? refused('unknown_drill') : APPLIES;
-    case 'rest':
-      return state.ledger.regimen === 'none' ? APPLIES : refused('regimen_spent');
-    case 'feed':
-      if (state.ledger.fed) return refused('already_fed');
-      return findFood(content, action.food) === undefined ? refused('unknown_food') : APPLIES;
-    case 'enter_tournament':
-      return canEnter(state, action.tournament, content);
-    case 'advance_month':
-      return APPLIES;
-  }
+    switch (action.type) {
+        case 'train':
+            if (state.ledger.regimen !== 'none') return refused('regimen_spent')
+            return findDrill(content, action.drill) === undefined ? refused('unknown_drill') : APPLIES
+        case 'rest':
+            return state.ledger.regimen === 'none' ? APPLIES : refused('regimen_spent')
+        case 'feed':
+            if (state.ledger.fed) return refused('already_fed')
+            return findFood(content, action.food) === undefined ? refused('unknown_food') : APPLIES
+        case 'enter_tournament':
+            return canEnter(state, action.tournament, content)
+        case 'advance_month':
+            return APPLIES
+    }
 }
 
 /**
@@ -193,5 +191,5 @@ export function applicability(state: State, action: Action, content: Content): A
  * at a thousand runs, and the committed snapshots are the backstop).
  */
 export function isApplicable(state: State, action: Action, content: Content): boolean {
-  return applicability(state, action, content).ok;
+    return applicability(state, action, content).ok
 }

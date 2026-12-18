@@ -14,21 +14,22 @@
  * demand and never stored: `narrateTournament` resolves the same combatants
  * `runTournament` would and tells the same battles (ADR 0011).
  */
-import type { Content, Opponent, TechniqueClass, Tournament } from '@content/schema/index.ts';
-import { nextRank } from '@content/schema/index.ts';
-import type { EnterTournamentAction } from '../actions.ts';
-import { isApplicable } from '../actions.ts';
-import { clamp } from '../math.ts';
-import type { RngState } from '../rng.ts';
-import type { State } from '../state.ts';
-import { findTechnique, findTournament } from '../state.ts';
-import type { BattleLog, Combatant } from './battle.ts';
-import { narrateBattle, resolveBattle } from './battle.ts';
+import type { Content, Opponent, TechniqueClass, Tournament } from '@content/schema/index.ts'
+import { nextRank } from '@content/schema/index.ts'
+
+import type { EnterTournamentAction } from '../actions.ts'
+import { isApplicable } from '../actions.ts'
+import { clamp } from '../math.ts'
+import type { RngState } from '../rng.ts'
+import type { State } from '../state.ts'
+import { findTechnique, findTournament } from '../state.ts'
+import type { BattleLog, Combatant } from './battle.ts'
+import { narrateBattle, resolveBattle } from './battle.ts'
 
 interface Bracket {
-  readonly roundsWon: number;
-  readonly won: boolean;
-  readonly rng: RngState;
+    readonly roundsWon: number
+    readonly won: boolean
+    readonly rng: RngState
 }
 
 /**
@@ -37,53 +38,48 @@ interface Bracket {
  * edit, and `reduce` is total (AGENTS.md invariant 5).
  */
 function resolveTechniques(ids: readonly string[], content: Content) {
-  return ids.flatMap((id) => {
-    const technique = findTechnique(content, id);
-    return technique === undefined ? [] : [technique];
-  });
+    return ids.flatMap((id) => {
+        const technique = findTechnique(content, id)
+        return technique === undefined ? [] : [technique]
+    })
 }
 
 /** The challenger as the ring sees it: its block, its list, and the stance it named. */
 function challengerFor(state: State, stance: TechniqueClass, content: Content): Combatant {
-  return {
-    stats: state.creature.stats,
-    fatigue: state.creature.fatigue,
-    techniques: resolveTechniques(state.creature.techniques, content),
-    stance,
-  };
+    return {
+        stats: state.creature.stats,
+        fatigue: state.creature.fatigue,
+        techniques: resolveTechniques(state.creature.techniques, content),
+        stance,
+    }
 }
 
 /** An opponent as the ring sees it: never tired, and fighting in its own style. */
 function opponentFor(opponent: Opponent, content: Content): Combatant {
-  return {
-    stats: opponent.stats,
-    fatigue: 0,
-    techniques: resolveTechniques(opponent.techniques, content),
-    stance: opponent.stance,
-  };
+    return {
+        stats: opponent.stats,
+        fatigue: 0,
+        techniques: resolveTechniques(opponent.techniques, content),
+        stance: opponent.stance,
+    }
 }
 
 /**
  * The bracket, round by round, threading the RNG through each battle. The
  * challenger is the same combatant in every round; only the RNG moves.
  */
-function fightBracket(
-  challenger: Combatant,
-  tournament: Tournament,
-  content: Content,
-  rng: RngState,
-): Bracket {
-  let state = rng;
-  let roundsWon = 0;
+function fightBracket(challenger: Combatant, tournament: Tournament, content: Content, rng: RngState): Bracket {
+    let state = rng
+    let roundsWon = 0
 
-  for (const opponent of tournament.opponents) {
-    const outcome = resolveBattle(challenger, opponentFor(opponent, content), content.tuning, state);
-    state = outcome.rng;
-    if (outcome.winner === 'opponent') return { roundsWon, won: false, rng: state };
-    roundsWon += 1;
-  }
+    for (const opponent of tournament.opponents) {
+        const outcome = resolveBattle(challenger, opponentFor(opponent, content), content.tuning, state)
+        state = outcome.rng
+        if (outcome.winner === 'opponent') return { roundsWon, won: false, rng: state }
+        roundsWon += 1
+    }
 
-  return { roundsWon, won: true, rng: state };
+    return { roundsWon, won: true, rng: state }
 }
 
 /**
@@ -91,57 +87,52 @@ function fightBracket(
  * entry is applicable, so this never rejects: it charges the fee, fights in
  * the named stance, pays out, and promotes.
  */
-export function runTournament(
-  state: State,
-  tournament: Tournament,
-  stance: TechniqueClass,
-  content: Content,
-): State {
-  const { tuning } = content;
-  const { creature } = state;
+export function runTournament(state: State, tournament: Tournament, stance: TechniqueClass, content: Content): State {
+    const { tuning } = content
+    const { creature } = state
 
-  const bracket = fightBracket(challengerFor(state, stance, content), tournament, content, state.rng);
+    const bracket = fightBracket(challengerFor(state, stance, content), tournament, content, state.rng)
 
-  // Every battle fought costs the same, win or lose, so a deep run is a
-  // tiring one. Meters only: lifespan is the aging system's alone.
-  const battles = bracket.won ? bracket.roundsWon : bracket.roundsWon + 1;
-  const fatigue = clamp(creature.fatigue + battles * tuning.battle.cost.fatigue, 0, tuning.fatigue.cap);
-  const stress = clamp(creature.stress + battles * tuning.battle.cost.stress, 0, tuning.stress.cap);
+    // Every battle fought costs the same, win or lose, so a deep run is a
+    // tiring one. Meters only: lifespan is the aging system's alone.
+    const battles = bracket.won ? bracket.roundsWon : bracket.roundsWon + 1
+    const fatigue = clamp(creature.fatigue + battles * tuning.battle.cost.fatigue, 0, tuning.fatigue.cap)
+    const stress = clamp(creature.stress + battles * tuning.battle.cost.stress, 0, tuning.stress.cap)
 
-  // Promotion needs a win at your own rank. Winning below it pays only, and
-  // rank A has nothing above it to be promoted to.
-  const promoted = bracket.won && tournament.rank === creature.rank;
-  const prize = bracket.won ? tournament.prize : 0;
+    // Promotion needs a win at your own rank. Winning below it pays only, and
+    // rank A has nothing above it to be promoted to.
+    const promoted = bracket.won && tournament.rank === creature.rank
+    const prize = bracket.won ? tournament.prize : 0
 
-  return {
-    ...state,
-    rng: bracket.rng,
-    money: state.money - tournament.entryFee + prize,
-    creature: {
-      ...creature,
-      fatigue,
-      stress,
-      rank: promoted ? nextRank(creature.rank) : creature.rank,
-    },
-    ledger: {
-      ...state.ledger,
-      regimen: 'compete',
-      tournament: { id: tournament.id, stance, roundsWon: bracket.roundsWon, won: bracket.won },
-    },
-  };
+    return {
+        ...state,
+        rng: bracket.rng,
+        money: state.money - tournament.entryFee + prize,
+        creature: {
+            ...creature,
+            fatigue,
+            stress,
+            rank: promoted ? nextRank(creature.rank) : creature.rank,
+        },
+        ledger: {
+            ...state.ledger,
+            regimen: 'compete',
+            tournament: { id: tournament.id, stance, roundsWon: bracket.roundsWon, won: bracket.won },
+        },
+    }
 }
 
 /** A meet and how far off it is, in the sim's own months. */
 export interface CalendarEntry {
-  readonly tournament: Tournament;
-  /**
-   * Months from `state.month` until this meet's month of the year next
-   * falls, in `[0, monthsPerYear)`. 0 means this month.
-   *
-   * Game time, not a duration: it counts months the creature must live
-   * through, and nothing about how long anything takes to draw (ADR 0011).
-   */
-  readonly monthsUntil: number;
+    readonly tournament: Tournament
+    /**
+     * Months from `state.month` until this meet's month of the year next
+     * falls, in `[0, monthsPerYear)`. 0 means this month.
+     *
+     * Game time, not a duration: it counts months the creature must live
+     * through, and nothing about how long anything takes to draw (ADR 0011).
+     */
+    readonly monthsUntil: number
 }
 
 /**
@@ -159,15 +150,15 @@ export interface CalendarEntry {
  * and not restated here.
  */
 export function calendar(state: State, content: Content): readonly CalendarEntry[] {
-  const perYear = content.tuning.calendar.monthsPerYear;
-  const monthOfYear = state.month % perYear;
+    const perYear = content.tuning.calendar.monthsPerYear
+    const monthOfYear = state.month % perYear
 
-  return content.tournaments
-    .map((tournament) => ({
-      tournament,
-      monthsUntil: (tournament.monthOfYear - monthOfYear + perYear) % perYear,
-    }))
-    .sort((left, right) => left.monthsUntil - right.monthsUntil);
+    return content.tournaments
+        .map((tournament) => ({
+            tournament,
+            monthsUntil: (tournament.monthOfYear - monthOfYear + perYear) % perYear,
+        }))
+        .sort((left, right) => left.monthsUntil - right.monthsUntil)
 }
 
 /**
@@ -179,25 +170,21 @@ export function calendar(state: State, content: Content): readonly CalendarEntry
  * resolves and threads the RNG the same way, so its winners agree with the
  * ledger's `roundsWon` and `won` by construction (ADR 0011).
  */
-export function narrateTournament(
-  state: State,
-  action: EnterTournamentAction,
-  content: Content,
-): readonly BattleLog[] {
-  if (!isApplicable(state, action, content)) return [];
-  const tournament = findTournament(content, action.tournament);
-  if (tournament === undefined) return [];
+export function narrateTournament(state: State, action: EnterTournamentAction, content: Content): readonly BattleLog[] {
+    if (!isApplicable(state, action, content)) return []
+    const tournament = findTournament(content, action.tournament)
+    if (tournament === undefined) return []
 
-  const challenger = challengerFor(state, action.stance, content);
-  const logs: BattleLog[] = [];
-  let rng = state.rng;
+    const challenger = challengerFor(state, action.stance, content)
+    const logs: BattleLog[] = []
+    let rng = state.rng
 
-  for (const opponent of tournament.opponents) {
-    const told = narrateBattle(challenger, opponentFor(opponent, content), content.tuning, rng);
-    rng = told.rng;
-    logs.push(told.log);
-    if (told.winner === 'opponent') break;
-  }
+    for (const opponent of tournament.opponents) {
+        const told = narrateBattle(challenger, opponentFor(opponent, content), content.tuning, rng)
+        rng = told.rng
+        logs.push(told.log)
+        if (told.winner === 'opponent') break
+    }
 
-  return logs;
+    return logs
 }

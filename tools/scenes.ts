@@ -15,38 +15,38 @@
  *
  * `pnpm tsx tools/scenes.ts`
  */
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-import type { Content } from '@content/schema/index.ts';
-import { loadContent } from '@content/validate.ts';
-import { REFERENCE_KEYWORD } from '@harness/reference.ts';
-import { balanced } from '@policies/index.ts';
-import type { Action, EnterTournamentAction, State } from '@sim/index.ts';
-import { applicability, calendar, rankIndex, techniqueProspects } from '@sim/index.ts';
-import type { Session } from '@portal/index.ts';
-import { dispatch, moves, startSession } from '@portal/index.ts';
+import type { Content } from '@content/schema/index.ts'
+import { loadContent } from '@content/validate.ts'
+import { REFERENCE_KEYWORD } from '@harness/reference.ts'
+import { balanced } from '@policies/index.ts'
+import type { Session } from '@portal/index.ts'
+import { dispatch, moves, startSession } from '@portal/index.ts'
+import type { Action, EnterTournamentAction, State } from '@sim/index.ts'
+import { applicability, calendar, rankIndex, techniqueProspects } from '@sim/index.ts'
 
 /** One fixed seed for every scene, so a scene differs by its log alone. */
-const SEED = 42;
+const SEED = 42
 
 /** A month is long enough that no scene should ever need this many. */
-const MONTH_LIMIT = 600;
+const MONTH_LIMIT = 600
 
 interface SceneSpec {
-  readonly id: string;
-  readonly title: string;
-  readonly note: string;
-  readonly build: (content: Content) => { session: Session; entry?: EnterTournamentAction };
+    readonly id: string
+    readonly title: string
+    readonly note: string
+    readonly build: (content: Content) => { session: Session; entry?: EnterTournamentAction }
 }
 
 function fresh(content: Content): Session {
-  return startSession(SEED, REFERENCE_KEYWORD, content);
+    return startSession(SEED, REFERENCE_KEYWORD, content)
 }
 
 /** Whether the state is at a month boundary: nothing spent, nothing eaten. */
 function atBoundary(state: State): boolean {
-  return state.ledger.regimen === 'none' && !state.ledger.fed;
+    return state.ledger.regimen === 'none' && !state.ledger.fed
 }
 
 /**
@@ -56,42 +56,42 @@ function atBoundary(state: State): boolean {
  * the state a golden is taken on is one a player would actually be looking at.
  */
 function driveBalanced(
-  session: Session,
-  content: Content,
-  done: (state: State) => boolean,
-  limit = MONTH_LIMIT,
+    session: Session,
+    content: Content,
+    done: (state: State) => boolean,
+    limit = MONTH_LIMIT,
 ): Session {
-  let current = session;
-  let months = 0;
+    let current = session
+    let months = 0
 
-  while (!(atBoundary(current.state) && done(current.state))) {
-    if (months > limit) throw new Error('scenes: a driver ran past its month limit');
-    const action = balanced(current.state, content);
-    const next = dispatch(current, action);
-    if (next === current) throw new Error(`scenes: balanced stalled at month ${String(current.state.month)}`);
-    if (action.type === 'advance_month') months += 1;
-    current = next;
-  }
+    while (!(atBoundary(current.state) && done(current.state))) {
+        if (months > limit) throw new Error('scenes: a driver ran past its month limit')
+        const action = balanced(current.state, content)
+        const next = dispatch(current, action)
+        if (next === current) throw new Error(`scenes: balanced stalled at month ${String(current.state.month)}`)
+        if (action.type === 'advance_month') months += 1
+        current = next
+    }
 
-  return current;
+    return current
 }
 
 /** The lowest entry fee among the meets at the creature's own rank. */
 function ownRankFee(state: State, content: Content): number {
-  const own = content.tournaments.filter((meet) => meet.rank === state.creature.rank);
-  return own.reduce((lowest, meet) => Math.min(lowest, meet.entryFee), Number.POSITIVE_INFINITY);
+    const own = content.tournaments.filter((meet) => meet.rank === state.creature.rank)
+    return own.reduce((lowest, meet) => Math.min(lowest, meet.entryFee), Number.POSITIVE_INFINITY)
 }
 
 /** The first entry this month the creature's own rank would be promoted by. */
 function ownRankEntry(state: State, content: Content): EnterTournamentAction | undefined {
-  for (const move of moves(state, content)) {
-    const action = move.action;
-    if (action.type !== 'enter_tournament') continue;
-    if (!move.applicability.ok) continue;
-    const meet = content.tournaments.find((candidate) => candidate.id === action.tournament);
-    if (meet?.rank === state.creature.rank) return action;
-  }
-  return undefined;
+    for (const move of moves(state, content)) {
+        const action = move.action
+        if (action.type !== 'enter_tournament') continue
+        if (!move.applicability.ok) continue
+        const meet = content.tournaments.find((candidate) => candidate.id === action.tournament)
+        if (meet?.rank === state.creature.rank) return action
+    }
+    return undefined
 }
 
 /**
@@ -108,128 +108,128 @@ function ownRankEntry(state: State, content: Content): EnterTournamentAction | u
  * empties the purse around month 16.
  */
 function driveGreedy(session: Session, content: Content): Session {
-  const drill = content.drills[0];
-  const food = content.foods[0];
-  if (drill === undefined) throw new Error('scenes: content has no drills');
+    const drill = content.drills[0]
+    const food = content.foods[0]
+    if (drill === undefined) throw new Error('scenes: content has no drills')
 
-  let current = session;
+    let current = session
 
-  while (current.state.creature.lifespan > 0) {
-    if (atBoundary(current.state) && current.state.money < ownRankFee(current.state, content)) {
-      return current;
+    while (current.state.creature.lifespan > 0) {
+        if (atBoundary(current.state) && current.state.money < ownRankFee(current.state, content)) {
+            return current
+        }
+        if (food !== undefined) current = dispatch(current, { type: 'feed', food: food.id })
+
+        let entered = false
+        for (const meet of calendar(current.state, content)) {
+            if (meet.monthsUntil !== 0) continue
+            if (rankIndex(meet.tournament.rank) < rankIndex(current.state.creature.rank)) continue
+            const action: Action = {
+                type: 'enter_tournament',
+                tournament: meet.tournament.id,
+                stance: content.techniques[0]?.class ?? 'strike',
+            }
+            if (!applicability(current.state, action, content).ok) continue
+            current = dispatch(current, action)
+            entered = true
+        }
+        if (!entered) current = dispatch(current, { type: 'train', drill: drill.id, intensity: 'hard' })
+        current = dispatch(current, { type: 'advance_month' })
     }
-    if (food !== undefined) current = dispatch(current, { type: 'feed', food: food.id });
 
-    let entered = false;
-    for (const meet of calendar(current.state, content)) {
-      if (meet.monthsUntil !== 0) continue;
-      if (rankIndex(meet.tournament.rank) < rankIndex(current.state.creature.rank)) continue;
-      const action: Action = {
-        type: 'enter_tournament',
-        tournament: meet.tournament.id,
-        stance: content.techniques[0]?.class ?? 'strike',
-      };
-      if (!applicability(current.state, action, content).ok) continue;
-      current = dispatch(current, action);
-      entered = true;
-    }
-    if (!entered) current = dispatch(current, { type: 'train', drill: drill.id, intensity: 'hard' });
-    current = dispatch(current, { type: 'advance_month' });
-  }
-
-  throw new Error('scenes: the greedy driver died before the purse emptied');
+    throw new Error('scenes: the greedy driver died before the purse emptied')
 }
 
 /** The farm at its creature's death, driven by `balanced`. */
 function toDeath(content: Content): Session {
-  return driveBalanced(fresh(content), content, (state) => state.creature.lifespan === 0);
+    return driveBalanced(fresh(content), content, (state) => state.creature.lifespan === 0)
 }
 
 const SPECS: readonly SceneSpec[] = [
-  {
-    id: 'first-month',
-    title: 'The first month',
-    note: 'A farm at month 0: an empty log, an empty ledger, and every move still open.',
-    build: (content) => ({ session: fresh(content) }),
-  },
-  {
-    id: 'full-kit',
-    title: 'Nothing left to learn',
-    note: 'A mid-life creature whose breed has taught it everything it can: the kit view with no prospects.',
-    build: (content) => ({
-      session: driveBalanced(
-        fresh(content),
-        content,
-        (state) => techniqueProspects(state.creature, content).length === 0,
-      ),
-    }),
-  },
-  {
-    id: 'meet-month',
-    title: 'A meet at its own rank',
-    note: 'The month a meet the creature could be promoted by is open: the entry to pace.',
-    build: (content) => {
-      const session = driveBalanced(
-        fresh(content),
-        content,
-        (state) => ownRankEntry(state, content) !== undefined,
-      );
-      const entry = ownRankEntry(session.state, content);
-      if (entry === undefined) throw new Error('scenes: the meet scene reached no entry');
-      return { session, entry };
+    {
+        id: 'first-month',
+        title: 'The first month',
+        note: 'A farm at month 0: an empty log, an empty ledger, and every move still open.',
+        build: (content) => ({ session: fresh(content) }),
     },
-  },
-  {
-    id: 'purse-empty',
-    title: 'The purse runs out',
-    note: 'A greedy creature that cannot pay the cheapest meet at its own rank, and is still alive.',
-    build: (content) => ({ session: driveGreedy(fresh(content), content) }),
-  },
-  {
-    id: 'death',
-    title: 'The end of a life',
-    note: 'Lifespan 0, first generation: every move but a succession refused with `dead`.',
-    build: (content) => ({ session: toDeath(content) }),
-  },
-  {
-    id: 'succession',
-    title: 'The month after',
-    note: 'The second creature, one month in, with its predecessor seated as a coach.',
-    build: (content) => {
-      const dead = toDeath(content);
-      const keyword = dead.state.creature.origin.keyword;
-      const seated = dispatch(dead, { type: 'succeed', legacy: 'coach', keyword });
-      if (seated === dead) throw new Error('scenes: the succession was refused');
-      const arrival = seated.state.month;
-      return {
-        session: driveBalanced(seated, content, (state) => state.month > arrival),
-      };
+    {
+        id: 'full-kit',
+        title: 'Nothing left to learn',
+        note: 'A mid-life creature whose breed has taught it everything it can: the kit view with no prospects.',
+        build: (content) => ({
+            session: driveBalanced(
+                fresh(content),
+                content,
+                (state) => techniqueProspects(state.creature, content).length === 0,
+            ),
+        }),
     },
-  },
-];
+    {
+        id: 'meet-month',
+        title: 'A meet at its own rank',
+        note: 'The month a meet the creature could be promoted by is open: the entry to pace.',
+        build: (content) => {
+            const session = driveBalanced(
+                fresh(content),
+                content,
+                (state) => ownRankEntry(state, content) !== undefined,
+            )
+            const entry = ownRankEntry(session.state, content)
+            if (entry === undefined) throw new Error('scenes: the meet scene reached no entry')
+            return { session, entry }
+        },
+    },
+    {
+        id: 'purse-empty',
+        title: 'The purse runs out',
+        note: 'A greedy creature that cannot pay the cheapest meet at its own rank, and is still alive.',
+        build: (content) => ({ session: driveGreedy(fresh(content), content) }),
+    },
+    {
+        id: 'death',
+        title: 'The end of a life',
+        note: 'Lifespan 0, first generation: every move but a succession refused with `dead`.',
+        build: (content) => ({ session: toDeath(content) }),
+    },
+    {
+        id: 'succession',
+        title: 'The month after',
+        note: 'The second creature, one month in, with its predecessor seated as a coach.',
+        build: (content) => {
+            const dead = toDeath(content)
+            const keyword = dead.state.creature.origin.keyword
+            const seated = dispatch(dead, { type: 'succeed', legacy: 'coach', keyword })
+            if (seated === dead) throw new Error('scenes: the succession was refused')
+            const arrival = seated.state.month
+            return {
+                session: driveBalanced(seated, content, (state) => state.month > arrival),
+            }
+        },
+    },
+]
 
 function main(): void {
-  const content = loadContent();
-  const scenes = SPECS.map((spec) => {
-    const built = spec.build(content);
-    return {
-      id: spec.id,
-      title: spec.title,
-      note: spec.note,
-      seed: built.session.seed,
-      keyword: built.session.keyword,
-      actions: built.session.actions,
-      ...(built.entry === undefined ? {} : { entry: built.entry }),
-    };
-  });
+    const content = loadContent()
+    const scenes = SPECS.map((spec) => {
+        const built = spec.build(content)
+        return {
+            id: spec.id,
+            title: spec.title,
+            note: spec.note,
+            seed: built.session.seed,
+            keyword: built.session.keyword,
+            actions: built.session.actions,
+            ...(built.entry === undefined ? {} : { entry: built.entry }),
+        }
+    })
 
-  const path = join('src', 'portal', 'scenes.json');
-  writeFileSync(path, `${JSON.stringify({ version: 1, scenes }, null, 2)}\n`);
+    const path = join('src', 'portal', 'scenes.json')
+    writeFileSync(path, `${JSON.stringify({ version: 1, scenes }, null, 2)}\n`)
 
-  for (const scene of scenes) {
-    console.log(`${scene.id}: ${String(scene.actions.length)} actions`);
-  }
-  console.log(`scenes: wrote ${String(scenes.length)} scenes -> ${path}`);
+    for (const scene of scenes) {
+        console.log(`${scene.id}: ${String(scene.actions.length)} actions`)
+    }
+    console.log(`scenes: wrote ${String(scenes.length)} scenes -> ${path}`)
 }
 
-main();
+main()

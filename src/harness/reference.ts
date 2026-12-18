@@ -12,4 +12,4 @@
  * finding: the snapshot is committed as it is and the README says which row
  * failed and what was observed. Not a different keyword (design D8, D17).
  */
-export const REFERENCE_KEYWORD = 'reference';
+export const REFERENCE_KEYWORD = 'reference'

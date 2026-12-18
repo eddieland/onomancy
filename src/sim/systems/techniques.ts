@@ -19,17 +19,17 @@
  * importing `Stats`. A cycle between the two would make the boundaries
  * meaningless.
  */
-import type { Content, StatId, Technique, TechniqueClass } from '@content/schema/index.ts';
-import { STAT_IDS, TECHNIQUE_CLASSES } from '@content/schema/index.ts';
+import type { Content, StatId, Technique, TechniqueClass } from '@content/schema/index.ts'
+import { STAT_IDS, TECHNIQUE_CLASSES } from '@content/schema/index.ts'
 
-export { TECHNIQUE_CLASSES };
-export type { Technique, TechniqueClass };
+export { TECHNIQUE_CLASSES }
+export type { Technique, TechniqueClass }
 
 /** What learning reads off a creature. Structurally the `Creature` of `state.ts`. */
 export interface Learner {
-  readonly origin: { readonly breed: string };
-  readonly stats: Readonly<Record<StatId, number>>;
-  readonly techniques: readonly string[];
+    readonly origin: { readonly breed: string }
+    readonly stats: Readonly<Record<StatId, number>>
+    readonly techniques: readonly string[]
 }
 
 /**
@@ -38,14 +38,14 @@ export interface Learner {
  * what makes selection total without a fallback the sim has to invent.
  */
 export function innateTechniques(breed: string, content: Content): readonly string[] {
-  return content.techniques
-    .filter((technique) => technique.innate && technique.breeds.includes(breed))
-    .map((technique) => technique.id);
+    return content.techniques
+        .filter((technique) => technique.innate && technique.breeds.includes(breed))
+        .map((technique) => technique.id)
 }
 
 /** Whether every threshold on `technique` is met by `stats`. */
 function meetsThresholds(technique: Technique, stats: Readonly<Record<StatId, number>>): boolean {
-  return STAT_IDS.every((stat) => technique.requires[stat] <= stats[stat]);
+    return STAT_IDS.every((stat) => technique.requires[stat] <= stats[stat])
 }
 
 /**
@@ -60,19 +60,19 @@ function meetsThresholds(technique: Technique, stats: Readonly<Record<StatId, nu
  * was learned, so the common month allocates nothing.
  */
 export function learnTechniques(creature: Learner, drill: string, content: Content): readonly string[] {
-  const known = creature.techniques;
-  let learned: string[] | null = null;
+    const known = creature.techniques
+    let learned: string[] | null = null
 
-  for (const technique of content.techniques) {
-    if (technique.drill !== drill) continue;
-    if (!technique.breeds.includes(creature.origin.breed)) continue;
-    if (known.includes(technique.id)) continue;
-    if (!meetsThresholds(technique, creature.stats)) continue;
-    learned ??= [...known];
-    learned.push(technique.id);
-  }
+    for (const technique of content.techniques) {
+        if (technique.drill !== drill) continue
+        if (!technique.breeds.includes(creature.origin.breed)) continue
+        if (known.includes(technique.id)) continue
+        if (!meetsThresholds(technique, creature.stats)) continue
+        learned ??= [...known]
+        learned.push(technique.id)
+    }
 
-  return learned ?? known;
+    return learned ?? known
 }
 
 /**
@@ -84,11 +84,11 @@ export function learnTechniques(creature: Learner, drill: string, content: Conte
  * player's and the policy's, and neither belongs in the sim.
  */
 export interface Prospect {
-  readonly technique: Technique;
-  /** The drill that teaches it. Every prospect has one; see below. */
-  readonly drill: string;
-  /** `max(0, requires[s] - stats[s])` per stat. All zeroes means "next month". */
-  readonly shortfall: Readonly<Record<StatId, number>>;
+    readonly technique: Technique
+    /** The drill that teaches it. Every prospect has one; see below. */
+    readonly drill: string
+    /** `max(0, requires[s] - stats[s])` per stat. All zeroes means "next month". */
+    readonly shortfall: Readonly<Record<StatId, number>>
 }
 
 /**
@@ -111,23 +111,23 @@ export interface Prospect {
  * divergence, and it is not a prospect: nothing teaches it.
  */
 export function techniqueProspects(creature: Learner, content: Content): readonly Prospect[] {
-  const prospects: Prospect[] = [];
+    const prospects: Prospect[] = []
 
-  for (const technique of content.techniques) {
-    const drill = technique.drill;
-    if (drill === undefined) continue;
-    if (!technique.breeds.includes(creature.origin.breed)) continue;
-    if (creature.techniques.includes(technique.id)) continue;
+    for (const technique of content.techniques) {
+        const drill = technique.drill
+        if (drill === undefined) continue
+        if (!technique.breeds.includes(creature.origin.breed)) continue
+        if (creature.techniques.includes(technique.id)) continue
 
-    const shortfall: Record<StatId, number> = {} as Record<StatId, number>;
-    for (const stat of STAT_IDS) {
-      const missing = technique.requires[stat] - creature.stats[stat];
-      shortfall[stat] = missing > 0 ? missing : 0;
+        const shortfall: Record<StatId, number> = {} as Record<StatId, number>
+        for (const stat of STAT_IDS) {
+            const missing = technique.requires[stat] - creature.stats[stat]
+            shortfall[stat] = missing > 0 ? missing : 0
+        }
+        prospects.push({ technique, drill, shortfall })
     }
-    prospects.push({ technique, drill, shortfall });
-  }
 
-  return prospects;
+    return prospects
 }
 
 /**
@@ -136,7 +136,7 @@ export function techniqueProspects(creature: Learner, content: Content): readonl
  * and nothing else -- the stance is what the player named.
  */
 function classOrder(stance: TechniqueClass): readonly TechniqueClass[] {
-  return [stance, ...TECHNIQUE_CLASSES.filter((className) => className !== stance)];
+    return [stance, ...TECHNIQUE_CLASSES.filter((className) => className !== stance)]
 }
 
 /**
@@ -159,18 +159,18 @@ function classOrder(stance: TechniqueClass): readonly TechniqueClass[] {
  * a stance, and a ward, whichever corner it stands in.
  */
 export function selectTechnique(
-  known: readonly Technique[],
-  stance: TechniqueClass,
-  warded: boolean,
+    known: readonly Technique[],
+    stance: TechniqueClass,
+    warded: boolean,
 ): Technique | undefined {
-  for (const className of classOrder(stance)) {
-    if (warded && className === 'ward') continue;
-    let best: Technique | undefined;
-    for (const technique of known) {
-      if (technique.class !== className) continue;
-      if (best === undefined || technique.power > best.power) best = technique;
+    for (const className of classOrder(stance)) {
+        if (warded && className === 'ward') continue
+        let best: Technique | undefined
+        for (const technique of known) {
+            if (technique.class !== className) continue
+            if (best === undefined || technique.power > best.power) best = technique
+        }
+        if (best !== undefined) return best
     }
-    if (best !== undefined) return best;
-  }
-  return undefined;
+    return undefined
 }

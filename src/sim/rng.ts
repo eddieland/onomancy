@@ -6,15 +6,15 @@
  * inside `State`, survives `JSON.stringify`, and makes replay total: there is
  * no hidden generator instance anywhere.
  */
-import { uniformInt } from 'pure-rand/distribution/uniformInt';
-import { xoroshiro128plus, xoroshiro128plusFromState } from 'pure-rand/generator/xoroshiro128plus';
+import { uniformInt } from 'pure-rand/distribution/uniformInt'
+import { xoroshiro128plus, xoroshiro128plusFromState } from 'pure-rand/generator/xoroshiro128plus'
 
 /** Opaque to everything but this module. Plain data; do not interpret it. */
-export type RngState = readonly number[];
+export type RngState = readonly number[]
 
 /** The generator state a seed starts from. Same seed, same state, always. */
 export function seedRng(seed: number): RngState {
-  return xoroshiro128plus(seed).getState();
+    return xoroshiro128plus(seed).getState()
 }
 
 /**
@@ -22,7 +22,7 @@ export function seedRng(seed: number): RngState {
  * from next. Callers thread the returned state; nothing here mutates.
  */
 export function nextInt(rng: RngState, lo: number, hi: number): readonly [number, RngState] {
-  const generator = xoroshiro128plusFromState(rng);
-  const value = uniformInt(generator, lo, hi);
-  return [value, generator.getState()];
+    const generator = xoroshiro128plusFromState(rng)
+    const value = uniformInt(generator, lo, hi)
+    return [value, generator.getState()]
 }

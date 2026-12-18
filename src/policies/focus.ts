@@ -12,19 +12,19 @@
  * `--policy` list, and every committed snapshot but the sweep's are untouched
  * by their existence.
  */
-import type { Cadence } from './cadence.ts';
-import { cadencePolicy } from './cadence.ts';
-import type { Policy } from './types.ts';
+import type { Cadence } from './cadence.ts'
+import { cadencePolicy } from './cadence.ts'
+import type { Policy } from './types.ts'
 
 /** The `balanced` cadence: alternate train and rest over non-tournament months. */
-const BALANCED_CADENCE: Cadence = { period: 2, restPhases: [1] };
+const BALANCED_CADENCE: Cadence = { period: 2, restPhases: [1] }
 
 /** A policy that trains only the drill at `drillIndex` in content order. */
 export function focus(drillIndex: number): Policy {
-  return cadencePolicy({ ...BALANCED_CADENCE, drill: drillIndex });
+    return cadencePolicy({ ...BALANCED_CADENCE, drill: drillIndex })
 }
 
 /** What the sweep calls the focus policy for a drill. */
 export function focusName(drillId: string): string {
-  return `focus:${drillId}`;
+    return `focus:${drillId}`
 }

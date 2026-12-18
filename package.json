@@ -3,12 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "description": "An incremental creature-raising sim with a deterministic headless core and a Monte Carlo balance harness.",
-  "type": "module",
   "license": "UNLICENSED",
-  "engines": {
-    "node": ">=22"
-  },
-  "packageManager": "pnpm@10.33.0",
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -20,11 +16,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"*.{js,cjs,ts,json}\" \".dependency-cruiser.cjs\"",
-    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"*.{js,cjs,ts,json}\" \".dependency-cruiser.cjs\"",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
     "sim": "tsx src/cli/index.ts",
     "harness": "tsx src/harness/index.ts",
-    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm test && pnpm format:check && pnpm specs && pnpm build",
+    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm test && pnpm fmt:check && pnpm specs && pnpm build",
     "specs": "openspec validate --all --no-interactive"
   },
   "dependencies": {
@@ -41,13 +37,17 @@
     "eslint": "^10.10.0",
     "fast-check": "^4.9.0",
     "globals": "^17.12.0",
-    "prettier": "^3.9.6",
+    "oxfmt": "0.83.0",
     "tsx": "^4.23.13",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.69.0",
     "vite": "^8.2.2",
     "vitest": "^5.0.0"
   },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.33.0",
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"

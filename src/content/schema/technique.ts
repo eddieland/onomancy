@@ -15,8 +15,9 @@
  * `tempo` `scale` with `accuracy` 0 is the plain blow the resolver dealt
  * before techniques existed, which is what makes the innate-only bound exact.
  */
-import { z } from 'zod';
-import { statBlockSchema } from './stats.ts';
+import { z } from 'zod'
+
+import { statBlockSchema } from './stats.ts'
 
 /**
  * The three jobs a technique can have, in canonical order. `strike` scales
@@ -32,50 +33,50 @@ import { statBlockSchema } from './stats.ts';
  * quick ones do not, so strike answers ward, ward answers feint, and feint
  * answers strike on tempo and accuracy (ADR 0013).
  */
-export const TECHNIQUE_CLASSES = ['strike', 'feint', 'ward'] as const;
+export const TECHNIQUE_CLASSES = ['strike', 'feint', 'ward'] as const
 
-export type TechniqueClass = (typeof TECHNIQUE_CLASSES)[number];
+export type TechniqueClass = (typeof TECHNIQUE_CLASSES)[number]
 
-export const techniqueClassSchema = z.enum(TECHNIQUE_CLASSES);
+export const techniqueClassSchema = z.enum(TECHNIQUE_CLASSES)
 
 export const techniqueSchema = z.strictObject({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  class: techniqueClassSchema,
-  /** Known at arrival by every breed in `breeds`. Then no `drill`, no thresholds. */
-  innate: z.boolean(),
-  /**
-   * For an attack, a multiplier on the plain damage in `scale` units. For a
-   * ward, the share of an incoming hit it prevents, at most `scale`.
-   */
-  power: z.int().nonnegative(),
-  /**
-   * For an attack, an offset to the plain hit chance in `scale` units, which
-   * may be negative. A ward is not rolled, so its `accuracy` must be 0.
-   */
-  accuracy: z.int(),
-  /** Multiplier on `battle.tempo.threshold` spent per use, in `scale` units. */
-  tempo: z.int().positive(),
-  /** For a ward, the share of the prevented damage dealt back. 0 for an attack. */
-  counter: z.int().nonnegative(),
-  /**
-   * For an attack, the share of a held ward's block it goes through, in
-   * `scale` units and at most `scale`. 0 is the plain blow, which a ward
-   * stops exactly as much of as its `power` says. A ward bypasses nothing, so
-   * its `bypass` must be 0.
-   */
-  bypass: z.int().nonnegative(),
-  /** Breeds that may know it. Non-empty: a technique nobody can learn is dead. */
-  breeds: z.array(z.string().min(1)).min(1),
-  /** The one drill that teaches it. Absent exactly when the technique is innate. */
-  drill: z.string().min(1).optional(),
-  /** Six thresholds on the post-gain stats. All 0 means none. */
-  requires: statBlockSchema,
-});
+    id: z.string().min(1),
+    name: z.string().min(1),
+    class: techniqueClassSchema,
+    /** Known at arrival by every breed in `breeds`. Then no `drill`, no thresholds. */
+    innate: z.boolean(),
+    /**
+     * For an attack, a multiplier on the plain damage in `scale` units. For a
+     * ward, the share of an incoming hit it prevents, at most `scale`.
+     */
+    power: z.int().nonnegative(),
+    /**
+     * For an attack, an offset to the plain hit chance in `scale` units, which
+     * may be negative. A ward is not rolled, so its `accuracy` must be 0.
+     */
+    accuracy: z.int(),
+    /** Multiplier on `battle.tempo.threshold` spent per use, in `scale` units. */
+    tempo: z.int().positive(),
+    /** For a ward, the share of the prevented damage dealt back. 0 for an attack. */
+    counter: z.int().nonnegative(),
+    /**
+     * For an attack, the share of a held ward's block it goes through, in
+     * `scale` units and at most `scale`. 0 is the plain blow, which a ward
+     * stops exactly as much of as its `power` says. A ward bypasses nothing, so
+     * its `bypass` must be 0.
+     */
+    bypass: z.int().nonnegative(),
+    /** Breeds that may know it. Non-empty: a technique nobody can learn is dead. */
+    breeds: z.array(z.string().min(1)).min(1),
+    /** The one drill that teaches it. Absent exactly when the technique is innate. */
+    drill: z.string().min(1).optional(),
+    /** Six thresholds on the post-gain stats. All 0 means none. */
+    requires: statBlockSchema,
+})
 
-export type Technique = z.infer<typeof techniqueSchema>;
+export type Technique = z.infer<typeof techniqueSchema>
 
 export const techniquesFileSchema = z.strictObject({
-  version: z.int().positive(),
-  techniques: z.array(techniqueSchema).min(1),
-});
+    version: z.int().positive(),
+    techniques: z.array(techniqueSchema).min(1),
+})

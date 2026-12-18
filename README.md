@@ -86,8 +86,8 @@ pnpm typecheck
 pnpm lint          # includes the src/sim purity rules
 pnpm boundaries    # dependency-cruiser
 pnpm test          # vitest + fast-check
-pnpm format        # prettier, writes
-pnpm format:check  # prettier, the gate
+pnpm fmt           # oxfmt, writes
+pnpm fmt:check     # oxfmt, the gate
 pnpm coverage      # vitest + v8, report only, never a gate
 pnpm check         # every gate above plus spec validation
 ```
