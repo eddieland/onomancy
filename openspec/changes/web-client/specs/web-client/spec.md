@@ -1,7 +1,7 @@
 ## Purpose
 The React renderer over the portal: a screen that renders the session and
-dispatches the portal's moves, driven by content and the human brief's
-tokens, pacing the sim's beats, and checked on curated scenes by an
+dispatches the portal's moves, driven by content and by the tokens of the
+brief that the owner accepts, pacing the sim's beats, and checked on curated scenes by an
 accessibility-tree golden, a screenshot golden, and an accessibility audit.
 It holds no game logic and never constructs an action of its own.
 
@@ -61,7 +61,7 @@ keyword, so the address reproduces the farm's origin.
 - **THEN** the page names the creature `Fable`, the session's keyword is `Fable`, and the origin shown equals `consultShrine('Fable', content)`
 
 #### Scenario: The URL reproduces the origin
-- **WHEN** the client is opened at `?seed=42&keyword=reference`
+- **WHEN** the client is opened at `?seed=42&keyword=reference` and storage holds no save with that seed and keyword
 - **THEN** it starts the farm for that seed and keyword without drawing a seed, and the origin shown equals the CLI's origin line for seed 42 and the reference keyword
 
 #### Scenario: One clock read, then none
@@ -70,14 +70,25 @@ keyword, so the address reproduces the farm's origin.
 
 ### Requirement: The save persists and restores
 After every dispatch the client SHALL write the portal's save of the
-session to browser storage, and on load with no URL parameters SHALL restore
-from it through `parseSave` and `fromSave`. It SHALL offer export of the
+session to browser storage. On load the client SHALL restore the stored save
+through `parseSave` and `fromSave` when the address names no farm, and also
+when the address names the seed and the keyword of the stored save. An
+address that names another farm SHALL start that farm. It SHALL offer export of the
 save as JSON and import of one, refusing a malformed file with the session
-untouched. UI state SHALL NOT be persisted.
+untouched. UI state SHALL NOT be persisted. A session that a scene started
+SHALL NOT be written to storage.
 
 #### Scenario: Reload keeps the farm
 - **WHEN** three moves are dispatched and the page is reloaded
 - **THEN** the rendered month and log length are those of the session after the third move
+
+#### Scenario: Another farm in the address starts that farm
+- **WHEN** storage holds a save for seed 42 and the client is opened at `?seed=7&keyword=reference`
+- **THEN** the client starts the farm for seed 7, and it does not open the stored save
+
+#### Scenario: A scene leaves the save alone
+- **WHEN** storage holds a save, the client is opened at `?scene=first-month`, and a move is dispatched
+- **THEN** the stored save is unchanged
 
 #### Scenario: A bad import is refused
 - **WHEN** a file `parseSave` refuses is imported
@@ -89,12 +100,20 @@ an easing, held in one client module as data and nowhere in the sim, the
 portal, or `tuning.json`. A meet SHALL be drawn from the meet view's beats in
 their order, each beat cued for its table entry. Under `prefers-reduced-motion`
 the client SHALL use the same table with every duration zero, and the
-final rendered state of a meet SHALL be the same either way. The client
-SHALL depend on the order of beats and on nothing else in a log.
+final rendered state of a meet SHALL be the same either way. The reveal of
+a beat SHALL change its opacity and nothing else. The timing SHALL depend on
+the order of beats and on their names, and on nothing else in a log. In play
+the client SHALL show a meet while the month view's ledger holds a result.
+It SHALL derive that meet from the session log through the portal's
+`stateAt`, and never from UI state.
 
 #### Scenario: Reduced motion is the same storyboard
 - **WHEN** the meet scene is rendered with reduced motion and again with the default table after every cue has fired
 - **THEN** the two accessibility trees are identical
+
+#### Scenario: The meet in play comes from the log
+- **WHEN** an entry is dispatched, the page is reloaded, and then the entry is undone
+- **THEN** the ring shows the same meet before and after the reload, and the ring is absent after the undo
 
 #### Scenario: Cues follow the log
 - **WHEN** the cue list is computed for any battle log under any table
@@ -102,8 +121,9 @@ SHALL depend on the order of beats and on nothing else in a log.
 
 ### Requirement: Tokens are data
 Every colour, typeface, type size, spacing step, and radius the client uses
-SHALL be declared as a token in one theme file written from the human brief
-in `docs/design.md`. Client components SHALL reference tokens and SHALL NOT
+SHALL be declared as a token in one theme file. The theme file SHALL be
+written from the brief `docs/brief/web-client.md`, which the Feel section of
+`docs/design.md` adopts. Client components SHALL reference tokens and SHALL NOT
 carry a colour literal, an inline style with a colour, or an arbitrary
 value. Fonts SHALL be bundled with the client, not fetched.
 
@@ -115,9 +135,33 @@ value. Fonts SHALL be bundled with the client, not fetched.
 - **WHEN** any scene is loaded in the browser and every network request is recorded
 - **THEN** no request is made to a host other than the page's own
 
+### Requirement: The lifespan chart draws every life
+The client SHALL draw the lifespan chart with one column for
+each life of the lineage view, oldest first. In each column the months lived
+SHALL stand above the line of the current month, and the months left and the
+months lost SHALL hang below it, with the lost months last. The chart SHALL
+be one image in the accessibility tree: it has a name, and its ticks and
+labels are outside the tree. The Lives table SHALL hold every number of the
+chart as text, in one row for each life of the lineage view. The geometry
+constants SHALL live in one client module as data.
+
+#### Scenario: A death shows its lost months
+- **WHEN** the death scene is rendered
+- **THEN** the chart holds one column with 62 ticks above the line and 2 ticks below it, both lost, and the Lives table holds one row that reads born 64, lived 62, lost 2, left 0, and `Dead`
+
+#### Scenario: The chart is one image and the table holds its numbers
+- **WHEN** the succession scene is loaded and its aria snapshot taken
+- **THEN** the snapshot holds the chart as one image with its name and no tick, and the Lives table holds two rows whose figures equal the two entries of the lineage view
+
 ### Requirement: The accessibility tree is complete
-For every scene, the page's accessibility tree SHALL contain every leaf value
-the text renderer prints for that state and one control per entry of
+For every scene, the page's accessibility tree SHALL contain every leaf of
+every view of that scene's session, including the lineage view, in the form
+that the leaf table in section 11 of `docs/brief/web-client.md` states for
+its kind. A number appears as its integer. A name appears as text. An id
+with a name beside it is not shown, and the page shows the name. A flag, a
+regimen, a beat, and an outcome appear as the words that the client exports
+from `src/web/words.ts`. The comparison of text SHALL ignore case, because
+the client changes case with CSS. The tree SHALL also contain one control per entry of
 `moves` (or `successions` after death), named by its action and, when
 disabled, described by its reason. Every control SHALL be reachable and
 operable by keyboard with a visible focus indicator, and native semantics
@@ -125,15 +169,15 @@ SHALL be used before ARIA.
 
 #### Scenario: The tree says what the text says
 - **WHEN** each scene is loaded and its aria snapshot taken
-- **THEN** every leaf of every view of that scene's state occurs in the snapshot, and every move occurs as a button with its applicability
+- **THEN** every leaf of every view of that scene's session, the lineage view included, occurs in the snapshot in the form the leaf table states for its kind, and every move occurs as a button with its applicability
 
 #### Scenario: Keyboard play
 - **WHEN** the first-month scene is loaded and, using the keyboard alone, a drill's control is focused and activated, then a food's, then `advance_month`
 - **THEN** the month shown is 1 and each focused control had a visible focus indicator
 
 ### Requirement: Every scene has three goldens, and the gallery is one scene
-For every scene and for a gallery route that renders every component in
-every state on one page, the repository SHALL hold a committed
+For every scene and for a gallery route that renders the parts that section
+14 of `docs/brief/web-client.md` lists, the repository SHALL hold a committed
 accessibility-tree golden, a committed screenshot golden taken in the one
 pinned browser build at a fixed viewport with animations disabled and the
 caret hidden, and an accessibility audit that reports zero violations. A

@@ -108,6 +108,9 @@ one, the rule is wrong. Change the rule in a separate commit with an ADR.
   OpenSpec reads this file. Keep it current.
 - **`docs/design.md`** takes vision and feel. A human writes it. No agent
   manages it.
+- **`docs/brief/`** holds the client brief (tokens, layout, words). The Feel
+  section of `docs/design.md` adopts it. An agent may draft it. The owner
+  accepts it. A change to it is a visible diff.
 - **Balance changes get no spec.** They get a `tuning.json` diff plus a
   harness snapshot diff.
 - **ADRs** (`docs/decisions/`) take architectural decisions. Keep them short.
