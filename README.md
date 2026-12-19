@@ -171,11 +171,11 @@ section of `docs/design.md`. That section must name four things:
 - a layout concept
 - the one memorable element
 
-A human writes that file. An agent must not fill it in, because an agent
-cannot see a screen
-([ADR 0005](docs/decisions/0005-agent-cannot-see-the-game.md)). Choosing how
-the game looks is the one part of this work an agent has no business doing.
-Today the section reads TBD, so the work stops there rather than guessing.
+The Feel section now names all four. An agent cannot see a screen
+([ADR 0005](docs/decisions/0005-agent-cannot-see-the-game.md)), so the owner
+chose the direction from three rendered directions. An agent then wrote the
+brief at [`docs/brief/web-client.md`](docs/brief/web-client.md) and the Feel
+section, at the owner's request. The React tasks are open.
 
 **All twenty-three assertions pass on the committed tuning.** Five belong to
 single mode, ten to chained mode, and eight to the sweep. These are the
@@ -530,8 +530,7 @@ now handles it. It is no longer a reason to build a taller ladder.
    keyword, the move enumeration, the views, and the text renderer). It also
    covers six curated scenes with a committed text golden each, and
    `pnpm sim --play`. That is a playable game, on stdin, that an agent can
-   read. The React half waits on a design brief in `docs/design.md`, which a
-   human writes. See "Current status" above.
+   read. The React half follows the brief in `docs/brief/web-client.md`. See "Current status" above.
 10. Content scale-up.
 
 ## Working on it
@@ -539,7 +538,8 @@ now handles it. It is no longer a reason to build a taller ladder.
 - [`AGENTS.md`](AGENTS.md) is the constraint sheet for agents and humans
   alike. Read it first. It holds the invariants, the boundary rules, the
   documentation style, and the balance targets.
-- [`docs/design.md`](docs/design.md) is the vision doc. A human writes it.
+- [`docs/design.md`](docs/design.md) is the vision doc. An agent edits it only
+  when the owner asks.
 - Feature-shaped work goes through OpenSpec (`/opsx:propose`). See
   `openspec/`. Balance changes do not go through OpenSpec. They are a
   `tuning.json` diff plus a snapshot diff.

@@ -18,7 +18,9 @@ whose state is `reduce(state, action, content)`; when `reduce` returns its
 input by reference, `dispatch` SHALL return the input session by reference
 and append nothing. `undo(session)` SHALL return the session for the log
 without its last action, and the input session by reference when the log is
-empty. Every function SHALL be pure: no field of a session is mutated, and
+empty. `stateAt(session, count)` SHALL return the replay of the first
+`count` actions of the log, which is the state before the action at index
+`count`. Every function SHALL be pure: no field of a session is mutated, and
 no session holds a value the sim did not produce.
 
 #### Scenario: Dispatch is reduce plus an append
@@ -32,6 +34,10 @@ no session holds a value the sim did not produce.
 #### Scenario: Undo is a shorter replay
 - **WHEN** `undo` is applied to a session with a non-empty log
 - **THEN** the returned state is deeply equal to `replay` of the log without its last entry, and undoing after every dispatch of a random applicable sequence returns to the starting state (fast-check property)
+
+#### Scenario: An earlier state is a shorter replay
+- **WHEN** `stateAt` is applied to any session and any count from 0 to the length of its log
+- **THEN** the result is deeply equal to `replay` of the first `count` actions, and with the full length it is deeply equal to the session's state
 
 #### Scenario: The state is always the replay
 - **WHEN** a random sequence of actions is dispatched, with undos interleaved, from any seed and keyword
@@ -119,8 +125,9 @@ arguments; neither SHALL decide applicability itself.
 The portal SHALL expose views as pure functions of `(state, content)`, or of
 `(state, action, content)` for a meet: the month (farm month, month of the
 year, the creature's age, breed name, keyword, stats with their cap, meters
-with their caps, lifespan, rank, purse, the ledger, the coach bonus per
-stat), the kit (known techniques with their class, and each prospect with
+with their caps, lifespan, the months it was born with and the months it
+lost from `lifespanAccount`, the cost of the month's end from `advanceCost`,
+rank, purse, the ledger, the coach bonus per stat), the kit (known techniques with their class, and each prospect with
 the drill that teaches it and its per-stat shortfall), the calendar (every
 meet with months until it, fee, prize, rank, and whether the creature's rank
 meets it), the roster (each coach with its contribution per stat, and the
@@ -142,6 +149,33 @@ layout.
 #### Scenario: Prospects come from the sim
 - **WHEN** the kit view is taken
 - **THEN** its prospects equal `techniqueProspects` of the creature, each joined to its drill's name and nothing more
+
+#### Scenario: The month view holds the account and the cost
+- **WHEN** the month view is taken of the death scene's state
+- **THEN** `born` is 64, `lost` is 2, and every field of `cost` is 0
+
+### Requirement: The lineage view lists every life of a session
+`lineageView(session)` SHALL return one entry for each life of the farm,
+oldest first, with the current creature last. It SHALL read the lives from
+`generations` of the session's first state and its log, and the months of
+each life from `lifespanAccount`. Each entry SHALL hold `generation`,
+`keyword`, `breed`, `breedName`, `born`, `lived`, `lost`, `left`, and
+`alive`. `renderLineage(session)` SHALL return a string in which every leaf
+of that view appears, one fact per line, as a pure function of the session.
+The portal SHALL derive no month count of its own. The repository SHALL hold
+one committed lineage golden for each scene.
+
+#### Scenario: The succession scene has two lives
+- **WHEN** the lineage view is taken of the succession scene's session
+- **THEN** it holds two entries: generation 0 with born 64, lived 62, lost 2, left 0, and `alive` false, and generation 1 with born 64, lived 1, lost 0, left 63, and `alive` true
+
+#### Scenario: A first life is one entry
+- **WHEN** the lineage view is taken of the first-month scene's session
+- **THEN** it holds one entry, with generation 0, lived 0, lost 0, and `left` equal to `born`
+
+#### Scenario: The lineage is golden
+- **WHEN** each committed scene is replayed and `renderLineage` is applied to its session
+- **THEN** the output equals that scene's committed lineage golden, and every leaf of the lineage view occurs in it
 
 ### Requirement: The text renderer is complete and deterministic
 `renderText(state, content)` SHALL return a string in which every leaf value

@@ -10,9 +10,10 @@ narrated logs in `--json` only. `src/web` is a stub that says it will be
 Vite, React, and Tailwind, will import the sim only through the barrel, and
 will contain no game logic. `tsconfig.web.json` adds the DOM and JSX to the
 base config and includes `src/web` alone. dependency-cruiser enforces
-`web -> cli -> harness -> policies -> sim -> content`, and ESLint gives
-`src/web` browser globals and nothing else. `docs/design.md` is entirely
-TBD. `docs/research/web-client-ui.md` is the research this design follows;
+`web -> cli -> harness -> policies -> sim -> content`, and oxlint
+(`.oxlintrc.json`) gives `src/web` browser globals and nothing else. The Feel section of `docs/design.md` is written, and its other sections are
+TBD. `docs/brief/web-client.md` is the brief that the Feel section adopts
+(D17). `docs/research/web-client-ui.md` is the research this design follows;
 see proposal.md for what it argues.
 
 Numbers read off the committed snapshots that shape the scenes: the
@@ -26,8 +27,8 @@ Constraints: no numeric literal in `src/sim` other than -1, 0, 1, 2; no
 new `State` field and no new action (proposal, Non-goals); the three
 snapshots byte-identical after the change; the agent cannot see a screen,
 so every gate on the screen is a text diff or a pixel diff, never a
-judgment; the brief is human-written and does not exist yet; one pinned
-Chromium is already in the remote environment at `/opt/pw-browsers`.
+judgment; the owner chose the direction of the brief and accepts it in review (D17); one pinned Chromium is already in the remote environment
+at `/opt/pw-browsers`.
 
 ## Goals / Non-Goals
 
@@ -78,14 +79,20 @@ Alternatives considered: a `name` on the creature so the page can title it
 special); a `reviewing` month for time travel (rejected: the client replays
 a prefix of the log in its own UI state and never writes it anywhere).
 
-### D2. System ownership: three queries, three modules
+### D2. System ownership: six queries, six modules
 
 | Module | Owns |
 | --- | --- |
 | `src/sim/actions.ts` | `applicability(state, action, content) -> { ok: true } \| { ok: false, reason }` with `InapplicableReason` the closed union in the raising-loop delta; `isApplicable` becomes `applicability(...).ok`. The reasons are the predicate's own clauses in the order it checks them, so this is a refactor of `canEnter`, `canSucceed`, and the switch, and the property `isApplicable === applicability.ok` plus a byte-identical harness are what prove no behaviour moved. |
 | `src/sim/systems/techniques.ts` | `techniqueProspects(creature, content) -> readonly Prospect[]`, `Prospect = { technique, drill, shortfall: Stats }`, beside `learnTechniques`, which it must agree with (the techniques delta's property). Reads `Learner`, the same structural shape learning reads. |
 | `src/sim/systems/tournament.ts` | `calendar(state, content) -> readonly CalendarEntry[]`, `CalendarEntry = { tournament, monthsUntil }`, beside `canEnter`'s month arithmetic, which it must agree with (the tournament-ladder delta's property). |
-| `src/sim/index.ts` | Exports the three and their types. Nothing else in the sim changes. |
+| `src/sim/state.ts` | `lifespanAccount(state) -> { born, lived, lost, left }`, beside `creatureAge`. `born` is the origin's `lifespanMonths`, `lived` is the age, `left` is the lifespan, and `lost` is the rest. The property is `born === lived + lost + left`. |
+| `src/sim/replay.ts` | `generations(start, actions, content) -> readonly State[]`, beside `replayFrom`, which its last entry must equal. It folds the log once and keeps the state in which each creature ended. |
+| `src/sim/systems/aging.ts` | `advanceCost(state, content) -> { natural, fatigue, stress, fullness }`, beside `monthlyDecay`. It judges the meters after the passive step. It charges the terms in that order against the lifespan that remains, because `applyAging` clamps at 0. The sum equals the lifespan that `advance_month` removes. |
+| `src/sim/index.ts` | Exports the six and their types. Nothing else in the sim changes. |
+
+The last three rows come from section 13 of `docs/brief/web-client.md`. The
+lifespan chart and the cost block need them, and the views did not hold them.
 
 Why sim and not portal: each of these is a *game fact*, a thing that is
 true of a state under content, and the research note's line is that a
@@ -128,9 +135,9 @@ no `react-dom`; a portal file is `.ts`, never `.tsx`),
 the web client may import the sim barrel directly for types, but every
 value it renders comes through the portal.
 
-ESLint gives `src/portal` the sim's no-I/O block (`Date`, `performance`,
-`crypto`, timers, `fetch`, `process`, `console`, `async`) and not the
-numeric-literal rule: a renderer that pads a column to a width has a
+oxlint gives `src/portal` the sim's no-I/O block, as an override in
+`.oxlintrc.json` (`Date`, `performance`, `crypto`, timers, `fetch`,
+`process`, `console`, `async`), and not the numeric-literal rule: a renderer that pads a column to a width has a
 number in it and it is not balance. The one boundary the research note
 asks for and this does not add is "no game logic in the portal" as a lint
 rule; that is the literal ban (D8) and review.
@@ -252,6 +259,14 @@ content (a drill's name beside its id, a coach's contribution beside its
 stats). Views hold no timing, position, colour, or layout; a view is what
 the sim knows, arranged.
 
+One view is a view of a session and not of a state. `lineageView(session)`
+returns one entry for each life of the farm, oldest first. It reads
+`generations` from the start of the session and `lifespanAccount` of each
+entry. A state holds only the current creature, so the lives before it exist
+only in the log. `renderLineage(session)` prints that view, one fact per
+line. `renderText` does not print it, because `renderText` takes a state.
+The month view gains `born`, `lost`, and `cost`.
+
 `src/portal/text.ts` exports `renderText(state, content)` and
 `renderMeet(state, action, content)`. Both are built by walking the views,
 so completeness is structural: the renderer cannot print a fact a view
@@ -298,25 +313,39 @@ stays in the `node` environment; the browser suite is Playwright's.
 
 `src/web/store.ts` is a `useReducer` over `{ session, ui }`. Session
 actions are `dispatch(move)`, `undo`, `start(seed, keyword)`, `load(save)`;
-UI actions are `open(panel)`, `review(month)`, `cue(beat)`. The session
+UI actions are `cue(count)`, which records how many beats the ring has
+revealed, `showAll`, which reveals every beat, and `type(text)`, which
+records the text of an input (brief section 14). The session
 half calls the portal and nothing else; the UI half never touches the
 session. Persistence is an effect: after every session change,
-`localStorage` receives `toSave(session)`; on mount with no URL parameters
-the store restores through `parseSave` and `fromSave` and shows the skipped
+`localStorage` receives `toSave(session)`. A session that a scene started is
+never written. The restore rule is the rule of
+the plain page, as brief section 14 states it. An address that names a farm
+starts that farm, unless the stored save has the same seed and keyword. The
+stored save then opens. An address that names no farm opens the stored save.
+The store restores through `parseSave` and `fromSave` and shows the skipped
 count when it is non-zero.
 
 Components, one per content kind and one per view: `Shrine` (keyword
-entry), `Farm` (the month view), `Moves`, `Kit`, `Calendar`, `Roster`,
-`Meet`, `Succession`, `Gallery`. `Moves` renders `moves(state, content)` as
-`<button>`s, `disabled` with the reason as the accessible description;
-`Kit` and `Roster` use `<meter>` for shares. No primitive library: nothing
-here is a dialog, a menu, or a tab set, and a succession is a section of
-the dead creature's farm, not a modal. The first component that needs
-non-trivial keyboard semantics adds React Aria Components in its own
-commit (Open Question 3).
+entry), `Farm` (the month view), `Moves`, `Chart` (the lifespan chart), `Lives`,
+`Kit`, `Calendar`, `Roster`, `Meet`, `Succession`, `Gallery`. `Moves` renders
+`moves(state, content)` as `<button>`s, `disabled` with the reason as the
+accessible description. The stats table and the costs table use `<meter>`.
+`Kit` uses tables of figures and no meter. `Chart` draws two SVGs from the
+lineage view, one above the line and one below it, with its geometry
+constants in `src/web/chart.ts` (brief section 6). `Lives` is
+the table that carries every number of the chart as text (brief section 6).
+`src/web/words.ts` holds every word of the brief as data. `Meet` shows a meet
+in play while the month view's ledger holds a result. It derives that meet
+from the log through the portal's `stateAt`, and UI state holds no session
+(brief section 8). No primitive
+library: nothing here is a dialog, a menu, or a tab set, and a succession is
+a section of the farm, not a modal. The first component that needs
+non-trivial keyboard semantics adds React Aria Components in its own commit
+(Open Question 3).
 
-`src/web/seed.ts` is the one file allowed `Date.now()`, by an ESLint
-override scoped to it, and it exports `drawSeed(): number`
+`src/web/seed.ts` is the one file allowed `Date.now()`, by an override in
+`.oxlintrc.json` scoped to it (task 7.2 adds the ban and the override), and it exports `drawSeed(): number`
 (`Date.now() >>> 0`, or whatever the RNG's seed range wants). It runs only
 when the URL carries no `seed`. The seed enters the session and the save,
 so the only non-determinism in the client is one integer, recorded.
@@ -324,11 +353,11 @@ so the only non-determinism in the client is one integer, recorded.
 The URL carries `seed` and `keyword` after a farm starts (Vercel's "URL
 reflects state", applied to the one state that is an input) and `scene` to
 load a committed scene, which is how Playwright reaches each scene without
-driving the UI to it. Nothing else lives in the URL; the log lives in
-storage.
+driving the UI to it. `?gallery` shows the gallery. Nothing else lives in the
+URL; the log lives in storage.
 
 Alternatives: Zustand, Jotai, Redux (rejected: the sim is the store);
-React Router (rejected: three query parameters and a gallery path are a
+React Router (rejected: four query parameters are a
 `URLSearchParams` read); a Web Worker for the sim (rejected: a month
 reduces in microseconds).
 
@@ -337,20 +366,23 @@ reduces in microseconds).
 `src/web/pacing.ts` holds `PACING: Record<Beat, { ms: number; easing: string }>`
 and `pace(log, table) -> readonly Cue[]`, a pure function that assigns each
 event a start offset by summing the durations of the events before it.
-`REDUCED = mapValues(PACING, () => ({ ms: 0, easing }))`. `Meet` renders
-the cue list, revealing each beat at its offset with a CSS transition on
-`transform` and `opacity` only; under `prefers-reduced-motion` it uses
-`REDUCED`, every offset is 0, and the final frame is rendered
-synchronously. The reduced-motion aria golden is therefore the whole meet,
-and the spec's "same storyboard" scenario compares it against the paced
-render after every cue has fired.
+`REDUCED = mapValues(PACING, () => ({ ms: 0, easing }))`. The values of
+`PACING` are the table in brief section 8. `Meet` renders the cue list and
+reveals each beat at its offset. The reveal is opacity only: a beat that is
+not yet revealed has opacity 0, and a revealed beat has opacity 1. No
+element slides or scales, and no transform changes. Under
+`prefers-reduced-motion` it uses `REDUCED`, every offset is 0, and the final
+frame is rendered synchronously. The reduced-motion aria golden is therefore
+the whole meet, and the spec's "same storyboard" scenario compares it against
+the paced render after every cue has fired.
 
 The table is client data in the sense ADR 0011 means: no number in it is
 balance, none reaches the sim or `tuning.json`, and changing one changes
-how long a beat takes to draw and nothing about what happened. The
-magnitude on an `impact` scales the transform; the beat name picks the
-duration; the order is the storyboard. The client reads nothing else off a
-log, and `pace` is the only consumer of it.
+how long a beat takes to draw and nothing about what happened. The beat name
+picks the duration, and the order is the storyboard. `pace` reads nothing
+else off a log for timing. The magnitude of an `impact` is drawn as a bar and
+is printed as a number. It scales no transform and changes no duration. The
+full width of the bar is the `scale` of the tuning.
 
 ### D11. Scenes, and how the purse scene is made
 
@@ -400,26 +432,31 @@ file snapshot.
 
 ### D13. Tokens, fonts, and the brief
 
-`src/web/theme.css` holds an `@theme` block with every colour, typeface,
-size, spacing step, and radius as a CSS variable, and `@import 'tailwindcss'`.
+`src/web/theme.css` holds an `@theme` block with every token of brief
+sections 2 to 4 as a CSS variable, and `@import 'tailwindcss'`. It declares
+no radius token.
 Components use Tailwind utilities that resolve to those variables and
 nothing else: the "no colour outside the theme" test bans hex, `rgb(`,
 `hsl(`, `oklch(`, and arbitrary-value utilities carrying any of them in
-`src/web/**/*.tsx`, and ESLint bans the JSX `style` attribute in `src/web`
-so an inline colour has nowhere to go. Fonts are woff2 files under
+`src/web/**/*.tsx`, and oxlint bans the JSX `style` attribute in `src/web`
+(task 7.2 adds the rule to `.oxlintrc.json`), so an inline colour has nowhere
+to go. Fonts are woff2 files under
 `src/web/fonts/`, declared in the theme file with `@font-face`, and
-open-licensed (the brief names faces; the task list checks the licence
-before bundling). Nothing is fetched at runtime, and a Playwright test
+open-licensed (the brief names the five files and their byte sizes; the task
+list checks the licence before bundling). Nothing is fetched at runtime, and a Playwright test
 records every request on every scene and fails on any host but the page's
 own, which also keeps the screenshot goldens free of the network.
 
-The brief is the gate on this whole section: the tokens are its values,
-and an agent choosing them would be choosing the defaults the research
-note warns about. Task 7.1 checks that `docs/design.md`'s feel section
-names a palette, two faces with roles, a layout concept, and the memorable
-element; if it does not, the apply stops there and says so. Everything up
-to task 6 is buildable without it, and everything from 7 on is thin
-enough that the wait costs little.
+The tokens come from `docs/brief/web-client.md`, sections 2 to 4. The brief
+holds every token that the client needs, and section 4 lists the names that
+Tailwind 4.3.5 accepts after `--*: initial`. A token that is missing from
+the brief stops the task and goes to the owner. The agent does not add it. The Feel
+section of `docs/design.md` adopts that file (D17). Task 7.1 checks that the Feel section names a
+palette, two typefaces with roles, a layout concept, and the memorable element,
+and that it adopts the brief. If it does not, the apply stops there and says
+so. An agent that chose the tokens with no owner would choose the defaults
+that the research note warns about. Everything up to task 6A is buildable
+without the gate.
 
 ### D14. The three goldens and the pinned browser
 
@@ -427,19 +464,23 @@ enough that the wait costs little.
 (for each scene and the gallery: `toMatchAriaSnapshot` against
 `e2e/goldens/<id>.aria.yml`, `toHaveScreenshot` against
 `e2e/goldens/<id>.png`, and `@axe-core/playwright` with zero violations),
-`completeness.spec.ts` (the leaf walk of D7 against the aria snapshot, and
-one button per move), `keyboard.spec.ts`, `storage.spec.ts`,
-`network.spec.ts`, `motion.spec.ts`. Fixed viewport, `reducedMotion: 'reduce'`,
-`colorScheme` fixed, `animations: 'disabled'`, `caret: 'hide'`, a small
-`maxDiffPixelRatio` set in the config and nowhere else. The `webServer` is
+`completeness.spec.ts` (the leaf walk of D7 against the aria snapshot, by
+the table in brief section 11, and one button per move), `keyboard.spec.ts`, `storage.spec.ts`,
+`network.spec.ts`, `motion.spec.ts`. The values come from brief section 14:
+viewport 1280 by 900, device scale factor 1, full-page screenshots,
+`colorScheme: 'light'`, and `maxDiffPixelRatio` 0.002, set in the config and
+nowhere else. The audit runs the tags `wcag2a`, `wcag2aa`, `wcag21a`,
+`wcag21aa`, and `best-practice`. Also `reducedMotion: 'reduce'`,
+`animations: 'disabled'`, and `caret: 'hide'`. The `webServer` is
 `vite preview` over `pnpm build`, so the suite tests the bundle the user
 would get.
 
 `snapshotPathTemplate` drops the platform suffix, so there is one golden
 set, taken in the Chromium build the pinned `@playwright/test` release
-ships (the remote environment carries `chromium-1194`; the pin is whatever
-release maps to it, so no download happens there and CI installs the same
-build). A contributor on another platform regenerates nothing: the CI job
+ships. The pin is `@playwright/test` 1.63.0, whose Chromium is build 1243.
+The remote environment carries `chromium-1243`, so no download happens there
+and CI installs the same build. The first CI run must reproduce the goldens
+taken in the remote environment (task 10.1). A contributor on another platform regenerates nothing: the CI job
 uploads the actual and diff images as an artifact, and the human reads
 those. Regeneration is `pnpm e2e --update-snapshots`, run in that
 browser, in a commit whose message says the goldens moved, never in the
@@ -455,21 +496,24 @@ gate, and the audit is the mechanical half of accessibility.
 
 ### D15. Gates, scripts, and CI
 
-`package.json` gains `dev` (`vite`), `build` (`vite build`), `preview`,
-and `e2e` (`playwright test`); `check` becomes
-`typecheck && lint && boundaries && test && format:check && specs && build && e2e`
+`package.json` already holds `dev` (`vite`), `build` (`vite build`), and
+`preview`, from the plain page. It gains `e2e` (`playwright test`); `check`
+becomes
+`typecheck && lint && boundaries && test && fmt:check && specs && build && e2e`
 and CI runs the same steps in the same order, with
 `pnpm exec playwright install --with-deps chromium` as setup before the
 gates and an `actions/upload-artifact` of `test-results/` on failure. The
-harness and the snapshot-clean check stay CI-only, as before. Prettier's
-globs gain `src/**/*.tsx`, `e2e/**/*.ts`, `src/web/**/*.css`, and ignore
-`e2e/goldens`. `tsconfig.json` includes `e2e`; `tsconfig.web.json` includes
+harness and the snapshot-clean check stay CI-only, as before. The formatter
+is oxfmt. It formats every file it supports outside the `ignorePatterns` of
+`.oxfmtrc.json`, so `src/**/*.tsx`, `e2e/**/*.ts`, and `src/web/**/*.css`
+need no new entry. The `ignorePatterns` list gains `e2e/goldens`. `tsconfig.json` includes `e2e`; `tsconfig.web.json` includes
 `src/web` and `src/portal` and adds `vite/client` types.
 
-ESLint: `eslint-plugin-jsx-a11y` strict and `eslint-plugin-react-hooks`
-recommended on `src/web/**/*.tsx`; the no-I/O block on `src/portal`; the
-`Date` ban on `src/web` with the override for `seed.ts`; the JSX `style`
-attribute banned in `src/web`.
+oxlint, in `.oxlintrc.json`: the `react` and `jsx-a11y` plugins join the
+`plugins` list, and the categories that are already errors cover their
+rules. The no-I/O block on `src/portal` exists. Task 7.2 adds the `Date` ban
+on `src/web` with the override for `seed.ts`, and the ban of the JSX `style`
+attribute in `src/web`. No ESLint or Prettier package is in the repository.
 
 The run time budget: `pnpm build` plus the browser suite on seven pages
 should stay under a minute; if it does not, the gallery and the scenes
@@ -489,12 +533,25 @@ the YAGNI entry "No web UI until the harness is green" is replaced by
 "No second renderer until the first has played a life" (which is this
 change's done condition), and the toolchain line drops "later".
 
+### D17. The brief is a file beside `docs/design.md`
+
+`docs/brief/web-client.md` holds the tokens, the layout, and the words of
+the client. An agent drafted it. The owner chose its direction from rendered
+alternatives. The owner then said that no human writes `docs/design.md`. The agent wrote
+the Feel section from the brief, and that section adopts the brief. An agent
+edits `docs/design.md` only when the owner asks, and the owner accepts the
+text in review. Task 11.1 may move the brief's tokens after a human plays a
+life, and the brief changes in the same commit.
+
+Why a file and not the Feel section alone: the client needs more values than
+a Feel section can hold, and a change to a file under `docs/brief/` is a
+visible diff. AGENTS.md names `docs/brief/` in "Specs: what goes where".
+
 ## Risks / Trade-offs
 
-- [The brief never arrives] → The portal half is complete and useful on
-  its own: play mode, scenes, and goldens. The task list is split at the
-  brief, the React tasks are blocked rather than guessed, and the README
-  says which half shipped.
+- [The owner rejects the brief in review] → The portal half is complete and
+  useful on its own: play mode, scenes, and goldens. The brief and the Feel
+  section change together, and no React task starts before the review.
 - [Screenshot goldens flake] → Deterministic scenes, one pinned browser,
   bundled fonts, animations disabled, no network, reduced motion, a fixed
   viewport. If a golden still moves without a code change, the diff image
@@ -530,10 +587,10 @@ Deferrable without changing the specs, the approach, or the task list.
 
 1. **Where the gallery gets its synthetic states.** → From the scenes plus
    hand-built view fixtures in `src/web/Gallery.tsx` for states no scene
-   reaches (a full roster, every reason at once). Alternative: a seventh
+   reaches. Brief section 14 lists the parts. Alternative: a seventh
    scene per state, which is a fixture per component and too many.
 2. **What the page calls a reason.** → A map from `InapplicableReason` to
-   the page's words lives in the client, keyed by the enum so a new reason
+   the page's words lives in `src/web/words.ts`, keyed by the enum so a new reason
    fails `pnpm typecheck` until it has words. Alternative: the portal
    carries the words, which would put English in the portal.
 3. **When a primitive library comes in.** → With the first dialog or menu,

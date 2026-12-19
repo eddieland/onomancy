@@ -23,6 +23,14 @@ proposal takes its structure from.
   falls. Each is a pure function of `(state, content)`, exported from
   `src/sim/index.ts`, tested, and never a field of `State` (ADR 0011
   applied to the rest of the game). No action is added or changed.
+- **The sim gains three more queries for the brief, and still no field.**
+  `lifespanAccount(state)` returns the months a creature was born with,
+  lived, lost, and has left. `advanceCost(state, content)` returns the months
+  that the month's end removes, one field for each term of the decay.
+  `generations(start, actions, content)` folds a log into the state in which
+  each creature ended. The month view gains `born`, `lost`, and `cost`. The
+  portal gains `lineageView(session)` and `renderLineage(session)`. Section
+  13 of `docs/brief/web-client.md` names the three facts.
 - **A portal layer, `src/portal`.** Pure and framework-free: the session
   (`State`, the `Action[]` that produced it, the `Content` it ran under;
   `dispatch` is `reduce` plus an append, `undo` is a replay of a shorter
@@ -55,15 +63,16 @@ proposal takes its structure from.
   planned. One component per content kind, never per item; every move on
   screen comes from the portal's enumeration and the client writes no
   action literal; design tokens in one `@theme` file written from the
-  human brief; a pacing table for battle beats that lives in the client as
+  brief; the lifespan chart, which draws one column of months for each life
+  of the farm; a pacing table for battle beats that lives in the client as
   data, with reduced motion as the same storyboard at zero duration; an
   autosave of the action log; a URL that carries the seed and keyword of a
-  farm; a gallery route with every component in every state.
+  farm; a gallery route with the parts that the brief lists.
 - **Three goldens per scene, as gates.** Playwright aria snapshots (the
   accessibility tree must be complete: every fact the text renderer prints
   and every move it lists is in the tree), screenshot goldens in one pinned
   Chromium (a regression gate, judged by the human), and axe with zero
-  violations. `eslint-plugin-jsx-a11y` joins lint. A test bans content ids,
+  violations. oxlint's `jsx-a11y` plugin joins lint. A test bans content ids,
   stat names, rank letters, and class names as literals in the client, and
   another renders the client against content with different counts. All of
   it runs in `pnpm check` and in CI, in the same order.
@@ -74,16 +83,19 @@ proposal takes its structure from.
   the portal boundary, the client rules, and loses "no web UI until the
   harness is green", which is now met.
 
-The brief is the one artifact this change cannot write. Before the React
-half starts, a human writes the feel paragraph, a palette of four to six
-named values, two typefaces with roles, a layout concept, and the one
-memorable element into `docs/design.md`. The portal half needs none of it
-and lands first; the task list stops at the brief and says so.
+The brief is `docs/brief/web-client.md`. An agent drafted it, and the owner
+chose its direction from three rendered directions. It holds every token,
+the layout, and every word of the client. The Feel section of `docs/design.md` adopts it: a palette of four to six
+named values, two typefaces with roles, a layout concept, the one memorable
+element, and a sentence that adopts the brief. The agent wrote that section
+at the owner's request, and the owner accepts both files in review. The
+portal half needs none of it and landed first.
 
 ## Non-goals
 
-A design brief, a palette, or a typeface chosen by an agent. Any change to
-`docs/design.md` by an agent. A state library, Storybook, Chromatic or
+A palette, a typeface, or a layout that no owner chose. An agent drafted the
+brief, but the owner chose its direction, and the owner accepts it. Any
+change to `docs/design.md` that the owner did not ask for. A state library, Storybook, Chromatic or
 Percy, a headless primitive library (revisited when a dialog or menu is
 needed; a succession is a section, not a modal), an LLM playtester (later,
 reported not asserted, once the text renderer exists to read), multiplayer,
@@ -101,19 +113,23 @@ anything but battle beats. A native or mobile build. Localisation.
 ### New Capabilities
 
 - `client-portal`: the session and the save, keyword canonicalisation, move
-  enumeration with reasons, the views, the text renderer, the curated
-  scenes and their goldens, and the purity and boundary rules of the portal
-  layer.
+  enumeration with reasons, the views, the lineage view of a session, the
+  text renderer, the curated scenes and their goldens, and the purity and
+  boundary rules of the portal layer.
 - `web-client`: the React renderer over the portal: rendering the session
   and dispatching moves, content-driven components, the shrine screen and
   the seed, autosave and restore, the pacing table and reduced motion,
-  tokens as data, bundled assets, the complete accessibility tree, and the
-  three goldens per scene with the gallery route.
+  tokens as data from the brief, bundled assets, the lifespan chart and the
+  Lives table, the complete accessibility tree, and the three goldens per
+  scene with the gallery route.
 
 ### Modified Capabilities
 
 - `raising-loop`: applicability is explained: a closed enum of reasons
-  beside the boolean, each the clause `isApplicable` already checks.
+  beside the boolean, each the clause `isApplicable` already checks. The
+  delta also holds the account of a life (`lifespanAccount`) and the cost of
+  the month's end (`advanceCost`). It holds `generations` too. No capability
+  owns `replay`, and the raising loop is the nearest one.
 - `techniques`: what a drill would still teach: the prospects query.
 - `tournament-ladder`: the calendar ahead: months until each meet.
 - `headless-cli`: the interactive play mode, its command grammar, and its
@@ -132,6 +148,9 @@ anything but battle beats. A native or mobile build. Localisation.
    pure function pinned by vectors. A scene is `(seed, keyword, actions)`
    and reproduces bit for bit, which is what makes its goldens stable.
 2. **Lifespan is monotonically decreasing.** Untouched: no sim write changes.
+   `lifespanAccount` and `advanceCost` read the lifespan and never write it.
+   A property checks that the sum of `advanceCost` equals the lifespan that
+   `advance_month` removes.
 3. **Stats never exceed their cap.** Untouched.
 4. **No unbounded currency growth.** Untouched.
 5. **The reducer is total.** Preserved, and the refactor is checked: a
@@ -152,13 +171,15 @@ their order alone, which the reduced-motion golden proves.
 
 - `src/sim`: `actions.ts` (`applicability`, `InapplicableReason`;
   `isApplicable` delegates), `systems/techniques.ts` (`techniqueProspects`),
-  `systems/tournament.ts` (`calendar`), `index.ts` (the three exports and
-  their types). No state, reducer, or tuning change.
+  `systems/tournament.ts` (`calendar`), `state.ts` (`lifespanAccount`),
+  `systems/aging.ts` (`advanceCost`), `replay.ts` (`generations`), `index.ts`
+  (the six exports and their types). No state, reducer, or tuning change.
 - `src/portal` (new): `session.ts`, `save.ts`, `keyword.ts`, `moves.ts`,
   `views.ts`, `text.ts`, `scenes.ts` and `scenes.json`, `index.ts`, README.
 - `src/cli`: `play.ts` (new), `index.ts` (`--play`, `--load`), README.
 - `src/web`: `main.tsx`, `App.tsx`, `store.ts` (the `useReducer` over
-  session and UI state), `seed.ts`, `pacing.ts`, `theme.css`, `fonts/`,
+  session and UI state), `seed.ts`, `pacing.ts`, `chart.ts`, `words.ts`,
+  `theme.css`, `fonts/`,
   one component per content kind, `Gallery.tsx`, README. `index.html`,
   `vite.config.ts`, `tsconfig.web.json` (Vite client types, `src/web` and
   `src/portal`).
@@ -168,18 +189,20 @@ their order alone, which the reduced-motion golden proves.
   applicability property, the prospects and calendar tests, the play-mode
   golden, the literal ban, the alternate-content render, the scene text
   goldens under `test/fixtures/scenes/`, the keyword vectors.
-- `.dependency-cruiser.cjs` (the portal rules), `eslint.config.js`
-  (`jsx-a11y`, `react-hooks`, the portal purity block, the one-file `Date`
-  exception for `src/web/seed.ts`), `package.json` (scripts `dev`, `build`,
+- `.dependency-cruiser.cjs` (the portal rules), `.oxlintrc.json`
+  (the `react` and `jsx-a11y` plugins, the portal purity block, the one-file
+  `Date` exception for `src/web/seed.ts`), `package.json` (scripts `dev`, `build`,
   `preview`, `e2e`; `check` gains `build` and `e2e`), `.github/workflows/ci.yml`
   (browser install, the same steps in the same order, screenshot diffs as an
-  artifact), prettier globs.
+  artifact), `.oxfmtrc.json` (it ignores `e2e/goldens`).
 - `AGENTS.md` (boundary rules, YAGNI, toolchain), `docs/decisions/0014` and
   `0015` and the ADR index, `README.md` (roadmap item 9, running it),
   `src/sim/README.md`, `src/cli/README.md`, `src/web/README.md`.
 - New dependencies: `react`, `react-dom`, `vite`, `@vitejs/plugin-react`,
   `tailwindcss`, `@tailwindcss/vite`, `@playwright/test`,
-  `@axe-core/playwright`, `eslint-plugin-jsx-a11y`,
-  `eslint-plugin-react-hooks`, `@types/react`, `@types/react-dom`.
-  `@playwright/test` is pinned to the release whose Chromium build the
-  remote environment already carries.
+  `@axe-core/playwright`, `@types/react`, `@types/react-dom`. The `react`
+  and `jsx-a11y` lint rules come with oxlint and add no dependency.
+  `@playwright/test` is pinned to 1.63.0, whose Chromium is build 1243. The
+  remote environment already carries that build.
+- `docs/brief/web-client.md` (the brief, with its reference pictures), and
+  one bullet in the "Specs: what goes where" section of `AGENTS.md`.
