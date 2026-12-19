@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The screen's own parts (docs/brief/web-client.md): a chalk letter standing on the yolk line, on a field of tide. -->
+  <clipPath id="tile"><rect width="32" height="32" rx="7" /></clipPath>
+  <g clip-path="url(#tile)">
+    <path fill="#2231c4" d="M0 0h32v32H0z" />
+    <path fill="#ffcb1f" d="M0 25h32v7H0z" />
+  </g>
+  <rect x="10.25" y="7.25" width="11.5" height="15.5" rx="5" fill="none" stroke="#f2f2ec" stroke-width="4.5" />
+</svg>
