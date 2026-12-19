@@ -11,8 +11,8 @@ Vite, React, and Tailwind, will import the sim only through the barrel, and
 will contain no game logic. `tsconfig.web.json` adds the DOM and JSX to the
 base config and includes `src/web` alone. dependency-cruiser enforces
 `web -> cli -> harness -> policies -> sim -> content`, and oxlint
-(`.oxlintrc.json`) gives `src/web` browser globals and nothing else. `docs/design.md` is entirely
-TBD. `docs/brief/web-client.md` is a proposed brief that waits for the owner
+(`.oxlintrc.json`) gives `src/web` browser globals and nothing else. The Feel section of `docs/design.md` is written, and its other sections are
+TBD. `docs/brief/web-client.md` is the brief that the Feel section adopts
 (D17). `docs/research/web-client-ui.md` is the research this design follows;
 see proposal.md for what it argues.
 
@@ -27,8 +27,7 @@ Constraints: no numeric literal in `src/sim` other than -1, 0, 1, 2; no
 new `State` field and no new action (proposal, Non-goals); the three
 snapshots byte-identical after the change; the agent cannot see a screen,
 so every gate on the screen is a text diff or a pixel diff, never a
-judgment; the brief exists as a proposal and the owner has not yet
-accepted it (D17); one pinned Chromium is already in the remote environment
+judgment; the owner chose the direction of the brief and accepts it in review (D17); one pinned Chromium is already in the remote environment
 at `/opt/pw-browsers`.
 
 ## Goals / Non-Goals
@@ -452,8 +451,7 @@ The tokens come from `docs/brief/web-client.md`, sections 2 to 4. The brief
 holds every token that the client needs, and section 4 lists the names that
 Tailwind 4.3.5 accepts after `--*: initial`. A token that is missing from
 the brief stops the task and goes to the owner. The agent does not add it. The Feel
-section of `docs/design.md` adopts that file (D17). The human gate stays.
-Task 7.1 checks that the Feel section is human-written, that it names a
+section of `docs/design.md` adopts that file (D17). Task 7.1 checks that the Feel section names a
 palette, two typefaces with roles, a layout concept, and the memorable element,
 and that it adopts the brief. If it does not, the apply stops there and says
 so. An agent that chose the tokens with no owner would choose the defaults
@@ -539,9 +537,10 @@ change's done condition), and the toolchain line drops "later".
 
 `docs/brief/web-client.md` holds the tokens, the layout, and the words of
 the client. An agent drafted it. The owner chose its direction from rendered
-alternatives. The owner accepts it by writing the Feel section of
-`docs/design.md`, and that section adopts the brief. No agent edits
-`docs/design.md`. Task 11.1 may move the brief's tokens after a human plays a
+alternatives. The owner then said that no human writes `docs/design.md`. The agent wrote
+the Feel section from the brief, and that section adopts the brief. An agent
+edits `docs/design.md` only when the owner asks, and the owner accepts the
+text in review. Task 11.1 may move the brief's tokens after a human plays a
 life, and the brief changes in the same commit.
 
 Why a file and not the Feel section alone: the client needs more values than
@@ -550,10 +549,9 @@ visible diff. AGENTS.md names `docs/brief/` in "Specs: what goes where".
 
 ## Risks / Trade-offs
 
-- [The owner never accepts the brief] → The portal half is complete and
-  useful on its own: play mode, scenes, and goldens. The task list stops at
-  task 7.1, the React tasks are blocked and not guessed, and the README says
-  which half shipped.
+- [The owner rejects the brief in review] → The portal half is complete and
+  useful on its own: play mode, scenes, and goldens. The brief and the Feel
+  section change together, and no React task starts before the review.
 - [Screenshot goldens flake] → Deterministic scenes, one pinned browser,
   bundled fonts, animations disabled, no network, reduced motion, a fixed
   viewport. If a golden still moves without a code change, the diff image

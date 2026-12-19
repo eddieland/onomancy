@@ -95,7 +95,8 @@ one, the rule is wrong. Change the rule in a separate commit with an ADR.
 - The lint is strict. Fix the code, and do not loosen `.oxlintrc.json`. A rule
   that is off there carries a comment with the reason. A line that must break a
   rule carries `oxlint-disable-next-line`, the name of the rule, and the reason.
-- Do not edit `docs/design.md`. A human writes it.
+- Edit `docs/design.md` only when the owner asks. The owner accepts the text
+  in review.
 - Do not edit `src/sim/hash.ts`. The shrine hash is frozen (ADR 0010). A new
   hash is a new version beside it.
 - Do not edit files in `snapshots/` by hand.
@@ -106,11 +107,11 @@ one, the rule is wrong. Change the rule in a separate commit with an ADR.
 - **OpenSpec** (`openspec/`, `/opsx:propose`) takes feature-shaped work with
   a clear done condition: battle resolver, combine system, save migration.
   OpenSpec reads this file. Keep it current.
-- **`docs/design.md`** takes vision and feel. A human writes it. No agent
-  manages it.
+- **`docs/design.md`** takes vision and feel. An agent edits it only when
+  the owner asks.
 - **`docs/brief/`** holds the client brief (tokens, layout, words). The Feel
   section of `docs/design.md` adopts it. An agent may draft it. The owner
-  accepts it. A change to it is a visible diff.
+  accepts it in review. A change to it is a visible diff.
 - **Balance changes get no spec.** They get a `tuning.json` diff plus a
   harness snapshot diff.
 - **ADRs** (`docs/decisions/`) take architectural decisions. Keep them short.

@@ -85,18 +85,17 @@ proposal takes its structure from.
 
 The brief is `docs/brief/web-client.md`. An agent drafted it, and the owner
 chose its direction from three rendered directions. It holds every token,
-the layout, and every word of the client. It is a proposal until the owner
-accepts it. The owner accepts it by writing the Feel section of
-`docs/design.md`: a palette of four to six named values, two typefaces with
-roles, a layout concept, the one memorable element, and a sentence that
-adopts the brief. The portal half needs none of it and landed first. The
-task list stops at task 7.1 until the Feel section exists.
+the layout, and every word of the client. The Feel section of `docs/design.md` adopts it: a palette of four to six
+named values, two typefaces with roles, a layout concept, the one memorable
+element, and a sentence that adopts the brief. The agent wrote that section
+at the owner's request, and the owner accepts both files in review. The
+portal half needs none of it and landed first.
 
 ## Non-goals
 
 A palette, a typeface, or a layout that no owner chose. An agent drafted the
 brief, but the owner chose its direction, and the owner accepts it. Any
-change to `docs/design.md` by an agent. A state library, Storybook, Chromatic or
+change to `docs/design.md` that the owner did not ask for. A state library, Storybook, Chromatic or
 Percy, a headless primitive library (revisited when a dialog or menu is
 needed; a succession is a section, not a modal), an LLM playtester (later,
 reported not asserted, once the text renderer exists to read), multiplayer,

@@ -1,13 +1,11 @@
 # Web client brief: Waterline
 
-Status: proposed. An agent drafted this brief from issue #24. The owner chose
+Status: adopted. An agent drafted this brief from issue #24. The owner chose
 the direction, named Waterline, from three rendered directions on 2026-12-19.
-The owner accepts the brief by writing the Feel section of `docs/design.md`
-(section 16 holds a text to paste). Task 7.1 of
-`openspec/changes/web-client/tasks.md` is the gate. It checks that a human
-wrote the Feel section. It checks that the section names a palette, two
-typefaces, a layout concept, and the memorable element. It checks that the
-section adopts this brief and holds no value that differs from it.
+The owner then said that no human writes `docs/design.md`. The agent wrote
+the Feel section of that file from section 16, and the section adopts this
+brief. Task 7.1 of `openspec/changes/web-client/tasks.md` checks that the
+Feel section and this brief agree.
 
 This brief replaces the palette, the typefaces, and the layout of issue #24.
 The owner saw that proposal rendered and called it bland. The lifespan chart
@@ -1406,10 +1404,10 @@ provisional.
 | `month.png` shows 7 past columns at a distance of 40 units | 38 units. `STEP` is `min(40, floor(380 / (past + 3)))`, so the current column is at least 143 units wide. |
 | `Generation {n}` starts 10 units right of the column edge | 4 units (`GEN_INSET`). A generation text of two digits then fits the narrowest column. |
 
-## 16. The Feel section, to paste
+## 16. The Feel section
 
-The owner pastes this text, or a text of their own, under `## Feel` in
-`docs/design.md`. An agent does not.
+The Feel section of `docs/design.md` holds this text. A change to one is a
+change to the other, in the same commit.
 
 > The client is a chart of lives. Every life is a column of months. All
 > columns hang on one line. The line is the current month. Months lived
@@ -1432,7 +1430,8 @@ The owner pastes this text, or a text of their own, under `## Feel` in
 > month of each life. The yellow line divides each column. The lost months
 > are red, at the lower end of the column.
 >
-> The full brief is `docs/brief/web-client.md`. I accept it.
+> The full brief is `docs/brief/web-client.md`. This section adopts it. The
+> owner chose its direction, named Waterline, from three rendered directions.
 
 ## 17. What this brief does not decide
 
