@@ -23,16 +23,20 @@ function oneFile(): Plugin {
                     }
                     return file.type === 'chunk' ? file.code : String(file.source)
                 }
-                return html
-                    .replace(
-                        /<link rel="stylesheet"[^>]*href="\/([^"]+)">/u,
-                        (_, name: string) => `<style>${text(name)}</style>`,
-                    )
-                    .replace(/<script type="module"[^>]*src="\/([^"]+)"><\/script>/u, '')
-                    .replace('</body>', () => {
-                        const name = Object.keys(bundle ?? {}).find((key) => key.endsWith('.js')) ?? ''
-                        return `<script type="module">${text(name).replaceAll('</script', String.raw`<\/script`)}</script></body>`
-                    })
+                return (
+                    html
+                        // One file has no icon beside it.
+                        .replaceAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*>/gu, '')
+                        .replace(
+                            /<link rel="stylesheet"[^>]*href="\/([^"]+)">/u,
+                            (_, name: string) => `<style>${text(name)}</style>`,
+                        )
+                        .replace(/<script type="module"[^>]*src="\/([^"]+)"><\/script>/u, '')
+                        .replace('</body>', () => {
+                            const name = Object.keys(bundle ?? {}).find((key) => key.endsWith('.js')) ?? ''
+                            return `<script type="module">${text(name).replaceAll('</script', String.raw`<\/script`)}</script></body>`
+                        })
+                )
             },
         },
         closeBundle() {
@@ -43,7 +47,7 @@ function oneFile(): Plugin {
     }
 }
 
-/** The ranch prototype: one self-contained page in `dist-ranch/`. The deployed build does not include it. */
+/** The ranch as one self-contained page in `dist-ranch/`, to send or to open from disk. The site has its own build. */
 export default defineConfig({
     resolve: { tsconfigPaths: true },
     publicDir: false,

@@ -26,7 +26,7 @@ The state of the work. Read this first when you continue it.
 
 ## Known limits
 
-- A life takes about an hour at normal speed. The button "Faster" shortens it.
+- A life takes well over an hour at normal speed. The button "Faster" and a tap on the text shorten it.
 - The first meets, at rank E, are easy. Rank C is a wall for about a year and a half. The page now says so.
 - There are three foods, so the search for a favorite is short.
 - No harness policy calls from the corner. A separate simulation chose the value of `corner.edge`.

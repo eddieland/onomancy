@@ -1,6 +1,7 @@
 # The ranch client
 
-A second client for the game, on the portal. `/ranch.html` is its page.
+A second client for the game, on the portal. `/ranch.html` is its page, and the
+deployed site serves it (ADR 0019).
 
 ```sh
 pnpm dev                                        # then open /ranch.html
