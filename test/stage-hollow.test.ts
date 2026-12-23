@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Hollow } from '@stage/world/hollow.ts'
 import { createHollow, UPGRADE_MAX, UPGRADES, WEATHERS } from '@stage/world/hollow.ts'
+import { BOWL, PLACES } from '@stage/world/terrain.ts'
 
 function named(hollow: Hollow, name: string): Mesh | undefined {
     let found: Mesh | undefined
@@ -86,6 +87,49 @@ describe('the Hollow', () => {
                 expect(Number.isFinite(hollow.fog.color.r + hollow.fog.near)).toBe(true)
             }
         }
+        hollow.dispose()
+    })
+
+    it('draws a crowd on the far side of the ring while the fair is on', () => {
+        const hollow = createHollow({ quality: 'phone', fair: true })
+        const { ring } = hollow.places
+        const crowd = named(hollow, 'hollow-crowd')
+        const index = crowd?.geometry.getIndex()
+        expect((index?.count ?? 0) / 3).toBeGreaterThan(3000)
+        expect((index?.count ?? 0) / 3).toBeLessThan(7500)
+        // Nobody stands on the side of either camera.
+        const at = corners(hollow, 'hollow-crowd')
+        for (const turn of [ring.heading + 0.52, ring.heading + 0.52 - 1.22]) {
+            const eye = [ring.x + Math.sin(turn) * 5, ring.z + Math.cos(turn) * 5]
+            let nearest = Infinity
+            for (let i = 0; i < at.length; i += 3) {
+                nearest = Math.min(nearest, Math.hypot(at[i] - eye[0], at[i + 2] - eye[1]))
+            }
+            expect(nearest).toBeGreaterThan(3)
+        }
+        hollow.cheer(1)
+        for (let i = 0; i < 90; i++) {
+            hollow.update(1 / 30, EYE)
+        }
+        const people = hollow.blocked.length
+        hollow.setFair(false)
+        expect(vertices(hollow, 'hollow-crowd')).toBe(0)
+        expect(hollow.blocked.length).toBeLessThan(people)
+        hollow.dispose()
+    })
+
+    it('puts supper in front of whoever stands at the bowl, and takes it away', () => {
+        const hollow = createHollow({ quality: 'phone' })
+        const { bowl } = PLACES
+        expect(Math.atan2(BOWL.x - bowl.x, BOWL.z - bowl.z)).toBeCloseTo(bowl.heading)
+        const meal = hollow.group.getObjectByName('meal')
+        expect(meal?.visible).toBe(false)
+        hollow.setMeal('#d8553a')
+        hollow.update(0.1, EYE)
+        expect(meal?.visible).toBe(true)
+        expect(hollow.mealAt.x).toBeCloseTo(BOWL.x)
+        hollow.setMeal(null)
+        expect(meal?.visible).toBe(false)
         hollow.dispose()
     })
 })

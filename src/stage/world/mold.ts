@@ -14,6 +14,8 @@ export const STUFF = {
     cloth: 7,
     moss: 8,
     paper: 9,
+    /** Somebody: a wrapped body with a painted face. Only the crowd's material knows it. */
+    folk: 10,
 } as const
 export type Stuff = keyof typeof STUFF
 
@@ -100,6 +102,7 @@ export class Mold {
     private readonly col: number[] = []
     private readonly paint: number[] = []
     private readonly fx: number[] = []
+    private readonly roots: number[] = []
     private readonly big: number[] = []
     private readonly tiny: number[] = []
     private readonly proxy: number[] = []
@@ -108,6 +111,8 @@ export class Mold {
     private warp: ((p: Vector3) => void) | null = null
     private noShadow = false
     private onlyShadow = false
+    /** What the parts being made grow from: x, y, z, and 1 if it is a small thing that comes and goes as a whole. */
+    private root: readonly [number, number, number, number] = [0, 0, 0, 0]
 
     constructor(seed: string, detail = 1) {
         this.rng = new Rng(seed)
@@ -144,6 +149,22 @@ export class Mold {
         this.noShadow = true
         make()
         this.noShadow = before
+    }
+
+    /** How many corners there are so far. */
+    get corners(): number {
+        return this.pos.length / 3
+    }
+
+    /** Something small that stands at one spot and gets out of the camera's way whole. */
+    plant(x: number, y: number, z: number, make: () => void): void {
+        const before = this.root
+        if (before[3] === 0) {
+            const p = this.spot(x, y, z)
+            this.root = [p.x, p.y, p.z, 1]
+        }
+        make()
+        this.root = before
     }
 
     /** Simple stand-ins that are only drawn into the shadow map. */
@@ -186,6 +207,7 @@ export class Mold {
             this.col.push(r * jitter, g * jitter, b * jitter)
             this.paint.push(uv[i * 2], uv[i * 2 + 1], stuff, seed)
             this.fx.push(dip.sway ?? 0, dip.extra ?? 0)
+            this.roots.push(...this.root)
         }
         let small = this.noShadow
         if (!small) {
@@ -669,7 +691,13 @@ export class Mold {
             const c = ink(rng.pick(colors))
             tint.push(c, c, c, c, c)
         }
-        this.part(points, index, uv, (i) => tint[i], options.dip ?? { stuff: 'straw' })
+        const dip = options.dip ?? { stuff: 'straw' }
+        const add = (): void => this.part(points, index, uv, (i) => tint[i], dip)
+        if (dip.stuff === 'moss') {
+            this.plant(x, y, z, add)
+        } else {
+            add()
+        }
     }
 
     /** Joins the parts. Occlusion and lamplight are filled in later (`light` is x: occlusion, y: lamplight). */
@@ -685,6 +713,7 @@ export class Mold {
             color: new Float32Array(this.col),
             paint: new Float32Array(this.paint),
             fx: new Float32Array(this.fx),
+            root: new Float32Array(this.roots),
             light: new Float32Array(count * 2),
             index,
             castCount: this.proxy.length + this.big.length,
@@ -699,6 +728,8 @@ export interface MoldResult {
     color: Float32Array
     paint: Float32Array
     fx: Float32Array
+    /** What each corner grows from, and whether it vanishes with it. */
+    root: Float32Array
     light: Float32Array
     index: Uint32Array
     /** The first this many indices cast shadows. */
@@ -784,6 +815,7 @@ export function toGeometry(result: MoldResult): BufferGeometry {
     geometry.setAttribute('color', new BufferAttribute(result.color, 3))
     geometry.setAttribute('aPaint', new BufferAttribute(result.paint, 4))
     geometry.setAttribute('aFx', new BufferAttribute(result.fx, 2))
+    geometry.setAttribute('aRoot', new BufferAttribute(result.root, 4))
     geometry.setAttribute('aLight', new BufferAttribute(result.light, 2))
     geometry.setIndex(new BufferAttribute(result.index, 1))
     return geometry

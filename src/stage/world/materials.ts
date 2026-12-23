@@ -3,7 +3,7 @@ import { Color, DoubleSide, FrontSide, MeshDepthMaterial, MeshLambertMaterial, V
 
 import type { DressOptions } from '../look/look.ts'
 import { dress } from '../look/look.ts'
-import { MASK } from './terrain.ts'
+import { MASK, SITE } from './terrain.ts'
 
 const tint = (): { value: Color } => ({ value: new Color(1, 1, 1) })
 const spots = (count: number): Vector4[] => Array.from({ length: count }, () => new Vector4())
@@ -121,12 +121,30 @@ interface Extra {
     oneNormal?: boolean
 }
 
+/**
+ * What stands between the camera and what it looks at. A small plant goes whole, as soon as the spot it grows from is
+ * too near: `root` names its attribute, whose w says whether it is one. Anything big dissolves pixel by pixel.
+ */
+const CLEAR_PARS = 'varying float vWhole;'
+const clearWhole = (root: string): string => `
+    vWhole = ${root}.w;
+    float gone = ${root}.w * step(distance((modelMatrix * vec4(${root}.xyz, 1.0)).xyz, cameraPosition), uClearM);
+    transformed = mix(transformed, ${root}.xyz, gone);`
+const CLEAR_REST = `
+    float melt = (1.0 - vWhole) * smoothstep(uClearM, uClearM * 0.72, length(vViewPosition));
+    if (uClearM > 0.0 && melt > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 0.98 + 0.01) discard;`
+
 /** `dress` plus the hooks only the world needs. */
-function clothe(material: MeshLambertMaterial, world: WorldUniforms, options: DressOptions, extra: Extra): Material {
+function clothe(
+    material: MeshLambertMaterial,
+    world: WorldUniforms,
+    options: DressOptions,
+    extra: Extra,
+): MeshLambertMaterial {
     dress(material, {
         ...options,
         uniforms: { ...world, ...options.uniforms },
-        vertexPars: `uniform float uSnow;\n${WORLD}\n${options.vertexPars ?? ''}`,
+        vertexPars: `uniform float uSnow, uClearM;\n${WORLD}\n${options.vertexPars ?? ''}`,
         fragmentPars: `${WORLD}\n${options.fragmentPars ?? ''}`,
     })
     const inner = material.onBeforeCompile.bind(material)
@@ -165,20 +183,21 @@ function depthFor(world: WorldUniforms, pars: string, vertex: string): MeshDepth
 }
 
 /** Everything built or carved: one material that paints wood, stone, straw, plaster and glaze from `aPaint`. */
-export function propMaterial(world: WorldUniforms): Material {
+export function propMaterial(world: WorldUniforms, more: DressOptions = {}): MeshLambertMaterial {
     return clothe(
         new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }),
         world,
         {
-            clears: true,
+            uniforms: more.uniforms ?? {},
             wrap: 0.42,
             mottle: 0.13,
             mottleScale: 3.4,
             snow: true,
             rim: 0.7,
             vertexPars: `
-                attribute vec4 aPaint; attribute vec2 aFx; attribute vec2 aLight;
-                varying vec4 vPaint; varying vec2 vFx; varying vec2 vLight;`,
+                attribute vec4 aPaint; attribute vec4 aRoot; attribute vec2 aFx; attribute vec2 aLight; ${CLEAR_PARS}
+                varying vec4 vPaint; varying vec2 vFx; varying vec2 vLight;
+                ${more.vertexPars ?? ''}`,
             vertex: `
                 vPaint = aPaint; vFx = aFx; vLight = aLight;
                 if (aFx.x > 0.0) {
@@ -188,8 +207,12 @@ export function propMaterial(world: WorldUniforms): Material {
                     vec2 push = uWind * (0.10 + 0.09 * beat) * gust;
                     transformed.xz += push * aFx.x;
                     transformed.y += abs(beat) * length(push) * aFx.x * 0.25;
-                }`,
+                }
+                ${more.vertex ?? ''}
+                ${clearWhole('aRoot')}`,
             fragmentPars: `
+                ${CLEAR_PARS}
+                ${more.fragmentPars ?? ''}
                 varying vec4 vPaint; varying vec2 vFx; varying vec2 vLight;
                 float propGlow = 0.0;
                 vec2 cell(vec2 x) {
@@ -203,6 +226,7 @@ export function propMaterial(world: WorldUniforms): Material {
                     return best;
                 }`,
             fragment: `
+                ${CLEAR_REST}
                 float kind = floor(vPaint.z + 0.5);
                 vec2 q = vPaint.xy;
                 float seed = vPaint.w * 61.0;
@@ -288,6 +312,7 @@ export function propMaterial(world: WorldUniforms): Material {
                         * step(0.12, f.y) * step(f.y, 0.86);
                     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.045, 0.09), word * 0.85 * near * step(row, 5.0));
                 }
+                ${more.fragment ?? ''}
                 diffuseColor.rgb *= mix(uDusk * uDusk, vec3(1.0), vLight.x);`,
         },
         {
@@ -302,6 +327,91 @@ export function propMaterial(world: WorldUniforms): Material {
                 totalEmissiveRadiance += vec3(1.0, 0.62, 0.22) * propGlow;`,
         },
     )
+}
+
+/** The crowd at the ring: props that sway, look about, blink, hop and wave. `cheer` is 0 to 1. */
+export function crowdMaterial(world: WorldUniforms, cheer: { value: number }): Material {
+    return propMaterial(world, {
+        uniforms: { uCheer: cheer },
+        vertexPars: `
+            uniform float uCheer;
+            attribute float aWho; attribute vec4 aJoint; attribute vec3 aSkin;
+            flat varying float vWho; varying vec3 vSkin;`,
+        vertex: `
+            vWho = aWho; vSkin = aSkin;
+            float t = uTimeS;
+            // Not everybody is as easily pleased.
+            float glad = uCheer * (0.6 + 0.4 * fract(aWho * 7.3));
+            vec2 to = normalize(vec2(${SITE.ring.x.toFixed(2)}, ${SITE.ring.z.toFixed(2)}) - aRoot.xz);
+            vec3 ahead = vec3(to.x, 0.0, to.y), beside = vec3(to.y, 0.0, -to.x);
+            if (abs(aJoint.w) > 0.5) {
+                float side = aJoint.w > 1.5 ? -1.0 : aJoint.w;
+                float shake = sin(t * (9.0 + 3.0 * aWho) + aWho * 30.0 + side);
+                // Some throw up both arms, some only one.
+                float eager = side > 0.0 ? 1.0 : 0.35 + 0.65 * step(0.45, fract(aWho * 13.7));
+                float lift = aJoint.w > 1.5 ? glad * 0.22 * shake + 0.03 * sin(t * 1.1 + aWho * 9.0)
+                    : glad * eager * (2.1 + 0.42 * shake) + 0.05 * sin(t * 1.4 + aWho * 17.0);
+                lift *= side;
+                vec3 arm = transformed - aJoint.xyz;
+                float along = dot(arm, beside), forth = dot(arm, ahead);
+                float ca = cos(lift), sa = sin(lift);
+                transformed = aJoint.xyz + beside * (along * ca - arm.y * sa) + ahead * forth
+                    + vec3(0.0, along * sa + arm.y * ca, 0.0);
+            }
+            vec3 d = transformed - aRoot.xyz;
+            float upper = saturate(d.y * 1.4);
+            float about = 0.34 * sin(t * (0.31 + 0.2 * aWho) + aWho * 40.0) * upper * (1.0 - glad);
+            float cw = cos(about), sw = sin(about);
+            d.xz = vec2(d.x * cw + d.z * sw, d.z * cw - d.x * sw);
+            d += beside * sin(t * (1.1 + 0.5 * aWho) + aWho * 21.0) * (0.045 + 0.05 * glad) * d.y;
+            float beat = abs(sin(t * (5.6 + 1.8 * aWho) + aWho * 25.0));
+            d.y *= 1.0 + 0.010 * sin(t * 2.1 + aWho * 11.0) - glad * 0.13 * pow(1.0 - beat, 3.0);
+            d.y += glad * 0.20 * beat;
+            transformed = aRoot.xyz + d;`,
+        fragmentPars: 'uniform float uCheer; flat varying float vWho; varying vec3 vSkin;',
+        fragment: `
+            if (kind == 10.0) {
+                // q.x is the turn, 0.75 at the front; q.y the height, 0 to 1. The face is painted on.
+                vec2 f = vec2((q.x - 0.75) * 1.72, q.y - 0.715);
+                vec3 coat = diffuseColor.rgb;
+                float style = floor(fract(vWho * 5.7) * 4.0);
+                float mark = style < 0.5 ? step(0.62, fract(q.y * 9.0))
+                    : style < 1.5 ? step(0.5, fract(q.x * 12.0)) * 0.7
+                    : style < 2.5 ? smoothstep(0.30, 0.24, length(fract(vec2(q.x * 14.0, q.y * 8.0)) - 0.5))
+                    : step(0.5, fract(q.x * 7.0 + q.y * 5.0)) * 0.6;
+                coat = mix(coat, coat * vec3(0.58, 0.55, 0.64), mark * step(0.13, q.y));
+                coat *= 1.0 - 0.45 * smoothstep(0.012, 0.004, abs(q.y - 0.125));
+                float open = smoothstep(0.006, 0.002, abs(f.x)) * step(q.y, 0.5);
+                coat *= 1.0 - 0.5 * open;
+                vec2 b = vec2(f.x - 0.022, (fract(q.y * 8.0) - 0.5) / 8.0);
+                coat = mix(coat, vec3(0.90, 0.72, 0.32), smoothstep(0.021, 0.016, length(b)) * step(q.y, 0.5) * step(0.14, q.y));
+                vec3 skin = vSkin * (0.92 + 0.16 * lookNoise(vLookLocal * 9.0));
+                float fur = smoothstep(0.23, 0.27, length(f * vec2(0.85, 1.05)) + 0.03 * lookNoise(vLookLocal * 22.0));
+                skin = mix(skin, skin * vec3(0.55, 0.48, 0.52), fur);
+                skin = mix(skin, skin * 0.5 + vec3(0.50, 0.42, 0.33), smoothstep(0.13, 0.08, length((f + vec2(0.0, 0.075)) * vec2(0.85, 1.25))) * 0.55);
+                skin = mix(skin, vec3(0.83, 0.27, 0.19), 0.55 * smoothstep(0.065, 0.025, length(vec2(abs(f.x) - 0.165, f.y + 0.035) * vec2(0.9, 1.2))));
+                vec2 e = vec2(abs(f.x) - 0.098, f.y - 0.042);
+                float nap = smoothstep(0.965, 0.975, fract(uTimeS * (0.17 + 0.1 * vWho) + vWho * 9.0));
+                float joy = step(0.45, uCheer) * step(0.4, fract(vWho * 17.0));
+                float lid = max(nap, joy);
+                float white = smoothstep(0.050, 0.044, length(e * vec2(1.0, 0.86)));
+                float black = smoothstep(0.032, 0.027, length((e - vec2(-0.006, -0.004)) * vec2(1.0, 0.86)));
+                float spark = smoothstep(0.012, 0.008, length(vec2(f.x > 0.0 ? e.x : -e.x, e.y) - vec2(0.010, 0.013)));
+                vec3 eye = mix(mix(vec3(0.96, 0.92, 0.84), vec3(0.055, 0.03, 0.05), black), vec3(1.0), spark);
+                // Shut: a line that hangs. Glad: one that arches.
+                float bow = joy > 0.5 ? e.y + e.x * e.x * 11.0 - 0.018 : e.y - e.x * e.x * 7.0 + 0.014;
+                float line = smoothstep(0.012, 0.007, abs(bow)) * step(abs(e.x), 0.047);
+                skin = mix(skin, lid > 0.5 ? vec3(0.09, 0.035, 0.05) : eye, lid > 0.5 ? line : white);
+                float brow = smoothstep(0.012, 0.007, abs(e.y - 0.078 - 0.03 * uCheer + e.x * (fract(vWho * 3.1) - 0.35) * 0.6)) * step(abs(e.x), 0.04);
+                skin = mix(skin, vSkin * vec3(0.28, 0.20, 0.22), brow);
+                vec2 m = vec2(f.x, f.y + 0.112);
+                float grin = smoothstep(0.011, 0.006, abs(m.y - m.x * m.x * 4.5)) * step(abs(m.x), 0.07);
+                float gape = smoothstep(0.0, 0.006, 0.058 * uCheer - length(vec2(m.x * 0.8, min(0.0, m.y) * 0.9 + max(0.0, m.y) * 4.0)));
+                skin = mix(skin, vec3(0.11, 0.03, 0.045), max(grin, gape));
+                skin = mix(skin, vec3(0.80, 0.27, 0.25), gape * smoothstep(0.034, 0.028, length(m + vec2(0.0, 0.05))));
+                diffuseColor.rgb = mix(coat, skin, smoothstep(0.545, 0.553, q.y));
+            }`,
+    })
 }
 
 /** Grass seen as ground: brushed greens, trodden earth, puddles, snow, fallen leaves and petals. */
@@ -392,6 +502,8 @@ const GRASS_PLACE = `
     vec2 at = iRoot.xz;
     float ca = cos(iKind.x), sa = sin(iKind.x);
     vec3 blade = vec3(position.x * ca - position.z * sa, position.y, position.x * sa + position.z * ca) * iRoot.w;
+    // Too low to stand in front of anything, unless the camera is nearly on top of it.
+    blade *= step(uClearM * 0.45, distance((modelMatrix * vec4(iRoot.xyz, 1.0)).xyz, cameraPosition));
 `
 const partBlades = (strength: number): string => `
     for (int i = 0; i < 4; i++) {
@@ -479,7 +591,7 @@ export function flowerMaterial(world: WorldUniforms): Material {
     )
 }
 
-const LEAF_PARS = 'attribute vec4 iAt; attribute vec4 iFace; attribute vec4 iTone;'
+const LEAF_PARS = 'attribute vec4 iAt; attribute vec4 iFace; attribute vec4 iTone; attribute vec4 iPlant;'
 /** The iTone attribute: hue, shade, kind (0 broad leaf, 1 blossom tree, 2 evergreen, 3 berries), a roll of the dice. */
 const alive = (from: string, to: string): string => `
     float live = iTone.z > 2.5 ? smoothstep(0.35, 0.8, uLeaves) : iTone.z > 1.5 ? 1.0
@@ -502,12 +614,12 @@ export function leafMaterial(world: WorldUniforms): Material {
         new MeshLambertMaterial({ side: DoubleSide }),
         world,
         {
-            clears: true,
             wrap: 0.62,
             mottle: 0,
             rim: 0.55,
             snow: true,
-            vertexPars: `${LEAF_PARS} varying vec3 vLeaf; varying float vGlow; varying vec2 vBlade; attribute vec2 aBlade;`,
+            vertexPars: `${LEAF_PARS} ${CLEAR_PARS} attribute vec2 aBlade;
+                varying vec3 vLeaf; varying float vGlow; varying vec2 vBlade;`,
             vertex: `
                 ${LEAF_PLACE}
                 vBlade = aBlade;
@@ -522,9 +634,11 @@ export function leafMaterial(world: WorldUniforms): Material {
                 vec3 pine = mix(vec3(0.018, 0.082, 0.062), vec3(0.085, 0.215, 0.10), tone);
                 vec3 berry = vec3(0.62, 0.06, 0.03) * (0.6 + iTone.x * 0.8);
                 vLeaf = iTone.z > 2.5 ? berry : iTone.z > 1.5 ? pine : broad;
-                vGlow = maskAt(iAt.xz).b * saturate(1.3 - iAt.y * 0.3);`,
-            fragmentPars: 'varying vec3 vLeaf; varying float vGlow; varying vec2 vBlade;',
+                vGlow = maskAt(iAt.xz).b * saturate(1.3 - iAt.y * 0.3);
+                ${clearWhole('iPlant')}`,
+            fragmentPars: `${CLEAR_PARS} varying vec3 vLeaf; varying float vGlow; varying vec2 vBlade;`,
             fragment: `
+                ${CLEAR_REST}
                 float wide = abs(vBlade.x);
                 if (wide > sin(3.1416 * pow(vBlade.y, 0.8))) discard;
                 diffuseColor.rgb = vLeaf * (0.82 + 0.3 * vBlade.y + 0.22 * smoothstep(0.14, 0.05, wide)
@@ -552,12 +666,11 @@ export function heartMaterial(world: WorldUniforms): { material: Material; depth
         new MeshLambertMaterial(),
         world,
         {
-            clears: true,
             wrap: 0.6,
             mottle: 0.3,
             mottleScale: 5,
             rim: 0,
-            vertexPars: `${LEAF_PARS} varying float vGlow; varying vec3 vLeaf; varying vec3 vLeafLit; varying vec3 vSpot; varying vec3 vFace;`,
+            vertexPars: `${LEAF_PARS} ${CLEAR_PARS} varying float vGlow; varying vec3 vLeaf; varying vec3 vLeafLit; varying vec3 vSpot; varying vec3 vFace;`,
             vertex: `
                 ${HEART_PLACE}
                 vSpot = transformed;
@@ -569,10 +682,12 @@ export function heartMaterial(world: WorldUniforms): { material: Material; depth
                 vec3 lit = mix(${LEAF_INK} 0.75) * 0.95, uBlossom * vec3(0.98, 0.84, 0.92), open);
                 bool pine = iTone.z > 1.5;
                 vLeaf = (pine ? vec3(0.014, 0.060, 0.050) : broad) * (0.75 + 0.4 * high);
-                vLeafLit = (pine ? vec3(0.05, 0.15, 0.085) : lit) * (0.55 + 0.5 * high);`,
-            fragmentPars:
-                'varying float vGlow; varying vec3 vLeaf; varying vec3 vLeafLit; varying vec3 vSpot; varying vec3 vFace;',
+                vLeafLit = (pine ? vec3(0.05, 0.15, 0.085) : lit) * (0.55 + 0.5 * high);
+                ${clearWhole('iPlant')}`,
+            fragmentPars: `${CLEAR_PARS} varying float vGlow; varying vec3 vLeaf; varying vec3 vLeafLit; varying vec3 vSpot;
+                varying vec3 vFace;`,
             fragment: `
+                ${CLEAR_REST}
                 // Three layers of painted leaves, the lowest lost in the dark, and a ragged edge.
                 vec3 away = abs(vFace);
                 vec2 q = away.y > max(away.x, away.z) ? vSpot.xz : away.x > away.z ? vSpot.zy : vSpot.xy;
