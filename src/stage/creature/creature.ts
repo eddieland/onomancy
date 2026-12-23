@@ -18,6 +18,7 @@ import { MOVES } from './moves.ts'
 import { PoseSpring, Spring, addPose, clearPose, newPose } from './pose.ts'
 import type { Carriage } from './rig.ts'
 import { Rig } from './rig.ts'
+import { Touch } from './touch.ts'
 import { Trailing } from './trailing.ts'
 import type { ActionId, BodyState, Creature, Feeling } from './types.ts'
 
@@ -113,6 +114,8 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
     let looking = false
     let started = false
     let carried: Object3D | null = null
+    let worn: Object3D | null = null
+    const touched = new Touch()
     let asleep = false
     let snoreIn = 0
     let sinceBlinkGaze = 0
@@ -237,6 +240,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
         setBody: (next) => {
             const before = body.size.heightM * grow.x
             carried?.removeFromParent()
+            worn?.removeFromParent()
             body.dispose()
             body = buildBody(looks, next, options)
             ;({ age } = next)
@@ -252,6 +256,9 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
             trailing.bind(body)
             if (carried) {
                 hang(carried)
+            }
+            if (worn) {
+                crown(worn)
             }
         },
         feel: (next) => {
@@ -306,9 +313,27 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
                 hang(thing)
             }
         },
+        wear: (thing) => {
+            worn?.removeFromParent()
+            worn = thing
+            if (thing) {
+                crown(thing)
+            }
+        },
+        touched,
+        feeling,
+        get asleep() {
+            return asleep
+        },
+        nudge: () => {
+            spring.kick('squash', 1.5)
+            spring.kick('headP', -2)
+            spring.kick('earL', 7)
+        },
         update,
         dispose: () => {
             carried?.removeFromParent()
+            worn?.removeFromParent()
             body.dispose()
             root.removeFromParent()
         },
@@ -322,6 +347,11 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
             thing.position.sub(inJaw)
         }
         thing.position.y += body.size.headM * 0.04
+    }
+
+    function crown(thing: Object3D): void {
+        body.head.add(thing)
+        thing.position.copy(rig.mouthInHead).sub(body.size.mouth).add(body.size.crown)
     }
 
     function update(dtRaw: number): void {
@@ -356,7 +386,10 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
         playLayers(dtS)
         const busy = creature.acting !== null
         now.moving = goal || speed > 0.05
-        now.busy = busy || asleep
+        now.busy = busy || asleep || touched.patted
+        if (touched.update(dtS, target, asleep)) {
+            creature.onVoice?.('purr', 0.7)
+        }
         idle.update(dtS, target, now)
         const free = !busy && !asleep && !goal && current === null
         if (idle.wants !== null && free && (!looks.dress || MANNERED.has(idle.wants))) {

@@ -14,6 +14,7 @@ const KNOWN = 'onomancy.ranch.known'
 const TITLE = 'onomancy.ranch.book'
 /** When the newest change on the notice board was made, at the last look (`news.ts`). */
 const NEWS = 'onomancy.ranch.news'
+const ALBUM = 'onomancy.ranch.album'
 
 function write(key: string, value: string): boolean {
     try {
@@ -108,6 +109,20 @@ export function newsSeen(): string | null {
 
 export function setNewsSeen(at: string): void {
     write(NEWS, at)
+}
+
+/** Whatever is there. `album.ts` checks it. */
+export function readAlbum(): unknown {
+    try {
+        return JSON.parse(read(ALBUM) ?? '[]')
+    } catch {
+        return []
+    }
+}
+
+/** False when it does not fit. */
+export function writeAlbum(list: readonly unknown[]): boolean {
+    return write(ALBUM, JSON.stringify(list))
 }
 
 /** The one clock read that the game depends on. The session records the seed, so every later state is a replay. */

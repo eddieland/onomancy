@@ -84,23 +84,59 @@ export function trade(habitId: string, content: Content): string {
     return `${word('good')}, but ${word('bad')}`
 }
 
+const FAR = 0.7
+
+function strongest(rivals: readonly Opponent[]): Opponent | undefined {
+    return rivals.toSorted((a, b) => sum(Object.values(b.stats)) - sum(Object.values(a.stats)))[0]
+}
+
+/** 1 is as strong as the best of them. */
+function strength(month: MonthView, rivals: readonly Opponent[]): number {
+    const best = strongest(rivals)
+    return best ? sum(month.stats.map((stat) => stat.value)) / Math.max(1, sum(Object.values(best.stats))) : 1
+}
+
 function sum(list: readonly number[]): number {
     return list.reduce((total, value) => total + value, 0)
 }
 
+/** What costs it time off its life when a month ends like this. */
+export function tooMuch(month: MonthView, content: Content): string[] {
+    const { mistreatment } = content.tuning
+    return [
+        month.fatigue.value >= mistreatment.fatigue.threshold ? 'too tired' : '',
+        month.stress.value >= mistreatment.stress.threshold ? 'too strained' : '',
+        month.fullness.value < mistreatment.fullness.threshold ? 'hungry' : '',
+    ].filter((word) => word !== '')
+}
+
+/** After a lost round: what the other one has more of. Nothing when the two are close. */
+export function outdone(month: MonthView, rival: Opponent): string {
+    const most = month.stats
+        .map((stat) => ({ id: stat.id, by: rival.stats[stat.id] - stat.value }))
+        .toSorted((a, b) => b.by - a.by)[0]
+    return most && most.by > 0
+        ? `${rival.name} has ${String(most.by)} more ${part(cast.stats, most.id).toLowerCase()}, ${part(cast.uses, most.id)}.`
+        : 'It was close.'
+}
+
+/** Whether the best of a meet is so much stronger that nobody should point at it. */
+export function hopeless(month: MonthView, rivals: readonly Opponent[]): boolean {
+    return strength(month, rivals) < FAR
+}
+
 /** How a creature compares with the best of a meet, in words. A sum says little about a fight, and enough about a wall. */
-export function chances(month: MonthView, rivals: readonly Opponent[]): string {
-    const mine = sum(month.stats.map((stat) => stat.value))
-    const best = rivals.toSorted((a, b) => sum(Object.values(b.stats)) - sum(Object.values(a.stats)))[0]
+export function chances(month: MonthView, rivals: readonly Opponent[], name: string): string {
+    const best = strongest(rivals)
     if (!best) {
         return ''
     }
-    const ratio = mine / Math.max(1, sum(Object.values(best.stats)))
-    if (ratio < 0.7) {
+    const ratio = strength(month, rivals)
+    if (ratio < FAR) {
         return `${best.name} is far stronger. Not yet.`
     }
     if (ratio < 0.92) {
         return `${best.name} is stronger. Your calls have to be good.`
     }
-    return ratio < 1.12 ? `${best.name} is about even.` : 'Nobody here is as strong.'
+    return ratio < 1.12 ? `${best.name} is about even.` : `${name} is the strongest here.`
 }

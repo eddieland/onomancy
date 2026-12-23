@@ -200,7 +200,7 @@ export class Panel {
         this.onHurry?.(this.hurryButton.getAttribute('aria-pressed') === 'true')
         this.sheet.className = 'slim'
         this.sheet.replaceChildren(
-            h('p', { class: 'said' }, text),
+            ...(text === '' ? [] : [h('p', { class: 'said' }, text)]),
             ...more.filter((node) => node !== null && node !== false),
         )
         this.showFace()
@@ -239,6 +239,15 @@ export class Panel {
             if (this.keyed) {
                 this.sheet.querySelector<HTMLElement>('input, button.main, button')?.focus()
             }
+        })
+    }
+
+    /** A print slides into the picture, and then into the book. */
+    showPrint(url: string): void {
+        const print = h('img', { class: 'print', src: url, alt: 'A picture for the book' })
+        document.body.append(print)
+        print.addEventListener('animationend', () => {
+            print.remove()
         })
     }
 

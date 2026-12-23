@@ -116,7 +116,7 @@ function standIn(): Mesh {
         mold.rock(side * 0.15, 1.18, 0.42, 0.05, 0.07, 0.03, '#2c1a28', { square: 0, dip: { stuff: 'plain' } })
         mold.rock(side * 0.26, 0.12, 0.16, 0.17, 0.14, 0.24, '#c9622f', { square: 0.1, res: 3, dip })
     }
-    const material = dress(new MeshLambertMaterial({ vertexColors: true }), { wrap: 0.7, snow: false })
+    const material = dress(new MeshLambertMaterial({ vertexColors: true }), { wrap: 0.7, snow: 0 })
     const mesh = new Mesh(toGeometry(mold.finish()), material)
     mesh.name = 'stand-in'
     mesh.castShadow = true

@@ -192,7 +192,7 @@ export function propMaterial(world: WorldUniforms, more: DressOptions = {}): Mes
             wrap: 0.42,
             mottle: 0.13,
             mottleScale: 3.4,
-            snow: true,
+            snow: more.snow ?? 1,
             rim: 0.7,
             vertexPars: `
                 attribute vec4 aPaint; attribute vec4 aRoot; attribute vec2 aFx; attribute vec2 aLight; ${CLEAR_PARS}
@@ -617,7 +617,7 @@ export function leafMaterial(world: WorldUniforms): Material {
             wrap: 0.62,
             mottle: 0,
             rim: 0.55,
-            snow: true,
+            snow: 1,
             vertexPars: `${LEAF_PARS} ${CLEAR_PARS} attribute vec2 aBlade;
                 varying vec3 vLeaf; varying float vGlow; varying vec2 vBlade;`,
             vertex: `

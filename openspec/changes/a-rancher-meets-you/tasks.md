@@ -21,9 +21,9 @@
 
 ## 4. Cuter
 
-- [ ] 4.1 A poke, a pat, a nap, and more idle habits
-- [ ] 4.2 Small things around the ranch, and a treat
-- [ ] 4.3 Pictures to keep, in the book
+- [x] 4.1 A poke, a pat, a nap, and more idle habits
+- [x] 4.2 Small things around the ranch, and a treat
+- [x] 4.3 Pictures to keep, in the book
 
 ## 5. Records
 

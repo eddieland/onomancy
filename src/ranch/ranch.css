@@ -411,6 +411,65 @@ input {
     margin: 0.25rem 0;
 }
 
+small.bad {
+    color: var(--burn);
+    opacity: 1;
+}
+
+.print {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 6rem);
+    right: 1.1rem;
+    width: min(25vw, 150px);
+    border-radius: 2px;
+    box-shadow: 0 10px 26px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+    animation: print 2.3s both;
+}
+@keyframes print {
+    0% {
+        transform: translateY(-40px) rotate(9deg) scale(0.7);
+        opacity: 0;
+    }
+    12%,
+    80% {
+        transform: rotate(4deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(0, -90px) rotate(-3deg) scale(0.25);
+        opacity: 0;
+    }
+}
+.prints {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 0.7rem;
+    margin: 0.8rem 0 0.4rem;
+}
+.prints button {
+    padding: 0;
+    border-radius: 2px;
+    background: none;
+}
+.prints button:nth-child(odd) {
+    transform: rotate(-1.6deg);
+}
+.prints button:nth-child(even) {
+    transform: rotate(1.3deg);
+}
+.prints img {
+    display: block;
+    width: 100%;
+    border-radius: 2px;
+    box-shadow: 0 5px 14px rgb(0 0 0 / 0.3);
+}
+.small {
+    min-height: 38px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.92rem;
+}
+
 .page h3 {
     margin: 1rem 0 0.2rem;
     color: var(--glow);

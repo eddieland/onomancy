@@ -14,6 +14,13 @@ pnpm play:ranch --word pickle --months 3        # plays the page and writes pict
 | `story.ts`           | The order of a life. It asks for one portal move, dispatches it, and shows the state |
 | `bout.ts`            | A meet, shown beat by beat, with the calls from the corner                           |
 | `place.ts`           | The picture and the sound: who stands where, the camera, and the hour                |
+| `hands.ts`           | A poke and a pat, and what each creature thinks of them                              |
+| `habits.ts`          | What a creature does with its own time. The temperament chooses                      |
+| `errand.ts`          | One such thing, step by step. It ends when the story needs the creature              |
+| `things.ts`          | The spoon, the sock, the leaf, and the treat: where each is, and who has it          |
+| `treat.ts`           | One treat each month. The farm does not know about it                                |
+| `company.ts`         | What the files above need to know about the place                                    |
+| `snapshot.ts`        | A small print of the picture, to keep or to send                                     |
 | `panel.ts`           | The page: one question at a time                                                     |
 | `animal.ts`          | A keyword and an origin to a body for the stage                                      |
 | `farm.ts`            | How the family looks. It walks the log, because the sim keeps no past life           |
@@ -22,6 +29,14 @@ pnpm play:ranch --word pickle --months 3        # plays the page and writes pict
 | `lead.ts`            | The types of `lead.json`, and the blanks in a line                                   |
 | `guide.ts`           | Which lesson is due in which panel, and the list of those that were given            |
 | `book.ts`            | The page that holds what she explained                                               |
+| `habits.ts`          | What a creature and the rancher do while nobody asks them for anything               |
+| `hands.ts`           | A finger or a mouse on a creature: a poke, a pat, and a wave to the rancher          |
+| `errand.ts`          | A small job that a creature gives itself, from start to end                          |
+| `company.ts`         | The types for everybody who stands in the yard                                       |
+| `things.ts`          | The small things that lie around, and who carries which                              |
+| `treat.ts`           | One treat each month. The farm does not know about it                                |
+| `snapshot.ts`        | A picture of the ranch on white paper, to keep and to send                           |
+| `album.ts`           | The pictures in the book                                                             |
 | `words.ts`           | Numbers and effects as words                                                         |
 | `storage.ts`         | The save, in the browser. It also reads a farm of the older plain page               |
 | `news.ts`            | The notice board on the fence: what changed for a player. `tools/changelog.ts` has the words |
@@ -40,6 +55,9 @@ in it. To see the opening again, remove that key and the save, and also
 The notice board opens from the first question ("Say a word to the jar.") and from the About page. A dot marks news
 since the last look, on that button and on About. `localStorage` holds the time of the last look, under
 `onomancy.ranch.news`.
+
+A pat, a treat, and a picture dispatch no action. The pictures are in the browser
+under `onomancy.ranch.album`. The book keeps the last twelve.
 
 Three rules keep it a client:
 

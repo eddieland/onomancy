@@ -20,6 +20,7 @@ import {
     propMaterial,
     waterMaterial,
 } from './materials.ts'
+import type { Dish } from './meal.ts'
 import { createMeal } from './meal.ts'
 import type { MoldResult } from './mold.ts'
 import { Mold, toGeometry } from './mold.ts'
@@ -28,6 +29,8 @@ import type { SkyOrder } from './sky.ts'
 import { createSky } from './sky.ts'
 import type { Place, PlaceId } from './terrain.ts'
 import { GroundMask, PLACES, SITE, groundGeometry, heightAt, pondLevel } from './terrain.ts'
+import type { Trinkets } from './trinkets.ts'
+import { createTrinkets } from './trinkets.ts'
 import {
     buildBalance,
     buildBrace,
@@ -49,6 +52,7 @@ import {
 export type { SkyOrder, Weather } from './sky.ts'
 export { WEATHERS } from './sky.ts'
 export type { Place, PlaceId } from './terrain.ts'
+export type { TrinketId } from './trinkets.ts'
 
 export const UPGRADES = ['barn', 'pond', 'orchard', 'garden', 'bathhouse', 'lanterns'] as const
 export type Upgrade = (typeof UPGRADES)[number]
@@ -72,17 +76,22 @@ export interface Hollow {
     /** Where to stand to use a place, and the way to look from there. */
     places: Record<PlaceId, Place>
     /** Things to walk round. The same array for good; its contents change with the upgrades. */
-    blocked: { x: number; z: number; radius: number }[]
+    /** What one walks round. One sees over the low ones. */
+    blocked: { x: number; z: number; radius: number; low?: true }[]
     setSky: (order: SkyOrder) => void
     setUpgrade: (name: Upgrade, level: number) => void
     /** Puts up the bunting, the poles and the awning at the sparring ring, or takes them down. */
     setFair: (on: boolean) => void
     /** The crowd at the fair hops and waves, 0 to 1, and settles again within two seconds. */
     cheer: (amount: number) => void
-    /** Supper: a bowl of something in this color in front of whoever stands at `places.bowl`. null takes it away. */
-    setMeal: (color: string | null) => void
+    /** Supper: a bowl of something in front of whoever stands at `places.bowl`. null takes it away. */
+    setMeal: (dish: Dish | null) => void
     /** The middle of the food, to look at or to eat from. */
     mealAt: Vector3
+    /** Small things to pick up, to wear, and to eat. Whoever takes one puts it back into `group`. */
+    trinkets: Trinkets
+    /** Puts the butterfly nearest to a point into `out`. False when none flies within `mostM`. */
+    flutterNear: (x: number, z: number, mostM: number, out: Vector3) => boolean
     /** Something walks here: grass parts, butterflies lift, puddles ripple. Call it each frame for whatever moves. */
     playful: (x: number, z: number) => void
     /** Top of the jar, where things climb out, and how brightly it shines, 0 to 1. */
@@ -166,7 +175,8 @@ export function createHollow(options: HollowOptions = {}): Hollow {
     let spirit = 0
     const folk = crowdMaterial(world, uCheer)
     const meal = createMeal(world, props, air.setSteam)
-    group.add(meal.group)
+    const trinkets = createTrinkets(props)
+    group.add(meal.group, trinkets.group)
     const sections = new Map<SectionId, Section>()
     const blocked: Site['blocked'] = []
     const build = (id: SectionId): void => {
@@ -368,6 +378,8 @@ export function createHollow(options: HollowOptions = {}): Hollow {
         },
         setMeal: meal.set,
         mealAt: meal.at,
+        trinkets,
+        flutterNear: air.nearest,
         playful,
         update(dtS, cameraPosition) {
             sky.update(dtS, cameraPosition)
@@ -407,6 +419,7 @@ export function createHollow(options: HollowOptions = {}): Hollow {
             props.dispose()
             folk.dispose()
             meal.dispose()
+            trinkets.dispose()
             heartLook.depth.dispose()
             sphere.dispose()
             group.removeFromParent()

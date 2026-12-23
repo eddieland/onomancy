@@ -31,8 +31,8 @@ export interface DressOptions {
     mottleScale?: number
     /** Multiplies the rim light. */
     rim?: number
-    /** Whether snow settles on it. */
-    snow?: boolean
+    /** How much snow settles on it, 0 to 1. */
+    snow?: number
     /** It dissolves when it stands between the camera and what the camera looks at. */
     clears?: boolean
     /** More GLSL. `vertex` runs after `#include <begin_vertex>` and may move `transformed`; it can read `aLook`. */
@@ -58,10 +58,10 @@ float lookNoise(vec3 x) {
 }
 `
 
-const SNOW = `
+const SNOW = (most: number): string => `
 float lookSnow = smoothstep(0.35, 0.75, lookUp + (lookM - 0.5) * 0.5) * uSnow;
 vec3 lookLit = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) / max(diffuseColor.rgb, vec3(0.04));
-outgoingLight = mix(outgoingLight, lookLit * vec3(0.86, 0.91, 1.0), lookSnow);
+outgoingLight = mix(outgoingLight, lookLit * vec3(0.86, 0.91, 1.0), lookSnow * ${most.toFixed(2)});
 `
 
 /** An ordered fade: each pixel has its own threshold, so nothing needs sorting. */
@@ -75,7 +75,7 @@ export function dress<T extends MeshLambertMaterial | MeshStandardMaterial>(
     material: T,
     options: DressOptions = {},
 ): T {
-    const { wrap = 0.5, mottle = 0.12, mottleScale = 5, rim = 1, snow = false, clears = false } = options
+    const { wrap = 0.5, mottle = 0.12, mottleScale = 5, rim = 1, snow = 0, clears = false } = options
     const base: Material = material
     base.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
         Object.assign(shader.uniforms, look, options.uniforms)
@@ -119,7 +119,7 @@ ${options.vertexPars ?? ''}`,
             .replace(
                 '#include <opaque_fragment>',
                 `float lookUp = dot(normal, normalize(vLookUp));
-                ${snow ? SNOW : ''}
+                ${snow > 0 ? SNOW(snow) : ''}
                 outgoingLight *= 1.0 - uWet * 0.22;
                 float lookRim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0);
                 outgoingLight += uRim * lookRim * uRimStrength * ${rim.toFixed(3)}

@@ -36,6 +36,8 @@ export interface Lead {
     lessons: Record<LessonId, Lesson>
     /** Said once, and not a page of the book. */
     remarks: Record<keyof typeof raw.remarks, Line>
+    /** Small talk, for a month with nothing to explain. Each one once. */
+    chat: Line[]
     goodbye: {
         sit: Line
         memories: Record<'won' | 'loves' | 'habit' | 'plain', Line>
@@ -49,7 +51,7 @@ export interface Lead {
 export const lead = raw as unknown as Lead
 export const leadLooks = completeLooks(lead.looks)
 
-const BLANKS = ['NAME', 'OTHER', 'FOOD', 'MEET', 'WORD', 'HABIT'] as const
+const BLANKS = ['NAME', 'OTHER', 'FOOD', 'MEET', 'WORD', 'HABIT', 'WHY'] as const
 export type Blanks = Partial<Record<(typeof BLANKS)[number], string>>
 const ANY_BLANK = new RegExp(String.raw`\b(?:${BLANKS.join('|')})\b`, 'gu')
 

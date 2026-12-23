@@ -13,6 +13,7 @@ export type PlaceId =
     | 'haul'
     | 'leap'
     | 'ponder'
+    | 'swim'
     | 'balance'
     | 'brace'
     | 'orchard'
@@ -60,6 +61,8 @@ export const PLACES: Record<PlaceId, Place> = {
     barn: { x: -9.7, z: -2.6, heading: 1.2, radius: 1.5 },
     trough: { x: -7.4, z: 2.5, heading: -1.45, radius: 1.2 },
     pond: { x: 6.3, z: -1.9, heading: 1.75, radius: 1.3 },
+    /** In the water, up to the middle, with its face to the grass. */
+    swim: { x: 9.2, z: -2.5, heading: -1.1, radius: 1 },
     haul: { x: -6.2, z: 6.1, heading: -0.85, radius: 1.5 },
     leap: { x: 8.7, z: 3, heading: 1.55, radius: 1.3 },
     ponder: { x: 6, z: -7.4, heading: 2.6, radius: 1.3 },

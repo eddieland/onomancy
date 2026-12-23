@@ -47,6 +47,12 @@ player who knows them.
 - **WHEN** a page finds a farm and no list
 - **THEN** no lesson about the basics appears
 
+#### Scenario: Small talk
+
+- **WHEN** a month has nothing to explain and the rancher has not spoken in it
+- **THEN** she MAY say one small thing about herself or the creature, at most once in three months
+- **AND** she says each of them once, and none after "Stop explaining"
+
 ### Requirement: The book holds what was explained
 
 The page SHALL have a book. The book SHALL hold the text of each lesson that was
@@ -67,3 +73,20 @@ action. They SHALL NOT hide or disable a move that the portal lists.
 
 - **WHEN** the same moves are played with lessons and without them
 - **THEN** the two saves are equal
+
+### Requirement: The book keeps pictures
+
+The page SHALL put a picture in the book on the first day of a creature, at a
+win that raises its rank, and at the first goodbye. The player SHALL be able to
+take one in any month. A browser with no room for a picture SHALL lose the
+picture and SHALL keep the farm.
+
+#### Scenario: The first day
+
+- **WHEN** the player takes a new creature home
+- **THEN** the book holds a picture of it
+
+#### Scenario: No room
+
+- **WHEN** the browser refuses to store a picture
+- **THEN** the oldest pictures go first, and the save does not change

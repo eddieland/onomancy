@@ -27,6 +27,8 @@ export interface Air {
     setSteam: (on: boolean) => void
     /** Something walked here: whatever has wings leaves. */
     startle: (x: number, z: number) => void
+    /** The butterfly nearest to a point, into `out`. False when none flies within `mostM`. */
+    nearest: (x: number, z: number, mostM: number, out: Vector3) => boolean
     update: (dtS: number, camera: Vector3, sky: Sky['now']) => void
     dispose: () => void
 }
@@ -546,6 +548,18 @@ export function createAir(
         setLamps,
         setSteam: (on) => {
             steam.visible = on
+        },
+        nearest(x, z, mostM, out) {
+            let best = mostM
+            for (let i = 0; i < flutterCount; i++) {
+                const f = flutters[i]
+                const d = wingAt.getW(i) > 0 ? Math.hypot(f.x - x, f.z - z) : Infinity
+                if (d < best) {
+                    best = d
+                    out.set(f.x, f.y, f.z)
+                }
+            }
+            return best < mostM
         },
         startle(x, z) {
             for (let i = 0; i < flutterCount; i++) {

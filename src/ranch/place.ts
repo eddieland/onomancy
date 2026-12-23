@@ -3,7 +3,7 @@
  * goes and never why. `story.ts` decides that.
  */
 import type { Object3D } from 'three'
-import { Raycaster, Vector2, Vector3 } from 'three'
+import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, Vector2, Vector3 } from 'three'
 
 import type { Audio } from '@stage/audio/audio.ts'
 import { createAudio } from '@stage/audio/audio.ts'
@@ -18,8 +18,15 @@ import { createStage } from '@stage/look/stage.ts'
 import type { Looks } from '@stage/looks/looks.ts'
 import type { Hollow, PlaceId, Weather } from '@stage/world/hollow.ts'
 import { UPGRADES, UPGRADE_MAX, createHollow } from '@stage/world/hollow.ts'
+import { SITE } from '@stage/world/terrain.ts'
+import type { TrinketId } from '@stage/world/trinkets.ts'
 
-export type View = 'gate' | 'home' | 'beast' | 'face' | 'jar' | 'ring' | 'tell' | 'supper' | 'sky'
+import { Habits } from './habits.ts'
+import { Hands } from './hands.ts'
+import { Things } from './things.ts'
+import { giveTreat } from './treat.ts'
+
+export type View = 'gate' | 'home' | 'beast' | 'face' | 'jar' | 'ring' | 'tell' | 'supper' | 'work' | 'sky'
 
 export interface Sky {
     /** 0 to 11. */
@@ -34,11 +41,10 @@ interface Waiter {
     done: () => void
 }
 
-/** What a creature with nothing to do does, and where. */
-const IDLE_PLACES: readonly PlaceId[] = ['meadow', 'meadow', 'pond', 'orchard', 'trough', 'jar', 'barn', 'balance']
-const IDLE_ACTS: readonly ActionId[] = ['sniff', 'scratch', 'yawn', 'shake', 'play', 'dance']
 /** Where the rancher has work, and what she does there. None of it is between the camera and the creature. */
 const CHORES: readonly PlaceId[] = ['barn', 'trough', 'house', 'pond', 'haul']
+/** She keeps this far from the creature while she has nothing to say. */
+const ROOM_M = 3.5
 const CHORE_ACTS: readonly ActionId[] = ['write', 'hips', 'ponder', 'dig', 'yawn']
 const WEATHER_SOUND = {
     clear: 'clear',
@@ -54,9 +60,15 @@ const WEATHER_SOUND = {
 export const RING_TURN = 0.52
 /** The post with the ribbons, beside the jump. */
 const MARKER = { x: 9.05, z: 4.35, radius: 0.1 }
+/** The cart at the stones has long handles, and nobody walks through it. */
+const CART = { x: SITE.haul.x, z: SITE.haul.z, radius: 1.3 }
+/** Sides to look from, away from straight ahead. */
+const ANGLES = [0.45, -0.45, 0.8, -0.8, 0.15, 1.2, -1.2, 1.6, -1.6, 2, -2] as const
+const TOYS = ['ball', 'box'] as const
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const
 
 export class Resident {
+    spot?: Spot
     creature: Lively
     looks: Looks
     path: Vector3[] = []
@@ -75,6 +87,39 @@ export class Resident {
     }
 }
 
+type Spot = Mesh<PlaneGeometry, MeshBasicMaterial>
+
+/** The dark spot under somebody. Without it, whoever stands in the rain hangs in the air. */
+function contact(radiusM: number): Spot {
+    const canvas = document.createElement('canvas')
+    canvas.width = 64
+    canvas.height = 64
+    const pen = canvas.getContext('2d')
+    if (pen) {
+        const spot = pen.createRadialGradient(32, 32, 4, 32, 32, 32)
+        spot.addColorStop(0, 'rgba(30, 16, 34, 0.62)')
+        spot.addColorStop(0.55, 'rgba(30, 16, 34, 0.3)')
+        spot.addColorStop(1, 'rgba(30, 16, 34, 0)')
+        pen.fillStyle = spot
+        pen.fillRect(0, 0, 64, 64)
+    }
+    const side = Math.min(1.1, radiusM) * 2.1
+    const mesh = new Mesh(
+        new PlaneGeometry(side, side).rotateX(-Math.PI / 2),
+        new MeshBasicMaterial({
+            map: new CanvasTexture(canvas),
+            transparent: true,
+            depthWrite: false,
+            polygonOffset: true,
+            polygonOffsetFactor: -4,
+            polygonOffsetUnits: -40,
+        }),
+    )
+    mesh.name = 'contact'
+    mesh.position.y = 0.035
+    return mesh
+}
+
 export class Place {
     readonly stage: Stage
     readonly hollow: Hollow
@@ -85,6 +130,8 @@ export class Place {
     elders: Resident[] = []
     /** The rancher. She lives here, whoever else does. */
     lead: Resident | null = null
+    /** Where the thing stands that the creature works at. It belongs in the picture. */
+    private bench: { x: number; z: number } | null = null
     /** She stands beside the creature, and a narrow picture makes room for her. */
     private joined = false
     /** Pixels of the page's bottom that the panel covers. The picture centers on what is left. */
@@ -101,7 +148,9 @@ export class Place {
     spread = 1.5
     /** 1 leans in on the ring, for a last blow. */
     zoom = 0
-    onTouch: ((resident: Resident) => void) | null = null
+    readonly hands: Hands
+    readonly habits: Habits
+    private readonly things: Things
     sky: Sky = { monthOfYear: 0, hour: 9, weather: 'clear' }
 
     private readonly waiters: Waiter[] = []
@@ -131,7 +180,13 @@ export class Place {
         this.stage.scene.add(this.hollow.group)
         this.stage.scene.fog = this.hollow.fog
         this.audio = createAudio()
+        this.things = new Things(this)
+        this.habits = new Habits(this, this.things)
+        this.hands = new Hands(this, (who) => {
+            this.habits.leave(who)
+        })
         this.stage.onFrame((dtS) => {
+            this.hands.update(dtS)
             for (let i = 0; i < (this.skim ? 6 : this.rate); i++) {
                 // A heavy blow holds the picture for a moment.
                 const held = this.hitchS > 0
@@ -160,7 +215,8 @@ export class Place {
 
     setSky(sky: Partial<Sky>, blendS: number): void {
         this.sky = { ...this.sky, ...sky }
-        const season = (this.sky.monthOfYear / 3 + 0.17) % 4
+        // The second month of a season is the middle of it. The first month of all is spring already.
+        const season = Math.max(0, this.sky.monthOfYear - 0.8) / 3
         this.hollow.setSky({ hour: this.sky.hour, season, weather: this.sky.weather, blendS })
         this.soundScene()
     }
@@ -191,6 +247,9 @@ export class Place {
             this.audio.speak(looks.voice, kind, { age: resident.voiceAge, strength, pan: this.panOf(creature.root) })
         }
         this.audio.warm(looks.voice, { age: body.age })
+        const spot = contact(creature.radiusM)
+        creature.root.add(spot)
+        resident.spot = spot
         this.stage.scene.add(creature.root)
         return resident
     }
@@ -257,6 +316,38 @@ export class Place {
         lead.creature.lookAt(this.stage.camera.position)
     }
 
+    /** She has said it, and goes back to work, well away from the creature. */
+    private giveRoom(cut: boolean): void {
+        const { lead, hero } = this
+        if (!lead || !hero || this.view === 'gate') {
+            return
+        }
+        const at = hero.creature.root.position
+        const { x, z } = lead.creature.root.position
+        if (Math.hypot(x - at.x, z - at.z) > ROOM_M) {
+            return
+        }
+        lead.boredS = 6
+        lead.creature.lookAt(null)
+        const chore = this.choresAway().at(0) ?? 'barn'
+        if (cut) {
+            const spot = this.hollow.places[chore]
+            this.put(lead, spot.x, spot.z, spot.heading)
+        } else {
+            void this.go(lead, chore, 1.6)
+        }
+    }
+
+    /** Where she can work without standing in the picture. The farthest one comes first. */
+    private choresAway(): PlaceId[] {
+        const at = this.hero?.creature.root.position
+        const far = (id: PlaceId): number => {
+            const spot = this.hollow.places[id]
+            return at ? Math.hypot(spot.x - at.x, spot.z - at.z) : 0
+        }
+        return CHORES.toSorted((a, b) => far(b) - far(a)).slice(0, 3)
+    }
+
     private async comeOver(lead: Resident, x: number, z: number, turn: number): Promise<void> {
         const trip = ++lead.trip
         await this.goTo(lead, x, z, 2.2)
@@ -290,8 +381,12 @@ export class Place {
 
     private dismiss(resident: Resident | null): void {
         if (resident) {
+            this.habits.leave(resident)
             this.stage.scene.remove(resident.creature.root)
             resident.creature.dispose()
+            resident.spot?.geometry.dispose()
+            resident.spot?.material.map?.dispose()
+            resident.spot?.material.dispose()
         }
     }
 
@@ -328,9 +423,6 @@ export class Place {
         }
         resident.creature.turnTo(spot.heading)
         await this.wait(0.45)
-        if (resident === this.hero && this.view === 'beast') {
-            this.findAngle()
-        }
     }
 
     async goTo(resident: Resident, x: number, z: number, pace = 1.4): Promise<void> {
@@ -381,46 +473,139 @@ export class Place {
 
     // --- the camera -------------------------------------------------------------------------------------------
 
-    look(view: View, cut = false): void {
+    /** It is at its work there. The picture shows both. */
+    lookAtWork(where: PlaceId, cut = false): void {
+        this.bench = where in SITE ? SITE[where as keyof typeof SITE] : null
+        this.look(this.bench ? 'work' : 'beast', cut, where)
+        if (where === 'swim') {
+            // Over the stones at the edge.
+            this.lift = 0.45
+        }
+    }
+
+    /** Puts it a few steps away from a place, on open ground, so that it still walks there. */
+    near(resident: Resident, place: PlaceId): void {
+        const { swim, pond } = this.hollow.places
+        if (place === 'swim') {
+            // From the grass, and in.
+            this.put(resident, pond.x, pond.z, Math.atan2(swim.x - pond.x, swim.z - pond.z))
+            return
+        }
+        const spot = this.hollow.places[place]
+        const { radiusM } = resident.creature
+        for (const off of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) {
+            const x = spot.x - Math.sin(spot.heading + off) * 3
+            const z = spot.z - Math.cos(spot.heading + off) * 3
+            if (this.obstacles().every((thing) => Math.hypot(thing.x - x, thing.z - z) > thing.radius + radiusM)) {
+                this.put(resident, x, z, Math.atan2(spot.x - x, spot.z - z))
+                return
+            }
+        }
+    }
+
+    /** It turns to the player, and the picture stays. */
+    turnToUs(resident: Resident): void {
+        resident.creature.turnTo(this.angle - 0.4)
+    }
+
+    /** It turns away from its work far enough to show its face. */
+    async cheat(resident: Resident): Promise<void> {
+        const turn = resident.creature.root.rotation.y
+        const by = Math.atan2(Math.sin(this.angle - turn), Math.cos(this.angle - turn))
+        const over = Math.max(0, Math.abs(by) - 0.95)
+        if (over > 0) {
+            resident.creature.turnTo(turn + Math.sign(by) * over)
+            await this.wait(0.35)
+        }
+    }
+
+    /** A portrait: it turns to the camera, and the camera is there at once. */
+    present(resident: Resident): void {
+        this.look('face', true)
+        const { x, z } = resident.creature.root.position
+        this.put(resident, x, z, this.angle - 0.35)
+        resident.creature.lookAt(null)
+    }
+
+    /** `where` is the place that the creature is on its way to. The picture is right when it arrives. */
+    look(view: View, cut = false, where?: PlaceId): void {
         this.joined = false
+        this.giveRoom(cut)
         if (view !== this.view) {
             this.orbitWant = 0
             this.lift = 0
         }
         this.view = view
         this.cut ||= cut
-        this.findAngle()
+        this.findAngle(where)
         this.soundScene()
     }
 
-    /** What a camera cannot see through: what one walks round, and the marker post, which one does not. */
-    private obstacles(): readonly { x: number; z: number; radius: number }[] {
-        return [...this.hollow.blocked, MARKER]
+    /** What a camera cannot see through: what one walks round, and things that one does not. */
+    private obstacles(): readonly { x: number; z: number; radius: number; low?: true }[] {
+        return [...this.hollow.blocked, MARKER, CART]
+    }
+
+    /** What it plays or thinks with, on the ground before it. */
+    toy(resident: Resident, id: TrinketId | null): void {
+        for (const old of TOYS) {
+            this.things.hide(old)
+        }
+        if (id !== null) {
+            const { root, radiusM } = resident.creature
+            const turn = root.rotation.y + 0.25
+            const far = radiusM + 0.45
+            this.things.put(
+                id,
+                root.position.x + Math.sin(turn) * far,
+                root.position.z + Math.cos(turn) * far,
+                0.9,
+                turn,
+            )
+        }
     }
 
     /** A side to see its face from, with nothing in the way. A front view beats a clear one by a little. */
-    private findAngle(): void {
+    private findAngle(where?: PlaceId): void {
         const hero = this.hero?.creature
         if (!hero) {
             return
         }
-        const { x, z } = hero.root.position
-        const close = this.view === 'face'
-        const reach = close ? 1.5 + hero.heightM * 1.35 : 3.2 + hero.heightM * 2.6
+        const spot = where === undefined ? null : this.hollow.places[where]
+        const { x, z } = spot ?? hero.root.position
+        const { size } = this.stage
+        const phone = size.width < size.height ? 1.45 : 1
+        const reach =
+            (this.view === 'face'
+                ? 1.5 + hero.heightM * 1.35
+                : this.view === 'work'
+                  ? 5.4 + hero.heightM * 2
+                  : 3.2 + hero.heightM * 2.6) * phone
         const inRing = this.rival !== null
         let best = -Infinity
-        for (const off of [0.45, -0.45, 0.8, -0.8, 0.15, 1.2, -1.2, 1.6, -1.6]) {
-            const turn = hero.root.rotation.y + off
+        for (const off of ANGLES) {
+            const turn = (spot?.heading ?? hero.root.rotation.y) + off
             const dx = Math.sin(turn)
             const dz = Math.cos(turn)
-            let score = -Math.abs(off) * 0.4
+            let score = -Math.abs(off) * 0.4 - Math.max(0, Math.abs(off) - 1.2)
+            if (this.view === 'work' && this.bench) {
+                // From the side one sees both: who works, and at what.
+                const bx = this.bench.x - x
+                const bz = this.bench.z - z
+                score += (Math.abs(bx * dz - bz * dx) / (Math.hypot(bx, bz) || 1)) * 0.7
+            }
             // In the ring, the one it fights stands right in front of it.
             score -= inRing && Math.abs(off) < 0.75 ? 2 : 0
             for (const thing of this.obstacles()) {
+                if (thing.low) {
+                    continue
+                }
                 const along = (thing.x - x) * dx + (thing.z - z) * dz
                 const side = Math.abs((thing.x - x) * dz - (thing.z - z) * dx)
                 if (along > 0.4 && along < reach + thing.radius) {
-                    score -= Math.max(0, 1.4 - (side - thing.radius) / 0.9)
+                    // The picture is as wide as the creature there, and narrow at the camera.
+                    const free = (side - thing.radius) / (0.45 + hero.radiusM * Math.max(0, 1 - along / reach))
+                    score -= Math.max(0, 2.2 - Math.max(0, free) * 1.6)
                 }
             }
             // The rim of the high ground has the fence and the trees.
@@ -469,6 +654,17 @@ export class Place {
             height = 0.9 + tallM * 0.7
             turn = this.angle
             this.wantAim.set(at.x, this.hollow.heightAt(at.x, at.z) + tallM * 0.52, at.z)
+        } else if (this.view === 'work' && this.bench) {
+            const { bench } = this
+            const apart = Math.min(4.5, Math.hypot(bench.x - at.x, bench.z - at.z))
+            distance = (3.6 + tallM * 2 + apart * 0.8) * (narrow < 1 ? 0.84 : 1)
+            height = 1.2 + tallM * 0.7
+            turn = this.angle
+            this.wantAim.set(
+                lerp(at.x, bench.x, 0.38),
+                this.hollow.heightAt(at.x, at.z) + tallM * 0.5,
+                lerp(at.z, bench.z, 0.38),
+            )
         } else if (this.view === 'face' && hero) {
             distance = 1.5 + tallM * 1.35
             height = tallM * 0.12
@@ -537,7 +733,9 @@ export class Place {
             const near = Math.hypot(root.position.x - at.x, root.position.z - at.z) < 3 ? 0.42 : 0
             this.wantAim.x = lerp(this.wantAim.x, root.position.x, near)
             this.wantAim.z = lerp(this.wantAim.z, root.position.z, near)
-            distance *= 1.12
+            // She is the taller one, and the name stands over the picture.
+            this.wantAim.y = lerp(this.wantAim.y, root.position.y + this.lead.creature.heightM * 0.62, near)
+            distance *= 1.22
         }
         turn += this.orbit
         distance *= back * this.closer
@@ -557,7 +755,7 @@ export class Place {
             const x = this.eye.x - at.x
             const z = this.eye.z - at.z
             const far = Math.max(0.01, Math.hypot(x, z))
-            const push = Math.max(1, (hero.radiusM + 1.3) / far)
+            const push = Math.max(1, (hero.radiusM + (this.view === 'face' ? 1.3 : 2.2)) / far)
             this.eye.x = at.x + x * push
             this.eye.z = at.z + z * push
         }
@@ -567,6 +765,7 @@ export class Place {
         camera.position.x += (this.rng.next() - 0.5) * this.jolt
         camera.position.y += (this.rng.next() - 0.5) * this.jolt
         camera.lookAt(this.aim)
+        this.clearTheWay(at)
         // Whatever stands well in front of what you look at gets out of the way.
         const reach = this.eye.distanceTo(this.aim)
         look.uClearM.value =
@@ -582,6 +781,23 @@ export class Place {
             size.width,
             size.height,
         )
+    }
+
+    /** The rancher has work to do, but not between the camera and the creature. */
+    private clearTheWay(at: { x: number; z: number }): void {
+        if (!this.lead) {
+            return
+        }
+        const { root } = this.lead.creature
+        const dx = at.x - this.eye.x
+        const dz = at.z - this.eye.z
+        const far = Math.hypot(dx, dz) || 1
+        const x = root.position.x - this.eye.x
+        const z = root.position.z - this.eye.z
+        const along = (x * dx + z * dz) / far
+        const aside = Math.abs(x * dz - z * dx) / far
+        const blocks = this.view !== 'gate' && this.view !== 'jar' && along < far + 0.2 && aside < 0.3 + along * 0.2
+        root.visible = this.rival === null && !(blocks && along > -1)
     }
 
     // --- each frame -------------------------------------------------------------------------------------------
@@ -602,6 +818,8 @@ export class Place {
         for (const elder of this.elders) {
             this.live(elder, dtS)
         }
+        this.habits.update()
+        this.things.update(dtS)
         this.aimCamera(dtS)
         this.hollow.update(dtS, this.stage.camera.position)
     }
@@ -620,35 +838,27 @@ export class Place {
         }
         resident.boredS -= dtS
         if (resident.boredS <= 0 && creature.acting === null && !creature.moving) {
-            this.amuse(resident)
+            if (resident !== this.lead) {
+                this.habits.amuse(resident)
+            } else if (!this.joined) {
+                this.chore(resident)
+            }
         }
         creature.update(dtS)
         this.hollow.playful(creature.root.position.x, creature.root.position.z)
     }
 
-    private amuse(resident: Resident): void {
-        const { rng } = this
-        if (resident === this.lead) {
-            if (this.joined) {
-                return
-            }
-            this.chore(resident)
-            return
-        }
-        const busy = resident.looks.temperament.busy
-        resident.boredS = rng.range(3, 7) - busy * 1.5
-        const roll = rng.next()
-        if (roll < 0.35) {
-            resident.creature.act(rng.pick(IDLE_ACTS))
-        } else if (roll < 0.7 || resident !== this.hero) {
-            const spot = this.hollow.places[rng.pick(IDLE_PLACES)]
-            const away = spot.radius * 0.7
-            this.route(resident, spot.x + rng.range(-away, away), spot.z + rng.range(-away, away), 0.7 + busy * 0.25)
-        } else {
-            // It comes to see who is there.
-            this.route(resident, rng.range(-1.5, 1.5), rng.range(2.5, 4.5), 0.9)
-            resident.creature.lookAt(this.stage.camera.position)
-        }
+    /** Leaves to fall at this time of year, 0 to 1. */
+    get leaves(): number {
+        return [0.25, 0.3, 1.6, 0][Math.floor(this.sky.monthOfYear / 3) % 4]
+    }
+
+    /**
+     * Puts a treat down in front of the hero, who comes, eats it, and has an opinion. True when it was eaten. False,
+     * and at once, while the story has the hero. It changes nothing in the farm.
+     */
+    treat(): Promise<boolean> {
+        return giveTreat(this, this.habits, this.things, this.hero)
     }
 
     /** A ranch does not run itself. */
@@ -659,7 +869,7 @@ export class Place {
         if (rng.chance(0.5)) {
             lead.creature.act(rng.pick(CHORE_ACTS))
         } else {
-            void this.go(lead, rng.pick(CHORES), 1.1)
+            void this.go(lead, rng.pick(this.choresAway()), 1.1)
         }
     }
 
@@ -667,16 +877,23 @@ export class Place {
 
     private listen(canvas: HTMLCanvasElement): void {
         const down = new Map<number, Vector2>()
-        let moved = 0
         let pinch = 0
         canvas.addEventListener('pointerdown', (event) => {
             this.audio.unlock()
             canvas.setPointerCapture(event.pointerId)
+            const first = this.hands.letGo()
+            if (first) {
+                down.set(first.id, new Vector2(first.x, first.y))
+            } else if (down.size === 0 && this.hands.press(event.pointerId, event.clientX, event.clientY)) {
+                return
+            }
             down.set(event.pointerId, new Vector2(event.clientX, event.clientY))
-            moved = 0
             pinch = 0
         })
         canvas.addEventListener('pointermove', (event) => {
+            if (this.hands.move(event.pointerId, event.clientX, event.clientY)) {
+                return
+            }
             const last = down.get(event.pointerId)
             if (!last) {
                 return
@@ -684,7 +901,6 @@ export class Place {
             const dx = event.clientX - last.x
             const dy = event.clientY - last.y
             last.set(event.clientX, event.clientY)
-            moved += Math.abs(dx) + Math.abs(dy)
             const [a, b] = [...down.values()]
             if (b) {
                 const spread = a.distanceTo(b)
@@ -698,8 +914,8 @@ export class Place {
             }
         })
         const up = (event: PointerEvent): void => {
-            if (down.delete(event.pointerId) && moved < 8 && event.type === 'pointerup') {
-                this.touch(event.clientX, event.clientY)
+            if (!this.hands.lift(event.pointerId, event.type === 'pointerup')) {
+                down.delete(event.pointerId)
             }
         }
         canvas.addEventListener('pointerup', up)
@@ -711,26 +927,6 @@ export class Place {
             },
             { passive: true },
         )
-    }
-
-    /** A tap that lands on, or close to, somebody. */
-    private touch(x: number, y: number): void {
-        const { camera, size } = this.stage
-        const ray = new Raycaster()
-        ray.setFromCamera(new Vector2((x / size.width) * 2 - 1, 1 - (y / size.height) * 2), camera)
-        const middle = new Vector3()
-        for (const resident of [this.hero, this.lead, ...this.elders]) {
-            if (!resident) {
-                continue
-            }
-            const { root, heightM } = resident.creature
-            middle.copy(root.position)
-            middle.y += heightM * 0.5
-            if (ray.ray.distanceToPoint(middle) < heightM * 0.6) {
-                this.onTouch?.(resident)
-                return
-            }
-        }
     }
 
     headingTo(from: Vector3, to: Vector3): number {

@@ -30,6 +30,7 @@ import { Rng, clamp, clamp01 } from '@stage/core/rng.ts'
 import type { ActionId, BodyState, Feeling } from '@stage/creature/types.ts'
 import type { Weather } from '@stage/world/hollow.ts'
 
+import { keepPrint } from './album.ts'
 import { ageOf } from './animal.ts'
 import { bookPage } from './book.ts'
 import { showMeet } from './bout.ts'
@@ -45,10 +46,15 @@ import { hasNews, newsDoor, newsPage, readNews } from './news.ts'
 import type { Panel } from './panel.ts'
 import { bar, h } from './panel.ts'
 import type { Place, Resident } from './place.ts'
+import { RING_TURN } from './place.ts'
+import { takeSnapshot } from './snapshot.ts'
 import type { restore } from './storage.ts'
 import { bookTitle, drawSeed, nameBook, setQuiet, store } from './storage.ts'
-import { chances, changes, effectWords, monthName, temperWords, trade } from './words.ts'
+import { Pocket } from './treat.ts'
+import { chances, changes, effectWords, hopeless, monthName, outdone, temperWords, tooMuch, trade } from './words.ts'
 
+/** The first month of the year with ice on the pond. */
+const WINTER = 9
 const WEATHERS: readonly (readonly Weather[])[] = [
     ['clear', 'petals', 'petals', 'cloudy', 'rain', 'windy'],
     ['clear', 'clear', 'clear', 'cloudy', 'storm', 'mist'],
@@ -83,6 +89,7 @@ interface Aside {
     line: Line
     blanks: Blanks
     remark?: RemarkId
+    chat?: number
     /** The month it is about. It waits for a lesson that cannot, and then it is old. */
     month: number
 }
@@ -110,6 +117,9 @@ export class Story {
     /** The word that the jar already has in it, from a link. */
     private heard = ''
     private readonly guide: Guide
+    private readonly pocket = new Pocket()
+    /** The last thing that each list of lines said, and when. */
+    private readonly told = new Map<readonly string[], { key: string; text: string }>()
     /** What she says when the next month opens: a word about what just happened. */
     private aside: Aside | null = null
 
@@ -129,9 +139,7 @@ export class Story {
         this.visit = visit
         this.guide = guide
         this.heard = wordInAddress()
-        place.onTouch = (resident) => {
-            this.greet(resident)
-        }
+        place.hands.bond = () => (this.session === null ? 0.5 : bondOf(monthView(this.session.state, this.content)))
     }
 
     async run(): Promise<never> {
@@ -242,28 +250,6 @@ export class Story {
                   },
         )
         return hero
-    }
-
-    /** A tap on somebody. It changes nothing in the farm: it is only good manners. */
-    private greet(resident: Resident): void {
-        const { creature, looks } = resident
-        if (creature.acting !== null) {
-            return
-        }
-        if (resident === this.place.lead) {
-            creature.lookAt(this.place.stage.camera.position)
-            resident.boredS = Math.max(resident.boredS, creature.act('wave') + 2)
-            return
-        }
-        creature.stop()
-        resident.path = []
-        creature.lookAt(this.place.stage.camera.position)
-        const { warm, bold, stubborn } = looks.temperament
-        const bond = this.session === null ? 0.5 : bondOf(monthView(this.session.state, this.content))
-        const liking = warm * 0.5 + bond - 0.25
-        const answer: ActionId =
-            liking > 0.35 ? 'nuzzle' : bold < -0.4 ? 'cower' : liking < -0.15 && stubborn > 0 ? 'sulk' : 'greet'
-        resident.boredS = Math.max(resident.boredS, creature.act(answer) + 2)
     }
 
     // --- the rancher -----------------------------------------------------------------------------------------
@@ -438,6 +424,18 @@ export class Story {
             ),
         ])
         return ready !== null
+    }
+
+    /** She says it there and then, once in all. A tap goes on. */
+    private async mention(remark: keyof typeof lead.remarks, blanks: Blanks): Promise<void> {
+        const { guide, place, panel } = this
+        if (!guide.fresh(remark)) {
+            return
+        }
+        guide.noteRemark(remark)
+        place.standBy(true)
+        panel.say('', this.spoken(lead.remarks[remark], blanks))
+        await place.wait(4.5)
     }
 
     private remember(remark: keyof typeof lead.remarks, blanks: Blanks): void {
@@ -809,6 +807,7 @@ export class Story {
                 `Take ${name} home`,
             ),
         ])
+        await this.snap(session, 'The first day')
         hero.creature.lookAt(null)
         hero.boredS = 1
         if (place.lead) {
@@ -863,6 +862,13 @@ export class Story {
         if (!urgent && this.aside === null && this.guide.pages().written.length > 1) {
             this.remember('book', {})
         }
+        const chat = this.guide.chat
+        if (first === null && this.aside === null && chat !== null && month.month > 4 && month.month % 3 === 0) {
+            this.aside = { line: lead.chat[chat], blanks: {}, chat, month: month.month }
+        }
+        const hard = today.every((move) =>
+            hopeless(month, content.tournaments.find((meet) => meet.id === move.action.tournament)?.opponents ?? []),
+        )
         let opening = true
         let page: 'home' | 'work' | 'play' | 'meet' = 'home'
         for (;;) {
@@ -902,7 +908,7 @@ export class Story {
                         ...label,
                     )
                 if (here === 'work') {
-                    return [lesson.node(), back('Work'), this.workList(list, pick)]
+                    return [lesson.node(), back('Work'), this.workList(session, list, pick)]
                 }
                 if (here === 'play') {
                     return [lesson.node(), back('Time together'), this.playList(session, list, go)]
@@ -913,11 +919,21 @@ export class Story {
                 const next = calendarView(session.state, content)
                     .meets.filter((meet) => meet.ranked && meet.rank === month.rank && meet.monthsUntil > 0)
                     .toSorted((a, b) => a.monthsUntil - b.monthsUntil)[0]
-                const wait = next ? `${next.name} in ${String(next.monthsUntil)} mo.` : 'Nothing near'
+                const wait = next
+                    ? next.monthsUntil === 1
+                        ? 'A meet next month'
+                        : `A meet in ${String(next.monthsUntil)} months`
+                    : 'Nothing near'
                 const point: LessonId | null = news ? null : lesson.id
                 return [
                     news ? this.spoken(news.line, { NAME: name, ...news.blanks }, news.remark) : lesson.node(),
-                    h('div', { class: 'head' }, h('h2', {}, monthName(month.monthOfYear))),
+                    h(
+                        'div',
+                        { class: 'head' },
+                        h('h2', {}, monthName(month.monthOfYear)),
+                        this.treatButton(session),
+                        this.pictureButton(session),
+                    ),
                     meters(month, (which) => this.guide.shows(which, point)),
                     h(
                         'div',
@@ -936,6 +952,7 @@ export class Story {
                         h(
                             'button',
                             {
+                                class: point === 'low' ? 'main' : '',
                                 onclick: () => {
                                     pick('play')
                                 },
@@ -946,7 +963,7 @@ export class Story {
                         h(
                             'button',
                             {
-                                class: point === 'danger' ? 'main' : '',
+                                class: point === 'danger' || point === 'tired' ? 'main' : '',
                                 onclick: () => {
                                     if (rest) {
                                         pick(rest)
@@ -959,7 +976,8 @@ export class Story {
                         h(
                             'button',
                             {
-                                class: today.length > 0 ? 'main' : '',
+                                class:
+                                    today.length > 0 && !hard && point !== 'danger' && point !== 'tired' ? 'main' : '',
                                 onclick: () => {
                                     pick('meet')
                                 },
@@ -969,7 +987,9 @@ export class Story {
                                 'small',
                                 {},
                                 today.length > 0
-                                    ? 'A meet today!'
+                                    ? hard
+                                        ? 'A meet today, a hard one'
+                                        : 'A meet today!'
                                     : open[0]
                                       ? `Rank ${rankOf(open[0].action.tournament)} today, for coins`
                                       : wait,
@@ -986,6 +1006,9 @@ export class Story {
                 if (news.remark) {
                     this.guide.noteRemark(news.remark)
                 }
+                if (news.chat !== undefined) {
+                    this.guide.noteChat(news.chat)
+                }
             } else {
                 lesson.given()
             }
@@ -999,7 +1022,7 @@ export class Story {
     }
 
     /** How hard, once for the page, and then what. The choice stays for the next month. */
-    private workList(list: readonly Move[], pick: (move: Move) => void): Node {
+    private workList(session: Session, list: readonly Move[], pick: (move: Move) => void): Node {
         const train = ofType(list, 'train')
         const page = h('div')
         const draw = (): void => {
@@ -1025,7 +1048,10 @@ export class Story {
                         const gains = Object.entries(drill.gains)
                             .filter(([, gain]) => gain > 2)
                             .toSorted((a, b) => b[1] - a[1])
-                            .map(([stat]) => part(cast.stats, stat).toLowerCase())
+                            .map(([stat], i) => {
+                                const name = part(cast.stats, stat)
+                                return `${i === 0 ? name : name.toLowerCase()} ${part(cast.uses, stat)}`
+                            })
                         const move = train.find(({ action }) => action.drill === drill.id && action.intensity === hard)
                         return h(
                             'button',
@@ -1038,7 +1064,9 @@ export class Story {
                                 },
                             },
                             drill.name,
-                            h('small', {}, gains.join(', ')),
+                            move && this.costsLife(session, move)
+                                ? h('small', { class: 'bad' }, 'Too much now. It would cost some of its life')
+                                : h('small', {}, gains.join(', ')),
                         )
                     }),
                 ),
@@ -1046,6 +1074,18 @@ export class Story {
         }
         draw()
         return page
+    }
+
+    /** Whether the month would end with it too tired or too strained, if it did this. */
+    private costsLife(session: Session, move: Move): boolean {
+        const next = dispatch(session, move.action)
+        const end = next === session ? undefined : ofType(moves(next.state, this.content), 'advance_month')[0]
+        if (!end) {
+            return false
+        }
+        const { fatigue, stress } = monthView(dispatch(next, end.action).state, this.content)
+        const { mistreatment } = this.content.tuning
+        return fatigue.value >= mistreatment.fatigue.threshold || stress.value >= mistreatment.stress.threshold
     }
 
     private playList(
@@ -1059,7 +1099,7 @@ export class Story {
             { class: 'list' },
             ...ofType(list, 'play').map((move) => {
                 const view = pastimes.find((pastime) => pastime.pastime === move.action.pastime)
-                if (!view) {
+                if (view?.open !== true) {
                     return null
                 }
                 const good = [
@@ -1074,11 +1114,7 @@ export class Story {
                     ],
                 ] as const
                 const says = good.filter(([is]) => is).map(([, word]) => word)
-                const button = go(
-                    move,
-                    view.name,
-                    h('small', {}, view.open ? says.join(', ') : `From generation ${String(view.opensAt + 1)}`),
-                )
+                const button = go(move, view.name, h('small', {}, says.join(', ')))
                 if (button instanceof HTMLElement) {
                     button.classList.add('wide')
                 }
@@ -1130,7 +1166,12 @@ export class Story {
                                 { class: 'note' },
                                 `Against ${rivals.map((r) => `${r.name}, who likes to ${part(cast.classes, r.stance).name.toLowerCase()}`).join(', and ')}.`,
                             ),
-                        open && h('p', { class: 'note', style: 'margin-bottom:.5rem' }, chances(month, rivals)),
+                        open &&
+                            h(
+                                'p',
+                                { class: 'note', style: 'margin-bottom:.5rem' },
+                                chances(month, rivals, nameOf(month.keyword)),
+                            ),
                         open && mine[0]
                             ? go(
                                   mine.find(({ action }) => action.stance === strongest) ?? mine[0],
@@ -1140,6 +1181,43 @@ export class Story {
                     )
                 }),
         )
+    }
+
+    /** One each month. The farm does not know about it. */
+    private treatButton(session: Session): Node | null {
+        const { place, pocket } = this
+        const { month, creature } = session.state
+        const when = `${creature.origin.keyword}/${String(month)}`
+        if (!pocket.has(when) || this.guide.pages().written.length < 2) {
+            return null
+        }
+        const button = h('button', { class: 'small', type: 'button' }, 'Treat')
+        const give = async (): Promise<void> => {
+            button.disabled = true
+            if (await place.treat()) {
+                pocket.take(when)
+                button.textContent = 'All gone'
+                this.remember('treat', {})
+            } else {
+                button.disabled = false
+            }
+        }
+        button.addEventListener('click', () => {
+            void give()
+        })
+        return button
+    }
+
+    private pictureButton(session: Session): Node | null {
+        if (this.guide.pages().written.length < 2) {
+            return null
+        }
+        const { monthOfYear, age } = monthView(session.state, this.content)
+        const button = h('button', { class: 'small', type: 'button' }, 'Picture')
+        button.addEventListener('click', () => {
+            void this.snap(session, `${monthName(monthOfYear)}, ${span(age)} old`)
+        })
+        return button
     }
 
     private async perform(session: Session, move: Move): Promise<void> {
@@ -1163,15 +1241,23 @@ export class Story {
         place.audio.play('confirm')
 
         const doing = doingOf(action)
+        const known = new Set(kitView(session.state, content).known.map(({ technique }) => technique))
+        const learned = kitView(next.state, content).known.filter(({ technique }) => !known.has(technique))
         const line = say(this.line(session, doing.lines), name)
         panel.say(say(this.line(session, cast.going), name))
         place.setSky({ hour: doing.hour ?? 11 }, 2.5)
-        place.look('beast')
-        await place.go(hero, doing.place, 1.8)
-        // It stands another way now, so the picture looks from another side.
-        place.look('beast')
+        // Nobody swims in a pond with ice on it.
+        const where = doing.place === 'swim' && before.monthOfYear >= WINTER ? 'pond' : doing.place
+        place.near(hero, where)
+        place.lookAtWork(where, true)
+        await place.go(hero, where, 1.6)
+        await place.cheat(hero)
+        place.toy(hero, doing.toy ?? null)
         const again = place.act(hero, doing.act)
-        panel.say(line, chips(changes(before, after)))
+        panel.say(
+            line,
+            chips([...learned.map((one) => ({ text: `Learned ${one.name}!`, good: true })), ...changes(before, after)]),
+        )
         place.audio.play('reward')
         await again
         await place.wait(0.6)
@@ -1183,7 +1269,43 @@ export class Story {
 
     /** The same line for the same month, however often it is shown. */
     private line(session: Session, lines: readonly string[]): string {
-        return new Rng(`${String(session.seed)}/line/${String(session.actions.length)}`).pick(lines)
+        return this.unlikeLast(lines, `${String(session.seed)}/line/${String(session.actions.length)}`)
+    }
+
+    /** One of these, and not the one that it said the last time. The same key always says the same. */
+    private unlikeLast(lines: readonly string[], key: string): string {
+        const last = this.told.get(lines)
+        if (last?.key === key) {
+            return last.text
+        }
+        const fresh = lines.filter((line) => line !== last?.text)
+        const text = new Rng(key).pick(fresh.length > 0 ? fresh : lines)
+        this.told.set(lines, { key, text })
+        return text
+    }
+
+    /** A print for the book, with the rancher in it or without her. A browser that cannot make one goes on without. */
+    private async snap(session: Session, line: string, together = false): Promise<void> {
+        const { place, panel } = this
+        const { hero } = place
+        if (!hero) {
+            return
+        }
+        try {
+            const name = this.name(session)
+            const { url } = await takeSnapshot(place.stage, {
+                title: name,
+                line,
+                focus: hero.creature.face,
+                tallM: hero.creature.heightM * 1.7 + (together ? 1.4 : 0.35),
+                hide: together ? null : (place.lead?.creature.root ?? null),
+            })
+            keepPrint({ url, name, line })
+            place.audio.play('open')
+            panel.showPrint(url)
+        } catch {
+            // There is no picture this time.
+        }
     }
 
     /** Nothing is written until the last bell: the calls are part of the entry. */
@@ -1238,6 +1360,13 @@ export class Story {
         this.keep(next)
         const { result } = after.ledger
         let line = result?.won === true ? `${name} wins ${meet.name}!` : `${name} is out. It was a good walk, anyway.`
+        const lost = meetView(session.state, withCalls(entry, calls), content).battles.at(-1)
+        const beaten = content.tournaments
+            .find((one) => one.id === entry.tournament)
+            ?.opponents.find((one) => one.id === lost?.opponent)
+        if (result?.won !== true && beaten) {
+            line += ` ${outdone(before, beaten)}`
+        }
         if (after.rank !== before.rank) {
             line += ` ${name} is now rank ${after.rank}.`
         }
@@ -1245,14 +1374,21 @@ export class Story {
             place.audio.play('fanfare')
         }
         panel.say(line, chips(changes(before, after)))
-        place.look('face')
+        // It has the ring to itself, and it looks at you.
+        place.setRival(null)
+        const { ring } = place.hollow.places
+        place.put(hero, ring.x, ring.z, ring.heading + RING_TURN)
+        place.present(hero)
         place.feel(hero, result?.won === true ? { joy: 1, anger: 0 } : { sad: 0.8, joy: 0 })
         hero.creature.act(result?.won === true ? 'proud' : 'sulk')
-        await place.wait(3.4)
+        await place.wait(1.4)
+        if (result?.won === true && after.rank !== before.rank) {
+            await this.snap(next, `Won ${meet.name}`)
+        }
+        await place.wait(2)
         panel.curtain('')
         await place.wait(0.6)
-        this.remember(result?.won === true ? 'won' : 'lost', { MEET: meet.name })
-        place.setRival(null)
+        hero.creature.lookAt(null)
         place.hollow.setFair(false)
         place.grow(growthOf(next))
         place.put(hero, gate.x, gate.z - 1.5, Math.PI)
@@ -1261,6 +1397,7 @@ export class Story {
         place.look('beast', true)
         panel.curtain(null)
         this.seat(next)
+        await this.mention(result?.won === true ? 'won' : 'lost', { MEET: meet.name })
     }
 
     private async moment(session: Session, list: readonly Move[]): Promise<void> {
@@ -1278,7 +1415,8 @@ export class Story {
         const worn = character.praiseWorth * 2 < content.tuning.scale
         hero.boredS = Infinity
         place.setSky({ hour: 16.5 }, 2)
-        const seen = new Rng(`${String(session.seed)}/seen/${String(month.month)}`).pick(habit.seen)
+        place.toy(hero, null)
+        const seen = this.unlikeLast(habit.seen, `${String(session.seed)}/seen/${String(month.month)}`)
         if (habit.place === 'lens') {
             // As close as it can get.
             place.look('home')
@@ -1287,12 +1425,16 @@ export class Story {
             await place.wait(0.4)
             place.look('face')
         } else {
-            place.look('beast')
+            place.near(hero, habit.place)
+            place.look('beast', true, habit.place)
             await place.go(hero, habit.place, 1.8)
         }
         panel.say(say(seen, name))
         await place.act(hero, habit.act)
         hero.keeps = habit.act === RESTING ? RESTING : null
+        if (hero.keeps === null && habit.place !== 'lens') {
+            place.turnToUs(hero)
+        }
         hero.creature.lookAt(place.stage.camera.position)
         const lesson = this.lesson('moment', this.facts(session))
         if (lesson.id !== null) {
@@ -1323,7 +1465,7 @@ export class Story {
                         'button',
                         { class: worn ? '' : 'main', onclick: on('praise') },
                         'Praise',
-                        h('small', {}, worn ? 'heard it before' : 'bond up'),
+                        h('small', {}, worn ? 'too much of it lately' : 'bond up'),
                     ),
                     h(
                         'button',
@@ -1362,7 +1504,14 @@ export class Story {
         // It turns its back to sulk, and a close picture would lose it.
         place.look(praised ? 'face' : 'beast')
         panel.say(
-            say(praised ? (worn ? this.line(session, cast.worn) : habit.praise) : habit.scold, name),
+            say(
+                praised
+                    ? worn
+                        ? this.line(session, cast.worn)
+                        : this.line(session, habit.praise)
+                    : this.line(session, habit.scold),
+                name,
+            ),
             chips(changes(month, after)),
         )
         if (praised) {
@@ -1391,6 +1540,7 @@ export class Story {
         hero.boredS = Infinity
         place.setSky({ hour: 18.6 }, 2.5)
         place.mood('evening')
+        place.toy(hero, null)
         place.look('beast')
         const { fullness } = content.tuning
         const left = month.fullness.value - fullness.decayPerMonth
@@ -1446,6 +1596,8 @@ export class Story {
                         },
                     },
                     'Nothing tonight',
+                    left < content.tuning.mistreatment.fullness.threshold &&
+                        h('small', { class: 'bad' }, 'It would go hungry'),
                 ),
             ),
         ])
@@ -1473,7 +1625,7 @@ export class Story {
         const line = taste && news ? taste.first : this.line(session, taste ? taste.again : dish.lines)
         await arrives
         place.look('supper')
-        place.hollow.setMeal(dish.color)
+        place.hollow.setMeal(dish)
         place.audio.play('tap')
         await place.wait(0.5)
         if (hated) {
@@ -1482,9 +1634,9 @@ export class Story {
         panel.say(say(line, name), chips(changes(month, after)))
         await place.act(hero, 'eat')
         if (loved) {
-            this.remember('loves', { FOOD: known.loves.name })
             place.feel(hero, { joy: 1 })
             await place.act(hero, 'dance')
+            await this.mention('loves', { FOOD: known.loves.name })
         }
         await place.wait(0.5)
     }
@@ -1510,12 +1662,7 @@ export class Story {
         }
         const before = monthView(session.state, content)
         const taken = before.lifespan - after.lifespan - 1
-        const { mistreatment } = content.tuning
-        const why = [
-            after.fatigue.value >= mistreatment.fatigue.threshold ? 'too tired' : '',
-            after.stress.value >= mistreatment.stress.threshold ? 'too strained' : '',
-            after.fullness.value < mistreatment.fullness.threshold ? 'hungry' : '',
-        ].filter((word) => word !== '')
+        const why = tooMuch(after, content)
         panel.curtain(
             monthName(after.monthOfYear),
             taken > 0
@@ -1523,9 +1670,9 @@ export class Story {
                 : '',
         )
         if (taken > 0) {
-            this.remember('cost', {})
+            this.remember('cost', { WHY: why.join(' and ') })
         }
-        await place.wait(taken > 0 ? 2 : 0.55)
+        await place.wait(taken > 0 ? 3.2 : 0.55)
         this.seat(next)
         place.hollow.setMeal(null)
         const yard = place.hollow.places.meadow
@@ -1588,6 +1735,7 @@ export class Story {
         if (on === null) {
             return
         }
+        await this.snap(session, span(month.age), true)
         place.look('jar')
         place.setSky({ hour: 21 }, 3)
         let word = ''
@@ -1825,6 +1973,13 @@ function bondOf(month: MonthView): number {
     return month.bond.value / month.bond.cap
 }
 
+const REST: Doing = {
+    place: 'barn',
+    act: RESTING,
+    lines: ['NAME does nothing, and does it thoroughly.', 'NAME lies down. The day goes round it.'],
+    hour: 14,
+}
+
 function doingOf(action: Move['action']): Doing {
     if (action.type === 'train') {
         return part(cast.drills, action.drill)
@@ -1832,12 +1987,7 @@ function doingOf(action: Move['action']): Doing {
     if (action.type === 'play') {
         return part(cast.pastimes, action.pastime)
     }
-    return {
-        place: 'barn',
-        act: RESTING,
-        lines: ['NAME does nothing, and does it thoroughly.', 'NAME lies down. The day goes round it.'],
-        hour: 14,
-    }
+    return REST
 }
 
 function feelingOf(month: MonthView, bold: number): Partial<Feeling> {

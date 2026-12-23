@@ -22,6 +22,7 @@ The state of the work. Read this first when you continue it.
 - [x] One file to open: `pnpm build:ranch`
 - [x] Three critic rounds, on pictures, play logs, and the built file
 - [x] A rancher who meets a new player, teaches by doing, and helps with the first goodbye
+- [x] Pats, naps, small errands, a treat each month, and pictures in the book
 - [ ] A person plays it
 - [ ] A real phone runs it. The picture lowers its own resolution when frames run long, but nobody has measured that.
 

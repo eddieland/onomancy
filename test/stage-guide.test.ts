@@ -28,6 +28,7 @@ const lines = [
     ...lead.gate,
     lead.met,
     ...lead.back,
+    ...lead.chat,
     ...Object.values(lead.lessons),
     ...Object.values(lead.remarks),
     lead.goodbye.sit,
@@ -53,12 +54,26 @@ describe('the rancher', () => {
             FOOD: 'Honeycake',
             MEET: 'Coppice Circuit',
             WORD: 'Moss',
+            WHY: 'too tired and hungry',
         }
         // A phone 390 px wide holds about 43 letters in a line of this type.
         const long = lines
             .map(({ says }) => fill(says, { ...longest, HABIT: 'for noticing' }))
             .filter((says) => says.length > 86)
         expect(long).toEqual([])
+    })
+
+    it('says each small thing once, also to a returning player, and nothing when she is asked to be quiet', () => {
+        const guide = new Guide(null)
+        guide.knowAll()
+        for (const [i] of lead.chat.entries()) {
+            expect(guide.chat).toBe(i)
+            guide.noteChat(i)
+        }
+        expect(guide.chat).toBeNull()
+        const other = new Guide([])
+        other.quiet = true
+        expect(other.chat).toBeNull()
     })
 
     it('teaches in at most two sentences', () => {
@@ -82,14 +97,14 @@ describe('the guide', () => {
         expect(guide.due('month', calm)).toBe('work')
         guide.note('work')
         expect(guide.due('month', calm)).toBeNull()
-        expect(guide.due('work', calm)).toBe('drills')
-        guide.note('drills')
         expect(guide.due('work', calm)).toBe('effort')
+        guide.note('effort')
+        expect(guide.due('work', calm)).toBe('drills')
         // A page that is loaded again goes on where it was.
         const again = Guide.open()
         expect(again.isNew).toBe(false)
-        expect(again.due('work', calm)).toBe('effort')
-        expect(again.pages().written).toEqual(['work', 'drills'])
+        expect(again.due('work', calm)).toBe('drills')
+        expect(again.pages().written).toEqual(['work', 'effort'])
     })
 
     it('says the thing that cannot wait first', () => {

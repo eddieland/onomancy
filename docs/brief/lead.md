@@ -5,7 +5,7 @@ Status: proposal, 2026-12-23. An agent wrote it. The owner decides.
 A new player needs a person who knows the place. The owner asked for a strong female lead who shows the player the
 ranch. This file says who she is.
 
-![Etta at rest, from the side, and with her gestures](reference/lead-etta.jpg)
+![Etta at rest, with four of her faces, and with four of her gestures](reference/lead-etta.jpg)
 
 ## Who she is
 
@@ -28,7 +28,7 @@ ranch. This file says who she is.
 - One idea in a line, at the first moment when the player can use it.
 - A joke comes once in a life. An instruction never contains one that changes its meaning.
 - She never names another game, and she never tells the player what to feel.
-- She is silent in the ring after the first call.
+- She is silent in the ring after the second call.
 
 ## The two others
 

@@ -124,7 +124,7 @@ describe('the Hollow', () => {
         expect(Math.atan2(BOWL.x - bowl.x, BOWL.z - bowl.z)).toBeCloseTo(bowl.heading)
         const meal = hollow.group.getObjectByName('meal')
         expect(meal?.visible).toBe(false)
-        hollow.setMeal('#d8553a')
+        hollow.setMeal({ color: '#d8553a', shape: 'fish' })
         hollow.update(0.1, EYE)
         expect(meal?.visible).toBe(true)
         expect(hollow.mealAt.x).toBeCloseTo(BOWL.x)

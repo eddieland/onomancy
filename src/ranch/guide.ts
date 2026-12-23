@@ -40,17 +40,21 @@ const ORDER: readonly Due[] = [
         panel: 'month',
         when: ({ month }) => share(month.fatigue) > 0.5 || share(month.stress) > 0.5,
     },
-    { id: 'tired', panel: 'month', when: ({ month }) => share(month.fatigue) > 0.15 },
-    { id: 'life', panel: 'month', when: ({ month }) => month.age >= 3, waits: true },
+    { id: 'life', panel: 'month', when: ({ month }) => month.age >= 3 },
+    { id: 'tired', panel: 'month', when: ({ month, meet }) => !meet && share(month.fatigue) > 0.15 },
+    { id: 'low', panel: 'month', when: ({ month }) => share(month.spirits) < 0.4 },
     { id: 'old', panel: 'month', when: ({ month }) => month.age > month.lifespan * 2, waits: true },
-    { id: 'drills', panel: 'work' },
     { id: 'effort', panel: 'work' },
+    { id: 'drills', panel: 'work' },
     { id: 'play', panel: 'play' },
     { id: 'ring', panel: 'meets', when: ({ meet }) => meet },
     { id: 'coins', panel: 'meets', when: ({ fee }) => fee },
     { id: 'moment', panel: 'moment' },
     { id: 'supper', panel: 'supper' },
+    { id: 'hungry', panel: 'supper', when: ({ month }) => share(month.fullness) < 0.45 },
     { id: 'calls', panel: 'call' },
+    // The first call is enough to think about, and by the second it has done as it likes at least once.
+    { id: 'listen', panel: 'call' },
     { id: 'legacy', panel: 'next' },
 ]
 
@@ -91,6 +95,16 @@ export class Guide {
     /** Something she says once in all. */
     fresh(remark: RemarkId): boolean {
         return !this.quiet && !this.knows(`said/${remark}`)
+    }
+
+    /** The next small thing that she has not said yet. It teaches nothing, so a returning player hears it too. */
+    get chat(): number | null {
+        const next = lead.chat.findIndex((_, i) => !this.known.has(`chat/${String(i)}`))
+        return this.quiet || next === -1 ? null : next
+    }
+
+    noteChat(index: number): void {
+        this.keep(`chat/${String(index)}`)
     }
 
     note(lesson: LessonId): void {
