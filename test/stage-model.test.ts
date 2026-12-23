@@ -11,16 +11,17 @@ const files = import.meta.glob<string>('/src/stage/world/models/*.glb', {
 })
 const scripts = import.meta.glob(['/tools/models/*.py', '/tools/models/*.py.lock'], { query: '?raw' })
 
+const TRIANGLE = { attributes: { POSITION: 0 }, indices: 1, material: 0 }
+const POINTS = { bufferView: 0, componentType: 5126, count: 3, type: 'VEC3' }
+const CORNERS = { bufferView: 1, componentType: 5123, count: 3, type: 'SCALAR' }
+
 /** A model of one triangle, as a script writes it, with `change` in place of its own keys. */
 function file(change: Record<string, unknown> = {}): string {
     const gltf = {
         nodes: [{ name: 'wood_leg', mesh: 0 }],
-        meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1, material: 0 }] }],
+        meshes: [{ primitives: [TRIANGLE] }],
         materials: [{ name: 'oak' }],
-        accessors: [
-            { bufferView: 0, componentType: 5126, count: 3, type: 'VEC3' },
-            { bufferView: 1, componentType: 5123, count: 3, type: 'SCALAR' },
-        ],
+        accessors: [POINTS, CORNERS],
         bufferViews: [{ byteOffset: 0 }, { byteOffset: 36 }],
         ...change,
     }
@@ -69,13 +70,33 @@ describe('a model file', () => {
         ])
     })
 
+    it('joins the materials of one object into one part', () => {
+        const [part] = readModel(
+            file({
+                meshes: [{ primitives: [TRIANGLE, { ...TRIANGLE, material: 1, indices: 2 }] }],
+                materials: [{ name: 'oak' }, { name: 'elm' }],
+                // The second list starts one corner later, in the same bytes.
+                accessors: [POINTS, CORNERS, { ...CORNERS, byteOffset: 2, count: 2 }],
+            }),
+        )
+        expect(part.points).toHaveLength(18)
+        expect(part.index).toEqual([0, 1, 2, 4, 5])
+        expect(part.materials).toEqual(['oak', 'oak', 'oak', 'elm', 'elm', 'elm'])
+    })
+
     it('is refused when it holds something that the ranch would draw wrong', () => {
         const broken: [string, Record<string, unknown>][] = [
             ['images', { images: [{}] }],
+            ['textures', { textures: [{}] }],
+            ['extensionsUsed', { extensionsUsed: ['KHR_draco_mesh_compression'] }],
+            ['no object', { nodes: [] }],
+            ['COLOR_0', { meshes: [{ primitives: [{ ...TRIANGLE, attributes: { POSITION: 0, COLOR_0: 0 } }] }] }],
+            ['plain triangles', { meshes: [{ primitives: [{ ...TRIANGLE, targets: [{ POSITION: 0 }] }] }] }],
             ['place applied', { nodes: [{ name: 'wood_leg', mesh: 0, translation: [1, 0, 0] }] }],
             ['start with a stuff', { nodes: [{ name: 'leg', mesh: 0 }] }],
             ['named material', { materials: [] }],
             ['plain list', { accessors: [] }],
+            ['plain list', { accessors: [{ ...POINTS, sparse: { count: 1 } }, CORNERS] }],
         ]
         for (const [message, change] of broken) {
             expect(() => readModel(file(change)), `a file with bad ${message}`).toThrow(message)
@@ -95,9 +116,11 @@ describe('a model file', () => {
         expect(() => place(mold, readModel(file()), { oak: '#ff0000', elm: '#00ff00' })).toThrow('elm')
     })
 
-    it('stands on the ranch, and animals walk round it', () => {
+    it('stands on the ranch, and keeps its spot', () => {
         const hollow = createHollow({ quality: 'phone' })
-        expect(hollow.blocked.some(({ x, z }) => Math.hypot(x + 4.75, z + 8.5) < 0.01)).toBe(true)
+        expect(hollow.blocked.some(({ x, z, radius }) => Math.hypot(x + 4.75, z + 8.5) < 0.01 && radius > 0.5)).toBe(
+            true,
+        )
         hollow.dispose()
     })
 })

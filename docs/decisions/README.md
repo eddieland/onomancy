@@ -31,7 +31,7 @@ new ADR in that style. Do not restyle an old one.
 | [0019](0019-the-deployed-site-serves-the-ranch.md) | The deployed site serves the ranch (amends 0016) |
 | [0020](0020-a-link-is-the-log-and-a-check.md) | A link is the log and a check |
 | [0021](0021-the-ranch-is-the-front-page.md) | The ranch is the front page (amends 0014, 0016, 0019) |
-| [0022](0022-a-script-can-make-a-model-in-blender.md) | A script can make a model in Blender (proposed) |
+| [0022](0022-a-script-can-make-a-model-in-blender.md) | A script can make a model in Blender |
 
 One prediction in ADR 0004 has not held. It expects harness runtime to become a
 cost to manage with `worker_threads`. The harness is still single-threaded, and

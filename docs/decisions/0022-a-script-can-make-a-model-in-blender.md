@@ -1,6 +1,6 @@
 # 0022. A script can make a model in Blender
 
-Status: proposed. Date: 2026-12-23.
+Status: accepted. Date: 2026-12-23.
 
 ## Context
 
@@ -22,8 +22,9 @@ The owner asked for a trial of this on the ranch.
    The code that places the model gives the color for each material.
 3. The build puts the file into the page as text. The page makes no request
    for it, and `ranch.html` stays one file.
-4. `readModel` reads the file at once, because `createHollow` builds the ranch
-   in one go. It throws on anything that the scripts do not write.
+4. `readModel` reads the file at once, because `createHollow` does not wait. It
+   reads positions, triangles, and names. It throws on a file that holds a
+   color, a texture, a normal, a bone, an animation, or an extension.
 5. `place` gives the shapes to `Mold.part`. A model therefore gets the same
    shade, lamplight, snow, and grain as everything else.
 6. A model has 4000 triangles or fewer. `test/stage-model.test.ts` checks it.
@@ -32,7 +33,8 @@ The owner asked for a trial of this on the ranch.
 
 ## Consequences
 
-- The armchair adds 77 kB to the script of the page, before compression.
+- The armchair adds 80 kB to the script of the page, or 38 kB compressed. That
+  is ten percent.
 - Nothing checks that a `.glb` file is current with its script.
 - The model has the same triangles on a phone. `Mold` can use fewer there.
 - Blender's cloth can give other folds on another machine or in another version.

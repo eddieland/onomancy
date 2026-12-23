@@ -22,7 +22,7 @@ const COLORS = {
 
 let model: ModelPart[] | null = null
 
-/** Somebody carried it out for one evening, years ago. It has three feet and a brick. */
+/** Somebody carried it out for one evening, years ago. It has three feet and two bricks. */
 export function buildArmchair(site: Site): void {
     model ??= readModel(url)
     const { x, z, turn } = SITE.armchair

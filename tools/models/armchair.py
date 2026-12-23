@@ -7,7 +7,7 @@
     uv run --frozen --script tools/models/armchair.py
 
 Blender's axes: z is up, and the chair faces -y. One unit is one meter.
-An object becomes one part of the farm. Its name starts with what it is made of, a key of
+An object becomes one part of the ranch. Its name starts with what it is made of, a key of
 STUFF in mold.ts. A material is a color, and armchair.ts gives the color for its name.
 """
 
@@ -92,7 +92,7 @@ def tube(name, points, radius, material, sides=6):
     return thing(name, mesh, material)
 
 
-# The frame. It leans to one side, because one foot is a brick.
+# The frame.
 soft("cloth_base", (0.84, 0.72, 0.24), (0, 0.02, 0.25), cuts=2, round_=0.06, smooth=0)
 
 
@@ -159,7 +159,7 @@ wrap.use_project_x = wrap.use_project_z = False
 wrap.use_project_y = wrap.use_positive_direction = True
 wrap.offset = 0.006
 
-# Turned feet, three of them, and a brick.
+# Turned feet, three of them, and two bricks.
 for x, y in ((-0.35, -0.29), (-0.35, 0.3), (0.35, 0.3)):
     tube(f"wood_foot{x}{y}", [(x, y, 0.2), (x, y, 0.135), (x, y, 0.08), (x, y, 0.035), (x, y, -0.03)],
          lambda t: (0.035, 0.055, 0.03, 0.045, 0.03)[round(t * 4)], "foot", sides=8)

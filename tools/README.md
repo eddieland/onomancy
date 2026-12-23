@@ -1,7 +1,8 @@
 # tools
 
 One-off scripts: snapshot diffing, content linting, and migration helpers.
-They run under Node only, they may do I/O, and they are not part of the game.
+They run under Node, except `models/`, which runs under Python. They may do I/O,
+and they are not part of the game.
 
 | Script | Regenerates |
 | --- | --- |

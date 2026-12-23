@@ -18,11 +18,18 @@ interface Accessor {
     componentType: number
     count: number
     type: string
+    sparse?: unknown
 }
 interface Gltf {
     nodes?: { name?: string; mesh?: number }[]
     meshes?: {
-        primitives: { attributes: Record<string, number>; indices?: number; material?: number; mode?: number }[]
+        primitives: {
+            attributes: Record<string, number>
+            indices?: number
+            material?: number
+            mode?: number
+            targets?: unknown
+        }[]
     }[]
     materials?: { name?: string }[]
     accessors?: Accessor[]
@@ -31,16 +38,16 @@ interface Gltf {
 
 const GLTF = 0x46546c67
 const JSON_CHUNK = 0x4e4f534a
-/** What our export never writes. A file that has one of these would be drawn wrong without a word. */
-const REFUSED = ['extensionsRequired', 'images', 'skins', 'animations'] as const
+/** What our export never writes. The ranch would draw a file that has one of these wrong, and report nothing. */
+const REFUSED = ['extensionsUsed', 'extensionsRequired', 'images', 'textures', 'skins', 'animations'] as const
 const MOVED = ['matrix', 'translation', 'rotation', 'scale', 'children'] as const
 
 const isStuff = (word: string): word is Stuff => Object.hasOwn(STUFF, word)
 
 /**
  * Reads a model that a script in `tools/models` made. `url` is what `./x.glb?url&inline` gives: the file itself, as
- * text in the code. three has a loader, but it answers later, and the ranch is built in one go. This one knows only
- * what those scripts write, and it throws on everything else.
+ * text in the code. three has a loader, but it answers later, and `createHollow` does not wait. This one
+ * reads only what those scripts write: positions, triangles, and names. It throws on a file that holds more.
  */
 export function readModel(url: string): ModelPart[] {
     const [head, text] = url.split(',')
@@ -67,13 +74,24 @@ export function readModel(url: string): ModelPart[] {
         const accessor = gltf.accessors?.[at ?? -1]
         const from = gltf.bufferViews?.[accessor?.bufferView ?? -1]
         const Kind = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }[accessor?.componentType ?? 0]
-        if (!accessor || !from || !Kind || accessor.type !== type || from.byteStride !== undefined) {
+        if (
+            !accessor ||
+            !from ||
+            !Kind ||
+            accessor.type !== type ||
+            accessor.sparse !== undefined ||
+            from.byteStride !== undefined
+        ) {
             throw new Error(`model: accessor ${at} is not a plain list of ${type}`)
         }
         const length = accessor.count * (type === 'VEC3' ? 3 : 1)
         return new Kind(buffer, start + (from.byteOffset ?? 0) + (accessor.byteOffset ?? 0), length)
     }
-    return (gltf.nodes ?? []).map((node) => {
+    const { nodes = [] } = gltf
+    if (nodes.length === 0) {
+        throw new Error('model: has no object')
+    }
+    return nodes.map((node) => {
         const name = node.name ?? ''
         const [stuff] = name.split('_')
         const mesh = gltf.meshes?.[node.mesh ?? -1]
@@ -84,10 +102,14 @@ export function readModel(url: string): ModelPart[] {
             throw new Error(`model: the name ${name} does not start with a stuff`)
         }
         const part: ModelPart = { name, stuff, points: [], index: [], materials: [] }
-        for (const { attributes, indices, material, mode } of mesh.primitives) {
+        for (const { attributes, indices, material, mode, targets } of mesh.primitives) {
             const ofMaterial = gltf.materials?.[material ?? -1]?.name
-            if (!ofMaterial || (mode ?? 4) !== 4) {
+            if (!ofMaterial || (mode ?? 4) !== 4 || targets !== undefined) {
                 throw new Error(`model: ${name} is not plain triangles in a named material`)
+            }
+            const extra = Object.keys(attributes).find((key) => key !== 'POSITION')
+            if (extra) {
+                throw new Error(`model: ${name} has ${extra}`)
             }
             const base = part.points.length / 3
             for (const value of numbers(attributes['POSITION'], 'VEC3')) {
