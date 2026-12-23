@@ -28,7 +28,7 @@ import { Mold, toGeometry } from './mold.ts'
 import { Foliage, flowerGeometry, grassGeometry } from './plants.ts'
 import type { SkyOrder } from './sky.ts'
 import { createSky } from './sky.ts'
-import { buildCat, buildSacks } from './soft.ts'
+import { buildCat, buildPartner, buildSacks } from './soft.ts'
 import type { Place, PlaceId } from './terrain.ts'
 import { GroundMask, PLACES, SITE, groundGeometry, heightAt, pondLevel } from './terrain.ts'
 import type { Trinkets } from './trinkets.ts'
@@ -171,7 +171,11 @@ export function createHollow(options: HollowOptions = {}): Hollow {
         garden: (site) => buildGarden(site, levels.garden),
         bathhouse: (site) => buildBathhouse(site, levels.bathhouse),
         lanterns: (site) => buildLanterns(site, levels.lanterns),
-        ring: (site) => buildRing(site, fair),
+        ring: (site) => {
+            buildRing(site, fair)
+            // Last, so that nothing before it draws other random numbers.
+            buildPartner(site)
+        },
         crowd(site) {
             crowd = fair ? buildCrowd(site) : null
         },

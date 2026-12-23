@@ -147,11 +147,10 @@ export function buildToy(site: Site): void {
     site.mold.at(-1.5, 0.15, -0.8, 0.5, () => place(site.mold, read(toyUrl), TOY))
 }
 
-/** A partner that never tires: it goes down, and it gets up again. It stands across the ring from the way in. */
-export function buildPartner(site: Site, angle: number): void {
-    const x = SITE.ring.x + Math.cos(angle) * 5.9
-    const z = SITE.ring.z + Math.sin(angle) * 5.9
-    onGround(site, x, z, Math.atan2(-Math.cos(angle), -Math.sin(angle)), () => {
+/** A partner that never tires: it goes down, and it gets up again. It waits outside the ropes. */
+export function buildPartner(site: Site): void {
+    const { x, z, turn } = SITE.partner
+    onGround(site, x, z, turn, () => {
         place(site.mold, read(partnerUrl), PARTNER)
         block(site, 0, 0, 0.5)
     })

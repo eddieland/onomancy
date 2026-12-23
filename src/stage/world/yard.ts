@@ -23,7 +23,7 @@ import type { Mold, P3 } from './mold.ts'
 import { ink, noise2 } from './mold.ts'
 import type { TreeSpec } from './plants.ts'
 import { LEAF, growBush, growTree } from './plants.ts'
-import { buildHammock, buildPartner } from './soft.ts'
+import { buildHammock } from './soft.ts'
 import { PLACES, SITE, STREAM, edgeAt, heightAt, pondLevel, pondRadius } from './terrain.ts'
 
 const GREENS = ['#5f9a3e', '#7fb048', '#47803c'] as const
@@ -1867,7 +1867,6 @@ export function buildRing(site: Site, fair: boolean): void {
         rope(mold, [0.62, 1.6, 0], [0.66, 1.2, 0.02], 0, 0.014, '#c9412f', 0.08)
         block(site, 0, 0, 0.25)
     })
-    buildPartner(site, open + 2.93)
     if (!fair) {
         return
     }
