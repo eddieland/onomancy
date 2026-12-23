@@ -1,7 +1,7 @@
 # The ranch: a proposal for the look
 
 Status: proposal, 2026-12-23. It is one option beside `web-client.md`, which the owner accepted. It replaces nothing.
-`pnpm dev` and `/ranch.html` show all of it.
+`pnpm dev` shows all of it.
 
 ## The idea
 

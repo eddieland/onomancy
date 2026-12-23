@@ -145,7 +145,7 @@ async function say(word: string): Promise<void> {
 }
 
 try {
-    await page.goto(`${url}ranch.html?still&seed=${values.seed}`)
+    await page.goto(`${url}?still&seed=${values.seed}`)
     const ready = (): Promise<unknown> =>
         page.waitForFunction('globalThis.lab?.ready === true', undefined, { timeout: 60_000 })
     await ready()
@@ -160,7 +160,7 @@ try {
     } else {
         const save = readFileSync(values.load, 'utf8')
         await page.evaluate(`localStorage.setItem('onomancy.ranch.save', ${JSON.stringify(save)})`)
-        await page.goto(`${url}ranch.html?still`)
+        await page.goto(`${url}?still`)
         await ready()
         await untilAsked('doing')
         await page.evaluate(`document.querySelector('#top button').click()`)

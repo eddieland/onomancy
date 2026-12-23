@@ -7,7 +7,7 @@ context: |
   (replay determinism, monotone lifespan, stat caps, bounded currency) and
   boundary rules (src/sim is pure and imports only src/content; no I/O, Date,
   or Math.random in the sim; no balance constants outside tuning.json; no game
-  logic in src/web) are non-negotiable and every design must show how it
+  logic in src/ranch) are non-negotiable and every design must show how it
   preserves them.
 
   Project: Onomancy, an incremental creature-raising sim. Deterministic

@@ -14,14 +14,20 @@ export function canSend(): boolean {
     return location.protocol.startsWith('http')
 }
 
+/** The front page has two addresses, `/` and `/index.html`. A link has the short one. */
 export function linkTo(session: Session): string {
-    return `${location.origin}${location.pathname}#visit=${toLink(session)}`
+    return `${location.origin}${location.pathname.replace(/index\.html$/u, '')}#visit=${toLink(session)}`
 }
 
 /** The farm that the page was opened with, or nothing, or word that the link leads nowhere. */
 export function visited(content: Content): Session | 'nothing' | 'unreadable' {
     const [, text] = VISIT.exec(location.hash) ?? []
     return text === undefined ? 'nothing' : (fromLink(text, content) ?? 'unreadable')
+}
+
+/** The word of an address that the plain page wrote: it named a creature by its seed and its keyword (ADR 0021). */
+export function wordInAddress(): string {
+    return new URLSearchParams(location.search).get('keyword') ?? ''
 }
 
 /** The page is the player's own again, also after a reload. */

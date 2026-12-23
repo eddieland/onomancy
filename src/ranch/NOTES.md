@@ -8,7 +8,7 @@ The state of the work. Read this first when you continue it.
 | --- | --- |
 | `src/stage` | Creatures, voices, and the ranch, from plain data. ADR 0016. |
 | `src/sim`, `src/content`, `src/portal` | The creature has a say (ADR 0017), and calls from the corner (ADR 0018). |
-| `src/ranch` | The client. `ranch.html` is its page. |
+| `src/ranch` | The client. `index.html` is its page, and `ranch.html` forwards to it. ADR 0021. |
 | `docs/brief/` | `directions.md` and `ranch.md`, both proposals. |
 
 ## Status

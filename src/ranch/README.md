@@ -1,10 +1,10 @@
 # The ranch client
 
-A second client for the game, on the portal. `/ranch.html` is its page, and the
-deployed site serves it (ADR 0019).
+The web client of the game, on the portal. `index.html` is its page, and the
+front page of the site. `/ranch.html` forwards to it, for older links (ADR 0021).
 
 ```sh
-pnpm dev                                        # then open /ranch.html
+pnpm dev                                        # then open the address that it prints
 pnpm build:ranch                                # one self-contained file: dist-ranch/ranch.html
 pnpm play:ranch --word pickle --months 3        # plays the page and writes pictures and a log to .shots/
 ```
@@ -19,7 +19,7 @@ pnpm play:ranch --word pickle --months 3        # plays the page and writes pict
 | `farm.ts`            | How the family looks. It walks the log, because the sim keeps no past life           |
 | `cast.json`          | Every content id, as a place, a movement, and words. No id is in the code            |
 | `words.ts`           | Numbers and effects as words                                                         |
-| `storage.ts`         | The save, in the browser                                                             |
+| `storage.ts`         | The save, in the browser. It also reads a farm of the older plain page               |
 | `link.ts`            | A farm in the address of the page, to send and to open (ADR 0020)                    |
 
 The About page has the button "Send NAME to a friend". The link opens the
