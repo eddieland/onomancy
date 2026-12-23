@@ -29,6 +29,12 @@ export interface Stage {
     onResize: (handler: () => void) => void
 }
 
+/** Pixels for each CSS pixel, best first. A device that cannot keep up goes down this list and does not come back. */
+const SHARPNESS = [2, 1.6, 1.3, 1] as const
+/** A frame this long, on average over a second and a half, is too long. */
+const SLOW_MS = 24
+const WATCH_MS = 1500
+
 /** The renderer, a camera, and a loop that a tool can step by hand. */
 export function createStage(canvas: HTMLCanvasElement): Stage {
     const still = new URLSearchParams(location.search).has('still')
@@ -45,10 +51,12 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     const resizers: (() => void)[] = []
     const size = { width: 1, height: 1 }
 
+    let level = 0
+
     const resize = (): void => {
         size.width = Math.max(1, canvas.clientWidth)
         size.height = Math.max(1, canvas.clientHeight)
-        renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+        renderer.setPixelRatio(Math.min(devicePixelRatio, SHARPNESS[level] ?? 1))
         renderer.setSize(size.width, size.height, false)
         for (const handler of resizers) {
             handler()
@@ -84,9 +92,25 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     }
     if (!still) {
         let last = performance.now()
+        let frames = 0
+        let watchedMs = 0
         renderer.setAnimationLoop((now: number) => {
-            const dtS = Math.min(0.05, Math.max(0, (now - last) / 1000))
+            const tookMs = Math.max(0, now - last)
+            const dtS = Math.min(0.05, tookMs / 1000)
             last = now
+            // One very long frame is a tab that slept or a body being made. It says nothing about the device.
+            if (tookMs < 200) {
+                frames++
+                watchedMs += tookMs
+            }
+            if (watchedMs > WATCH_MS) {
+                if (watchedMs / frames > SLOW_MS && level < SHARPNESS.length - 1) {
+                    level++
+                    resize()
+                }
+                frames = 0
+                watchedMs = 0
+            }
             step(dtS)
             render()
         })

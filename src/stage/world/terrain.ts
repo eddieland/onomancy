@@ -18,6 +18,7 @@ export type PlaceId =
     | 'orchard'
     | 'gate'
     | 'ring'
+    | 'bowl'
 
 /** Where an animal stands to use a place, and the way it then looks (0 is +z). `radius` is the room it has. */
 export interface Place {
@@ -67,7 +68,16 @@ export const PLACES: Record<PlaceId, Place> = {
     orchard: { x: 7.3, z: 7.3, heading: 0.85, radius: 1.8 },
     gate: { x: -2.1, z: 12, heading: -0.12, radius: 1.5 },
     ring: { x: -11.4, z: 17.2, heading: 0.6, radius: 4.5 },
+    /** An animal stands here and looks toward the camera's side; its bowl is in front of it, at `BOWL`. */
+    bowl: { x: -0.7, z: 0.5, heading: 0.38, radius: 1.1 },
 }
+
+const REACH_M = 1.3
+/** Where supper is put down. */
+export const BOWL = {
+    x: PLACES.bowl.x + Math.sin(PLACES.bowl.heading) * REACH_M,
+    z: PLACES.bowl.z + Math.cos(PLACES.bowl.heading) * REACH_M,
+} as const
 
 /** The stream, from the pond's lip to the edge of the world. */
 export const STREAM: readonly (readonly [number, number])[] = [

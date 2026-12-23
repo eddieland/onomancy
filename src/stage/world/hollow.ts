@@ -6,9 +6,12 @@ import { look } from '../look/look.ts'
 import { createAir } from './air.ts'
 import { bake } from './bake.ts'
 import { buildBarn, buildBathhouse, buildHouse, buildJar } from './buildings.ts'
+import type { CrowdParts } from './crowd.ts'
+import { buildCrowd, dressCrowd } from './crowd.ts'
 import type { Lamp, Site } from './kit.ts'
 import {
     createWorldUniforms,
+    crowdMaterial,
     flowerMaterial,
     grassMaterial,
     groundMaterial,
@@ -17,6 +20,7 @@ import {
     propMaterial,
     waterMaterial,
 } from './materials.ts'
+import { createMeal } from './meal.ts'
 import type { MoldResult } from './mold.ts'
 import { Mold, toGeometry } from './mold.ts'
 import { Foliage, flowerGeometry, grassGeometry } from './plants.ts'
@@ -73,6 +77,12 @@ export interface Hollow {
     setUpgrade: (name: Upgrade, level: number) => void
     /** Puts up the bunting, the poles and the awning at the sparring ring, or takes them down. */
     setFair: (on: boolean) => void
+    /** The crowd at the fair hops and waves, 0 to 1, and settles again within two seconds. */
+    cheer: (amount: number) => void
+    /** Supper: a bowl of something in this color in front of whoever stands at `places.bowl`. null takes it away. */
+    setMeal: (color: string | null) => void
+    /** The middle of the food, to look at or to eat from. */
+    mealAt: Vector3
     /** Something walks here: grass parts, butterflies lift, puddles ripple. Call it each frame for whatever moves. */
     playful: (x: number, z: number) => void
     /** Top of the jar, where things climb out, and how brightly it shines, 0 to 1. */
@@ -80,7 +90,7 @@ export interface Hollow {
     setJarGlow: (glow: number) => void
 }
 
-type SectionId = 'yard' | Upgrade | 'ring'
+type SectionId = 'yard' | Upgrade | 'ring' | 'crowd'
 
 interface Section {
     mesh: Mesh<BufferGeometry, Material>
@@ -123,6 +133,7 @@ export function createHollow(options: HollowOptions = {}): Hollow {
     }
     let fair = options.fair ?? false
     const jarMouth = new Vector3()
+    let crowd: CrowdParts | null = null
 
     const builders: Record<SectionId, (site: Site) => void> = {
         yard(site) {
@@ -145,9 +156,17 @@ export function createHollow(options: HollowOptions = {}): Hollow {
         bathhouse: (site) => buildBathhouse(site, levels.bathhouse),
         lanterns: (site) => buildLanterns(site, levels.lanterns),
         ring: (site) => buildRing(site, fair),
+        crowd(site) {
+            crowd = fair ? buildCrowd(site) : null
+        },
     }
 
     const props = propMaterial(world)
+    const uCheer = { value: 0 }
+    let spirit = 0
+    const folk = crowdMaterial(world, uCheer)
+    const meal = createMeal(world, props, air.setSteam)
+    group.add(meal.group)
     const sections = new Map<SectionId, Section>()
     const blocked: Site['blocked'] = []
     const build = (id: SectionId): void => {
@@ -156,10 +175,13 @@ export function createHollow(options: HollowOptions = {}): Hollow {
         builders[id](site)
         const result = mold.finish()
         const old = sections.get(id)
-        const mesh = old?.mesh ?? new Mesh(toGeometry(result), props)
+        const geometry = toGeometry(result)
+        if (id === 'crowd' && crowd) {
+            dressCrowd(geometry, crowd)
+        }
+        const mesh = old?.mesh ?? new Mesh<BufferGeometry, Material>(geometry, id === 'crowd' ? folk : props)
         if (old) {
-            mesh.geometry.dispose()
-            mesh.geometry = toGeometry(result)
+            swap(mesh, geometry)
         } else {
             mesh.name = `hollow-${id}`
             mesh.castShadow = true
@@ -241,7 +263,7 @@ export function createHollow(options: HollowOptions = {}): Hollow {
         }
     }
 
-    for (const id of ['yard', ...UPGRADES, 'ring'] as const) {
+    for (const id of ['yard', ...UPGRADES, 'ring', 'crowd'] as const) {
         build(id)
     }
     finish(true)
@@ -259,7 +281,8 @@ export function createHollow(options: HollowOptions = {}): Hollow {
         const spring = 1 - Math.exp(-6 * t) * Math.cos(t * 11)
         const high = t >= 1 ? 1 : 0.35 + 0.65 * spring
         const wide = t >= 1 ? 1 : 1 + (1 - high) * 0.22
-        const at = arriving === 'yard' || arriving === 'lanterns' ? { x: 0, z: 0 } : SITE[arriving]
+        const at =
+            arriving === 'yard' || arriving === 'lanterns' || arriving === 'crowd' ? { x: 0, z: 0 } : SITE[arriving]
         mesh?.scale.set(wide, high, wide)
         mesh?.position.set(at.x * (1 - wide), 0, at.z * (1 - wide))
         if (t >= 1) {
@@ -334,16 +357,25 @@ export function createHollow(options: HollowOptions = {}): Hollow {
             if (fair !== on) {
                 fair = on
                 build('ring')
+                build('crowd')
                 finish(false)
                 arriving = 'ring'
                 arriveS = 0
             }
         },
+        cheer(amount) {
+            spirit = Math.max(spirit, Math.min(1, amount))
+        },
+        setMeal: meal.set,
+        mealAt: meal.at,
         playful,
         update(dtS, cameraPosition) {
             sky.update(dtS, cameraPosition)
             air.update(dtS, cameraPosition, sky.now)
             hop(dtS)
+            meal.update(dtS)
+            spirit = Math.max(0, spirit - dtS * 0.55)
+            uCheer.value = damp(uCheer.value, spirit, 9, dtS)
             for (let i = 0; i < 4; i++) {
                 fresh[i] -= dtS
                 feet[i].w = damp(feet[i].w, fresh[i] > 0 ? 1 : 0, fresh[i] > 0 ? 9 : 1.6, dtS)
@@ -373,6 +405,8 @@ export function createHollow(options: HollowOptions = {}): Hollow {
                 mesh.geometry.dispose()
             }
             props.dispose()
+            folk.dispose()
+            meal.dispose()
             heartLook.depth.dispose()
             sphere.dispose()
             group.removeFromParent()
