@@ -18,7 +18,7 @@ function hand(p: Pose, side: 1 | -1, out: number, up: number, ahead: number): vo
 }
 
 export const FOLK_MOVES: Record<FolkActionId, Move> = {
-    /** One hand turns over in front of the apron, and the other joins in. */
+    /** One hand turns over in front of the waistcoat, and the other joins in. */
     talk: {
         lengthS: 2.6,
         beat: 0.3,
@@ -54,11 +54,12 @@ export const FOLK_MOVES: Record<FolkActionId, Move> = {
             voice(0.14, 'hello', 0.6)
         },
     },
-    /** An arm out to the side: over there. */
+    /** An arm out to her left, which is the right of the picture: over there. */
     point: {
         lengthS: 2.6,
         beat: 0.3,
-        play: ({ pose: p, u, side }) => {
+        play: ({ pose: p, u }) => {
+            const side = 1
             const on = hold(0.05, 0.2, 0.78, 1, u)
             hand(p, side, 0.9 * on, (1.12 + arc(0.2, 0.36, u) * 0.12) * on, 0.5 * on)
             p.twist += side * 0.16 * on
@@ -107,8 +108,8 @@ export const FOLK_MOVES: Record<FolkActionId, Move> = {
         beat: 0.4,
         play: ({ pose: p, u, side }) => {
             const on = hold(0.05, 0.2, 0.82, 1, u)
-            hand(p, 1, 0.16 * on, 0.36 * on, 0.16 * on)
-            hand(p, -1, 0.16 * on, 0.36 * on, 0.16 * on)
+            hand(p, 1, -0.16 * on, 0.3 * on, 0.3 * on)
+            hand(p, -1, -0.16 * on, 0.3 * on, 0.3 * on)
             p.wide += 0.15 * on
             p.headP += 0.08 * on
             p.headR += side * 0.18 * on
@@ -120,7 +121,7 @@ export const FOLK_MOVES: Record<FolkActionId, Move> = {
             p.smile += 0.25 * on
         },
     },
-    /** Out of the pocket, onto the page: the pencil goes back and forth. */
+    /** One hand holds a page that nobody else sees, and the other one writes on it. */
     write: {
         lengthS: 3,
         beat: 0.5,

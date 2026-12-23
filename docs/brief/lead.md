@@ -1,16 +1,16 @@
 # The lead: Etta Thrupp
 
-Status: proposal, 2026-12-23. An agent wrote it, and the ranch uses it. The owner decides.
+Status: proposal, 2026-12-23. An agent wrote it. The owner decides.
 
-A new player needs a person who knows the place. The owner asked for a strong female lead who walks the player through
-the ranch. Her looks, her voice, and every word she says are in `src/ranch/lead.json`.
+A new player needs a person who knows the place. The owner asked for a strong female lead who shows the player the
+ranch. This file says who she is.
 
 ![Etta at rest, from the side, and with her gestures](reference/lead-etta.jpg)
 
 ## Who she is
 
 - **Age and trade.** She is 51. She drove a cart of stone and salt over the pass for twenty years. Then she delivered
-  a load of fence posts here and stayed to put them up.
+  a load of fence posts here and stayed to install them.
 - **What she does.** She runs the ranch. She mends, feeds, digs, and keeps the accounts. She does all of it well.
 - **What she wants.** She wants to finish the first book on how to run this place. The rancher before her kept it all
   in their head, and it died with them. She writes a page when she explains something. The player is how she writes it.
@@ -24,7 +24,7 @@ the ranch. Her looks, her voice, and every word she says are in `src/ranch/lead.
 
 ## Rules for her lines
 
-- At most two sentences, and at most two lines on a phone. A test holds both.
+- At most two sentences, and at most two lines on a phone.
 - One idea in a line, at the first moment when the player can use it.
 - A joke comes once in a life. An instruction never contains one that changes its meaning.
 - She never names another game, and she never tells the player what to feel.

@@ -257,7 +257,7 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
     }
     const skinned = kit.skin
     merge(skinBuffer, skinned)
-    mesh('skin', skinBuffer.build(scale), skinMaterial(looks.coat, skinUniforms, looks.dress ? 0.3 : 0.95), true)
+    mesh('skin', skinBuffer.build(scale), skinMaterial(looks.coat, skinUniforms, looks.dress !== undefined), true)
     mesh('eyes', addEyes(kit, scale), eyeMaterial(looks.eyes.pupil, eyeUniforms), false)
     if (hard.count > 0) {
         mesh('hard', hard.build(scale), hardMaterial(skinUniforms), true)

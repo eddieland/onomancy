@@ -49,10 +49,17 @@ interface Wear {
     vest: (p: Vector3) => number
 }
 
-function wearOf(dress: Dress, frame: Frame): Wear {
-    const B = frame.torsoM
+/** Where one piece of clothing ends and the next begins, in meters above the ground. The model and the paint share it. */
+export function edgesOf(dress: Dress, frame: Frame): { top: number; cuffY: number; bootY: number } {
     const [hips, , chest] = frame.path
     const top = chest.y + (chest.y - hips.y) * 0.43
+    return { top, cuffY: top - lerp(0.4, 0.2, dress.rolled), bootY: 0.19 }
+}
+
+function wearOf(dress: Dress, frame: Frame): Wear {
+    const B = frame.torsoM
+    const [hips] = frame.path
+    const { top, cuffY, bootY } = edgesOf(dress, frame)
     return {
         shirt: new Color(dress.shirt),
         over: new Color(dress.over),
@@ -60,8 +67,8 @@ function wearOf(dress: Dress, frame: Frame): Wear {
         boots: new Color(dress.boots),
         collarY: top + 0.012,
         waistY: hips.y + 0.03,
-        bootY: 0.19,
-        cuffY: top - lerp(0.4, 0.2, dress.rolled),
+        bootY,
+        cuffY,
         armX: B * 1.12,
         vest: (p) => {
             // Open in front, and wider toward the neck.

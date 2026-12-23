@@ -6,6 +6,7 @@ import type { Dress } from '../looks/looks.ts'
 import { nth, v3 } from './frame.ts'
 import type { MeshBuffer } from './mesh-buffer.ts'
 import { blend, holdOne, holdTwo, sheet, tone, tube } from './mesh-buffer.ts'
+import { edgesOf } from './paint.ts'
 import type { Kit } from './parts.ts'
 import { curve, segments } from './parts.ts'
 import type { Hold } from './skinning.ts'
@@ -34,7 +35,6 @@ function cap(
     edge: (turn: number) => number,
     thick: (turn: number, down: number) => number,
     color: (turn: number, down: number) => Color,
-    gloss = 0,
 ): void {
     const { head, frame } = kit
     const hold = holdOne(frame.head)
@@ -55,7 +55,7 @@ function cap(
         const i = rows + 1 - row
         const turn = -(j / columns) * TAU
         const down = Math.min(1, i / rows)
-        return { at: points[i][(columns - j) % columns], color: color(-turn, down), hold, gloss }
+        return { at: points[i][(columns - j) % columns], color: color(-turn, down), hold }
     })
 }
 
@@ -254,7 +254,7 @@ function addClothes(kit: Kit, dress: Dress): void {
     const { clay } = b
     const B = frame.torsoM
     const [hips, , chest] = frame.path
-    const top = chest.y + (chest.y - hips.y) * 0.43
+    const { top, cuffY: sleeveEnd, bootY } = edgesOf(dress, frame)
     const waist = hips.y + 0.045
     const legs = b.limbs.filter((limb) => limb.kind === 'leg')
     const arms = b.limbs.filter((limb) => limb.kind === 'arm')
@@ -317,7 +317,7 @@ function addClothes(kit: Kit, dress: Dress): void {
     })
     for (const limb of [...arms, ...legs]) {
         const isArm = limb.kind === 'arm'
-        const cuffY = isArm ? top - lerp(0.4, 0.2, dress.rolled) : 0.19
+        const cuffY = isArm ? sleeveEnd : bootY
         const [from, to] = cuffY > limb.knee.y ? [limb.hip, limb.knee] : [limb.knee, limb.ankle]
         const t = clamp01((from.y - cuffY) / (from.y - to.y))
         const middle = from.clone().lerp(to, t)

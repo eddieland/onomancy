@@ -11,6 +11,7 @@ import {
 
 import type { Lively } from '../creature/creature.ts'
 import { createCreature } from '../creature/creature.ts'
+import { FOLK_MOVES } from '../creature/folk-moves.ts'
 import { MOVES } from '../creature/moves.ts'
 import type { ActionId } from '../creature/types.ts'
 import { dress, look } from '../look/look.ts'
@@ -154,7 +155,7 @@ export function run(params: URLSearchParams, canvas: HTMLCanvasElement): void {
         settle()
     })
     // oxlint-disable-next-line eslint/no-console -- the capture tool prints this: it is the page's report.
-    console.log(`${Object.keys(MOVES).length} moves; ${heard.join('; ')}`)
+    console.log(`${Object.keys({ ...MOVES, ...FOLK_MOVES }).length} moves; ${heard.join('; ')}`)
     stage.ready()
 }
 

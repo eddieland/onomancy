@@ -74,7 +74,7 @@ export interface Dress {
     over: string
     legs: string
     boots: string
-    /** Brass, pencils, and the cover of a book. */
+    /** Brass, and the pages of the book on the belt. */
     trim: string
     /** 0 to 1: how far up the sleeves are rolled. */
     rolled: number
@@ -231,6 +231,9 @@ export function completeLooks(input: LooksInput): Looks {
     const root = new Rng(input.seed)
     const body = root.fork('body')
     const plan = input.plan ?? body.pick(PLANS)
+    if ((plan === 'folk') !== (input.dress !== undefined)) {
+        throw new Error('a person wears something, and nobody else does')
+    }
     const near = (center: number, spread: number): number => clamp01(center + body.bell() * spread)
     const round = input.shape?.round ?? near(0.5, 0.45)
     const shape: Shape = {

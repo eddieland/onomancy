@@ -93,6 +93,20 @@ const mixed = (n: number): Looks =>
         eyes: { count: pick(COUNTS, n + Math.floor(n / 28)) },
     })
 
+const DRESS = {
+    hairColor: '#3a2622',
+    grey: '#b9aea3',
+    hatColor: '#6f6257',
+    scarf: '#c23f2c',
+    shirt: '#eedfbd',
+    over: '#6d4a35',
+    legs: '#33426b',
+    boots: '#3f2a20',
+    trim: '#e2a93f',
+    rolled: 0.8,
+    lines: 1,
+}
+
 describe('a creature body', () => {
     it('builds from any mix of parts, at any age and girth', () => {
         const wrong: string[] = []
@@ -109,6 +123,18 @@ describe('a creature body', () => {
         }
         expect(wrong).toEqual([])
     }, 120_000)
+
+    it('builds a person in clothes without a fault', () => {
+        for (const detail of [1, 0.4]) {
+            const looks = completeLooks({ seed: 5, plan: 'folk', coat: 'slick', mouth: 'lips', dress: DRESS })
+            const body = buildBody(looks, { age: 0.6, girth: 0 }, { detail })
+            expect(faults(body)).toEqual([])
+            body.dispose()
+        }
+        // Clothes and a person belong together.
+        expect(() => completeLooks({ seed: 5, plan: 'folk' })).toThrow('wears')
+        expect(() => completeLooks({ seed: 5, plan: 'lump', dress: DRESS })).toThrow('wears')
+    })
 
     it('is the same every time from the same looks', () => {
         const [a, b] = [mixed(12), mixed(12)].map((looks) => buildBody(looks, { age: 0.5, girth: 0.2 }))
@@ -131,7 +157,7 @@ describe('a creature body', () => {
     })
 
     it('gives an animator the limbs each plan stands on', () => {
-        const feet: Partial<Record<PlanId, number>> = {
+        const feet: Record<PlanId, number> = {
             trundle: 4,
             stilt: 2,
             dawdle: 6,
@@ -139,9 +165,11 @@ describe('a creature body', () => {
             skulk: 4,
             drift: 0,
             lump: 2,
+            folk: 2,
         }
-        for (const plan of PLANS) {
-            const body = buildBody(completeLooks({ seed: 5, plan }), { age: 0.5, girth: 0 }, { detail: 0.5 })
+        for (const plan of [...PLANS, 'folk'] as const) {
+            const worn = plan === 'folk' ? { dress: DRESS } : {}
+            const body = buildBody(completeLooks({ seed: 5, plan, ...worn }), { age: 0.5, girth: 0 }, { detail: 0.5 })
             const standing = body.limbs.filter((limb) => limb.kind === 'leg')
             expect([plan, standing.length]).toEqual([plan, feet[plan]])
             for (const limb of body.limbs) {

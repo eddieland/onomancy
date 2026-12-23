@@ -55,6 +55,8 @@ interface Layer {
 const TAU = Math.PI * 2
 const wrap = (a: number): number => a - TAU * Math.round(a / TAU)
 
+const ALL_MOVES = { ...MOVES, ...FOLK_MOVES }
+
 /**
  * Brings a body to life. Put `root` where it stands (`root.position`, `root.rotation.y`) and call `update` each frame.
  * Each frame it adds up a target pose (mood, idle, moves), lets a spring follow it, adds the walk, and then places the
@@ -83,7 +85,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
     const feet = new Feet()
     const trailing = new Trailing(looks.seed)
     const idle = new Idle(rng.fork('idle'), temper)
-    // A person at work stays on their feet, and does not lick their nose.
+    // A person at work stays on their feet.
     idle.sits = !looks.dress
     const lookYaw = new Spring()
     const lookPitch = new Spring()
@@ -196,7 +198,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
                 layer = other
             }
         }
-        const move = { ...MOVES, ...FOLK_MOVES }[id]
+        const move = ALL_MOVES[id]
         const quick = clamp(1 + temper.busy * 0.16 - feeling.tired * 0.2 - feeling.sad * 0.12, 0.72, 1.25)
         const slowToStart = Math.max(0, temper.stubborn) * 0.22 + Math.max(0, -temper.busy) * 0.16
         const reflex = id === 'startle' || id === 'hit' || id === 'dodge' || id === 'guard' || id === 'fall'
