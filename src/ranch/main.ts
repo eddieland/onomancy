@@ -1,11 +1,14 @@
 /** The ranch client. It dispatches the portal's moves and shows the portal's views (ADR 0014, ADR 0016). */
 import { loadContent } from '@content/validate.ts'
+import { portraits } from '@stage/look/portrait.ts'
 
+import { Guide } from './guide.ts'
+import { lead, leadLooks } from './lead.ts'
 import { followLinks, visited } from './link.ts'
 import { Panel, h } from './panel.ts'
-import { Place } from './place.ts'
 
 import './ranch.css'
+import { Place } from './place.ts'
 import { followOtherTabs, isQuiet, restore } from './storage.ts'
 import { Story } from './story.ts'
 
@@ -30,6 +33,18 @@ function open(on: HTMLCanvasElement): Place {
 }
 
 const place = open(canvas)
+// Her face, twice for each way it goes, before she starts to move.
+const rancher = place.setLead(leadLooks)
+const poses = Object.entries(lead.faces)
+const drawn = portraits(
+    place.stage.renderer,
+    rancher.creature.body,
+    poses.flatMap(([, face]) => [face, { ...face, jaw: 0.3 }]),
+    208,
+)
+for (const [i, [id]] of poses.entries()) {
+    panel.faces[id] = [drawn[i * 2], drawn[i * 2 + 1]]
+}
 panel.onCover = (px) => {
     place.coveredPx = px
 }
@@ -46,5 +61,5 @@ panel.onTap = () => {
 place.audio.muted = isQuiet()
 followOtherTabs()
 followLinks()
-void new Story(content, place, panel, restore(content), visited(content)).run()
+void new Story(content, place, panel, restore(content), visited(content), Guide.open()).run()
 place.stage.ready()

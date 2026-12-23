@@ -98,6 +98,9 @@ h3,
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
+#top button {
+    pointer-events: auto;
+}
 .life {
     display: flex;
     gap: 1.5px;
@@ -123,6 +126,57 @@ h3,
 .life i.lost {
     height: 5px;
     background: var(--burn);
+}
+
+/* What the rancher points at. */
+body:has([data-lesson='life']) .life,
+body:has([data-lesson='book']) #top-book {
+    animation: look 1.1s 3;
+}
+@keyframes look {
+    50% {
+        transform: scale(1.04, 1.7);
+        filter: brightness(1.5);
+    }
+}
+body:has([data-lesson='book']) #top-book {
+    animation-name: look-here;
+}
+@keyframes look-here {
+    50% {
+        background: var(--glow);
+        color: var(--ink);
+    }
+}
+
+/* The rancher: her face on the edge of the page, and her words on it. */
+#face {
+    position: fixed;
+    bottom: calc(var(--sheet) - 1.35rem);
+    left: 0.85rem;
+    width: 92px;
+    height: 92px;
+    border: 4px solid var(--deep);
+    border-radius: 50%;
+    background: var(--deep);
+    pointer-events: none;
+}
+.spoken {
+    margin-bottom: 0.95rem;
+}
+.spoken b {
+    display: block;
+    margin: -0.3rem 0 0.5rem 104px;
+    color: var(--glow);
+    font:
+        400 1.12rem/1 Caprasimo,
+        Georgia,
+        serif;
+}
+.spoken p {
+    margin: 0;
+    font-size: 1.1rem;
+    text-wrap: pretty;
 }
 
 /* The bottom: what to do. */
@@ -267,7 +321,8 @@ button.main small {
 
 .meters {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     gap: 0.6rem;
     margin-bottom: 0.9rem;
     color: var(--dim);
@@ -354,6 +409,15 @@ input {
 }
 .block p {
     margin: 0.25rem 0;
+}
+
+.page h3 {
+    margin: 1rem 0 0.2rem;
+    color: var(--glow);
+    font-size: 1.12rem;
+}
+.page p {
+    margin: 0;
 }
 
 /* The notice board on the fence: a paper for each day, on one nail. */

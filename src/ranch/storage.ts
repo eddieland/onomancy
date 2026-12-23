@@ -9,6 +9,9 @@ const OLDER = 'onomancy.save'
 /** The last save that this version could not read. It is kept, because it was somebody's farm. */
 const UNREAD = 'onomancy.ranch.unread'
 const QUIET = 'onomancy.ranch.quiet'
+/** What the rancher has explained, and what the player called her book. Neither is part of a farm. */
+const KNOWN = 'onomancy.ranch.known'
+const TITLE = 'onomancy.ranch.book'
 /** When the newest change on the notice board was made, at the last look (`news.ts`). */
 const NEWS = 'onomancy.ranch.news'
 
@@ -58,7 +61,7 @@ export function restore(content: Content): Session | 'nothing' | 'unreadable' {
 /** Another tab played on. This one would write an older farm over it, so it starts again from the newer one. */
 export function followOtherTabs(): void {
     addEventListener('storage', (event) => {
-        if (event.key === KEY) {
+        if (event.key === KEY || event.key === KNOWN) {
             location.reload()
         }
     })
@@ -70,6 +73,33 @@ export function isQuiet(): boolean {
 
 export function setQuiet(quiet: boolean): void {
     write(QUIET, quiet ? 'yes' : 'no')
+}
+
+/** The list, or `null` when the rancher has never met this player. A torn list is a list: nobody starts over. */
+export function readKnown(): string[] | null {
+    const raw = read(KNOWN)
+    if (raw === null) {
+        return null
+    }
+    try {
+        const list: unknown = JSON.parse(raw)
+        return Array.isArray(list) ? list.filter((id) => typeof id === 'string') : []
+    } catch {
+        return []
+    }
+}
+
+export function writeKnown(list: readonly string[]): void {
+    write(KNOWN, JSON.stringify(list))
+}
+
+/** The empty text until the player has named it. */
+export function bookTitle(): string {
+    return read(TITLE) ?? ''
+}
+
+export function nameBook(title: string): void {
+    write(TITLE, title)
 }
 
 export function newsSeen(): string | null {

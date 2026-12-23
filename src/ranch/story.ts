@@ -31,10 +31,14 @@ import type { ActionId, BodyState, Feeling } from '@stage/creature/types.ts'
 import type { Weather } from '@stage/world/hollow.ts'
 
 import { ageOf } from './animal.ts'
+import { bookPage } from './book.ts'
 import { showMeet } from './bout.ts'
 import type { Doing } from './cast.ts'
 import { cast, nameOf, part, say } from './cast.ts'
 import { familyOf } from './farm.ts'
+import type { Facts, Guide, PanelId } from './guide.ts'
+import type { Blanks, LessonId, Line, MeterId, RemarkId } from './lead.ts'
+import { fill, lead } from './lead.ts'
 import { canSend, leaveVisit, linkTo, wordInAddress } from './link.ts'
 import type { visited } from './link.ts'
 import { hasNews, newsDoor, newsPage, readNews } from './news.ts'
@@ -42,7 +46,7 @@ import type { Panel } from './panel.ts'
 import { bar, h } from './panel.ts'
 import type { Place, Resident } from './place.ts'
 import type { restore } from './storage.ts'
-import { drawSeed, setQuiet, store } from './storage.ts'
+import { bookTitle, drawSeed, nameBook, setQuiet, store } from './storage.ts'
 import { chances, changes, effectWords, monthName, temperWords, trade } from './words.ts'
 
 const WEATHERS: readonly (readonly Weather[])[] = [
@@ -67,6 +71,22 @@ function refusal(move: Move): string {
         : (cast.refusals[move.applicability.reason] ?? move.applicability.reason.replaceAll('_', ' '))
 }
 
+/** What there is to explain on a page. `given` is for when the player has answered it. */
+interface Lesson {
+    id: LessonId | null
+    node: () => Node | null
+    given: () => void
+}
+
+/** A line of hers that waits for the next page of the month. */
+interface Aside {
+    line: Line
+    blanks: Blanks
+    remark?: RemarkId
+    /** The month it is about. It waits for a lesson that cannot, and then it is old. */
+    month: number
+}
+
 export class Story {
     private session: Session | null
     private readonly content: Content
@@ -81,7 +101,7 @@ export class Story {
     private unreadable = false
     /** The browser keeps nothing. */
     private forgetful = false
-    private wantsMenu = false
+    private wantsMenu: 'about' | 'book' | null = null
     private effort: (typeof INTENSITIES)[number] = INTENSITIES[1]
     private body = ''
     private seated = ''
@@ -89,6 +109,9 @@ export class Story {
     private visit: ReturnType<typeof visited>
     /** The word that the jar already has in it, from a link. */
     private heard = ''
+    private readonly guide: Guide
+    /** What she says when the next month opens: a word about what just happened. */
+    private aside: Aside | null = null
 
     constructor(
         content: Content,
@@ -96,6 +119,7 @@ export class Story {
         panel: Panel,
         found: ReturnType<typeof restore>,
         visit: ReturnType<typeof visited>,
+        guide: Guide,
     ) {
         this.content = content
         this.place = place
@@ -103,6 +127,7 @@ export class Story {
         this.session = typeof found === 'string' ? null : found
         this.unreadable = found === 'unreadable'
         this.visit = visit
+        this.guide = guide
         this.heard = wordInAddress()
         place.onTouch = (resident) => {
             this.greet(resident)
@@ -116,15 +141,17 @@ export class Story {
             this.visit = 'nothing'
             this.seated = ''
         }
+        await this.meet()
         for (;;) {
             if (this.session === null) {
                 await this.firstWord()
                 continue
             }
             this.seat(this.session)
-            if (this.wantsMenu) {
-                this.wantsMenu = false
-                await this.about(this.session)
+            const menu = this.wantsMenu
+            if (menu !== null) {
+                this.wantsMenu = null
+                await (menu === 'book' ? this.book(this.session) : this.about(this.session))
                 continue
             }
             const { state } = this.session
@@ -200,9 +227,18 @@ export class Story {
                 lost: Math.max(0, total - month.age - month.lifespan),
             },
             session === this.visit
-                ? null
-                : () => {
-                      this.menu()
+                ? {}
+                : {
+                      ...(this.guide.quiet || this.guide.pages().written.length > 0
+                          ? {
+                                Book: () => {
+                                    this.menu('book')
+                                },
+                            }
+                          : {}),
+                      About: () => {
+                          this.menu('about')
+                      },
                   },
         )
         return hero
@@ -214,6 +250,11 @@ export class Story {
         if (creature.acting !== null) {
             return
         }
+        if (resident === this.place.lead) {
+            creature.lookAt(this.place.stage.camera.position)
+            resident.boredS = Math.max(resident.boredS, creature.act('wave') + 2)
+            return
+        }
         creature.stop()
         resident.path = []
         creature.lookAt(this.place.stage.camera.position)
@@ -223,6 +264,214 @@ export class Story {
         const answer: ActionId =
             liking > 0.35 ? 'nuzzle' : bold < -0.4 ? 'cower' : liking < -0.15 && stubborn > 0 ? 'sulk' : 'greet'
         resident.boredS = Math.max(resident.boredS, creature.act(answer) + 2)
+    }
+
+    // --- the rancher -----------------------------------------------------------------------------------------
+
+    /** The gate for somebody new, and a word of welcome for anybody else. */
+    private async meet(): Promise<void> {
+        const { guide, session, place } = this
+        if (session === null) {
+            if (this.unreadable) {
+                guide.knowAll()
+            } else if (guide.isNew) {
+                await this.gate()
+            }
+            return
+        }
+        if (guide.isNew) {
+            guide.knowAll()
+            this.aside = { line: lead.met, blanks: {}, month: session.state.month }
+        } else if (!guide.quiet && session.actions.length > 0) {
+            this.aside = { line: place.rng.pick(lead.back), blanks: {}, month: session.state.month }
+        }
+    }
+
+    private async gate(): Promise<void> {
+        const { place, panel, guide } = this
+        const { gate } = place.hollow.places
+        panel.who(null)
+        place.setSky({ monthOfYear: 0, hour: 17.6, weather: 'clear' }, 0)
+        place.mood('day')
+        if (place.lead) {
+            place.put(place.lead, gate.x + 0.35, gate.z - 0.6, 0.25)
+            place.lead.boredS = Infinity
+        }
+        place.look('gate', true)
+        for (const [i, line] of lead.gate.entries()) {
+            void this.lookUp()
+            const last = i === lead.gate.length - 1
+            const knows = await panel.ask<boolean>((pick) => [
+                this.spoken(line, {}),
+                h(
+                    'div',
+                    { class: 'trio' },
+                    h(
+                        'button',
+                        {
+                            class: 'main',
+                            onclick: () => {
+                                pick(false)
+                            },
+                        },
+                        last ? 'To the jar' : `Hello, ${lead.name}`,
+                    ),
+                    i === 0 &&
+                        h(
+                            'button',
+                            {
+                                class: 'quiet',
+                                onclick: () => {
+                                    pick(true)
+                                },
+                            },
+                            'I know the way',
+                        ),
+                ),
+            ])
+            if (knows === true) {
+                guide.quiet = true
+                break
+            }
+        }
+        guide.begin()
+    }
+
+    /** The camera has to arrive before she can look at it. */
+    private async lookUp(): Promise<void> {
+        const { place } = this
+        await place.wait(0.1)
+        place.lead?.creature.lookAt(place.stage.camera.position)
+    }
+
+    /** A line of hers on the page. She says it as soon as the page shows it. */
+    private spoken(line: Line, blanks: Blanks, id = ''): Node {
+        const { place, panel } = this
+        const text = fill(line.says, blanks)
+        queueMicrotask(() => {
+            panel.talk(place.speak(text, line.act))
+        })
+        return h(
+            'div',
+            { class: 'spoken', 'data-face': line.face, 'data-lesson': id },
+            h('b', {}, lead.name),
+            h('p', {}, text),
+        )
+    }
+
+    /** What there is to explain on this page, if anything. `given` is for when the player has answered it. */
+    private lesson(panel: PanelId, facts: Facts): Lesson {
+        const { guide } = this
+        const id = guide.due(panel, facts)
+        return {
+            id,
+            node: () => (id === null ? null : this.spoken(lead.lessons[id], { NAME: nameOf(facts.month.keyword) }, id)),
+            given: () => {
+                if (id !== null) {
+                    guide.note(id)
+                }
+            },
+        }
+    }
+
+    /** The first goodbye. She sits down too, and says what she remembers of it. Answers whether to go on. */
+    private async sitWith(session: Session, name: string, won: string): Promise<boolean> {
+        const { place, panel, content, guide } = this
+        const { sit, memories, word, jar, title } = lead.goodbye
+        const character = characterView(session.state, content)
+        const habit = character.habits.toSorted((a, b) => b.strength - a.strength)[0]
+        const known = habit && habit.strength > 0 ? part(cast.habits, habit.habit).known : ''
+        const habitual = known === '' ? memories.plain : memories.habit
+        const memory = won === '' ? (character.loves ? memories.loves : habitual) : memories.won
+        const blanks = { NAME: name, MEET: won, FOOD: character.loves?.name ?? '', HABIT: known, WORD: name }
+        place.standBy(true)
+        for (const line of [sit, memory, word]) {
+            // One line, one tap. The creature is in the picture the whole time.
+            // oxlint-disable-next-line no-await-in-loop -- they follow one another
+            const on = await panel.ask<true>((pick) => [
+                this.spoken(line, blanks),
+                h(
+                    'button',
+                    {
+                        class: 'wide',
+                        onclick: () => {
+                            pick(true)
+                        },
+                    },
+                    'Sit a while',
+                ),
+            ])
+            if (on === null) {
+                return false
+            }
+        }
+        const named = await panel.ask<string>((pick) => {
+            const input = h('input', { 'aria-label': 'A name for the book' })
+            input.placeholder = 'Book'
+            input.maxLength = 40
+            const form = h('form', {}, input, h('button', { class: 'main', type: 'submit' }, 'Call it that'))
+            form.addEventListener('submit', (event) => {
+                event.preventDefault()
+                pick(input.value.trim())
+            })
+            return [this.spoken(title, blanks), form]
+        })
+        if (named === null) {
+            return false
+        }
+        if (named !== '') {
+            nameBook(named)
+        }
+        guide.noteRemark('goodbye')
+        this.aside = null
+        const ready = await panel.ask<true>((pick) => [
+            this.spoken(jar, blanks),
+            h(
+                'button',
+                {
+                    class: 'wide',
+                    onclick: () => {
+                        pick(true)
+                    },
+                },
+                'When you are ready',
+            ),
+        ])
+        return ready !== null
+    }
+
+    private remember(remark: keyof typeof lead.remarks, blanks: Blanks): void {
+        if (this.guide.fresh(remark)) {
+            this.aside = { line: lead.remarks[remark], blanks, remark, month: this.session?.state.month ?? 0 }
+        }
+    }
+
+    private facts(session: Session): Facts {
+        const { content } = this
+        const month = monthView(session.state, content)
+        const mine = calendarView(session.state, content).meets.filter(
+            (meet) => meet.ranked && meet.rank === month.rank,
+        )
+        const open = ofType(moves(session.state, content), 'enter_tournament').filter((move) => move.applicability.ok)
+        return {
+            month,
+            meet: open.some((move) => mine.some((meet) => meet.tournament === move.action.tournament)),
+            fee: mine.some((meet) => meet.fee > 0),
+        }
+    }
+
+    private async book(session: Session): Promise<void> {
+        const { panel, guide } = this
+        for (;;) {
+            const picked = await panel.ask<'back' | 'quiet'>(
+                (pick) => bookPage(session, guide, bookTitle(), pick),
+                true,
+            )
+            if (picked !== 'quiet') {
+                return
+            }
+            guide.quiet = !guide.quiet
+        }
     }
 
     // --- a link -----------------------------------------------------------------------------------------------
@@ -416,10 +665,19 @@ export class Story {
         place.look('jar', true)
         place.setSky({ monthOfYear: 0, hour: 20.4, weather: 'clear' }, 0)
         place.mood('hatch')
+        const { jar } = place.hollow.places
+        const helps = this.guide.fresh('jar')
+        if (place.lead) {
+            place.put(place.lead, jar.x + 1.9, jar.z + 0.35, -0.2)
+            place.lead.boredS = Infinity
+            place.lead.creature.lookAt(place.stage.camera.position)
+        }
         // `false` is the way to the notice board. Any string is a word for the jar.
         const word = await panel.ask<string | false>((pick) => [
+            helps && this.spoken(lead.remarks.jar, {}),
             h('h2', { class: 'title' }, 'Say a word to the jar.'),
-            h('p', { class: 'said' }, 'Any word. Something will answer to it, and it will be yours to raise.'),
+            !helps &&
+                h('p', { class: 'said' }, 'Any word. Something will answer to it, and it will be yours to raise.'),
             this.unreadable &&
                 h(
                     'p',
@@ -439,11 +697,13 @@ export class Story {
                     },
                     `Back to ${this.name(left)}`,
                 ),
-            newsDoor('quiet', () => {
-                // The word waits in the jar until the player is back.
-                this.heard = document.querySelector<HTMLInputElement>('#sheet input')?.value ?? ''
-                pick(false)
-            }),
+            // Somebody who has just come has no old ranch to compare with.
+            !helps &&
+                newsDoor('quiet', () => {
+                    // The word waits in the jar until the player is back.
+                    this.heard = document.querySelector<HTMLInputElement>('#sheet input')?.value ?? ''
+                    pick(false)
+                }),
         ])
         if (word === false) {
             await this.board()
@@ -453,10 +713,16 @@ export class Story {
         if (word === null || word === '') {
             this.session = left
             this.left = null
+            if (place.lead) {
+                place.lead.boredS = 1
+            }
             return
         }
         this.left = null
         this.unreadable = false
+        if (helps) {
+            this.guide.noteRemark('jar')
+        }
         const session = startSession(drawSeed(), word, this.content)
         await this.hatch(session)
     }
@@ -493,6 +759,7 @@ export class Story {
     private async hatch(session: Session): Promise<void> {
         const { place, panel } = this
         const name = this.name(session)
+        this.aside = null
         place.look('jar')
         place.mood('hatch')
         panel.say(`“${session.state.creature.origin.keyword}”`)
@@ -517,6 +784,7 @@ export class Story {
         place.look('beast')
         await place.act(hero, 'startle')
         place.hollow.setJarGlow(0.1)
+        place.lead?.creature.lookAt(hero.creature.root.position)
         await place.act(hero, 'shake')
         hero.creature.lookAt(place.stage.camera.position)
         place.look('face')
@@ -543,6 +811,13 @@ export class Story {
         ])
         hero.creature.lookAt(null)
         hero.boredS = 1
+        if (place.lead) {
+            place.lead.boredS = 1
+        }
+        const before = lineageView(session).past.at(-1)
+        if (before) {
+            this.remember('next', { NAME: name, OTHER: nameOf(before.keyword) })
+        }
         this.dayBreak(month)
     }
 
@@ -579,9 +854,25 @@ export class Story {
         /** Only a meet at its own rank can raise it. A lower one pays coins. */
         const today = open.filter((move) => rankOf(move.action.tournament) === month.rank)
         const rest = ofType(list, 'rest')[0]
+        const facts = this.facts(session)
+        const first = this.guide.due('month', facts)
+        const urgent = first !== null && !this.guide.waits(first)
+        if (this.aside !== null && month.month - this.aside.month > 2) {
+            this.aside = null
+        }
+        if (!urgent && this.aside === null && this.guide.pages().written.length > 1) {
+            this.remember('book', {})
+        }
+        let opening = true
         let page: 'home' | 'work' | 'play' | 'meet' = 'home'
         for (;;) {
-            const here = page
+            const here: 'home' | 'work' | 'play' | 'meet' = page
+            const lesson: Lesson = this.lesson(here === 'home' ? 'month' : here === 'meet' ? 'meets' : here, facts)
+            const news: Aside | null = here === 'home' && !urgent ? this.aside : null
+            if (news || lesson.id !== null) {
+                place.standBy(opening)
+                opening = false
+            }
             const picked: Move | 'home' | 'work' | 'play' | 'meet' | null = await panel.ask((pick) => {
                 const back = (title: string): Node =>
                     h(
@@ -611,27 +902,30 @@ export class Story {
                         ...label,
                     )
                 if (here === 'work') {
-                    return [back('Work'), this.workList(list, pick)]
+                    return [lesson.node(), back('Work'), this.workList(list, pick)]
                 }
                 if (here === 'play') {
-                    return [back('Time together'), this.playList(session, list, go)]
+                    return [lesson.node(), back('Time together'), this.playList(session, list, go)]
                 }
                 if (here === 'meet') {
-                    return [back('The ring'), this.meetList(session, list, go)]
+                    return [lesson.node(), back('The ring'), this.meetList(session, list, go)]
                 }
                 const next = calendarView(session.state, content)
                     .meets.filter((meet) => meet.ranked && meet.rank === month.rank && meet.monthsUntil > 0)
                     .toSorted((a, b) => a.monthsUntil - b.monthsUntil)[0]
                 const wait = next ? `${next.name} in ${String(next.monthsUntil)} mo.` : 'Nothing near'
+                const point: LessonId | null = news ? null : lesson.id
                 return [
+                    news ? this.spoken(news.line, { NAME: name, ...news.blanks }, news.remark) : lesson.node(),
                     h('div', { class: 'head' }, h('h2', {}, monthName(month.monthOfYear))),
-                    meters(month),
+                    meters(month, (which) => this.guide.shows(which, point)),
                     h(
                         'div',
                         { class: 'grid' },
                         h(
                             'button',
                             {
+                                class: point === 'work' ? 'main' : '',
                                 onclick: () => {
                                     pick('work')
                                 },
@@ -652,6 +946,7 @@ export class Story {
                         h(
                             'button',
                             {
+                                class: point === 'danger' ? 'main' : '',
                                 onclick: () => {
                                     if (rest) {
                                         pick(rest)
@@ -685,6 +980,14 @@ export class Story {
             })
             if (picked === null) {
                 return
+            }
+            if (news) {
+                this.aside = null
+                if (news.remark) {
+                    this.guide.noteRemark(news.remark)
+                }
+            } else {
+                lesson.given()
             }
             if (typeof picked === 'string') {
                 page = picked
@@ -793,7 +1096,7 @@ export class Story {
         const entries = ofType(list, 'enter_tournament')
         const month = monthView(session.state, content)
         const { meets } = calendarView(session.state, content)
-        const { lead } = cornerView(session.state, content)
+        const { lead: strongest } = cornerView(session.state, content)
         return h(
             'ul',
             { class: 'list' },
@@ -830,7 +1133,7 @@ export class Story {
                         open && h('p', { class: 'note', style: 'margin-bottom:.5rem' }, chances(month, rivals)),
                         open && mine[0]
                             ? go(
-                                  mine.find(({ action }) => action.stance === lead) ?? mine[0],
+                                  mine.find(({ action }) => action.stance === strongest) ?? mine[0],
                                   meet.fee === 0 ? 'Enter' : `Enter, for ${String(meet.fee)} coins`,
                               )
                             : null,
@@ -891,6 +1194,7 @@ export class Story {
         const before = monthView(session.state, content)
         const meet = meetView(session.state, entry, content)
         const corner = cornerView(session.state, content)
+        const facts = this.facts(session)
         hero.boredS = Infinity
         hero.path = []
         place.audio.play('confirm')
@@ -916,8 +1220,13 @@ export class Story {
             tell: (made) => meetView(session.state, withCalls(entry, made), content),
             ask: async (build) => {
                 for (;;) {
-                    const call = await panel.ask(build)
+                    const lesson = this.lesson('call', facts)
+                    const call = await panel.ask<Parameters<Parameters<typeof build>[0]>[0]>((pick) => [
+                        lesson.node(),
+                        ...build(pick),
+                    ])
                     if (call !== null) {
+                        lesson.given()
                         return call
                     }
                     // The menu waits until the meet is over.
@@ -942,6 +1251,7 @@ export class Story {
         await place.wait(3.4)
         panel.curtain('')
         await place.wait(0.6)
+        this.remember(result?.won === true ? 'won' : 'lost', { MEET: meet.name })
         place.setRival(null)
         place.hollow.setFair(false)
         place.grow(growthOf(next))
@@ -984,6 +1294,10 @@ export class Story {
         await place.act(hero, habit.act)
         hero.keeps = habit.act === RESTING ? RESTING : null
         hero.creature.lookAt(place.stage.camera.position)
+        const lesson = this.lesson('moment', this.facts(session))
+        if (lesson.id !== null) {
+            place.standBy()
+        }
         const picked = await panel.ask<Move | 'silence'>((pick) => {
             const answers = ofType(list, 'respond')
             const on = (answer: 'praise' | 'scold') => (): void => {
@@ -993,6 +1307,7 @@ export class Story {
                 }
             }
             return [
+                lesson.node(),
                 h('p', { class: 'said' }, say(seen, name)),
                 h(
                     'p',
@@ -1033,6 +1348,7 @@ export class Story {
         if (picked === null) {
             return
         }
+        lesson.given()
         if (picked === 'silence') {
             this.silentIn = month.month
             hero.creature.lookAt(null)
@@ -1087,7 +1403,12 @@ export class Story {
         place.put(hero, bowl.x - 2.2, bowl.z - 1.6, bowl.heading)
         place.look('beast', true)
         const arrives = place.go(hero, 'bowl', 1.8)
+        const lesson = this.lesson('supper', this.facts(session))
+        if (lesson.id !== null) {
+            place.standBy()
+        }
         const picked = await panel.ask<Move | 'nothing'>((pick) => [
+            lesson.node(),
             h('div', { class: 'head' }, h('h2', {}, 'Supper'), h('p', { class: 'note' }, hunger)),
             h(
                 'div',
@@ -1131,6 +1452,7 @@ export class Story {
         if (picked === null) {
             return
         }
+        lesson.given()
         if (picked === 'nothing') {
             this.hungryIn = month.month
             panel.say(`${name} looks into the bowl, and then at you, and then into the bowl.`)
@@ -1160,6 +1482,7 @@ export class Story {
         panel.say(say(line, name), chips(changes(month, after)))
         await place.act(hero, 'eat')
         if (loved) {
+            this.remember('loves', { FOOD: known.loves.name })
             place.feel(hero, { joy: 1 })
             await place.act(hero, 'dance')
         }
@@ -1199,6 +1522,9 @@ export class Story {
                 ? `${this.name(session)} was ${why.join(' and ')}. It cost ${taken === 1 ? 'a month' : `${String(taken)} months`} of its life.`
                 : '',
         )
+        if (taken > 0) {
+            this.remember('cost', {})
+        }
         await place.wait(taken > 0 ? 2 : 0.55)
         this.seat(next)
         place.hollow.setMeal(null)
@@ -1235,7 +1561,11 @@ export class Story {
         const habit = character.habits.toSorted((a, b) => b.strength - a.strength)[0]
         const known = habit && habit.strength > 0 ? ` It was known ${part(cast.habits, habit.habit).known}.` : ''
         const loved = character.loves ? ` It loved ${character.loves.name.toLowerCase()}.` : ''
-        const deeds = this.deeds(session)
+        const { said: deeds, won } = this.deeds(session)
+        const helps = this.guide.fresh('goodbye')
+        if (helps && !(await this.sitWith(session, name, won))) {
+            return
+        }
         const on = await panel.ask<true>((pick) => [
             h('h2', { class: 'title' }, `Good night, ${name}.`),
             h(
@@ -1261,6 +1591,7 @@ export class Story {
         place.look('jar')
         place.setSky({ hour: 21 }, 3)
         let word = ''
+        const lesson = this.lesson('next', this.facts(session))
         const picked = await panel.ask<Move>((pick) => {
             const answer = h('div')
             const read = (keyword: string): void => {
@@ -1268,6 +1599,7 @@ export class Story {
                 answer.replaceChildren(...(word === '' ? [] : this.futures(session, word, name, pick)))
             }
             return [
+                lesson.node(),
                 h('h2', { class: 'title' }, 'Who is next?'),
                 h('p', { class: 'said' }, `Say a word, and choose what ${name} leaves behind.`),
                 h(
@@ -1282,11 +1614,12 @@ export class Story {
         if (picked === null) {
             return
         }
+        lesson.given()
         await this.hatch(dispatch(session, picked.action))
     }
 
     /** What there is to say about a life that is over. It walks the log, because the sim keeps no past. */
-    private deeds(session: Session): string[] {
+    private deeds(session: Session): { said: string[]; won: string } {
         const { content } = this
         const name = this.name(session)
         const since = session.actions.findLastIndex((action) => action.type === 'succeed') + 1
@@ -1317,7 +1650,7 @@ export class Story {
         const lost = session.state.creature.origin.lifespanMonths - month.age
         const [food, meals] = Object.entries(kinds).toSorted((a, b) => b[1] - a[1])[0] ?? ['', 0]
         const dish = content.foods.find((candidate) => candidate.id === food)?.name.toLowerCase()
-        return [
+        const said = [
             wins > 0 ? `It won ${String(wins)} ${wins === 1 ? 'meet' : 'meets'}, and ${won} was the last.` : '',
             answered > 0
                 ? `You shouted ${String(answered)} times in the ring. ${name} heard you ${String(answered - deaf)} times, and had its own plan ${String(deaf)}.`
@@ -1327,6 +1660,7 @@ export class Story {
                 ? `Hunger, strain, and tired months took ${String(lost)} ${lost === 1 ? 'month' : 'months'} from it.`
                 : '',
         ].filter((line) => line !== '')
+        return { said, won }
     }
 
     /** The legacies for a word, each with what it is worth. The portal says all of it. */
@@ -1377,9 +1711,9 @@ export class Story {
     // --- the menu ---------------------------------------------------------------------------------------------
 
     /** Only while a question is open. The loop then shows the page in the question's place. */
-    private menu(): void {
+    private menu(which: 'about' | 'book'): void {
         if (this.panel.asking) {
-            this.wantsMenu = true
+            this.wantsMenu = which
             this.panel.interrupt()
         }
     }
@@ -1414,16 +1748,17 @@ export class Story {
         }
         if (picked === 'send') {
             await this.send(session)
-            this.wantsMenu = true
+            this.wantsMenu ??= 'about'
             return
         }
         if (picked === 'news') {
             await this.board()
-            this.wantsMenu = true
+            this.wantsMenu ??= 'about'
             return
         }
         this.silentIn = -1
         this.hungryIn = -1
+        this.aside = null
         if (picked === 'undo') {
             // Back to the last thing that was a choice. The end of a month is not one.
             let earlier = undo(session)
@@ -1517,17 +1852,17 @@ function feelingOf(month: MonthView, bold: number): Partial<Feeling> {
     }
 }
 
-function meters(month: MonthView): Node {
-    return h(
-        'div',
-        { class: 'meters' },
-        meter('Tired', month.fatigue, true),
-        meter('Strain', month.stress, true),
-        meter('Fed', month.fullness, false),
-        meter('Spirits', month.spirits, false),
+/** Only the bars that the player has heard of. */
+function meters(month: MonthView, shown: (meter: MeterId) => boolean): Node | null {
+    const all = [
+        shown('fatigue') && meter('Tired', month.fatigue, true),
+        shown('stress') && meter('Strain', month.stress, true),
+        shown('fullness') && meter('Fed', month.fullness, false),
+        shown('spirits') && meter('Spirits', month.spirits, false),
         // A new creature does not know you yet. That is not a fault, so it is never red.
-        h('div', {}, 'Bond', bar(month.bond.value / month.bond.cap, false, 'Bond')),
-    )
+        shown('bond') && h('div', {}, 'Bond', bar(month.bond.value / month.bond.cap, false, 'Bond')),
+    ]
+    return all.some((one) => one !== false) ? h('div', { class: 'meters' }, ...all) : null
 }
 
 function chips(list: ReturnType<typeof changes>): Node | null {
