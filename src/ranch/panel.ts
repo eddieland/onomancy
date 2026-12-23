@@ -176,9 +176,9 @@ export class Panel {
     }
 
     /** A dark page with a few words, between two times. */
-    curtain(text: string | null): void {
+    curtain(text: string | null, note = ''): void {
         if (text !== null) {
-            this.dark.textContent = text
+            this.dark.replaceChildren(h('div', {}, text, note === '' ? null : h('p', { class: 'said' }, note)))
         }
         this.dark.classList.toggle('on', text !== null)
     }

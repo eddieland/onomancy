@@ -390,6 +390,11 @@ input {
     pointer-events: none;
     transition: opacity 0.45s;
 }
+#dark .said {
+    margin-top: 1rem;
+    color: var(--burn);
+    font-family: Atkinson, system-ui, sans-serif;
+}
 #dark.on {
     opacity: 1;
 }

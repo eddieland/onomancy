@@ -836,8 +836,16 @@ export class Story {
         if (!after.alive) {
             return
         }
-        panel.curtain(monthName(after.monthOfYear))
-        await place.wait(0.55)
+        const before = monthView(session.state, content)
+        const taken = before.lifespan - after.lifespan - 1
+        const why = before.fatigue.value * before.stress.cap > before.stress.value * before.fatigue.cap
+        panel.curtain(
+            monthName(after.monthOfYear),
+            taken > 0
+                ? `${this.name(session)} was too ${why ? 'tired' : 'strained'}. It cost ${taken === 1 ? 'a month' : `${String(taken)} months`} of its life.`
+                : '',
+        )
+        await place.wait(taken > 0 ? 2 : 0.55)
         this.seat(next)
         const yard = place.hollow.places.meadow
         place.put(hero, yard.x + place.rng.range(-2, 2), yard.z + place.rng.range(0, 3), place.rng.range(-0.6, 0.6))
@@ -864,7 +872,7 @@ export class Story {
             hero.boredS = Infinity
             const spot = place.hollow.places.orchard
             place.put(hero, spot.x, spot.z, spot.heading + Math.PI)
-            hero.creature.act(RESTING)
+            hero.keeps = RESTING
         }
         place.setSky({ monthOfYear: month.monthOfYear, hour: 19.6, weather: 'clear' }, 0)
         place.mood('farewell')
@@ -953,7 +961,7 @@ export class Story {
                 ),
             ]
         })
-        const reading = `The jar hears ${article(view.origin.breedName).toLowerCase()}, ${temperWords(view.temper)}, strong in ${best(view.origin.affinity)}.`
+        const reading = `The jar hears ${article(view.origin.breedName).replace(/^A/u, 'a')}, ${temperWords(view.temper)}, strong in ${best(view.origin.affinity)}.`
         return [h('p', { class: 'said', style: 'margin:.9rem 0 .3rem' }, reading), ...offers]
     }
 

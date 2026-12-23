@@ -7,7 +7,7 @@
  * It writes `.shots/<out>/NN-<what>.png` and `.shots/<out>/log.txt`.
  */
 /* oxlint-disable no-await-in-loop -- it plays in order, on one page */
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -39,12 +39,15 @@ const { values } = parseArgs({
         size: { type: 'string', default: 'phone' },
         style: { type: 'string', default: 'mixed' },
         seed: { type: 'string', default: '7' },
+        /** A `save.json` of an earlier run, to go on from. */
+        load: { type: 'string' },
         /** `log` takes no pictures: a whole life in under a minute. */
         shots: { type: 'string', default: 'all' },
     },
 })
 const [width, height] = values.size === 'phone' ? [390, 844] : [1280, 800]
 const months = Number(values.months)
+const coarse = values.shots === 'log'
 const dir = `.shots/${values.out}`
 mkdirSync(dir, { recursive: true })
 for (const old of readdirSync(dir)) {
@@ -70,8 +73,8 @@ page.on('pageerror', (error) => problems.push(`${error.message}\n${error.stack ?
 /** Steps the game's clock. The empty turns between steps let the story's promises go on. */
 async function run(seconds: number): Promise<void> {
     await page.evaluate(`(async () => {
-        for (let left = ${String(seconds)}; left > 0; left -= 0.1) {
-            lab.step(0.05); lab.step(0.05)
+        for (let left = ${String(seconds)}; left > 0; left -= ${coarse ? '0.6' : '0.1'}) {
+            ${coarse ? 'lab.step(0.6)' : 'lab.step(0.05); lab.step(0.05)'}
             await new Promise((done) => setTimeout(done, 0))
         }
     })()`)
@@ -109,7 +112,7 @@ async function untilAsked(what: string): Promise<string[]> {
         if (i % 5 === 2) {
             await picture(what)
         }
-        await run(0.8)
+        await run(coarse ? 2.4 : 0.8)
     }
     throw new Error(`the page asked nothing: ${lastSaid}`)
 }
@@ -139,24 +142,38 @@ async function say(word: string): Promise<void> {
 
 try {
     await page.goto(`${url}ranch.html?still&seed=${values.seed}`)
-    await page.waitForFunction('globalThis.lab?.ready === true', undefined, { timeout: 60_000 })
-    await run(0.5)
-    await say(values.word)
-    await picture('jar')
-    await press('Say it')
-    await untilAsked('hatch')
-    await picture('born')
-    await press('Take')
+    const ready = (): Promise<unknown> =>
+        page.waitForFunction('globalThis.lab?.ready === true', undefined, { timeout: 60_000 })
+    await ready()
+    if (values.load === undefined) {
+        await run(0.5)
+        await say(values.word)
+        await picture('jar')
+        await press('Say it')
+        await untilAsked('hatch')
+        await picture('born')
+        await press('Take')
+    } else {
+        const save = readFileSync(values.load, 'utf8')
+        await page.evaluate(`localStorage.setItem('onomancy.ranch.save', ${JSON.stringify(save)})`)
+        await page.goto(`${url}ranch.html?still`)
+        await ready()
+        await untilAsked('doing')
+        await page.evaluate(`document.querySelector('#top button').click()`)
+        await run(2)
+        await picture('about')
+        await press('Back')
+    }
     let turn = 0
     for (let step = 0; step < months * 6 && turn <= months; step++) {
         const buttons = await untilAsked('doing')
         const has = (label: string): boolean => buttons.some((button) => button.startsWith(label))
         if (has('Praise')) {
             await picture('moment')
-            await press(['Praise', 'Scold', 'Let it be'][turn % 3])
+            await press(['Praise', 'Scold', 'Let it be'][turn % 3] ?? 'Praise')
         } else if (has('Nothing tonight')) {
             await picture('supper')
-            await press(buttons[turn % 3])
+            await press(buttons[turn % 3] ?? 'Nothing tonight')
         } else if (has('Compete')) {
             turn += 1
             log.push(`-- month ${String(turn)}`)
@@ -175,7 +192,7 @@ try {
                 const inside = await untilAsked('list')
                 await picture(kind.toLowerCase())
                 const choices = inside.filter((button) => !['Back', 'Easy', 'Steady', 'Hard'].includes(button))
-                await press(choices[turn % choices.length] ?? choices[0])
+                await press(choices[turn % choices.length] ?? 'Back')
             }
         } else if (has('Go to the jar')) {
             await picture('farewell')
@@ -194,6 +211,10 @@ try {
 } catch (error) {
     problems.push(error instanceof Error ? error.message : String(error))
     await picture('stuck')
+}
+const saved = await page.evaluate(`localStorage.getItem('onomancy.ranch.save')`)
+if (typeof saved === 'string') {
+    writeFileSync(`${dir}/save.json`, saved)
 }
 writeFileSync(`${dir}/log.txt`, `${log.join('\n')}\n\nproblems:\n${problems.join('\n')}\n`)
 process.stdout.write(

@@ -58,6 +58,8 @@ export class Resident {
     /** Seconds until it thinks of something to do. Infinity while the story has it. */
     boredS = 2
     voiceAge = 0.6
+    /** What it does again and again, while the story has it. */
+    keeps: ActionId | null = null
 
     constructor(looks: Looks, creature: Creature) {
         this.looks = looks
@@ -438,6 +440,9 @@ export class Place {
         if (resident.path.length > 0 && !creature.moving) {
             resident.path.shift()
             this.nextLeg(resident)
+        }
+        if (resident.keeps !== null && creature.acting === null) {
+            creature.act(resident.keeps)
         }
         resident.boredS -= dtS
         if (resident.boredS <= 0 && creature.acting === null && !creature.moving) {
