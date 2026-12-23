@@ -1,5 +1,7 @@
+import { Mesh } from 'three'
 import { describe, expect, it } from 'vitest'
 
+import type { Hollow } from '@stage/world/hollow.ts'
 import { createHollow } from '@stage/world/hollow.ts'
 import { place, readModel } from '@stage/world/model.ts'
 import { ink, Mold } from '@stage/world/mold.ts'
@@ -7,6 +9,9 @@ import { PLACES, SITE } from '@stage/world/terrain.ts'
 
 /** Where the hammock and the washing are. The trees and the bathhouse decide it. */
 const HAMMOCK = { x: 9.17, z: 10.13 }
+/** On the chair, and in the corner of the barn. */
+const CAT = { x: -4.79, z: -8.41 }
+const BEAR = { x: -12.49, z: -2.09 }
 const WASHING = { x: 9.91, z: -7.32 }
 
 const files = import.meta.glob<string>('/src/stage/world/models/*.glb', {
@@ -49,6 +54,27 @@ function file(change: Record<string, unknown> = {}): string {
     }
     return `data:model/gltf-binary;base64,${btoa(String.fromCodePoint(...bytes))}`
 }
+
+/** How far above the ground each corner of a section is, for those within `reach` of a spot. */
+function above(hollow: Hollow, section: string, at: { x: number; z: number }, reach: number): number[] {
+    let found: Mesh | undefined
+    hollow.group.traverse((object) => {
+        if (object instanceof Mesh && object.name === `hollow-${section}`) {
+            found = object
+        }
+    })
+    const array = found?.geometry.getAttribute('position').array ?? []
+    const heights: number[] = []
+    for (let i = 0; i < array.length; i += 3) {
+        if (Math.hypot(array[i] - at.x, array[i + 2] - at.z) < reach) {
+            heights.push(array[i + 1] - hollow.heightAt(array[i], array[i + 2]))
+        }
+    }
+    return heights
+}
+
+const within = (heights: number[], low: number, high: number): number =>
+    heights.filter((y) => y > low && y < high).length
 
 describe('a model file', () => {
     it('is small, is made of known stuff, and has the script that made it', () => {
@@ -127,6 +153,7 @@ describe('a model file', () => {
             hollow.blocked.some(({ x, z, radius }) => Math.hypot(x - at.x, z - at.z) < 0.1 && radius > 0.4)
         expect(keeps(SITE.armchair)).toBe(true)
         expect(keeps(SITE.sacks)).toBe(true)
+        expect(keeps(SITE.partner)).toBe(true)
         // The hammock comes with its second tree, and the washing comes with the bathhouse.
         expect([keeps(HAMMOCK), keeps(WASHING)]).toEqual([false, false])
         hollow.setUpgrade('orchard', 2)
@@ -135,8 +162,39 @@ describe('a model file', () => {
         hollow.dispose()
     })
 
+    it('is drawn, and is as high as what it stands on', () => {
+        const hollow = createHollow({ quality: 'phone', upgrades: { bathhouse: 1, orchard: 2, barn: 1 } })
+        const spots = [
+            ['yard', SITE.armchair, 0.5, 0],
+            ['yard', SITE.sacks, 0.3, 0],
+            // The open sack, down the slope from the other two.
+            ['yard', { x: -8.76, z: 3.95 }, 0.3, 0],
+            ['bathhouse', WASHING, 0.3, 0],
+            ['ring', SITE.partner, 0.4, 0],
+            ['orchard', HAMMOCK, 0.4, 0.65],
+        ] as const
+        for (const [section, at, reach, high] of spots) {
+            const heights = above(hollow, section, at, reach)
+            expect(heights.length, `corners at ${at.x}, ${at.z}`).toBeGreaterThan(300)
+            expect(Math.abs(Math.min(...heights) - high), `the gap under ${at.x}, ${at.z}`).toBeLessThan(0.06)
+        }
+        // The cat is on the seat, and the bear is on the straw. Other things are under them.
+        expect(within(above(hollow, 'yard', CAT, 0.2), 0.58, 0.8), 'the cat').toBeGreaterThan(300)
+        expect(within(above(hollow, 'yard', CAT, 0.2), 0.8, 1.6), 'above the cat').toBeLessThan(100)
+        expect(within(above(hollow, 'barn', BEAR, 0.3), 0.4, 1), 'the bear').toBeGreaterThan(300)
+        hollow.dispose()
+    })
+
+    it('keeps the partner clear of the fair', () => {
+        const hollow = createHollow({ quality: 'phone' })
+        const alone = above(hollow, 'ring', SITE.partner, 0.7).length
+        hollow.setFair(true)
+        expect(above(hollow, 'ring', SITE.partner, 0.7)).toHaveLength(alone)
+        hollow.dispose()
+    })
+
     it('leaves room for an animal at every place', () => {
-        for (const model of [SITE.armchair, SITE.sacks, HAMMOCK, WASHING]) {
+        for (const model of [SITE.armchair, SITE.sacks, HAMMOCK, WASHING, SITE.partner]) {
             const apart = Object.values(PLACES).map(({ x, z }) => Math.hypot(x - model.x, z - model.z))
             expect(Math.min(...apart)).toBeGreaterThan(1.5)
         }

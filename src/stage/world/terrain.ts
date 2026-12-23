@@ -48,6 +48,7 @@ export const SITE = {
     haul: { x: -7.6, z: 7.4, turn: 2.3 },
     brace: { x: -8, z: -8.6, turn: 0.75 },
     ring: { x: -11.4, z: 17.2, turn: 0.6 },
+    partner: { x: -11.43, z: 23.1, turn: 3.14 },
 } as const
 
 /** Radius of the high ground round the middle, and of its lobe under the sparring ring. */

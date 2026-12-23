@@ -38,9 +38,9 @@ export const lamp = (site: Site, x: number, y: number, z: number, reachM: number
 }
 
 /** Keeps animals off a local spot. */
-export const block = (site: Site, x: number, z: number, radius: number): void => {
+export const block = (site: Site, x: number, z: number, radius: number, low = false): void => {
     const p = site.mold.spot(x, 0, z)
-    site.blocked.push({ x: p.x, z: p.z, radius })
+    site.blocked.push({ x: p.x, z: p.z, radius, ...(low && { low }) })
 }
 
 interface ThatchOptions {

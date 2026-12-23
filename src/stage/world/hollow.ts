@@ -7,7 +7,6 @@ import { createAir } from './air.ts'
 import { buildArmchair } from './armchair.ts'
 import { bake } from './bake.ts'
 import { buildBarn, buildBathhouse, buildHouse, buildJar } from './buildings.ts'
-import { buildSacks } from './cloth.ts'
 import type { CrowdParts } from './crowd.ts'
 import { buildCrowd, dressCrowd } from './crowd.ts'
 import type { Lamp, Site } from './kit.ts'
@@ -29,6 +28,7 @@ import { Mold, toGeometry } from './mold.ts'
 import { Foliage, flowerGeometry, grassGeometry } from './plants.ts'
 import type { SkyOrder } from './sky.ts'
 import { createSky } from './sky.ts'
+import { buildCat, buildPartner, buildSacks } from './soft.ts'
 import type { Place, PlaceId } from './terrain.ts'
 import { GroundMask, PLACES, SITE, groundGeometry, heightAt, pondLevel } from './terrain.ts'
 import type { Trinkets } from './trinkets.ts'
@@ -163,6 +163,7 @@ export function createHollow(options: HollowOptions = {}): Hollow {
             // Last, so that nothing before it draws other random numbers.
             buildArmchair(site)
             buildSacks(site)
+            buildCat(site)
         },
         barn: (site) => buildBarn(site, levels.barn),
         pond: (site) => buildPond(site, levels.pond),
@@ -170,7 +171,11 @@ export function createHollow(options: HollowOptions = {}): Hollow {
         garden: (site) => buildGarden(site, levels.garden),
         bathhouse: (site) => buildBathhouse(site, levels.bathhouse),
         lanterns: (site) => buildLanterns(site, levels.lanterns),
-        ring: (site) => buildRing(site, fair),
+        ring: (site) => {
+            buildRing(site, fair)
+            // Last, so that nothing before it draws other random numbers.
+            buildPartner(site)
+        },
         crowd(site) {
             crowd = fair ? buildCrowd(site) : null
         },

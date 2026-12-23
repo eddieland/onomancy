@@ -14,7 +14,7 @@ import math
 from kit import bmesh, bpy, drape, finish, made, soft, tube  # First: it brings mathutils.
 from mathutils import Matrix, Vector
 
-LENGTH = 2.0  # The same number is in src/stage/world/cloth.ts.
+LENGTH = 2.0
 UP = 2.0  # It hangs well above the ground of the cloth, and comes down to z = 0 at the end.
 nx, ny = 28, 14
 WIDTH = 1.0

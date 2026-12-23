@@ -11,7 +11,8 @@ and they are not part of the game.
 | `scenes.ts` | `src/portal/scenes.json`, the six committed action logs the portal goldens replay. |
 
 `models/` holds one Python script for each model on the ranch: `armchair.py`,
-`hammock.py`, `sacks.py`, and `washing.py`. A script makes its model in Blender
+`cat.py`, `hammock.py`, `partner.py`, `sacks.py`, `toy.py`, and `washing.py`. A
+script makes its model in Blender
 and writes `src/stage/world/models/<name>.glb` (ADR 0022). `kit.py` holds what
 the scripts share, so run all of them after you change it:
 

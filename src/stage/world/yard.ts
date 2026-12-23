@@ -1,7 +1,6 @@
 import { BufferAttribute, BufferGeometry, Vector3 } from 'three'
 
 import { clamp01, lerp, smoothstep } from '../core/rng.ts'
-import { buildHammock } from './cloth.ts'
 import type { Site } from './kit.ts'
 import {
     FLAGS,
@@ -24,6 +23,7 @@ import type { Mold, P3 } from './mold.ts'
 import { ink, noise2 } from './mold.ts'
 import type { TreeSpec } from './plants.ts'
 import { LEAF, growBush, growTree } from './plants.ts'
+import { buildHammock } from './soft.ts'
 import { PLACES, SITE, STREAM, edgeAt, heightAt, pondLevel, pondRadius } from './terrain.ts'
 
 const GREENS = ['#5f9a3e', '#7fb048', '#47803c'] as const

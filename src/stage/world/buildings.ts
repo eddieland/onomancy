@@ -1,7 +1,6 @@
 import { Color, Vector3 } from 'three'
 
 import { clamp01, lerp, smoothstep } from '../core/rng.ts'
-import { buildWashing } from './cloth.ts'
 import type { Site } from './kit.ts'
 import {
     FLAGS,
@@ -23,6 +22,7 @@ import {
 } from './kit.ts'
 import type { P3 } from './mold.ts'
 import { ink, noise2 } from './mold.ts'
+import { buildToy, buildWashing } from './soft.ts'
 import { SITE, heightAt } from './terrain.ts'
 
 const PLASTER = '#f4dfb2'
@@ -1248,6 +1248,9 @@ export function buildBarn(site: Site, level: number): void {
                 })
                 mold.rock(0.3, 0.33, 0.1, 0.3, 0.11, 0.25, '#e0893c', { square: 0.4, res: 4, dip: { stuff: 'cloth' } })
                 lantern(site, -1, front - 0.2, D + 0.06, 0.9, WARM[2], 4.5, 0.9)
+            }
+            if (level >= 1) {
+                buildToy(site)
             }
         })
     })
