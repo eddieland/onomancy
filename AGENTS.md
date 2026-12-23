@@ -106,6 +106,26 @@ one, the rule is wrong. Change the rule in a separate commit with an ADR.
 - Do not edit files in `snapshots/` by hand.
 - Use no Tecmo name, asset, breed, or term. All content is original.
 
+## The notice board
+
+The ranch shows players what changed. Its words are the titles of merged pull
+requests (`tools/changelog.ts`). This repository is private and the page is
+public.
+
+- **Title a pull request in words that a player can read.** The page shows the
+  title as it is, without its number. Start a title that is not for a player
+  with `chore:`, `ci:`, `docs:`, `refactor:`, `test:`, `build:`, or `web:`.
+  That prefix keeps it off the page. A title that starts with `Propose`,
+  `Implement`, or `Archive` also stays off.
+- `tools/changelog.json` replaces a title that does not speak to a player. Its
+  key is the number of the pull request. `null` leaves the title out. An entry
+  can exist before its pull request merges.
+- The page shows a day and a line of text. Never put a link, a name of a real
+  person, or a commit hash there. `pnpm changelog check` refuses them.
+- A build on Vercel sees ten commits and cannot fetch more. When the check says
+  that the file is too far behind, run `pnpm changelog`. Read each line that it
+  adds before you commit it.
+
 ## Specs: what goes where
 
 - **OpenSpec** (`openspec/`, `/opsx:propose`) takes feature-shaped work with

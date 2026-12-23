@@ -20,11 +20,16 @@ pnpm play:ranch --word pickle --months 3        # plays the page and writes pict
 | `cast.json`          | Every content id, as a place, a movement, and words. No id is in the code            |
 | `words.ts`           | Numbers and effects as words                                                         |
 | `storage.ts`         | The save, in the browser. It also reads a farm of the older plain page               |
+| `news.ts`            | The notice board on the fence: what changed for a player. `tools/changelog.ts` has the words |
 | `link.ts`            | A farm in the address of the page, to send and to open (ADR 0020)                    |
 
 The About page has the button "Send NAME to a friend". The link opens the
 creature for somebody else, to look at. A visit writes nothing to the reader's
 save.
+
+The notice board opens from the first question ("Say a word to the jar.") and from the About page. A dot marks news
+since the last look, on that button and on About. `localStorage` holds the time of the last look, under
+`onomancy.ranch.news`.
 
 Three rules keep it a client:
 

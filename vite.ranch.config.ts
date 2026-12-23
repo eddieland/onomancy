@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vite'
 
+import { newsForThePage } from './tools/changelog.ts'
+
 /** Puts the script and the style into the page, so that the whole game is one file. */
 function oneFile(): Plugin {
     let out = ''
@@ -51,6 +53,7 @@ function oneFile(): Plugin {
 /** The ranch as one self-contained page, `dist-ranch/ranch.html`, to send or to open from disk. The site has its own build. */
 export default defineConfig({
     resolve: { tsconfigPaths: true },
+    define: newsForThePage(),
     publicDir: false,
     plugins: [oneFile()],
     build: {
