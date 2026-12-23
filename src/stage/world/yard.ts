@@ -351,40 +351,42 @@ export function buildPond(site: Site, level: number): void {
         const a = -2 + i * 0.36 + rng.bell() * 0.1
         const [px, pz] = shore(a, rng.range(0.86, 1))
         const py = Math.max(heightAt(px, pz), water - 0.1)
-        mold.wisps(px, py - 0.05, pz, 14, 0.24, 1.05, ['#6f9a48', '#8fae58', '#57803f', '#b5b062'], {
-            lift: 0.92,
-            width: 0.022,
-            droop: 0.12,
-            dip: { stuff: 'straw', sway: 0.22 },
+        mold.plant(px, py, pz, () => {
+            mold.wisps(px, py - 0.05, pz, 14, 0.24, 1.05, ['#6f9a48', '#8fae58', '#57803f', '#b5b062'], {
+                lift: 0.92,
+                width: 0.022,
+                droop: 0.12,
+                dip: { stuff: 'straw', sway: 0.22 },
+            })
+            const tails = rng.int(1, 3)
+            for (let k = 0; k < tails; k++) {
+                const qx = px + rng.bell() * 0.2
+                const qz = pz + rng.bell() * 0.2
+                const h = rng.range(0.85, 1.25)
+                const lean = rng.bell() * 0.12
+                const dip = { stuff: 'plain' as const, sway: 0.18 }
+                mold.tube(
+                    [
+                        [qx, py - 0.05, qz],
+                        [qx + lean * 0.5, py + h * 0.6, qz],
+                        [qx + lean, py + h, qz + lean],
+                    ],
+                    () => 0.011,
+                    '#8a9a4e',
+                    { sides: 4, steps: 3, knob: 0, dip },
+                )
+                mold.tube(
+                    [
+                        [qx + lean, py + h * 0.98, qz + lean],
+                        [qx + lean * 1.05, py + h + 0.09, qz + lean],
+                        [qx + lean * 1.1, py + h + 0.18, qz + lean],
+                    ],
+                    (t) => 0.034 * Math.sin(0.5 + t * 2.2),
+                    '#8a4a2c',
+                    { sides: 6, steps: 4, knob: 0.05, dip },
+                )
+            }
         })
-        const tails = rng.int(1, 3)
-        for (let k = 0; k < tails; k++) {
-            const qx = px + rng.bell() * 0.2
-            const qz = pz + rng.bell() * 0.2
-            const h = rng.range(0.85, 1.25)
-            const lean = rng.bell() * 0.12
-            const dip = { stuff: 'plain' as const, sway: 0.18 }
-            mold.tube(
-                [
-                    [qx, py - 0.05, qz],
-                    [qx + lean * 0.5, py + h * 0.6, qz],
-                    [qx + lean, py + h, qz + lean],
-                ],
-                () => 0.011,
-                '#8a9a4e',
-                { sides: 4, steps: 3, knob: 0, dip },
-            )
-            mold.tube(
-                [
-                    [qx + lean, py + h * 0.98, qz + lean],
-                    [qx + lean * 1.05, py + h + 0.09, qz + lean],
-                    [qx + lean * 1.1, py + h + 0.18, qz + lean],
-                ],
-                (t) => 0.034 * Math.sin(0.5 + t * 2.2),
-                '#8a4a2c',
-                { sides: 6, steps: 4, knob: 0.05, dip },
-            )
-        }
     }
     site.blocked.push({ x, z, radius: 2.7 })
     if (level <= 0) {
@@ -1969,7 +1971,7 @@ export function plantRim(site: Site): void {
         { kind: 'willow', x: 13.1, z: -2.3, heightM: 4.3, lean: [-0.7, 0.1], hue: 0.65 },
         { kind: 'oak', x: -14, z: 1.9, heightM: 4, lean: [0.4, 0.2], hue: 0.15 },
         { kind: 'birch', x: -11.2, z: 6.3, heightM: 3.9, hue: 0.9 },
-        { kind: 'pine', x: -16.6, z: 14.2, heightM: 4.6 },
+        { kind: 'pine', x: -18, z: 12.9, heightM: 4.6 },
         { kind: 'oak', x: -12.8, z: 23.2, heightM: 3.9, lean: [0.1, -0.5], hue: 0.55 },
         { kind: 'pine', x: 12.6, z: 9.4, heightM: 3.9 },
     ]
@@ -2056,29 +2058,31 @@ export function plantRim(site: Site): void {
             [-13.4, 2.3],
         ]) {
             const h = rng.range(0.1, 0.18)
-            mold.at(x, heightAt(x, z), z, 0, () => {
-                mold.tube(
-                    [
-                        [0, -0.03, 0],
-                        [0.01, h * 0.5, 0],
-                        [0, h, 0],
-                    ],
-                    () => h * 0.17,
-                    '#f6e6cc',
-                    { sides: 5, steps: 2 },
-                )
-                mold.pot(
-                    [
-                        [h * 0.65, h * 0.85],
-                        [h * 0.6, h * 1.05],
-                        [h * 0.35, h * 1.3],
-                        [0, h * 1.38],
-                    ],
-                    9,
-                    '#d9422e',
-                    { dip: { stuff: 'plain', fleck: '#fff0dc', fleckAmount: 0.8 } },
-                )
-            })
+            mold.at(x, heightAt(x, z), z, 0, () =>
+                mold.plant(0, 0, 0, () => {
+                    mold.tube(
+                        [
+                            [0, -0.03, 0],
+                            [0.01, h * 0.5, 0],
+                            [0, h, 0],
+                        ],
+                        () => h * 0.17,
+                        '#f6e6cc',
+                        { sides: 5, steps: 2 },
+                    )
+                    mold.pot(
+                        [
+                            [h * 0.65, h * 0.85],
+                            [h * 0.6, h * 1.05],
+                            [h * 0.35, h * 1.3],
+                            [0, h * 1.38],
+                        ],
+                        9,
+                        '#d9422e',
+                        { dip: { stuff: 'plain', fleck: '#fff0dc', fleckAmount: 0.8 } },
+                    )
+                }),
+            )
         }
     })
 }

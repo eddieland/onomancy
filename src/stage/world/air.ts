@@ -17,12 +17,14 @@ import { Rng, clamp01, lerp, smoothstep } from '../core/rng.ts'
 import { look } from '../look/look.ts'
 import type { Lamp } from './kit.ts'
 import type { Sky } from './sky.ts'
-import { SITE, edgeAt, heightAt } from './terrain.ts'
+import { BOWL, SITE, edgeAt, heightAt } from './terrain.ts'
 
 /** What falls, drifts, glows and flutters. Everything but the butterflies is moved by the graphics card alone. */
 export interface Air {
     group: Group
     setLamps: (lamps: readonly Lamp[], smoke: readonly (readonly [number, number, number, number])[]) => void
+    /** A little steam over the bowl. */
+    setSteam: (on: boolean) => void
     /** Something walked here: whatever has wings leaves. */
     startle: (x: number, z: number) => void
     update: (dtS: number, camera: Vector3, sky: Sky['now']) => void
@@ -193,13 +195,14 @@ void main() {
     if (iSource.w < 1.5) {
         bool steam = iSource.w > 0.5;
         float age = fract(t * (steam ? 0.22 : 0.115) + iSeed.x);
-        float rise = steam ? 1.1 : 2.7;
+        float little = iSource.w > 1.1 ? 0.42 : 1.0;
+        float rise = steam ? 1.1 * little : 2.7;
         p.y += rise * (age + 0.25 * age * age);
-        p.xz += uWind * age * age * (steam ? 0.7 : 1.7);
+        p.xz += uWind * age * age * (steam ? 0.7 * little : 1.7);
         p.x += (0.05 + age * 0.22) * sin(age * 7.0 + iSeed.y * 20.0);
-        p.z += (steam ? 0.35 : 0.0) * (iSeed.z - 0.5) + age * 0.2 * cos(age * 6.0 + iSeed.z * 20.0);
-        if (steam) p.x += 0.6 * (iSeed.y - 0.5);
-        size = mix(0.09, steam ? 0.42 : 0.62, pow(age, 0.75)) * (0.8 + iSeed.w * 0.4);
+        p.z += (steam ? 0.35 * little : 0.0) * (iSeed.z - 0.5) + age * 0.2 * cos(age * 6.0 + iSeed.z * 20.0);
+        if (steam) p.x += 0.6 * little * (iSeed.y - 0.5);
+        size = mix(0.09, steam ? 0.42 : 0.62, pow(age, 0.75)) * (0.8 + iSeed.w * 0.4) * mix(1.0, little, 0.9);
         alpha = smoothstep(0.0, 0.12, age) * pow(1.0 - age, 1.4) * (steam ? 0.42 : 0.62);
         ink = (steam ? vec3(0.97, 0.99, 1.0) : mix(vec3(0.80, 0.74, 0.82), vec3(0.95, 0.92, 0.93), age)) * uLight;
     } else {
@@ -379,6 +382,21 @@ export function createAir(
     const glints = add('glints', quad(0, {}), GLINT_VERTEX, GLINT_FRAGMENT, true)
     const puffs = add('puffs', quad(0, {}), PUFF_VERTEX, PUFF_FRAGMENT)
 
+    const steamCount = 7
+    const steamAt = new Float32Array(steamCount * 4)
+    const steamSeeds = seeds(rng, steamCount)
+    for (let i = 0; i < steamCount; i++) {
+        steamAt.set([BOWL.x, heightAt(BOWL.x, BOWL.z) + 0.36, BOWL.z, 1.25], i * 4)
+        steamSeeds[i * 4] = i / steamCount
+    }
+    const steam = add(
+        'meal-steam',
+        quad(steamCount, { iSource: [steamAt, 4], iSeed: [steamSeeds, 4] }),
+        PUFF_VERTEX,
+        PUFF_FRAGMENT,
+    )
+    steam.visible = false
+
     const setLamps: Air['setLamps'] = (lamps, smoke) => {
         const local = new Rng('glints')
         const flies = Math.round(70 * few)
@@ -526,6 +544,9 @@ export function createAir(
     return {
         group,
         setLamps,
+        setSteam: (on) => {
+            steam.visible = on
+        },
         startle(x, z) {
             for (let i = 0; i < flutterCount; i++) {
                 const f = flutters[i]
@@ -582,7 +603,7 @@ export function createAir(
             flyAll(dtS, day * dry * clamp01(warm * 1.3) * (1 - now.lying) * (now.wind > 2 ? 0.2 : 1), day * dry)
         },
         dispose() {
-            for (const mesh of [rain, splash, flakes, glints, puffs, wings]) {
+            for (const mesh of [rain, splash, flakes, glints, puffs, steam, wings]) {
                 mesh.geometry.dispose()
                 ;(mesh.material as ShaderMaterial).dispose()
             }

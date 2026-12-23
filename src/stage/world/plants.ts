@@ -5,10 +5,12 @@ import { Rng, clamp01, lerp } from '../core/rng.ts'
 import type { Mold, P3 } from './mold.ts'
 import { ink, noise2 } from './mold.ts'
 import type { GroundMask } from './terrain.ts'
-import { SITE, edgeAt, heightAt, pondRadius } from './terrain.ts'
+import { BOWL, SITE, edgeAt, heightAt, pondRadius } from './terrain.ts'
 
 /** Leaf kinds, as the shader knows them. */
 export const LEAF = { broad: 0, blossom: 1, evergreen: 2, berry: 3 } as const
+
+const KEYS = ['leafAt', 'leafFace', 'leafTone', 'leafRoot', 'heartAt', 'heartFace', 'heartTone', 'heartRoot'] as const
 
 /** Instances of leaf tufts, and of the dark hearts behind them, gathered while the props are built. */
 export class Foliage {
@@ -18,8 +20,12 @@ export class Foliage {
     readonly heartAt: number[] = []
     readonly heartFace: number[] = []
     readonly heartTone: number[] = []
+    readonly leafRoot: number[] = []
+    readonly heartRoot: number[] = []
     readonly rng = new Rng('foliage')
     private readonly thin: number
+    /** The small plant being grown, if it is one: where it stands, and 1. It gets out of the camera's way whole. */
+    private root: readonly [number, number, number, number] = [0, 0, 0, 0]
 
     constructor(detail: number) {
         this.thin = detail < 1 ? 0.58 : 1
@@ -29,7 +35,7 @@ export class Foliage {
     static join(parts: readonly Foliage[]): Foliage {
         const all = new Foliage(1)
         for (const part of parts) {
-            for (const key of ['leafAt', 'leafFace', 'leafTone', 'heartAt', 'heartFace', 'heartTone'] as const) {
+            for (const key of KEYS) {
                 for (const value of part[key]) {
                     all[key].push(value)
                 }
@@ -38,12 +44,20 @@ export class Foliage {
         return all
     }
 
+    /** Grows something under about 1.5 m. */
+    small(x: number, y: number, z: number, make: () => void): void {
+        this.root = [x, y, z, 1]
+        make()
+        this.root = [0, 0, 0, 0]
+    }
+
     /** One tuft, looking along `d`. */
     tuft(p: Vector3, d: Vector3, sizeM: number, hue: number, shade: number, kind: number): void {
         const { rng } = this
         const l = d.length() || 1
         this.leafAt.push(p.x, p.y, p.z, sizeM * rng.range(0.82, 1.2))
         this.leafFace.push(d.x / l, d.y / l, d.z / l, rng.next() * 6.28)
+        this.leafRoot.push(...this.root)
         this.leafTone.push(clamp01(hue + rng.bell() * 0.16), shade, kind, rng.next())
     }
 
@@ -63,6 +77,7 @@ export class Foliage {
             this.heartAt.push(x, y, z, r * 0.93)
             this.heartFace.push(1, squash, 1, 0)
             this.heartTone.push(hue, 0.5, kind, rng.next())
+            this.heartRoot.push(...this.root)
             const count = Math.max(5, Math.round(((r * r) / (tuftM * tuftM)) * 3.35 * dense * thin))
             for (let i = 0; i < count; i++) {
                 const v = 1 - (2 * (i + 0.5)) / count
@@ -132,7 +147,7 @@ export class Foliage {
         geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normal), 3))
         geometry.setAttribute('aBlade', new BufferAttribute(new Float32Array(blade), 2))
         geometry.setIndex(index)
-        return attach(geometry, this.leafAt, this.leafFace, this.leafTone)
+        return attach(geometry, this.leafAt, this.leafFace, this.leafTone, this.leafRoot)
     }
 
     /** The shader makes the lumps; this is only a sphere with enough corners. */
@@ -141,7 +156,7 @@ export class Foliage {
         geometry.setAttribute('position', sphere.getAttribute('position'))
         geometry.setAttribute('normal', sphere.getAttribute('normal'))
         geometry.setIndex(sphere.getIndex())
-        return attach(geometry, this.heartAt, this.heartFace, this.heartTone)
+        return attach(geometry, this.heartAt, this.heartFace, this.heartTone, this.heartRoot)
     }
 }
 
@@ -162,10 +177,12 @@ function attach(
     at: number[],
     face: number[],
     tone: number[],
+    root: number[],
 ): InstancedBufferGeometry {
     geometry.setAttribute('iAt', new InstancedBufferAttribute(new Float32Array(at), 4))
     geometry.setAttribute('iFace', new InstancedBufferAttribute(new Float32Array(face), 4))
     geometry.setAttribute('iTone', new InstancedBufferAttribute(new Float32Array(tone), 4))
+    geometry.setAttribute('iPlant', new InstancedBufferAttribute(new Float32Array(root), 4))
     geometry.instanceCount = at.length / 4
     return geometry
 }
@@ -248,6 +265,7 @@ export function growTree(mold: Mold, foliage: Foliage, spec: TreeSpec): void {
                 foliage.heartAt.push(cx, ty + r * 0.1, cz, r * 0.8)
                 foliage.heartFace.push(1, mold.detail < 1 ? 1.2 : 0.75, 1, 0)
                 foliage.heartTone.push(hue, 0.4, LEAF.evergreen, rng.next())
+                foliage.heartRoot.push(0, 0, 0, 0)
             }
             const count = Math.round(lerp(17, 6, t) * (mold.detail < 1 ? 0.7 : 1))
             for (let ring = 0; ring < 2; ring++) {
@@ -370,7 +388,9 @@ export function growBush(foliage: Foliage, x: number, z: number, sizeM: number, 
         const lz = z + Math.sin(a) * out
         lobes.push([lx, heightAt(lx, lz) + r * 0.42, lz, r])
     }
-    foliage.crown(lobes, { kind, hue, tuftM: Math.min(0.3, 0.17 + sizeM * 0.12), ground: true, droop: -0.1 })
+    foliage.small(x, heightAt(x, z), z, () => {
+        foliage.crown(lobes, { kind, hue, tuftM: Math.min(0.3, 0.17 + sizeM * 0.12), ground: true, droop: -0.1 })
+    })
 }
 
 const inWater = (x: number, z: number): boolean => {
@@ -433,6 +453,11 @@ export function grassGeometry(mask: GroundMask, count: number, blades: number): 
     geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normal), 3))
     geometry.setIndex(index)
     const at = sow(rng, mask, count * 5, count, (x, z) => {
+        // The bowl has been put down here so often that nothing grows under it, and more grows round it.
+        const bowl = Math.hypot(x - BOWL.x, z - BOWL.z)
+        if (bowl < 1) {
+            return bowl < 0.42 ? 0 : 1
+        }
         const clump = noise2(x * 1.1 + 40, z * 1.1)
         return clamp01((0.5 + mask.lushAt(x, z) * 0.75) * (0.35 + clump * 1.1) - mask.pathAt(x, z) * 1.5)
     })
@@ -524,7 +549,12 @@ export function flowerGeometry(mask: GroundMask, count: number): InstancedBuffer
         for (let k = rng.int(4, 11); k > 0 && n < count; k--) {
             const x = drifts[i * 2] + rng.bell() * 0.62
             const z = drifts[i * 2 + 1] + rng.bell() * 0.62
-            if (mask.pathAt(x, z) > 0.3 || mask.shadeAt(x, z) > 0.6 || inWater(x, z)) {
+            if (
+                mask.pathAt(x, z) > 0.3 ||
+                mask.shadeAt(x, z) > 0.6 ||
+                inWater(x, z) ||
+                Math.hypot(x - BOWL.x, z - BOWL.z) < 0.6
+            ) {
                 continue
             }
             root.set([x, heightAt(x, z) - 0.01, z, rng.range(0.2, 0.36)], n * 4)
