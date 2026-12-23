@@ -1,5 +1,5 @@
 /**
- * Assertion thresholds, mirrored from the balance targets table in AGENTS.md.
+ * Assertion thresholds, mirrored from the balance targets table in docs/balance.md.
  *
  * That table is the source of truth. If you change a number here, change the
  * row there in the same commit -- and expect to regenerate the snapshot.
@@ -25,7 +25,7 @@ export const RANK_A_REACH_MIN = 50
 export const RANK_A_REACH_MAX = 400
 
 // ---------------------------------------------------------------------------
-// The generational ratchet. Same rule as above: the AGENTS.md balance targets
+// The generational ratchet. Same rule as above: the docs/balance.md balance targets
 // table is the source of truth and these mirror it.
 // ---------------------------------------------------------------------------
 
@@ -72,7 +72,7 @@ export const RATCHET_SLACK = 10
 export const RATCHET_CAP_HIT_MAX = 50
 
 // ---------------------------------------------------------------------------
-// The shrine sweep. Same rule again: the AGENTS.md balance targets table is
+// The shrine sweep. Same rule again: the docs/balance.md balance targets table is
 // the source of truth and these mirror it. The chi-square critical values at
 // the end are arithmetic rather than targets, so they have no row.
 // ---------------------------------------------------------------------------
@@ -122,7 +122,7 @@ export const SHRINE_SPREAD_SHARE = 250
 export const SHRINE_CONTRARIAN_SHARE = 200
 
 // ---------------------------------------------------------------------------
-// Techniques. Same rule again: the AGENTS.md balance targets table is the
+// Techniques. Same rule again: the docs/balance.md balance targets table is the
 // source of truth and these mirror it. Both rows are read on the sweep's
 // stance policies rather than on the reference creature, because "no class
 // sweeps" and "no breed's list is a costume" are claims about the population
@@ -149,7 +149,7 @@ export const TECHNIQUE_CLASS_LIVENESS = 100
 export const TECHNIQUE_ACCESS_EFFECT_SIZE = 330
 
 // ---------------------------------------------------------------------------
-// Character. The AGENTS.md balance targets table is the source of truth and
+// Character. The docs/balance.md balance targets table is the source of truth and
 // these mirror it. All of them are read on the climb order (ADR 0017).
 // ---------------------------------------------------------------------------
 

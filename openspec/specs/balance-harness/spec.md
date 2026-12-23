@@ -97,7 +97,7 @@ harness SHALL assert all of:
 - `δ(R_train-heavy, R_rest-heavy) ≥ +τ`: train-heavy climbs meaningfully higher. This is the primary measure.
 - `δ(S_train-heavy, S_rest-heavy) ≥ +τ`: train-heavy ends meaningfully stronger. Secondary.
 
-`τ` is the "Train/rest trade-off effect size" row in the AGENTS.md balance
+`τ` is the "Train/rest trade-off effect size" row in the docs/balance.md balance
 targets table, mirrored in `src/harness/targets.ts`; the value is 0.33.
 Together these assert that the two policies differ on both axes and that
 neither dominates when scored on rank. If rest-heavy both lives longer and
@@ -127,7 +127,7 @@ climbs higher, or train-heavy does, the harness exits non-zero.
 Let `a` be the fraction of `balanced` runs whose peak rank is `A`, in
 thousandths. The harness SHALL assert `RANK_A_MIN ≤ a ≤ RANK_A_MAX`, where
 both bounds are the "Fraction of balanced runs reaching rank A" row in the
-AGENTS.md balance targets table, mirrored in `src/harness/targets.ts`. The
+docs/balance.md balance targets table, mirrored in `src/harness/targets.ts`. The
 proposed range is 0.05 to 0.40.
 
 #### Scenario: Ladder is unreachable
@@ -321,7 +321,7 @@ snapshot is always the reference keyword's.
 ### Requirement: Design assertion, the ratchet climbs
 Let `C_g` be the climb-order distribution and `S_g` the final-stat-total
 distribution of generation `g` under `coach-then-combine`. Let `τ` be the
-"Run N+1 speedup over run N" effect size in the AGENTS.md balance targets
+"Run N+1 speedup over run N" effect size in the docs/balance.md balance targets
 table (0.33) and `λ` the "Ratchet minimum lead" (25 stat points), both
 mirrored in `src/harness/targets.ts`. For every `g` in `[1, G)` where `G`
 is the "Ratchet generations" row (6), the harness SHALL assert:
@@ -572,7 +572,7 @@ For `k` breeds and breed counts `O_i` over a sample of `N` keywords, let
 `X = Σ_i (k × O_i − N)² / (k × N)`, the chi-square statistic, reported as
 `floor(1000 × X)`. The harness SHALL assert `X ≤ χ²_{k−1}(1 − α)` for the
 hash sample and for the short sample, where `α` is the "Shrine breed
-uniformity" row in the AGENTS.md balance targets table (0.01), mirrored in
+uniformity" row in the docs/balance.md balance targets table (0.01), mirrored in
 `src/harness/targets.ts` alongside a table of critical values for 1 to 8
 degrees of freedom. `observed` is `floor(1000 × X)` and `threshold` the
 critical value in thousandths.
@@ -665,7 +665,7 @@ size" row (0.33); ties on the climb order break on final stat total, then
 on canonical class order. For each class `c`, let `l_c` be the share, in
 thousandths, of *all* sampled keywords whose decided best stance is `c`. The
 harness SHALL assert `min_c l_c ≥ λ`, where `λ` is the "Technique class
-liveness" row in the AGENTS.md balance targets table (0.1), mirrored in
+liveness" row in the docs/balance.md balance targets table (0.1), mirrored in
 `src/harness/targets.ts`. `observed` is the minimum share and the snapshot
 names the class that produced it. Undecided keywords count against every
 class and for none.
@@ -691,7 +691,7 @@ tie-broken order of the previous requirement. Let
 keyword seeds, because a minimum over three breeds has no population to average
 over. The harness SHALL
 assert `min_b s_b ≥ τ_a`, where `τ_a` is the "Technique access effect size"
-row in the AGENTS.md balance targets table (0.33), mirrored in
+row in the docs/balance.md balance targets table (0.33), mirrored in
 `src/harness/targets.ts`. `observed` is the minimum and the snapshot names
 the breed that produced it. The claim is that no breed's technique list is a
 costume: for every breed, holding its stats still and handing it another
@@ -738,7 +738,7 @@ keyword's best drill on seeds that no comparison uses. It SHALL assert that:
 - every habit at full strength helps and harms by the effect size in at least
   one cell each, over every breed's centre and six training plans.
 
-The thresholds SHALL be rows of the AGENTS.md balance targets table, mirrored
+The thresholds SHALL be rows of the docs/balance.md balance targets table, mirrored
 in `src/harness/targets.ts`.
 
 #### Scenario: One answer for everybody fails

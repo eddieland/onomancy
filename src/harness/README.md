@@ -60,7 +60,7 @@ to be a number in that snapshot.
 | `character.ts` | The answer and pastime matchups, the habit grid, and the snapshot of both. |
 | `generations.ts` | One farm, several creatures. Per-creature records dated from each arrival, the climb order, and the calendar's floor on the climb. |
 | `stats.ts` | Nearest-rank percentile summaries and Cliff's delta. Integers only. |
-| `targets.ts` | Assertion thresholds, mirrored from the `AGENTS.md` balance targets table. |
+| `targets.ts` | Assertion thresholds, mirrored from the balance targets table in `docs/balance.md`. |
 | `assertions.ts` | The design assertions themselves. |
 | `index.ts` | Argument parsing, the seeded loop, the snapshot writer, and the exit code. |
 
