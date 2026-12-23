@@ -26,6 +26,7 @@ import { content } from './helpers.ts'
 
 const PORTAL = join('src', 'portal')
 const WEB = join('src', 'web')
+const RANCH = join('src', 'ranch')
 
 /** Every `.ts`/`.tsx` file under `dir`, recursively. Absent directories are empty. */
 function sources(dir: string): readonly string[] {
@@ -116,7 +117,7 @@ describe('the portal writes none of the game down', () => {
 })
 
 describe('the client builds no action', () => {
-    const files = sources(WEB)
+    const files = [...sources(WEB), ...sources(RANCH)]
 
     it('holds no content id, stat, rank, class, or intensity as a literal', () => {
         expect(files.flatMap((file) => smuggled(file))).toEqual([])

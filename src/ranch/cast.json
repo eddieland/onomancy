@@ -184,6 +184,12 @@
     "feint": { "name": "Feint", "acts": ["trick"], "line": "be elsewhere" },
     "ward": { "name": "Ward", "acts": ["brace"], "line": "let them tire" }
   },
+  "impacts": {
+    "clean": { "act": "hit", "says": "It lands." },
+    "glancing": { "act": "hit", "says": "It only grazes." },
+    "blocked": { "act": "guard", "says": "Blocked." },
+    "evaded": { "act": "dodge", "says": "Not even close." }
+  },
   "stats": {
     "might": "Might",
     "guard": "Guard",

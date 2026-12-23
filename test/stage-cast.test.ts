@@ -2,10 +2,10 @@
 import { describe, expect, it } from 'vitest'
 
 import { INTENSITIES, STAT_IDS, TECHNIQUE_CLASSES, TEMPER_IDS } from '@content/schema/index'
-import { cast } from '../src/ranch/cast.ts'
 import { COATS, PALETTES, PLANS } from '@stage/looks/looks'
 import { PLACES } from '@stage/world/terrain'
 
+import { cast } from '../src/ranch/cast.ts'
 import { content } from './helpers.ts'
 
 const ids = (list: readonly { readonly id: string }[]): string[] => list.map((entry) => entry.id).toSorted()

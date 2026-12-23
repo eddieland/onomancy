@@ -7,8 +7,9 @@
  * It writes `.shots/<out>/NN-<what>.png` and `.shots/<out>/log.txt`.
  */
 /* oxlint-disable no-await-in-loop -- it plays in order, on one page */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { createServer } from 'vite'
@@ -46,6 +47,9 @@ const [width, height] = values.size === 'phone' ? [390, 844] : [1280, 800]
 const months = Number(values.months)
 const dir = `.shots/${values.out}`
 mkdirSync(dir, { recursive: true })
+for (const old of readdirSync(dir)) {
+    rmSync(join(dir, old))
+}
 
 const server = await createServer({ server: { port: 0 }, logLevel: 'error' })
 await server.listen()

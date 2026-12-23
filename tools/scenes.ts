@@ -1,5 +1,5 @@
 /**
- * Regenerates `src/portal/scenes.json`: committed action logs, one per
+ * Regenerates `src/portal/scenes.json`: six committed action logs, one per
  * state worth looking at.
  *
  * Each scene is `(seed, keyword, actions)` from the harness's reference
@@ -164,21 +164,6 @@ function driveGreedy(session: Session, content: Content): Session {
     throw new Error('scenes: the greedy driver died before the purse emptied')
 }
 
-/**
- * The first month in which the creature does something, stopped before anyone
- * answers. Mid-month on purpose: a moment is gone once the month turns.
- */
-function toMoment(content: Content): Session {
-    let current = fresh(content)
-    for (let step = 0; step < MONTH_LIMIT; step += 1) {
-        if (current.state.ledger.moment !== null) {
-            return current
-        }
-        current = dispatch(current, balanced(current.state, content))
-    }
-    throw new Error('scenes: the creature never did anything')
-}
-
 /** The farm at its creature's death, driven by `balanced`. */
 function toDeath(content: Content): Session {
     return driveBalanced(fresh(content), content, (state) => state.creature.lifespan === 0)
@@ -190,12 +175,6 @@ const SPECS: readonly SceneSpec[] = [
         title: 'The first month',
         note: 'A farm at month 0: an empty log, an empty ledger, and every move still open.',
         build: (content) => ({ session: fresh(content) }),
-    },
-    {
-        id: 'open-moment',
-        title: 'It did something',
-        note: 'The creature has done something this month and nobody has answered: praise and scold are both open.',
-        build: (content) => ({ session: toMoment(content) }),
     },
     {
         id: 'full-kit',

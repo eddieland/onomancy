@@ -11,11 +11,12 @@ import type { Mood } from '@stage/audio/music.ts'
 import { Rng, clamp, damp, lerp } from '@stage/core/rng.ts'
 import { createCreature } from '@stage/creature/creature.ts'
 import type { ActionId, BodyState, Creature, Feeling } from '@stage/creature/types.ts'
+import { look } from '@stage/look/look.ts'
 import type { Stage } from '@stage/look/stage.ts'
 import { createStage } from '@stage/look/stage.ts'
 import type { Looks } from '@stage/looks/looks.ts'
 import type { Hollow, PlaceId, Weather } from '@stage/world/hollow.ts'
-import { createHollow } from '@stage/world/hollow.ts'
+import { UPGRADES, UPGRADE_MAX, createHollow } from '@stage/world/hollow.ts'
 
 export type View = 'home' | 'beast' | 'face' | 'jar' | 'ring' | 'sky'
 
@@ -91,6 +92,8 @@ export class Place {
     private readonly wantAim = new Vector3()
     private readonly scratch = new Vector3()
     private jolt = 0
+    private lens = 32
+    private readonly levels: number[] = UPGRADES.map(() => 0)
     private angle = 0.45
     private seenFrom = 0.45
     private cut = true
@@ -194,6 +197,17 @@ export class Place {
             this.put(elder, spot.x, spot.z, spot.heading + Math.PI)
             return elder
         })
+    }
+
+    /** The ranch grows with the line: one step of one thing at a time, so that each step can be seen. */
+    grow(steps: number): void {
+        for (const [i, upgrade] of UPGRADES.entries()) {
+            const level = clamp(Math.ceil((steps - i) / UPGRADES.length), 0, UPGRADE_MAX)
+            if (this.levels[i] !== level) {
+                this.levels[i] = level
+                this.hollow.setUpgrade(upgrade, level)
+            }
+        }
     }
 
     private dismiss(resident: Resident | null): void {
@@ -336,6 +350,7 @@ export class Place {
         let distance = 8.6
         let height = 2.6 + tallM * 0.5
         let turn = 0
+        let lens = 32
         this.wantAim.set(at.x * 0.92, this.hollow.heightAt(at.x, at.z) + 0.9, at.z * 0.92 - 0.4)
         if (this.view === 'beast') {
             distance = 3.2 + tallM * 2.6
@@ -356,9 +371,11 @@ export class Place {
         } else if (this.view === 'ring') {
             const ring = this.hollow.places.ring
             // A tall picture has no room for two side by side, so it looks over the shoulder of the one you know.
-            distance = narrow < 1 ? 6.9 : 6.6
-            height = narrow < 1 ? 2.5 : 1.9
-            turn = ring.heading + RING_TURN - (narrow < 1 ? 0.95 : 0)
+            // It stands inside the rope, with a wider lens, so that no flag hangs in front.
+            distance = narrow < 1 ? 3.7 : 4.5
+            height = narrow < 1 ? 1.7 : 1.05
+            lens = narrow < 1 ? 50 : 46
+            turn = ring.heading + RING_TURN - (narrow < 1 ? 1.22 : 0)
             this.wantAim.set(ring.x, this.hollow.heightAt(ring.x, ring.z) + 0.9, ring.z)
         } else if (this.view === 'sky') {
             distance = 17
@@ -376,7 +393,6 @@ export class Place {
         this.wantEye.y = Math.max(this.wantEye.y, floor)
 
         const k = this.cut ? 1 : 1 - Math.exp(-2.6 * dtS)
-        this.cut = false
         this.eye.lerp(this.wantEye, k)
         this.aim.lerp(this.wantAim, k)
         this.jolt = damp(this.jolt, 0, 7, dtS)
@@ -384,7 +400,12 @@ export class Place {
         camera.position.x += (this.rng.next() - 0.5) * this.jolt
         camera.position.y += (this.rng.next() - 0.5) * this.jolt
         camera.lookAt(this.aim)
-        camera.fov = 32
+        // Whatever stands well in front of what you look at gets out of the way.
+        const reach = this.eye.distanceTo(this.aim)
+        look.uClearM.value = this.view === 'jar' ? 1.2 : this.view === 'ring' ? reach * 0.95 : reach * 0.72
+        this.lens = this.cut ? lens : damp(this.lens, lens, 3, dtS)
+        camera.fov = this.lens
+        this.cut = false
         camera.setViewOffset(size.width, size.height, 0, this.coveredPx / 2, size.width, size.height)
     }
 

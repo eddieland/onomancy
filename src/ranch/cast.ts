@@ -3,7 +3,7 @@ import type { ActionId } from '@stage/creature/types.ts'
  * Content ids to things on the stage, and to words. `cast.json` holds all of it, so no id is written in code.
  * `test/ranch-cast.test.ts` fails when content has an id that the cast lacks.
  */
-import type { CoatId, PlanId } from '@stage/looks/looks.ts'
+import type { CoatId, PlanId, Temperament } from '@stage/looks/looks.ts'
 import type { PlaceId } from '@stage/world/hollow.ts'
 
 import raw from './cast.json' with { type: 'json' }
@@ -35,7 +35,7 @@ export interface ClassPart {
     line: string
 }
 export interface TemperPart {
-    axis: 'bold' | 'warm' | 'busy' | 'stubborn'
+    axis: keyof Temperament
     low: string
     high: string
 }
@@ -49,6 +49,7 @@ export interface Cast {
     tastes: { loves: string; hates: string }
     tempers: Book<TemperPart>
     classes: Book<ClassPart>
+    impacts: Book<{ act: ActionId; says: string }>
     stats: Book<string>
     intensities: Book<string>
     effects: Book<string>

@@ -19,7 +19,8 @@ type Battle = MeetDayView['battles'][number]
 type Beat = Battle['beats'][number]
 type Side = Beat['side']
 
-const APART_M = 1.6
+/** From the middle of the ring to each of them. */
+const APART_M = 1.5
 
 export async function showMeet(
     place: Place,
@@ -151,30 +152,23 @@ class Fight {
         } else if (beat.beat === 'impact') {
             const pan = beat.side === 'self' ? 0.3 : -0.3
             const force = beat.magnitude / this.content.tuning.scale
+            const impact = part(cast.impacts, beat.outcome)
             this.hurt(otherSide, beat.magnitude)
+            other.creature.act(impact.act)
             if (beat.outcome === 'clean') {
-                other.creature.act('hit')
                 place.audio.play('hit', { weight: clamp(0.4 + force * 3, 0, 1), pan })
                 place.shake(0.05 + force * 0.6)
                 if (force > 0.2) {
                     place.audio.crowd('gasp')
                 }
             } else if (beat.outcome === 'glancing') {
-                other.creature.act('hit')
                 place.audio.play('thump', { weight: 0.3, pan })
             } else if (beat.outcome === 'blocked') {
-                other.creature.act('guard')
                 place.audio.play('block', { pan })
             } else {
-                other.creature.act('dodge')
                 place.audio.play('whoosh', { pan })
             }
-            this.line.textContent += {
-                clean: ' It lands.',
-                glancing: ' It only grazes.',
-                blocked: ' Blocked.',
-                evaded: ' Not even close.',
-            }[beat.outcome]
+            this.line.textContent += ` ${impact.says}`
             await place.wait(0.8 * pace)
         } else if (beat.beat === 'reaction') {
             if (beat.outcome === 'countered') {

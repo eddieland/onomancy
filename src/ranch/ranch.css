@@ -298,9 +298,6 @@ button.main small {
     font-weight: 700;
     animation: pop 0.35s backwards;
 }
-.chips .up {
-    color: var(--glow);
-}
 .chips .down {
     color: var(--burn);
 }

@@ -22,6 +22,7 @@ import {
     successions,
     undo,
 } from '@portal/index.ts'
+import { rankIndex } from '@sim/index.ts'
 import { Rng, clamp, clamp01 } from '@stage/core/rng.ts'
 import type { ActionId, BodyState, Feeling } from '@stage/creature/types.ts'
 import type { Weather } from '@stage/world/hollow.ts'
@@ -143,6 +144,7 @@ export class Story {
         let { hero } = place
         if (!hero || this.seated !== who) {
             const family = familyOf(session, this.content)
+            place.grow(growthOf(session))
             place.setElders(family.coaches.map((coach) => coach.looks))
             hero = place.setHero(family.now, body)
             panel.wear(family.now)
@@ -602,7 +604,8 @@ export class Story {
             place.mood('fair')
             place.look('beast')
             panel.say(`You walk to ${meet.name}. Half the valley is there already.`)
-            await place.go(hero, 'gate', 2)
+            void place.go(hero, 'gate', 2)
+            await place.wait(2.6)
             panel.curtain(meet.name)
             await place.wait(1.1)
             await showMeet(place, panel, content, meet, name)
@@ -621,6 +624,7 @@ export class Story {
             await place.wait(0.6)
             place.setRival(null)
             place.hollow.setFair(false)
+            place.grow(growthOf(next))
             const gate = place.hollow.places.gate
             place.put(hero, gate.x, gate.z - 1.5, Math.PI)
             place.setSky({ hour: 18 }, 0)
@@ -1001,7 +1005,14 @@ function meter(name: string, value: MonthView['fatigue'], badHigh: boolean): Nod
 }
 
 function article(noun: string): string {
-    return `${/^[aeiou]/iu.test(noun) ? 'An' : 'A'} ${noun}`
+    return /^[aeiou]/iu.test(noun) ? `An ${noun}` : `A ${noun}`
+}
+
+/** How far the farm has come: a step for each rank any of its creatures won, and two for each life that ended. */
+function growthOf(session: Session): number {
+    const { past } = lineageView(session)
+    const ranks = [...past.map((life) => life.rank), session.state.creature.rank].map((rank) => rankIndex(rank))
+    return past.length * 2 + Math.max(...ranks)
 }
 
 function bondOf(month: MonthView): number {
