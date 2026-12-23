@@ -44,7 +44,8 @@ These rules keep her a doll:
 - Her skin has no wrinkles. The grey hair says that she is 51.
 - Her head is about two fifths of her height without the hat. It sits on the neckerchief, and she has no chin and no
   neck.
-- Her brows, her lids, and the corners of her mouth do the acting. When she laughs, the lower lids rise and leave a thin line of each eye.
+- Her brows, her lids, and the corners of her mouth do the acting. When she laughs, the lower lids rise and leave a
+  thin line of each eye.
 
 ## The two others
 
