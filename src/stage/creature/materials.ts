@@ -84,7 +84,8 @@ const SHEEN = (gloss: string): string => `
 }
 `
 
-export function skinMaterial(coat: CoatId, uniforms: SkinUniforms): MeshLambertMaterial {
+/** `shine` is how wet a slick skin looks, 0 to 1. */
+export function skinMaterial(coat: CoatId, uniforms: SkinUniforms, shine = 0.95): MeshLambertMaterial {
     const options = {
         vertexPars: MASK_VERTEX_PARS + MARK_VERTEX_PARS,
         vertex: `${MASK_VERTEX}
@@ -100,7 +101,7 @@ export function skinMaterial(coat: CoatId, uniforms: SkinUniforms): MeshLambertM
             mottle: 0.07,
             mottleScale: 6,
             rim: 1.4,
-            fragment: MARK_FRAGMENT + SKIN_FRAGMENT + SHEEN('0.95'),
+            fragment: MARK_FRAGMENT + SKIN_FRAGMENT + SHEEN(shine.toFixed(2)),
         })
     }
     return dress(new MeshLambertMaterial({ vertexColors: true }), {

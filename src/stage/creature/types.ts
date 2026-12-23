@@ -21,8 +21,12 @@ export interface Feeling {
     dirt: number
 }
 
+/** What a person does while they talk. */
+export type FolkActionId = 'talk' | 'wave' | 'point' | 'shrug' | 'nod' | 'hips' | 'write'
+
 /** Things it can be told to do once. Every plan must make sense of every one. */
 export type ActionId =
+    | FolkActionId
     // everyday
     | 'greet'
     | 'eat'

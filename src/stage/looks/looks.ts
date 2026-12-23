@@ -7,8 +7,10 @@ import { Rng, clamp, clamp01, lerp } from '../core/rng.ts'
  * trundle: a heavy four-legged loaf. stilt: long legs, long neck, stub wings. dawdle: long, low, six short legs.
  * gawp: all mouth, squatting on big forearms. skulk: high shoulders, low head, long tail. drift: no legs, floats,
  * trailing skirts. lump: upright on short legs, a belly and long arms.
+ * And one more for people. folk: upright, clothed, with a nose and hair. See `Dress`.
  */
-export type PlanId = 'trundle' | 'stilt' | 'dawdle' | 'gawp' | 'skulk' | 'drift' | 'lump'
+export type PlanId = 'trundle' | 'stilt' | 'dawdle' | 'gawp' | 'skulk' | 'drift' | 'lump' | 'folk'
+/** The dice choose among these. `folk` is a person, and a person is only ever made on purpose. */
 export const PLANS: readonly PlanId[] = ['trundle', 'stilt', 'dawdle', 'gawp', 'skulk', 'drift', 'lump']
 
 export type CoatId = 'plush' | 'shaggy' | 'slick' | 'plated' | 'downy'
@@ -17,7 +19,7 @@ export type EarId = 'none' | 'round' | 'long' | 'droop' | 'tuft' | 'fin' | 'leaf
 export type HornId = 'none' | 'nubs' | 'curl' | 'prong' | 'antler' | 'single'
 export type TailId = 'none' | 'stub' | 'whip' | 'brush' | 'paddle' | 'club' | 'curl'
 export type BackId = 'none' | 'moss' | 'caps' | 'shell' | 'quills' | 'stones' | 'crystals' | 'blooms' | 'fins' | 'mane'
-export type MouthId = 'beak' | 'muzzle' | 'wide' | 'button' | 'jowl' | 'tusks'
+export type MouthId = 'beak' | 'muzzle' | 'wide' | 'button' | 'jowl' | 'tusks' | 'lips'
 export type PupilId = 'round' | 'slot' | 'bar' | 'star' | 'heart'
 
 export interface Palette {
@@ -59,6 +61,25 @@ export interface Temperament {
     warm: number
     busy: number
     stubborn: number
+}
+
+/** What a person wears. Hex colors. The skin is the palette's `belly`. */
+export interface Dress {
+    hairColor: string
+    grey: string
+    hatColor: string
+    scarf: string
+    shirt: string
+    /** The waistcoat over it. */
+    over: string
+    legs: string
+    boots: string
+    /** Brass, pencils, and the cover of a book. */
+    trim: string
+    /** 0 to 1: how far up the sleeves are rolled. */
+    rolled: number
+    /** 0 to 1: lines round the eyes. */
+    lines: number
 }
 
 export interface Shape {
@@ -123,6 +144,8 @@ export interface Looks {
     temperament: Temperament
     voice: Voice
     gait: Gait
+    /** Only a person has one. */
+    dress?: Dress
 }
 
 /** Which parts look right on which plan. The dice choose among these only. */
@@ -176,6 +199,7 @@ const PARTS: Record<PlanId, { ears: EarId[]; horns: HornId[]; tail: TailId[]; ba
         back: ['none', 'moss', 'mane', 'caps', 'stones', 'quills', 'blooms'],
         mouth: ['jowl', 'tusks', 'muzzle', 'button', 'wide'],
     },
+    folk: { ears: ['none'], horns: ['none'], tail: ['none'], back: ['none'], mouth: ['lips'] },
 }
 
 export const COATS: readonly CoatId[] = ['plush', 'shaggy', 'slick', 'plated', 'downy']
@@ -195,7 +219,12 @@ export const BACKS: readonly BackId[] = [
 /** Some of the looks, as another program would say them. A palette may be one of ours by id, or five colors. */
 export type LooksInput = { seed: number; palette?: string | Palette } & {
     [K in 'shape' | 'eyes' | 'temperament' | 'voice' | 'gait']?: Partial<Looks[K]>
-} & Partial<Pick<Looks, 'plan' | 'coat' | 'pattern' | 'patternAmount' | 'ears' | 'horns' | 'tail' | 'back' | 'mouth'>>
+} & Partial<
+        Pick<
+            Looks,
+            'plan' | 'coat' | 'pattern' | 'patternAmount' | 'ears' | 'horns' | 'tail' | 'back' | 'mouth' | 'dress'
+        >
+    >
 
 /** Fills in what was not said, from the seed. The same input always gives the same animal. */
 export function completeLooks(input: LooksInput): Looks {
@@ -272,6 +301,7 @@ export function completeLooks(input: LooksInput): Looks {
             ...input.voice,
         },
         gait: { ...gaitFrom(temperament, shape, root.fork('gait')), ...input.gait },
+        ...(input.dress ? { dress: input.dress } : {}),
     }
 }
 
@@ -301,6 +331,7 @@ export const PLAN_NAMES: Record<PlanId, string> = {
     skulk: 'Skulk',
     drift: 'Drift',
     lump: 'Lump',
+    folk: 'Folk',
 }
 
 function gaitFrom(t: Temperament, shape: Shape, rng: Rng): Gait {

@@ -1,0 +1,66 @@
+# The lead: Etta Thrupp
+
+Status: proposal, 2026-12-23. An agent wrote it, and the ranch uses it. The owner decides.
+
+A new player needs a person who knows the place. The owner asked for a strong female lead who walks the player through
+the ranch. Her looks, her voice, and every word she says are in `src/ranch/lead.json`.
+
+![Etta at rest, from the side, and with her gestures](reference/lead-etta.jpg)
+
+## Who she is
+
+- **Age and trade.** She is 51. She drove a cart of stone and salt over the pass for twenty years. Then she delivered
+  a load of fence posts here and stayed to put them up.
+- **What she does.** She runs the ranch. She mends, feeds, digs, and keeps the accounts. She does all of it well.
+- **What she wants.** She wants to finish the first book on how to run this place. The rancher before her kept it all
+  in their head, and it died with them. She writes a page when she explains something. The player is how she writes it.
+- **What she is bad at.** Names. Her mule was Mule. Her dogs were Dog and Other Dog. The last word she said to the jar
+  was "bucket". The book is called Book. Her instructions are exact, so only names are the joke.
+- **Her opinions.** Rest is work. A creature is not a plan. The crowd is too loud, and she is part of it.
+- **How she talks.** Short, dry, and plain. She states the fact, then she says one thing of her own. She does not
+  praise the player. She admits it when she should have said something sooner.
+- **How she looks.** A felt hat, a red neckerchief, a waistcoat, and rolled sleeves. A long braid that turns grey. Big
+  hands. The book hangs on her belt. She is made of the same parts as the creatures and the house.
+
+## Rules for her lines
+
+- At most two sentences, and at most two lines on a phone. A test holds both.
+- One idea in a line, at the first moment when the player can use it.
+- A joke comes once in a life. An instruction never contains one that changes its meaning.
+- She never names another game, and she never tells the player what to feel.
+- She is silent in the ring after the first call.
+
+## The two others
+
+Three designs went to a fresh reader, who had to argue against each. The pictures show the first versions.
+
+![The first version of Etta](reference/lead-first-a.jpg)
+
+**Etta Thrupp, the carter.** The argument against her: a headscarf and an apron read as a cook or a servant. The apron
+vanished in the grass. She looked 35, and she had one joke. The hat, the waistcoat, the red neckerchief, the grey in
+the braid, and the book are the answers. She won because her reason to teach is her own.
+
+![Juno Pell](reference/lead-first-b.jpg)
+
+**Juno Pell, 34, who rang the bell at the meets.** She is bad at mornings and at cooking. She wants one more banner on
+the wall. The argument against her: she is the coach that every game has. She pushes the ring, and the ring is one
+choice of four. She reads as bossy. Two well-known games have a Juno.
+
+![Wilmot Sayer](reference/lead-first-c.jpg)
+
+**Wilmot Sayer, 68, who piloted a ferry.** She is bad at singing. She wants somebody to give the ranch to. The argument
+against her: her hat and glasses hide her eyes and are louder than the creatures. A wise elder tells the player how to
+feel about a death. Another game has a Wilmot.
+
+## A text for the vision section
+
+The vision section of `docs/design.md` is empty. The owner writes that file. This is a proposal for it:
+
+> You say a word, and something answers to it. It has a temper that you did not choose, and habits that you did. You
+> have about six years together, on a small ranch that somebody else has kept standing.
+>
+> The creature comes first. Every number is there because it changes what you do for somebody. The game explains itself
+> through a person who works there, one idea at a time, and then she is quiet.
+>
+> The creatures are odd, and you are fond of them for it. A life ends. What it learned teaches the next one, or lives on
+> in its child, or is gone.

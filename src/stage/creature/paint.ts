@@ -2,7 +2,7 @@ import type { Vector3 } from 'three'
 import { Color } from 'three'
 
 import { clamp01, lerp, smoothstep } from '../core/rng.ts'
-import type { Looks, PlanId } from '../looks/looks.ts'
+import type { Dress, Looks, PlanId } from '../looks/looks.ts'
 import type { Frame, Life } from './frame.ts'
 import { nth } from './frame.ts'
 import type { HeadPlan } from './head.ts'
@@ -18,6 +18,7 @@ const UNDER: Record<PlanId, [number, number, number]> = {
     skulk: [0, -0.95, 0.3],
     drift: [0, -0.3, 0.95],
     lump: [0, -0.25, 0.97],
+    folk: [0, -0.25, 0.97],
 }
 
 export interface Paints {
@@ -32,6 +33,43 @@ export interface Paints {
     dark: Color
     grey: Color
     horn: Color
+}
+
+/** Where a person's clothes start and end. */
+interface Wear {
+    shirt: Color
+    over: Color
+    legs: Color
+    boots: Color
+    collarY: number
+    waistY: number
+    bootY: number
+    cuffY: number
+    armX: number
+    vest: (p: Vector3) => number
+}
+
+function wearOf(dress: Dress, frame: Frame): Wear {
+    const B = frame.torsoM
+    const [hips, , chest] = frame.path
+    const top = chest.y + (chest.y - hips.y) * 0.43
+    return {
+        shirt: new Color(dress.shirt),
+        over: new Color(dress.over),
+        legs: new Color(dress.legs),
+        boots: new Color(dress.boots),
+        collarY: top + 0.012,
+        waistY: hips.y + 0.03,
+        bootY: 0.19,
+        cuffY: top - lerp(0.4, 0.2, dress.rolled),
+        armX: B * 1.12,
+        vest: (p) => {
+            // Open in front, and wider toward the neck.
+            const open = 0.022 + 0.11 * smoothstep(hips.y + 0.12, top, p.y)
+            const gap = p.z > 0 ? (Math.abs(p.x) - open) / 0.06 : 1
+            return ramp(gap, 1)
+        },
+    }
 }
 
 /** 0 to 1 across `width`, one half where `x` is 0. */
@@ -49,6 +87,7 @@ export class Painter {
     private readonly mix = new Color()
     /** The marking field at the last point asked about. */
     lastField = 0
+    private readonly wear: Wear | null
 
     constructor(looks: Looks, frame: Frame, head: HeadPlan, life: Life) {
         this.looks = looks
@@ -57,6 +96,7 @@ export class Painter {
         this.life = life
         this.salt = looks.seed % 9973
         this.under = UNDER[looks.plan]
+        this.wear = looks.dress ? wearOf(looks.dress, frame) : null
         const { palette } = looks
         const base = new Color(palette.base)
         const belly = new Color(palette.belly)
@@ -186,6 +226,9 @@ export class Painter {
         const onLimb = region.limb + region.foot
         const onHead = region.head + region.muzzle
         const { radius, center } = head
+        if (this.wear) {
+            return this.clothed(this.wear, p, n, region, out, field)
+        }
         const soft = noise3(p.x * 5, p.y * 5 + 3, p.z * 5) - 0.5
         out.copy(paints.base)
         // The light falls off the back into a deeper, richer version of the same color.
@@ -227,6 +270,54 @@ export class Painter {
             out.lerp(paints.grey, clamp01(life.old * (face * 0.85 + (soft + 0.25) * 0.45)))
         }
         return out
+    }
+
+    /** A person: skin where there is skin, and cloth where there is cloth. */
+    private clothed(
+        wear: Wear,
+        p: Vector3,
+        n: Vector3,
+        region: Record<Region, number>,
+        out: Color,
+        field?: number,
+    ): Color {
+        const { head, paints, mix } = this
+        const { center, radius } = head
+        const soft = noise3(p.x * 9, p.y * 9 + 3, p.z * 9) - 0.5
+        const onLimb = region.limb + region.foot
+        let mark = 0
+        const other = mix
+        if (region.head > 0.5 || (onLimb < 0.5 && p.y > wear.collarY)) {
+            out.copy(paints.belly)
+            // The sun gets to a nose, two cheeks, and two ears.
+            const ruddy =
+                smoothstep(0.62, 1.05, (p.z - center.z) / radius) * smoothstep(-0.45, -0.1, (p.y - center.y) / radius)
+            out.lerp(
+                paints.flesh,
+                0.03 + ruddy * 0.17 + soft * 0.06 + 0.14 * smoothstep(0.86, 1, Math.abs(p.x) / radius),
+            )
+            out.multiplyScalar(1 - 0.16 * smoothstep(-0.2, -0.95, n.y))
+            for (const eye of head.eyes) {
+                const d = Math.hypot(p.x - eye.at.x, p.y - eye.at.y, p.z - eye.at.z) / eye.radius
+                out.lerp(paints.dark, 0.36 * (1 - smoothstep(1.02, 1.3, d)))
+            }
+            other.copy(out)
+        } else if (onLimb > 0.5 && Math.abs(p.x) > wear.armX + (p.y < wear.waistY ? 0.07 : 0)) {
+            out.copy(wear.shirt)
+            other.copy(paints.belly).lerp(paints.flesh, 0.06 + 0.12 * region.foot)
+            mark = ramp((wear.cuffY - p.y) / 0.02, 1)
+        } else if (p.y < wear.waistY) {
+            out.copy(wear.legs)
+            other.copy(wear.boots)
+            mark = ramp((wear.bootY - p.y + soft * 0.01) / 0.02, 1)
+        } else {
+            out.copy(wear.shirt)
+            other.copy(wear.over)
+            mark = wear.vest(p)
+        }
+        out.lerp(other, field ?? smoothstep(0.36, 0.64, mark))
+        this.lastField = mark
+        return out.multiplyScalar(1 + soft * 0.1)
     }
 
     /** Where grey hairs come first, 0 to 1. */

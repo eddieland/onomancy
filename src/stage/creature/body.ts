@@ -7,6 +7,7 @@ import { addEars, addHorns, addNails, addTail } from './appendages.ts'
 import { addBack, addSkirt } from './back.ts'
 import { FUR_M, addCoat, addShells, shade } from './coat.ts'
 import { addBrows, addEyes, addLids, addMouth, addNose, addWhiskers, eyeOpen } from './face.ts'
+import { addDress } from './folk.ts'
 import type { LimbPlan } from './frame.ts'
 import { Build, lifeOf } from './frame.ts'
 import { buildHead } from './head.ts'
@@ -165,7 +166,8 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
         const furry = FUR_M[looks.coat] > 0 ? Math.min(1, painter.furAt(p, hold.region)) : 0
         for (const inside of [1, 0]) {
             painter.at(p, n, hold.region, color, inside)
-            shade(kit, p, n, color)
+            // A deep crease over a lip reads as a moustache.
+            shade(kit, p, n, color, looks.dress && hold.region.head > 0.5 ? 0.3 : 1)
             color.multiplyScalar(1 - furry * 0.3)
             if (inside === 1) {
                 skinBuffer.mark.push(color.r, color.g, color.b, painter.lastField)
@@ -185,9 +187,14 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
     const ears = addEars(own('ears'))
     addHorns(own('horns'))
     const tail = addTail(own('tail'))
-    addNails(own('nails'))
+    if (!looks.dress) {
+        addNails(own('nails'))
+    }
     addSkirt(own('skirt'))
     addBack(own('back'))
+    if (looks.dress) {
+        addDress(own('dress'), looks.dress)
+    }
     addCoat(own('coat'), skin, holds)
 
     // Everything above is made in the grown animal's meters.
@@ -250,7 +257,7 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
     }
     const skinned = kit.skin
     merge(skinBuffer, skinned)
-    mesh('skin', skinBuffer.build(scale), skinMaterial(looks.coat, skinUniforms), true)
+    mesh('skin', skinBuffer.build(scale), skinMaterial(looks.coat, skinUniforms, looks.dress ? 0.3 : 0.95), true)
     mesh('eyes', addEyes(kit, scale), eyeMaterial(looks.eyes.pupil, eyeUniforms), false)
     if (hard.count > 0) {
         mesh('hard', hard.build(scale), hardMaterial(skinUniforms), true)

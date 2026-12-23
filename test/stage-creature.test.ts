@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Body } from '@stage/creature/body.ts'
 import { buildBody } from '@stage/creature/body.ts'
-import type { Looks } from '@stage/looks/looks.ts'
+import type { Looks, PlanId } from '@stage/looks/looks.ts'
 import { PLANS, completeLooks } from '@stage/looks/looks.ts'
 
 const COATS = ['plush', 'shaggy', 'slick', 'plated', 'downy'] as const
@@ -131,7 +131,15 @@ describe('a creature body', () => {
     })
 
     it('gives an animator the limbs each plan stands on', () => {
-        const feet = { trundle: 4, stilt: 2, dawdle: 6, gawp: 4, skulk: 4, drift: 0, lump: 2 }
+        const feet: Partial<Record<PlanId, number>> = {
+            trundle: 4,
+            stilt: 2,
+            dawdle: 6,
+            gawp: 4,
+            skulk: 4,
+            drift: 0,
+            lump: 2,
+        }
         for (const plan of PLANS) {
             const body = buildBody(completeLooks({ seed: 5, plan }), { age: 0.5, girth: 0 }, { detail: 0.5 })
             const standing = body.limbs.filter((limb) => limb.kind === 'leg')
