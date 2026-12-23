@@ -7,10 +7,7 @@
  */
 import { writeFileSync } from 'node:fs'
 
-import { isPublic, mergedInGit, readRecord, RECORD, wordsOf } from './changelog.ts'
-
-/** Vercel sees ten commits. This leaves room for what merges at the same time. */
-const MAX_BEHIND = 5
+import { allowedBehind, isPublic, mergedInGit, readRecord, RECORD, wordsOf } from './changelog.ts'
 
 const record = readRecord()
 const missing = mergedInGit().filter(({ pr }) => record[pr]?.at === undefined)
@@ -29,8 +26,9 @@ if (process.argv[2] === 'check') {
             process.exitCode = 1
         }
     }
-    tell(`changelog.json is ${String(missing.length)} behind. ${String(MAX_BEHIND)} are allowed.`)
-    if (missing.length > MAX_BEHIND) {
+    const allowed = allowedBehind(process.env['GITHUB_REF'])
+    tell(`changelog.json is ${String(missing.length)} behind. ${String(allowed)} are allowed.`)
+    if (missing.length > allowed) {
         tell('Run `pnpm changelog`, read what it adds, and commit it.')
         process.exitCode = 1
     }
