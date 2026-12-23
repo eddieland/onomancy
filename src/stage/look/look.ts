@@ -16,6 +16,8 @@ export const look = {
     uWet: { value: 0 },
     uRim: { value: new Color('#ffe2b8') },
     uRimStrength: { value: 0.35 },
+    /** What stands closer to the camera than this many meters dissolves, when its material `clears`. */
+    uClearM: { value: 0 },
     /** Direction toward the sun or moon, world space. */
     uSunDir: { value: new Vector3(0.4, 0.8, 0.45).normalize() },
 }
@@ -31,6 +33,8 @@ export interface DressOptions {
     rim?: number
     /** Whether snow settles on it. */
     snow?: boolean
+    /** It dissolves when it stands between the camera and what the camera looks at. */
+    clears?: boolean
     /** More GLSL. `vertex` runs after `#include <begin_vertex>` and may move `transformed`; it can read `aLook`. */
     vertexPars?: string
     vertex?: string
@@ -60,12 +64,18 @@ vec3 lookLit = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) /
 outgoingLight = mix(outgoingLight, lookLit * vec3(0.86, 0.91, 1.0), lookSnow);
 `
 
+/** An ordered fade: each pixel has its own threshold, so nothing needs sorting. */
+const CLEAR = `
+float lookGone = smoothstep(uClearM, uClearM * 0.72, length(vViewPosition));
+if (lookGone > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 0.98 + 0.01) discard;
+`
+
 /** Gives a Lambert or Standard material the look. Call once, right after making it. */
 export function dress<T extends MeshLambertMaterial | MeshStandardMaterial>(
     material: T,
     options: DressOptions = {},
 ): T {
-    const { wrap = 0.5, mottle = 0.12, mottleScale = 5, rim = 1, snow = false } = options
+    const { wrap = 0.5, mottle = 0.12, mottleScale = 5, rim = 1, snow = false, clears = false } = options
     const base: Material = material
     base.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
         Object.assign(shader.uniforms, look, options.uniforms)
@@ -91,7 +101,8 @@ ${options.vertexPars ?? ''}`,
                 '#include <common>',
                 `#include <common>\nvarying vec3 vLookLocal;\nvarying vec3 vLookUp;\nuniform float uTimeS;
                 uniform float uSnow;
-                uniform float uWet;\nuniform vec3 uRim;\nuniform float uRimStrength;
+                uniform float uWet;
+                uniform float uClearM;\nuniform vec3 uRim;\nuniform float uRimStrength;
                 ${NOISE}\n${options.fragmentPars ?? ''}`,
             )
             .replace('#include <lights_lambert_pars_fragment>', () => soften(chunks.lambert))
@@ -99,6 +110,7 @@ ${options.vertexPars ?? ''}`,
             .replace(
                 '#include <color_fragment>',
                 `#include <color_fragment>
+                ${clears ? CLEAR : ''}
                 float lookM = lookNoise(vLookLocal * ${mottleScale.toFixed(3)}) * 0.65
                     + lookNoise(vLookLocal * ${(mottleScale * 2.7).toFixed(3)}) * 0.35;
                 diffuseColor.rgb *= 1.0 + (lookM - 0.5) * ${(mottle * 2).toFixed(3)};
@@ -123,6 +135,7 @@ ${options.vertexPars ?? ''}`,
             mottleScale,
             rim,
             snow,
+            clears,
             options.vertexPars,
             options.vertex,
             options.fragmentPars,
