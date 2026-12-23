@@ -170,6 +170,7 @@ export function propMaterial(world: WorldUniforms): Material {
         new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }),
         world,
         {
+            clears: true,
             wrap: 0.42,
             mottle: 0.13,
             mottleScale: 3.4,
@@ -501,6 +502,7 @@ export function leafMaterial(world: WorldUniforms): Material {
         new MeshLambertMaterial({ side: DoubleSide }),
         world,
         {
+            clears: true,
             wrap: 0.62,
             mottle: 0,
             rim: 0.55,
@@ -550,6 +552,7 @@ export function heartMaterial(world: WorldUniforms): { material: Material; depth
         new MeshLambertMaterial(),
         world,
         {
+            clears: true,
             wrap: 0.6,
             mottle: 0.3,
             mottleScale: 5,
