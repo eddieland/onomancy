@@ -169,6 +169,9 @@ public.
 - A build on Vercel sees ten commits and cannot fetch more. When the check says
   that the file is too far behind, run `pnpm changelog`. Read each line that it
   adds before you commit it.
+- The check allows a pull request to be five merges behind. It allows `main` to
+  be ten behind, because no line is lost before that. A green pull request
+  therefore does not make `main` fail when it merges.
 
 ## Specs: what goes where
 

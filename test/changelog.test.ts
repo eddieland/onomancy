@@ -1,7 +1,7 @@
 /** What the notice board may say. The repository is private and the page is public, so a title is not trusted. */
 import { describe, expect, it } from 'vitest'
 
-import { isPublic, mergedIn, newsFrom, readRecord, wordsOf } from '../tools/changelog.ts'
+import { allowedBehind, isPublic, mergedIn, newsFrom, readRecord, wordsOf } from '../tools/changelog.ts'
 
 const line = (at: string, title: string): string => `${at}\u001F${title}`
 
@@ -53,5 +53,21 @@ describe('the news', () => {
     it('has a record that may go on a public page', () => {
         const said = Object.values(readRecord()).flatMap(({ say }) => (say === null ? [] : [say]))
         expect(said.filter((text) => !isPublic(text))).toEqual([])
+    })
+})
+
+describe('how far behind the record may be', () => {
+    const onMain = allowedBehind('refs/heads/main')
+
+    it.each(['refs/pull/47/merge', 'refs/heads/a-branch', undefined])('is stricter before a merge: %s', (ref) => {
+        expect(allowedBehind(ref)).toBe(5)
+    })
+
+    it('lets main pass after a green pull request, and after others that merge beside it', () => {
+        expect(onMain).toBeGreaterThan(allowedBehind('refs/pull/47/merge') + 1)
+    })
+
+    it('fails main before a line leaves the ten commits that Vercel sees', () => {
+        expect(onMain).toBeLessThanOrEqual(10)
     })
 })

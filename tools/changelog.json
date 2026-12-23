@@ -1,9 +1,12 @@
 {
+  "47": { "at": "2026-12-23T18:40:01.000Z", "say": null },
+  "46": { "at": "2026-12-23T18:27:28.000Z", "say": null },
+  "45": { "at": "2026-12-23T18:31:46.000Z", "say": "Etta has a new look: button eyes and a potato nose" },
+  "44": { "at": "2026-12-23T18:15:13.000Z", "say": "Pat a creature, give it a treat, and keep its pictures in a book" },
+  "43": { "at": "2026-12-23T17:43:46.000Z", "say": "Etta Thrupp runs the ranch now, and she shows you how it works" },
+  "42": { "at": "2026-12-23T17:36:31.000Z", "say": "The ranch has a notice board with the news" },
   "41": { "at": "2026-12-23T17:20:19.000Z", "say": null },
-  "40": {
-    "at": "2026-12-23T16:56:57.000Z",
-    "say": "The ranch is the front page. Older links still open."
-  },
+  "40": { "at": "2026-12-23T16:56:57.000Z", "say": "The ranch is the front page. Older links still open." },
   "39": { "at": "2026-12-23T16:34:27.000Z", "say": "Send a creature to a friend as a link" },
   "38": { "at": "2026-12-23T16:28:19.000Z", "say": null },
   "37": { "at": "2026-12-23T06:23:05.000Z", "say": null },
