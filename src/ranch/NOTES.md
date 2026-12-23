@@ -2,22 +2,32 @@
 
 The state of the work. Read this first when you continue it.
 
-## The stack
+## The parts
 
-| Order | Branch | Holds |
-| --- | --- | --- |
-| 1 | `claude/ranch-stage` | `src/stage`: creatures, voices, and the ranch, from plain data. ADR 0016. |
-| 2 | `claude/ranch-rules` | The creature has a say: temper, spirits, bond, moments, habits, and pastimes. Then called bouts. |
-| 3 | `claude/ranch-client` | `src/ranch` and `ranch.html`: the playable client on the portal. |
-| 4 | `claude/ranch-brief` | `docs/brief/`: what the game can be, as a proposal. |
+| Part | Holds |
+| --- | --- |
+| `src/stage` | Creatures, voices, and the ranch, from plain data. ADR 0016. |
+| `src/sim`, `src/content`, `src/portal` | The creature has a say (ADR 0017), and calls from the corner (ADR 0018). |
+| `src/ranch` | The client. `ranch.html` is its page. |
+| `docs/brief/` | `directions.md` and `ranch.md`, both proposals. |
 
 ## Status
 
-- [ ] Stage: one creature that a person wants to look at
-- [ ] Stage: the ranch, with weather, seasons, and time of day
-- [ ] Stage: voices and sound
-- [ ] Rules: the creature has a say
-- [ ] Rules: called bouts
-- [ ] Client: a playable life
-- [ ] Three critic rounds or more
-- [ ] One-file build, brief, and pictures
+- [x] Stage: creatures from a word, their feelings, their idle life, and 31 actions
+- [x] Stage: the ranch, with weather, seasons, time of day, a crowd, and a supper bowl
+- [x] Stage: voices, ambience, and music. No person has listened to them.
+- [x] Rules: the creature has a say
+- [x] Rules: calls from the corner
+- [x] Client: a life, a farewell, a succession, and a family on the ranch
+- [x] One file to open: `pnpm build:ranch`
+- [x] Three critic rounds, on pictures, play logs, and the built file
+- [ ] A person plays it
+- [ ] A real phone runs it. The picture lowers its own resolution when frames run long, but nobody has measured that.
+
+## Known limits
+
+- A life takes about an hour at normal speed. The button "Faster" shortens it.
+- The first meets, at rank E, are easy. Rank C is a wall for about a year and a half. The page now says so.
+- There are three foods, so the search for a favorite is short.
+- No harness policy calls from the corner. A separate simulation chose the value of `corner.edge`.
+- Tastes, tempers, and the look of a word come from different sources. The hash does not know what a word means.

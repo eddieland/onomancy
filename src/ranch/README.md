@@ -1,0 +1,31 @@
+# The ranch client
+
+A second client for the game, on the portal. `/ranch.html` is its page.
+
+```sh
+pnpm dev                                        # then open /ranch.html
+pnpm build:ranch                                # one self-contained file: dist-ranch/ranch.html
+pnpm play:ranch --word pickle --months 3        # plays the page and writes pictures and a log to .shots/
+```
+
+| File                 | What it does                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `story.ts`           | The order of a life. It asks for one portal move, dispatches it, and shows the state |
+| `bout.ts`            | A meet, shown beat by beat, with the calls from the corner                           |
+| `place.ts`           | The picture and the sound: who stands where, the camera, and the hour                |
+| `panel.ts`           | The page: one question at a time                                                     |
+| `animal.ts`          | A keyword and an origin to a body for the stage                                      |
+| `farm.ts`            | How the family looks. It walks the log, because the sim keeps no past life           |
+| `cast.json`          | Every content id, as a place, a movement, and words. No id is in the code            |
+| `words.ts`           | Numbers and effects as words                                                         |
+| `storage.ts`         | The save, in the browser                                                             |
+
+Three rules keep it a client:
+
+- It holds no game rule. Each button is a move from the portal, and each number is from a view.
+- It never says what the player has not learned. A taste is unknown until the creature has eaten the food. A tell in
+  the ring describes how the rival stands, and never names the class.
+- Nothing depends on the time that a picture takes. `?still` stops the clock, and a tool then steps it through
+  `globalThis.lab`.
+
+`docs/brief/ranch.md` describes the look, and where it departs from the accepted brief.

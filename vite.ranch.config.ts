@@ -1,0 +1,57 @@
+import { readFileSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+
+import type { Plugin } from 'vite'
+import { defineConfig } from 'vite'
+
+/** Puts the script and the style into the page, so that the whole game is one file. */
+function oneFile(): Plugin {
+    let out = ''
+    return {
+        name: 'one-file',
+        enforce: 'post',
+        configResolved(config) {
+            out = join(config.root, config.build.outDir)
+        },
+        transformIndexHtml: {
+            order: 'post',
+            handler(html, { bundle }) {
+                const text = (name: string): string => {
+                    const file = bundle?.[name]
+                    if (file === undefined) {
+                        throw new Error(`the build has no ${name}`)
+                    }
+                    return file.type === 'chunk' ? file.code : String(file.source)
+                }
+                return html
+                    .replace(
+                        /<link rel="stylesheet"[^>]*href="\/([^"]+)">/u,
+                        (_, name: string) => `<style>${text(name)}</style>`,
+                    )
+                    .replace(/<script type="module"[^>]*src="\/([^"]+)"><\/script>/u, '')
+                    .replace('</body>', () => {
+                        const name = Object.keys(bundle ?? {}).find((key) => key.endsWith('.js')) ?? ''
+                        return `<script type="module">${text(name).replaceAll('</script', String.raw`<\/script`)}</script></body>`
+                    })
+            },
+        },
+        closeBundle() {
+            // The page holds a copy of everything here.
+            readFileSync(join(out, 'ranch.html'))
+            rmSync(join(out, 'assets'), { recursive: true, force: true })
+        },
+    }
+}
+
+/** The ranch prototype: one self-contained page in `dist-ranch/`. The deployed build does not include it. */
+export default defineConfig({
+    resolve: { tsconfigPaths: true },
+    publicDir: false,
+    plugins: [oneFile()],
+    build: {
+        outDir: 'dist-ranch',
+        assetsInlineLimit: 1_000_000,
+        modulePreload: false,
+        rolldownOptions: { input: 'ranch.html' },
+    },
+})
