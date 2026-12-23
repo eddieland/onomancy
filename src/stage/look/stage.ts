@@ -6,6 +6,8 @@ import { look } from './look.ts'
 interface Lab {
     ready: boolean
     advance: (seconds: number, stepS?: number) => void
+    /** One step and no picture. */
+    step: (dtS: number) => void
     info: () => unknown
 }
 
@@ -71,6 +73,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 
     globalThis.lab = {
         ready: false,
+        step,
         advance(seconds, stepS = 1 / 30) {
             for (let left = seconds; left > 1e-6; left -= stepS) {
                 step(Math.min(left, stepS))
