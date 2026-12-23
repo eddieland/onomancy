@@ -22,6 +22,7 @@ import {
     creatureAge,
     effectAt,
     generations,
+    heedChance,
     heldHabits,
     inheritedHabits,
     initialState,
@@ -36,6 +37,7 @@ import {
     scoldingCost,
     spiritsBonus,
     techniqueProspects,
+    TECHNIQUE_CLASSES,
 } from '@sim/index.ts'
 
 import type { Session } from './session.ts'
@@ -510,6 +512,30 @@ export function meetView(state: State, action: EnterTournamentAction, content: C
             }
         }),
     }
+}
+
+/** What a player needs in a corner: how likely the creature is to listen, and what each class is worth to it. */
+export interface CornerView {
+    /** In scale units, out of `scale`. */
+    readonly heed: number
+    readonly scale: number
+    /** The class it leads with when nobody calls: the one it knows most of, and its innate one before that. */
+    readonly lead: TechniqueClass
+}
+
+export function cornerView(state: State, content: Content): CornerView {
+    const { creature } = state
+    const count = (wanted: TechniqueClass): number =>
+        content.techniques.filter(
+            (technique) => technique.class === wanted && creature.techniques.includes(technique.id),
+        ).length
+    let lead: TechniqueClass = TECHNIQUE_CLASSES[0]
+    for (const candidate of TECHNIQUE_CLASSES) {
+        if (count(candidate) > count(lead)) {
+            lead = candidate
+        }
+    }
+    return { heed: heedChance(creature, content), scale: content.tuning.scale, lead }
 }
 
 // ---------------------------------------------------------------------------

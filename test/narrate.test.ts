@@ -52,6 +52,8 @@ const ALLOWED: Readonly<Record<BattleEvent['beat'], readonly string[]>> = {
     impact: ['beat', 'side', 'technique', 'outcome', 'magnitude'],
     reaction: ['beat', 'side', 'outcome', 'magnitude'],
     fatigue: ['beat', 'side', 'magnitude'],
+    corner: ['beat', 'side', 'lead'],
+    answer: ['beat', 'side', 'lead', 'heeded', 'edge'],
 }
 
 const IMPACT_OUTCOMES = ['clean', 'glancing', 'blocked', 'evaded']
@@ -91,7 +93,7 @@ describe('the log carries nothing but semantic beats', () => {
                     if (event.beat === 'reaction') {
                         expect(REACTION_OUTCOMES).toContain(event.outcome)
                     }
-                    if (event.beat !== 'wind_up') {
+                    if ('magnitude' in event) {
                         expect(Number.isSafeInteger(event.magnitude)).toBe(true)
                         expect(event.magnitude).toBeGreaterThanOrEqual(0)
                         expect(event.magnitude).toBeLessThanOrEqual(scale)

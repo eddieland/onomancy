@@ -13,6 +13,17 @@
     "fatiguePenalty": { "threshold": 60, "multiplier": 700 },
     "cost": { "fatigue": 6, "stress": 4 }
   },
+  "corner": {
+    "edge": 200,
+    "ownStanceWeight": 2,
+    "heed": {
+      "base": 450,
+      "perBond": 5,
+      "perTemper": { "bold": 0, "warm": 1, "lively": -1, "stubborn": -2 },
+      "min": 200,
+      "max": 950
+    }
+  },
   "intensity": {
     "light": { "gain": 600, "fatigue": 500, "stress": 500, "spirits": 1 },
     "normal": { "gain": 1000, "fatigue": 1000, "stress": 1000, "spirits": 4 },

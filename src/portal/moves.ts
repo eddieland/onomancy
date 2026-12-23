@@ -19,7 +19,7 @@
  */
 import type { Content } from '@content/schema/index.ts'
 import { INTENSITIES, TECHNIQUE_CLASSES } from '@content/schema/index.ts'
-import type { Action, Applicability, State } from '@sim/index.ts'
+import type { Action, Applicability, EnterTournamentAction, State, TechniqueClass } from '@sim/index.ts'
 import { ANSWERS, applicability } from '@sim/index.ts'
 
 export interface Move {
@@ -67,6 +67,14 @@ export function moves(state: State, content: Content): readonly Move[] {
     candidates.push({ type: 'advance_month' })
 
     return candidates.map((action) => ({ action, applicability: applicability(state, action, content) }))
+}
+
+/** The same entry, with what the player has called so far: one list for each battle, one class for each corner. */
+export function withCalls(
+    entry: EnterTournamentAction,
+    calls: readonly (readonly TechniqueClass[])[],
+): EnterTournamentAction {
+    return { ...entry, calls }
 }
 
 /**

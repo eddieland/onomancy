@@ -145,7 +145,7 @@ function enterTournament(state: State, action: EnterTournamentAction, content: C
     if (tournament === undefined) {
         return state
     }
-    return withMoment(runTournament(state, tournament, action.stance, content), 'compete', content)
+    return withMoment(runTournament(state, tournament, action.stance, content, action.calls), 'compete', content)
 }
 
 /**

@@ -26,6 +26,7 @@ import type { State } from '../state.ts'
 import { findTechnique, findTournament } from '../state.ts'
 import type { BattleLog, Combatant } from './battle.ts'
 import { narrateBattle, resolveBattle } from './battle.ts'
+import { heedChance } from './corner.ts'
 import { ringStats } from './habits.ts'
 
 interface Bracket {
@@ -56,6 +57,19 @@ function challengerFor(state: State, stance: TechniqueClass, content: Content): 
     }
 }
 
+/** The same challenger for one battle of the bracket, with what the player calls in it. */
+function calledFor(
+    challenger: Combatant,
+    state: State,
+    calls: EnterTournamentAction['calls'],
+    round: number,
+    content: Content,
+): Combatant {
+    return calls === undefined
+        ? challenger
+        : { ...challenger, corner: { calls: calls[round] ?? [], heed: heedChance(state.creature, content) } }
+}
+
 /** An opponent as the ring sees it: never tired, and fighting in its own style. */
 function opponentFor(opponent: Opponent, content: Content): Combatant {
     return {
@@ -68,14 +82,23 @@ function opponentFor(opponent: Opponent, content: Content): Combatant {
 
 /**
  * The bracket, round by round, threading the RNG through each battle. The
- * challenger is the same combatant in every round; only the RNG moves.
+ * challenger is the same combatant in every round; only the RNG and the
+ * player's calls move.
  */
-function fightBracket(challenger: Combatant, tournament: Tournament, content: Content, rng: RngState): Bracket {
-    let state = rng
+function fightBracket(
+    entrant: State,
+    tournament: Tournament,
+    stance: TechniqueClass,
+    calls: EnterTournamentAction['calls'],
+    content: Content,
+): Bracket {
+    const challenger = challengerFor(entrant, stance, content)
+    let state = entrant.rng
     let roundsWon = 0
 
     for (const opponent of tournament.opponents) {
-        const outcome = resolveBattle(challenger, opponentFor(opponent, content), content.tuning, state)
+        const called = calledFor(challenger, entrant, calls, roundsWon, content)
+        const outcome = resolveBattle(called, opponentFor(opponent, content), content.tuning, state)
         state = outcome.rng
         if (outcome.winner === 'opponent') {
             return { roundsWon, won: false, rng: state }
@@ -91,11 +114,17 @@ function fightBracket(challenger: Combatant, tournament: Tournament, content: Co
  * entry is applicable, so this never rejects: it charges the fee, fights in
  * the named stance, pays out, and promotes.
  */
-export function runTournament(state: State, tournament: Tournament, stance: TechniqueClass, content: Content): State {
+export function runTournament(
+    state: State,
+    tournament: Tournament,
+    stance: TechniqueClass,
+    content: Content,
+    calls?: EnterTournamentAction['calls'],
+): State {
     const { tuning } = content
     const { creature } = state
 
-    const bracket = fightBracket(challengerFor(state, stance, content), tournament, content, state.rng)
+    const bracket = fightBracket(state, tournament, stance, calls, content)
 
     // Every battle fought costs the same, win or lose, so a deep run is a
     // tiring one. Meters only: lifespan is the aging system's alone.
@@ -188,7 +217,8 @@ export function narrateTournament(state: State, action: EnterTournamentAction, c
     let rng = state.rng
 
     for (const opponent of tournament.opponents) {
-        const told = narrateBattle(challenger, opponentFor(opponent, content), content.tuning, rng)
+        const called = calledFor(challenger, state, action.calls, logs.length, content)
+        const told = narrateBattle(called, opponentFor(opponent, content), content.tuning, rng)
         rng = told.rng
         logs.push(told.log)
         if (told.winner === 'opponent') {
