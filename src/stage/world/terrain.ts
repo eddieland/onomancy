@@ -32,6 +32,7 @@ export interface Place {
 /** Where the things themselves are. +z is toward the default camera, +x to the right. */
 export const SITE = {
     house: { x: -2.5, z: -10.6, turn: 0.17 },
+    armchair: { x: -4.75, z: -8.5, turn: 0.42 },
     jar: { x: 2.05, z: -7.5, turn: -0.2 },
     garden: { x: 1.75, z: -12, turn: 0.02 },
     barn: { x: -11.2, z: -3.2, turn: 1.2 },

@@ -4,6 +4,7 @@ import { Group, OctahedronGeometry, Mesh, Vector3, Vector4 } from 'three'
 import { damp } from '../core/rng.ts'
 import { look } from '../look/look.ts'
 import { createAir } from './air.ts'
+import { buildArmchair } from './armchair.ts'
 import { bake } from './bake.ts'
 import { buildBarn, buildBathhouse, buildHouse, buildJar } from './buildings.ts'
 import type { CrowdParts } from './crowd.ts'
@@ -158,6 +159,8 @@ export function createHollow(options: HollowOptions = {}): Hollow {
             buildBalance(site)
             buildBrace(site)
             plantRim(site)
+            // Last, so that nothing before it draws other random numbers.
+            buildArmchair(site)
         },
         barn: (site) => buildBarn(site, levels.barn),
         pond: (site) => buildPond(site, levels.pond),
