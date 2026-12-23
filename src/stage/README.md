@@ -23,7 +23,9 @@ the light, and plum and teal in the shade.
 
 ## Rules for work here
 
-- No downloaded asset. Code makes all geometry, all textures, and all sound at start-up.
+- No downloaded asset. Code makes all textures and all sound at start-up, and all geometry except the models in
+  `world/models/`. A model is a shape that code cannot make well, such as cloth that hangs over something. A script in
+  `tools/models/` makes it in Blender, and the build puts it into the page (ADR 0022).
 - A phone is the first target: 390 x 844, touch, 60 frames a second. The ranch with five creatures has a budget of 120
   draw calls and 350k triangles. A per-frame loop allocates nothing. A touch target is 44 px or more.
 - `pnpm shot` takes pictures with a page that a tool steps by hand. An agent cannot see the canvas (ADR 0005), so an
