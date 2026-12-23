@@ -1,7 +1,7 @@
 import type { PlanId, Temperament } from '../looks/looks.ts'
 import type { Pose } from './pose.ts'
 import { arc, hold, rise, swing } from './pose.ts'
-import type { ActionId, VoiceKind } from './types.ts'
+import type { ActionId, FolkActionId, VoiceKind } from './types.ts'
 
 /** Small things it does by itself when nobody asks. */
 export type FidgetId =
@@ -109,7 +109,7 @@ function jump(m: Moment, a: number, b: number, high: number, wind = 0.1): void {
     m.thud(b, -1, Math.min(1, 0.35 + high * 1.6))
 }
 
-export const MOVES: Record<MoveId, Move> = {
+export const MOVES: Record<Exclude<MoveId, FolkActionId>, Move> = {
     greet: {
         lengthS: 2.2,
         beat: 0.3,

@@ -84,7 +84,14 @@ const SHEEN = (gloss: string): string => `
 }
 `
 
-export function skinMaterial(coat: CoatId, uniforms: SkinUniforms): MeshLambertMaterial {
+/** Felt: small tufts that catch the light, and hollows between them. It stands beside fur without looking wet. */
+const FELT = `
+float tuft = lookNoise(vLookLocal * 34.0) * 0.6 + lookNoise(vLookLocal * 95.0) * 0.4;
+diffuseColor.rgb *= 0.8 + 0.4 * tuft;
+`
+
+/** `clothed` is for a person, who is made of felt from the hat to the boots. */
+export function skinMaterial(coat: CoatId, uniforms: SkinUniforms, clothed = false): MeshLambertMaterial {
     const options = {
         vertexPars: MASK_VERTEX_PARS + MARK_VERTEX_PARS,
         vertex: `${MASK_VERTEX}
@@ -92,6 +99,16 @@ export function skinMaterial(coat: CoatId, uniforms: SkinUniforms): MeshLambertM
         fragmentPars: `${SKIN_FRAGMENT_PARS}
             varying vec4 vMark;`,
         uniforms: { ...uniforms },
+    }
+    if (clothed) {
+        return dress(new MeshLambertMaterial({ vertexColors: true }), {
+            ...options,
+            wrap: 0.7,
+            mottle: 0.1,
+            mottleScale: 7,
+            rim: 2.1,
+            fragment: MARK_FRAGMENT + SKIN_FRAGMENT + FELT,
+        })
     }
     if (coat === 'slick') {
         return dress(new MeshLambertMaterial({ vertexColors: true }), {

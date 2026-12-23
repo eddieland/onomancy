@@ -26,6 +26,7 @@ const LIE: Record<PlanId, [number, number, number]> = {
     skulk: [0, -0.4, -1],
     drift: [0, -1, -0.12],
     lump: [0, -1, -0.2],
+    folk: [0, -1, -0.2],
 }
 
 export function groomAt(kit: Kit, p: Vector3, n: Vector3, hold: Hold, out: V3): V3 {
@@ -153,7 +154,7 @@ export function addShells(kit: Kit, from: { skin: Skin; hold: Hold[] }, extra: M
 }
 
 /** Darkens creases with a plum shade: how open the skin is, looked up in the clay itself. */
-export function shade(kit: Kit, p: Vector3, n: Vector3, color: Color): void {
+export function shade(kit: Kit, p: Vector3, n: Vector3, color: Color, deep = 1): void {
     const { clay } = kit.b
     let open = 0
     for (const h of [0.03, 0.08, 0.17]) {
@@ -162,7 +163,7 @@ export function shade(kit: Kit, p: Vector3, n: Vector3, color: Color): void {
     }
     // The ground is under everything.
     const floor = smoothstep(-0.05, 0.3, p.y) * 0.3 + 0.7
-    const light = clamp01(open / 3) ** 1.15 * (n.y < -0.2 ? floor : 1)
+    const light = 1 - deep * (1 - clamp01(open / 3) ** 1.15 * (n.y < -0.2 ? floor : 1))
     color.r *= lerp(0.42, 1, light)
     color.g *= lerp(0.3, 1, light)
     color.b *= lerp(0.38, 1, light)

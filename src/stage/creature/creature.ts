@@ -7,6 +7,7 @@ import type { Body, BodyOptions } from './body.ts'
 import { buildBody } from './body.ts'
 import type { Stride } from './feet.ts'
 import { Feet } from './feet.ts'
+import { FOLK_MOVES } from './folk-moves.ts'
 import type { Now } from './idle.ts'
 import { Idle } from './idle.ts'
 import type { Manner } from './manners.ts'
@@ -34,6 +35,9 @@ export interface Lively extends Creature {
     readonly body: Body
 }
 
+/** The fidgets of an animal that a person has too. */
+const MANNERED: ReadonlySet<MoveId> = new Set(['shift', 'tilt', 'air', 'away', 'huff', 'stretch'])
+
 /** One move, while it plays and while it fades. */
 interface Layer {
     id: MoveId | null
@@ -50,6 +54,8 @@ interface Layer {
 
 const TAU = Math.PI * 2
 const wrap = (a: number): number => a - TAU * Math.round(a / TAU)
+
+const ALL_MOVES = { ...MOVES, ...FOLK_MOVES }
 
 /**
  * Brings a body to life. Put `root` where it stands (`root.position`, `root.rotation.y`) and call `update` each frame.
@@ -79,6 +85,8 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
     const feet = new Feet()
     const trailing = new Trailing(looks.seed)
     const idle = new Idle(rng.fork('idle'), temper)
+    // A person at work stays on their feet.
+    idle.sits = !looks.dress
     const lookYaw = new Spring()
     const lookPitch = new Spring()
     const grow = new Spring()
@@ -190,7 +198,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
                 layer = other
             }
         }
-        const move = MOVES[id]
+        const move = ALL_MOVES[id]
         const quick = clamp(1 + temper.busy * 0.16 - feeling.tired * 0.2 - feeling.sad * 0.12, 0.72, 1.25)
         const slowToStart = Math.max(0, temper.stubborn) * 0.22 + Math.max(0, -temper.busy) * 0.16
         const reflex = id === 'startle' || id === 'hit' || id === 'dodge' || id === 'guard' || id === 'fall'
@@ -350,7 +358,8 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
         now.moving = goal || speed > 0.05
         now.busy = busy || asleep
         idle.update(dtS, target, now)
-        if (idle.wants !== null && !busy && !asleep && !goal && current === null) {
+        const free = !busy && !asleep && !goal && current === null
+        if (idle.wants !== null && free && (!looks.dress || MANNERED.has(idle.wants))) {
             start(idle.wants, false)
         }
         idle.wants = null
@@ -544,7 +553,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
         out.headP += Math.cos((cycle - mid - 0.13) * TAU * 2) * (0.025 + flat.nod * 0.4) * go * (1 + stomp * 0.5)
         out.reach += plan === 'stilt' ? Math.cos((cycle - mid - 0.2) * TAU * 2) * 0.12 * go : 0
         out.headR += Math.cos((cycle - mid - 0.12) * TAU) * 0.05 * go * sway
-        if (plan === 'lump') {
+        if (plan === 'lump' || plan === 'folk') {
             const armSwing = Math.sin((cycle - mid + 0.25) * TAU) * (0.35 + run * 0.3) * go
             out.foreLz += armSwing
             out.foreRz -= armSwing

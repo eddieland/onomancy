@@ -160,7 +160,7 @@ export function addLids(kit: Kit): void {
                 return { at: onEye(eye, r * out, turn * sign, side), color: lid, hold }
             })
         }
-        const lashes = looks.temperament.warm > 0 && looks.seed % 3 === 0
+        const lashes = looks.dress === undefined && looks.temperament.warm > 0 && looks.seed % 3 === 0
         if (lashes && eye.side !== 0) {
             const hold = holdOne(eye.lidUp)
             for (let k = 0; k < 3; k++) {
@@ -187,11 +187,9 @@ export function addBrows(kit: Kit): void {
     const furry = looks.coat !== 'slick' && looks.coat !== 'plated'
     const seen = lidColor(kit, kit.head.eyes[0])
     const light = seen.r * 0.3 + seen.g * 0.6 + seen.b * 0.1
-    const color = (light < 0.12 ? blend(paints.belly, paints.base, 0.35) : blend(paints.mark, paints.dark, 0.4)).lerp(
-        paints.grey,
-        life.old * 0.8,
-    )
-    const thick = rng.range(0.75, 1.35) * (1 - life.baby * 0.35) * (1 + life.old * 0.5)
+    const own = light < 0.12 ? blend(paints.belly, paints.base, 0.35) : blend(paints.mark, paints.dark, 0.4)
+    const color = (looks.dress ? new Color(looks.dress.hairColor) : own).lerp(paints.grey, life.old * 0.8)
+    const thick = rng.range(0.75, 1.35) * (looks.dress ? 1.7 : 1) * (1 - life.baby * 0.35) * (1 + life.old * 0.5)
     const arch = rng.range(0.6, 1.25)
     for (const [i, eye] of kit.head.eyes.entries()) {
         if (i >= 2) {
@@ -302,6 +300,10 @@ export function addNose(kit: Kit): void {
     const { head, painter, hard, looks } = kit
     const { nose } = head
     const { paints } = painter
+    if (nose.kind === 'none') {
+        // Its clay is all the nose there is.
+        return
+    }
     const hold = holdAt(kit, nose.at, 1)
     const out = nose.normal
         .clone()
@@ -374,7 +376,7 @@ export function addNose(kit: Kit): void {
 }
 
 /** Half the width of the tongue, in skull radii: inside the snout it belongs to. */
-const TONGUE = { beak: 0.12, muzzle: 0.2, button: 0.2, jowl: 0.34, tusks: 0.34, wide: 0.42 }
+const TONGUE = { lips: 0.16, beak: 0.12, muzzle: 0.2, button: 0.2, jowl: 0.34, tusks: 0.34, wide: 0.42 }
 
 export function addMouth(kit: Kit): void {
     const { head, painter, skin, hard, looks, life, rng } = kit
@@ -386,7 +388,11 @@ export function addMouth(kit: Kit): void {
     const outward = (p: Vector3): Vector3 => p.clone().sub(axisAt(p.y)).normalize()
 
     // Two dark lips. Shut, they are one line; open, they rim the mouth.
-    const lipColor = beak ? blend(paints.accent, paints.dark, 0.72) : blend(paints.dark, paints.flesh, 0.08)
+    const lipColor = looks.dress
+        ? blend(paints.flesh, paints.dark, 0.45)
+        : beak
+          ? blend(paints.accent, paints.dark, 0.72)
+          : blend(paints.dark, paints.flesh, 0.08)
     const lipR = R * (beak ? 0.012 : 0.022) * (looks.mouth === 'wide' ? 1.2 : 1)
     for (const cut of [1, -1]) {
         const path = mouth.lips.map((p) => p.clone().addScaledVector(outward(p), -lipR * 0.35))
@@ -490,6 +496,12 @@ export function addMouth(kit: Kit): void {
         )
     }
     const milk = 1 - life.baby * 0.55
+    if (looks.mouth === 'lips') {
+        for (const s of [-0.5, -0.17, 0.17, 0.5]) {
+            tooth(s, true, R * 0.04, R * 0.06, false)
+        }
+        return
+    }
     if (looks.mouth === 'tusks') {
         const long = R * rng.range(0.34, 0.52) * (0.35 + 0.65 * smoothstep(0.05, 0.6, life.age))
         const brittle = rng.chance(0.35)
