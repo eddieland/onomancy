@@ -260,7 +260,7 @@
       }
     },
     {
-      "files": ["src/web/**"],
+      "files": ["src/web/**", "src/stage/**", "src/ranch/**"],
       "env": {
         "browser": true
       }

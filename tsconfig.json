@@ -34,7 +34,8 @@
       "@content/*": ["./src/content/*"],
       "@portal/*": ["./src/portal/*"],
       "@policies/*": ["./src/policies/*"],
-      "@harness/*": ["./src/harness/*"]
+      "@harness/*": ["./src/harness/*"],
+      "@stage/*": ["./src/stage/*"]
     }
   },
   "include": ["src", "test", "tools", "*.ts"]

@@ -13,6 +13,7 @@ export default defineConfig({
             '@portal/': alias('portal'),
             '@policies/': alias('policies'),
             '@harness/': alias('harness'),
+            '@stage/': alias('stage'),
         },
     },
     test: {
