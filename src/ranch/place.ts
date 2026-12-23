@@ -84,6 +84,8 @@ export class Place {
     coveredPx = 0
     /** 3 when the player is in a hurry. */
     rate = 1
+    /** The player asked the system for less motion. */
+    private readonly steady = matchMedia('(prefers-reduced-motion: reduce)').matches
     /** The player has read this and wants the next thing. */
     skim = false
     /** Time in a long bout runs a little faster. */
@@ -378,6 +380,9 @@ export class Place {
     }
 
     shake(amount: number): void {
+        if (this.steady) {
+            return
+        }
         this.jolt = Math.max(this.jolt, amount)
     }
 
@@ -396,7 +401,7 @@ export class Place {
         const at = hero ? hero.root.position : this.hollow.places.meadow
         const tallM = hero?.heightM ?? 1.5
         // A page beside the picture, and not under it, leaves the picture its height.
-        const beside = size.width >= 800
+        const beside = size.width >= 800 || size.width >= size.height * 1.3
         let distance = (4.6 + tallM * 1.7) * (beside ? 0.78 : 1)
         let height = 1.1 + tallM * 0.55
         let turn = 0
@@ -498,7 +503,7 @@ export class Place {
         camera.setViewOffset(
             size.width,
             size.height,
-            beside ? -Math.min(205, size.width * 0.14) : 0,
+            beside ? -Math.min(205, size.width * 0.2) : 0,
             this.coveredPx / 2,
             size.width,
             size.height,

@@ -234,20 +234,55 @@
   "foods": {
     "field-mash": {
       "color": "#d9b45b",
-      "line": "NAME eats the mash the way one fills in a form."
+      "lines": [
+        "NAME eats the mash the way one fills in a form.",
+        "The mash goes in at one end. NAME thinks about something else.",
+        "NAME finishes the mash and looks behind the bowl, in case of more interesting mash.",
+        "It is mash. NAME has met mash.",
+        "NAME eats all of it, and wears some of it.",
+        "NAME hums while it eats. The mash does not deserve it."
+      ]
     },
     "river-catch": {
       "color": "#7fa9c0",
-      "line": "NAME carries the fish round once, so that everyone can see it, and eats it."
+      "lines": [
+        "NAME carries the fish round once, so that everyone can see it, and eats it.",
+        "The fish looks at NAME. NAME looks at the fish. It is soon over.",
+        "NAME eats the fish from the wrong end, on principle.",
+        "There is fish on the lawn, on the fence, and mostly in NAME.",
+        "NAME washes the fish in the drinking water first. Nobody taught it that.",
+        "NAME puts one fish aside for later. Later is now."
+      ]
     },
     "honeycake": {
       "color": "#e8a13a",
-      "line": "There was honeycake. There are now crumbs, and soon not those."
+      "lines": [
+        "There was honeycake. There are now crumbs, and soon not those.",
+        "NAME eats the honeycake with its eyes shut.",
+        "NAME says grace, or it sneezes. Then the honeycake is gone.",
+        "NAME offers you a piece. It does not let go of the piece.",
+        "NAME sticks to the bowl for a moment. Neither of them minds.",
+        "NAME licks the place where the honeycake was, and then the place beside it."
+      ]
     }
   },
   "tastes": {
-    "loves": "NAME stops, stares at the bowl, and makes a sound you have not heard before. This is the one.",
-    "hates": "NAME eats it one crumb at a time, looking straight at you. Never this again."
+    "loves": {
+      "first": "NAME stops, stares at the bowl, and makes a sound you have not heard before. This is the one.",
+      "again": [
+        "NAME saw what you were carrying from the other side of the ranch.",
+        "NAME does the small dance, and then eats, and then does it again.",
+        "The favorite. NAME eats slowly, so that it lasts.",
+        "NAME looks at the bowl, and at you, and seems to think well of both."
+      ]
+    },
+    "hates": {
+      "first": "NAME eats it one crumb at a time, looking straight at you. Never this again.",
+      "again": [
+        "This again. NAME remembers, and wants you to know that it remembers.",
+        "NAME moves the bowl away with one foot, and then eats a little, as a favor."
+      ]
+    }
   },
   "tempers": {
     "bold": {

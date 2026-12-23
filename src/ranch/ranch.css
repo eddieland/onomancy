@@ -381,7 +381,7 @@ input {
 
 #hurry {
     position: fixed;
-    top: calc(env(safe-area-inset-top) + 5.6rem);
+    top: calc(env(safe-area-inset-top) + 6.7rem);
     right: 0.9rem;
     background: color-mix(in srgb, var(--deep) 78%, transparent);
 }
@@ -411,7 +411,7 @@ input {
     opacity: 1;
 }
 
-@media (min-width: 800px) {
+@media (min-width: 800px), (min-aspect-ratio: 13/10) {
     #top {
         inset: 1.4rem auto auto 1.4rem;
         width: 410px;
@@ -433,6 +433,47 @@ input {
         top: 1.4rem;
         right: auto;
         left: calc(410px + 2.2rem);
+    }
+}
+/* A phone on its side: the same page beside the picture, with less air in it. */
+@media (max-height: 500px) and (min-aspect-ratio: 13/10) {
+    html {
+        font-size: 14px;
+    }
+    #top {
+        inset: 0.6rem auto auto calc(env(safe-area-inset-left) + 0.6rem);
+        width: 320px;
+        padding: 0.5rem 0.9rem 0.6rem;
+        border-radius: 16px;
+    }
+    #top h1 {
+        font-size: 1.3rem;
+    }
+    #top button {
+        min-height: 36px;
+        padding-block: 0.2rem;
+    }
+    .life {
+        margin-top: 0.3rem;
+    }
+    #sheet,
+    #sheet.full {
+        inset: auto auto 0.6rem calc(env(safe-area-inset-left) + 0.6rem);
+        width: 320px;
+        max-height: calc(100dvh - 7.4rem);
+        padding: 0.8rem 0.9rem;
+        border-radius: 16px;
+    }
+    #sheet .head,
+    #sheet .meters {
+        margin-bottom: 0.5rem;
+    }
+    #sheet .grid button {
+        padding: 0.35rem 0.7rem;
+    }
+    #hurry {
+        top: 0.6rem;
+        left: calc(320px + 1.4rem);
     }
 }
 @media (prefers-reduced-motion: reduce) {

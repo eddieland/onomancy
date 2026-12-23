@@ -38,7 +38,8 @@ import { familyOf } from './farm.ts'
 import type { Panel } from './panel.ts'
 import { bar, h } from './panel.ts'
 import type { Place, Resident } from './place.ts'
-import { clear, drawSeed, store } from './storage.ts'
+import type { restore } from './storage.ts'
+import { drawSeed, setQuiet, store } from './storage.ts'
 import { chances, changes, effectWords, monthName, temperWords, trade } from './words.ts'
 
 const WEATHERS: readonly (readonly Weather[])[] = [
@@ -71,16 +72,23 @@ export class Story {
     /** The month in which the player chose to say nothing, or to give no dinner. */
     private silentIn = -1
     private hungryIn = -1
+    /** The farm that the player left for a new word, until the new one has hatched. */
+    private left: Session | null = null
+    /** There was a save that nobody can read. */
+    private unreadable = false
+    /** The browser keeps nothing. */
+    private forgetful = false
     private wantsMenu = false
     private effort: (typeof INTENSITIES)[number] = INTENSITIES[1]
     private body = ''
     private seated = ''
 
-    constructor(content: Content, place: Place, panel: Panel, session: Session | null) {
+    constructor(content: Content, place: Place, panel: Panel, found: ReturnType<typeof restore>) {
         this.content = content
         this.place = place
         this.panel = panel
-        this.session = session
+        this.session = typeof found === 'string' ? null : found
+        this.unreadable = found === 'unreadable'
         place.onTouch = (resident) => {
             this.greet(resident)
         }
@@ -121,7 +129,7 @@ export class Story {
 
     private keep(session: Session): void {
         this.session = session
-        store(session)
+        this.forgetful = !store(session)
     }
 
     private name(session: Session): string {
@@ -196,7 +204,7 @@ export class Story {
     // --- a new word -------------------------------------------------------------------------------------------
 
     private async firstWord(): Promise<void> {
-        const { place, panel } = this
+        const { place, panel, left } = this
         panel.who(null, nothing)
         place.look('jar', true)
         place.setSky({ monthOfYear: 0, hour: 20.4, weather: 'clear' }, 0)
@@ -204,11 +212,33 @@ export class Story {
         const word = await panel.ask<string>((pick) => [
             h('h2', { class: 'title' }, 'Say a word to the jar.'),
             h('p', { class: 'said' }, 'Any word. Something will answer to it, and it will be yours to raise.'),
+            this.unreadable &&
+                h(
+                    'p',
+                    { class: 'note', style: 'margin-bottom:.8rem' },
+                    'There was a farm here that this version cannot read. A copy of it stays in this browser.',
+                ),
             this.wordForm('', 'Say it', pick),
+            left &&
+                h(
+                    'button',
+                    {
+                        class: 'quiet',
+                        style: 'margin-top:.6rem',
+                        onclick: () => {
+                            pick('')
+                        },
+                    },
+                    `Back to ${this.name(left)}`,
+                ),
         ])
         if (word === null || word === '') {
+            this.session = left
+            this.left = null
             return
         }
+        this.left = null
+        this.unreadable = false
         const session = startSession(drawSeed(), word, this.content)
         await this.hatch(session)
     }
@@ -897,10 +927,13 @@ export class Story {
         const food = picked.action.type === 'feed' ? picked.action.food : ''
         const loved = known.loves?.food === food
         const hated = known.hates?.food === food
-        const line = loved ? cast.tastes.loves : hated ? cast.tastes.hates : part(cast.foods, food).line
+        const dish = part(cast.foods, food)
+        const taste = loved ? cast.tastes.loves : hated ? cast.tastes.hates : null
+        const news = loved ? character.loves === null : character.hates === null
+        const line = taste && news ? taste.first : this.line(session, taste ? taste.again : dish.lines)
         await arrives
         place.look('supper')
-        place.hollow.setMeal(part(cast.foods, food).color)
+        place.hollow.setMeal(dish.color)
         place.audio.play('tap')
         await place.wait(0.5)
         if (hated) {
@@ -1134,19 +1167,39 @@ export class Story {
         const { panel, place, content } = this
         place.look('face')
         const picked = await panel.ask<'back' | 'undo' | 'leave'>(
-            (pick) => aboutPage(session, content, this.name(session), place, pick),
+            (pick) => [
+                ...aboutPage(session, content, this.name(session), place, pick),
+                this.forgetful &&
+                    h('p', { class: 'note' }, 'This browser keeps nothing. The farm is gone when you close the page.'),
+            ],
             true,
         )
+        if (picked === 'back' || picked === null) {
+            return
+        }
+        this.silentIn = -1
+        this.hungryIn = -1
         if (picked === 'undo') {
-            this.silentIn = -1
-            this.hungryIn = -1
-            this.keep(undo(session))
-        } else if (picked === 'leave') {
-            clear()
+            // Back to the last thing that was a choice. The end of a month is not one.
+            let earlier = undo(session)
+            while (earlier.actions.length > 0 && !hasQuestion(earlier.state, content)) {
+                earlier = undo(earlier)
+            }
+            this.keep(earlier)
+        } else {
+            // The save stays until something new has hatched.
+            this.left = session
             this.session = null
             this.seated = ''
         }
     }
+}
+
+/** Whether the player has something to answer, or the month can only end. */
+function hasQuestion(state: Session['state'], content: Content): boolean {
+    const { alive, ledger } = monthView(state, content)
+    const free = moves(state, content).some((move) => move.action.type === 'rest' && move.applicability.ok)
+    return !alive || free || !ledger.fed
 }
 
 function nothing(): void {
@@ -1164,7 +1217,7 @@ function best(list: readonly { readonly id: string; readonly value: number }[]):
 
 function meter(name: string, value: MonthView['fatigue'], badHigh: boolean): Node {
     const bad = badHigh ? value.value * 2 > value.cap : value.value * 10 < value.cap * 3
-    return h('div', {}, name, bar(value.value / value.cap, bad))
+    return h('div', {}, name, bar(value.value / value.cap, bad, name))
 }
 
 function article(noun: string): string {
@@ -1218,7 +1271,7 @@ function meters(month: MonthView): Node {
         meter('Fed', month.fullness, false),
         meter('Spirits', month.spirits, false),
         // A new creature does not know you yet. That is not a fault, so it is never red.
-        h('div', {}, 'Bond', bar(month.bond.value / month.bond.cap, false)),
+        h('div', {}, 'Bond', bar(month.bond.value / month.bond.cap, false, 'Bond')),
     )
 }
 
@@ -1250,6 +1303,17 @@ function aboutPage(
     sound.addEventListener('click', () => {
         place.audio.muted = !place.audio.muted
         sound.textContent = place.audio.muted ? 'Sound on' : 'Sound off'
+        setQuiet(place.audio.muted)
+    })
+    // It takes two taps, and even then the old farm stays until a new word has hatched.
+    const leave = h('button', { class: 'quiet' }, 'New farm')
+    let sure = false
+    leave.addEventListener('click', () => {
+        if (sure) {
+            pick('leave')
+        }
+        sure = true
+        leave.textContent = `Leave ${name}?`
     })
     return [
         h(
@@ -1276,7 +1340,13 @@ function aboutPage(
             'div',
             { class: 'stats' },
             ...month.stats.map((stat) =>
-                h('div', {}, part(cast.stats, stat.id), h('span', {}, String(stat.value)), bar(stat.value / top)),
+                h(
+                    'div',
+                    {},
+                    part(cast.stats, stat.id),
+                    h('span', {}, String(stat.value)),
+                    bar(stat.value / top, false, part(cast.stats, stat.id)),
+                ),
             ),
         ),
         h(
@@ -1350,16 +1420,7 @@ function aboutPage(
                 },
                 'Take back',
             ),
-            h(
-                'button',
-                {
-                    class: 'quiet',
-                    onclick: () => {
-                        pick('leave')
-                    },
-                },
-                'New farm',
-            ),
+            leave,
         ),
     ]
 }

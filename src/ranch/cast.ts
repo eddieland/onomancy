@@ -56,8 +56,9 @@ export interface Cast {
     drills: Book<Doing>
     pastimes: Book<Doing>
     habits: Book<HabitPart>
-    foods: Book<{ color: string; line: string }>
-    tastes: { loves: string; hates: string }
+    foods: Book<{ color: string; lines: string[] }>
+    /** What it does with a food it loves or hates: the first time, and later. */
+    tastes: Record<'loves' | 'hates', { first: string; again: string[] }>
     tempers: Book<TemperPart>
     classes: Book<ClassPart>
     impacts: Book<{ act: ActionId; says: string[] }>

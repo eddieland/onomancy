@@ -5,7 +5,7 @@ import { Panel, h } from './panel.ts'
 import { Place } from './place.ts'
 
 import './ranch.css'
-import { restore } from './storage.ts'
+import { followOtherTabs, isQuiet, restore } from './storage.ts'
 import { Story } from './story.ts'
 
 const canvas = document.querySelector<HTMLCanvasElement>('#place')
@@ -42,5 +42,7 @@ panel.onTap = () => {
     place.audio.unlock()
     place.audio.play('tap')
 }
-void new Story(content, place, panel, restore(content) ?? null).run()
+place.audio.muted = isQuiet()
+followOtherTabs()
+void new Story(content, place, panel, restore(content)).run()
 place.stage.ready()

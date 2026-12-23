@@ -50,6 +50,10 @@ export function changes(before: MonthView, after: MonthView): Change[] {
 /** What a habit is worth, good things first. Amounts are in scale units, but coins are coins. */
 export function effectWords(effects: CharacterView['habits'][number]['effects'], scale: number, now: boolean): string {
     return effects
+        .filter((effect) => {
+            const amount = Math.abs(now ? effect.now : effect.full)
+            return effect.kind === 'coins' ? amount > 0 : Math.round((amount * 100) / scale) > 0
+        })
         .map((effect) => {
             const amount = now ? effect.now : effect.full
             const what = part(cast.effects, effect.kind).replace(

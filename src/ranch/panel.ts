@@ -12,6 +12,12 @@ type Props = Partial<{
     style: string
     type: string
     id: string
+    role: string
+    'aria-label': string
+    'aria-hidden': string
+    'aria-valuemin': string
+    'aria-valuemax': string
+    'aria-valuenow': string
 }>
 
 export function h<K extends keyof HTMLElementTagNameMap>(
@@ -34,9 +40,20 @@ export function h<K extends keyof HTMLElementTagNameMap>(
     return node
 }
 
-export function bar(share: number, bad = false): HTMLElement {
+/** A strip that is full at 1. With a name, a screen reader says the name and the value. */
+export function bar(share: number, bad = false, name = ''): HTMLElement {
     const width = Math.round(Math.min(1, Math.max(0, share)) * 100)
-    return h('div', { class: 'bar' }, h('i', { class: bad ? 'bad' : '', style: `width:${String(width)}%` }))
+    const said: Props =
+        name === ''
+            ? { 'aria-hidden': 'true' }
+            : {
+                  role: 'meter',
+                  'aria-label': name,
+                  'aria-valuemin': '0',
+                  'aria-valuemax': '100',
+                  'aria-valuenow': String(width),
+              }
+    return h('div', { class: 'bar', ...said }, h('i', { class: bad ? 'bad' : '', style: `width:${String(width)}%` }))
 }
 
 export interface Who {
@@ -63,6 +80,8 @@ export class Panel {
     private readonly dark = h('div', { id: 'dark', class: 'display' })
     private readonly hurryButton = h('button', { id: 'hurry', type: 'button' }, 'Faster')
     private settle: (() => void) | null = null
+    /** The last thing used was a key, so the next question takes the focus. */
+    private keyed = false
     /** A question is open, so the menu may act. */
     asking = false
     onHurry: ((on: boolean) => void) | null = null
@@ -88,9 +107,19 @@ export class Panel {
                 this.onSkim?.(true)
             }
         })
+        addEventListener('keydown', () => {
+            this.keyed = true
+        })
+        addEventListener('pointerdown', () => {
+            this.keyed = false
+        })
         const cover = (): void => {
             // On a wide page the panel stands beside the picture and covers nothing that matters.
-            this.onCover?.(innerWidth < 800 ? Math.min(this.sheet.offsetHeight, innerHeight * 0.55) : 0)
+            this.onCover?.(
+                innerWidth < 800 && innerWidth < innerHeight * 1.3
+                    ? Math.min(this.sheet.offsetHeight, innerHeight * 0.55)
+                    : 0,
+            )
         }
         new ResizeObserver(cover).observe(this.sheet)
         addEventListener('resize', cover)
@@ -120,7 +149,8 @@ export class Panel {
             this.top.replaceChildren()
             return
         }
-        const life = h('div', { class: 'life', title: `${String(who.left)} months left` })
+        const span = `${String(who.lived)} months lived, about ${String(who.left)} left`
+        const life = h('div', { class: 'life', title: span, role: 'img', 'aria-label': span })
         const total = who.lived + who.left + who.lost
         for (let month = 0; month < total; month++) {
             const lost = month >= who.lived + who.left
@@ -176,6 +206,9 @@ export class Panel {
             this.sheet.className = full ? 'full' : ''
             this.sheet.replaceChildren(...build(pick).filter((node) => node !== null && node !== false))
             this.sheet.scrollTop = 0
+            if (this.keyed) {
+                this.sheet.querySelector<HTMLElement>('input, button.main, button')?.focus()
+            }
         })
     }
 
