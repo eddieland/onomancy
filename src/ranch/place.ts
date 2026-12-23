@@ -10,7 +10,8 @@ import { createAudio } from '@stage/audio/audio.ts'
 import type { Mood } from '@stage/audio/music.ts'
 import { Rng, clamp, damp, lerp } from '@stage/core/rng.ts'
 import { createCreature } from '@stage/creature/creature.ts'
-import type { ActionId, BodyState, Creature, Feeling } from '@stage/creature/types.ts'
+import type { Lively } from '@stage/creature/creature.ts'
+import type { ActionId, BodyState, Feeling } from '@stage/creature/types.ts'
 import { look } from '@stage/look/look.ts'
 import type { Stage } from '@stage/look/stage.ts'
 import { createStage } from '@stage/look/stage.ts'
@@ -18,7 +19,7 @@ import type { Looks } from '@stage/looks/looks.ts'
 import type { Hollow, PlaceId, Weather } from '@stage/world/hollow.ts'
 import { UPGRADES, UPGRADE_MAX, createHollow } from '@stage/world/hollow.ts'
 
-export type View = 'home' | 'beast' | 'face' | 'jar' | 'ring' | 'sky'
+export type View = 'home' | 'beast' | 'face' | 'jar' | 'ring' | 'tell' | 'sky'
 
 export interface Sky {
     /** 0 to 11. */
@@ -48,20 +49,24 @@ const WEATHER_SOUND = {
 } as const
 /** The poles of the fair stand every sixth of the way round. This looks between two of them. */
 export const RING_TURN = 0.52
+/** The post with the ribbons, beside the jump. */
+const MARKER = { x: 9.05, z: 4.35, radius: 0.1 }
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const
 
 export class Resident {
-    creature: Creature
+    creature: Lively
     looks: Looks
     path: Vector3[] = []
     pace = 1
+    /** Counts its journeys, so that an old one ends when a new one starts. */
+    trip = 0
     /** Seconds until it thinks of something to do. Infinity while the story has it. */
     boredS = 2
     voiceAge = 0.6
     /** What it does again and again, while the story has it. */
     keeps: ActionId | null = null
 
-    constructor(looks: Looks, creature: Creature) {
+    constructor(looks: Looks, creature: Lively) {
         this.looks = looks
         this.creature = creature
     }
@@ -79,6 +84,12 @@ export class Place {
     coveredPx = 0
     /** 3 when the player is in a hurry. */
     rate = 1
+    /** Time in a long bout runs a little faster. */
+    haste = 1
+    /** From the middle of the ring to each fighter, meters. */
+    spread = 1.5
+    /** 1 leans in on the ring, for a last blow. */
+    zoom = 0
     onTouch: ((resident: Resident) => void) | null = null
     sky: Sky = { monthOfYear: 0, hour: 9, weather: 'clear' }
 
@@ -94,6 +105,8 @@ export class Place {
     private readonly wantAim = new Vector3()
     private readonly scratch = new Vector3()
     private jolt = 0
+    private hitchS = 0
+    private leaning = 0
     private lens = 32
     private readonly levels: number[] = UPGRADES.map(() => 0)
     private angle = 0.45
@@ -109,7 +122,10 @@ export class Place {
         this.audio = createAudio()
         this.stage.onFrame((dtS) => {
             for (let i = 0; i < this.rate; i++) {
-                this.update(dtS)
+                // A heavy blow holds the picture for a moment.
+                const held = this.hitchS > 0
+                this.hitchS -= dtS
+                this.update(held ? dtS * 0.06 : dtS * this.haste)
             }
         })
         this.listen(canvas)
@@ -143,7 +159,7 @@ export class Place {
             hour: this.sky.hour,
             season: SEASONS[Math.floor(this.sky.monthOfYear / 3) % 4],
             weather: WEATHER_SOUND[this.sky.weather],
-            place: this.view === 'ring' ? 'ring' : 'hollow',
+            place: this.view === 'ring' || this.view === 'tell' ? 'ring' : 'hollow',
         })
     }
 
@@ -222,6 +238,7 @@ export class Place {
     put(resident: Resident, x: number, z: number, heading: number): void {
         const { creature } = resident
         resident.path = []
+        resident.trip++
         creature.stop()
         creature.root.position.set(x, this.hollow.heightAt(x, z), z)
         creature.root.rotation.y = heading
@@ -237,7 +254,11 @@ export class Place {
     /** Walks round what stands in the way. Resolves when it is there and faces the right way. */
     async go(resident: Resident, place: PlaceId, pace = 1.4): Promise<void> {
         const spot = this.hollow.places[place]
+        const trip = ++resident.trip
         await this.goTo(resident, spot.x, spot.z, pace)
+        if (resident.trip !== trip) {
+            return
+        }
         resident.creature.turnTo(spot.heading)
         await this.wait(0.45)
         if (resident === this.hero && this.view === 'beast') {
@@ -247,8 +268,10 @@ export class Place {
 
     async goTo(resident: Resident, x: number, z: number, pace = 1.4): Promise<void> {
         this.route(resident, x, z, pace)
-        await this.waitFor(() => resident.path.length === 0 && !resident.creature.moving, 14)
-        if (resident.path.length > 0) {
+        const { trip } = resident
+        const there = (): boolean => resident.path.length === 0 && !resident.creature.moving
+        await this.waitFor(() => resident.trip !== trip || there(), 14)
+        if (resident.trip === trip && resident.path.length > 0) {
             this.put(resident, x, z, resident.creature.root.rotation.y)
         }
     }
@@ -302,6 +325,11 @@ export class Place {
         this.soundScene()
     }
 
+    /** What a camera cannot see through: what one walks round, and the marker post, which one does not. */
+    private obstacles(): readonly { x: number; z: number; radius: number }[] {
+        return [...this.hollow.blocked, MARKER]
+    }
+
     /** A side to see its face from, with nothing in the way. A front view beats a clear one by a little. */
     private findAngle(): void {
         const hero = this.hero?.creature
@@ -309,22 +337,26 @@ export class Place {
             return
         }
         const { x, z } = hero.root.position
-        const reach = 3.2 + hero.heightM * 2.6
+        const close = this.view === 'face'
+        const reach = close ? 1.5 + hero.heightM * 1.35 : 3.2 + hero.heightM * 2.6
+        const inRing = this.rival !== null
         let best = -Infinity
-        for (const off of [0.55, -0.55, 0.95, -0.95, 0.2, 1.4, -1.4]) {
+        for (const off of [0.45, -0.45, 0.8, -0.8, 0.15, 1.2, -1.2, 1.6, -1.6]) {
             const turn = hero.root.rotation.y + off
             const dx = Math.sin(turn)
             const dz = Math.cos(turn)
             let score = -Math.abs(off) * 0.4
-            for (const thing of this.hollow.blocked) {
+            // In the ring, the one it fights stands right in front of it.
+            score -= inRing && Math.abs(off) < 0.75 ? 2 : 0
+            for (const thing of this.obstacles()) {
                 const along = (thing.x - x) * dx + (thing.z - z) * dz
                 const side = Math.abs((thing.x - x) * dz - (thing.z - z) * dx)
                 if (along > 0.4 && along < reach + thing.radius) {
-                    score -= Math.max(0, 1 - (side - thing.radius) / 1.2)
+                    score -= Math.max(0, 1.4 - (side - thing.radius) / 0.9)
                 }
             }
             // The rim of the high ground has the fence and the trees.
-            score -= Math.max(0, Math.hypot(x + dx * reach, z + dz * reach) - 11) * 0.3
+            score -= inRing ? 0 : Math.max(0, Math.hypot(x + dx * reach, z + dz * reach) - 11) * 0.3
             if (score > best) {
                 best = score
                 this.angle = turn
@@ -340,6 +372,11 @@ export class Place {
         this.jolt = Math.max(this.jolt, amount)
     }
 
+    /** Holds the picture still for a moment. */
+    hitch(seconds: number): void {
+        this.hitchS = seconds
+    }
+
     private aimCamera(dtS: number): void {
         const { camera, size } = this.stage
         const tall = size.height - this.coveredPx
@@ -349,11 +386,11 @@ export class Place {
         const hero = this.hero?.creature
         const at = hero ? hero.root.position : this.hollow.places.meadow
         const tallM = hero?.heightM ?? 1.5
-        let distance = 8.6
-        let height = 2.6 + tallM * 0.5
+        let distance = 4.6 + tallM * 1.7
+        let height = 1.1 + tallM * 0.55
         let turn = 0
         let lens = 32
-        this.wantAim.set(at.x * 0.92, this.hollow.heightAt(at.x, at.z) + 0.9, at.z * 0.92 - 0.4)
+        this.wantAim.set(at.x * 0.94, this.hollow.heightAt(at.x, at.z) + tallM * 0.72, at.z)
         if (this.view === 'beast') {
             distance = 3.2 + tallM * 2.6
             height = 0.9 + tallM * 0.7
@@ -362,7 +399,7 @@ export class Place {
         } else if (this.view === 'face' && hero) {
             distance = 1.5 + tallM * 1.35
             height = tallM * 0.12
-            turn = hero.root.rotation.y + 0.42
+            turn = this.angle
             this.wantAim.copy(hero.face)
             this.wantAim.y -= tallM * 0.08
         } else if (this.view === 'jar') {
@@ -374,11 +411,20 @@ export class Place {
             const ring = this.hollow.places.ring
             // A tall picture has no room for two side by side, so it looks over the shoulder of the one you know.
             // It stands inside the rope, with a wider lens, so that no flag hangs in front.
-            distance = narrow < 1 ? 3.7 : 4.5
+            distance = (narrow < 1 ? 2.3 + this.spread * 1.1 : 2.4 + this.spread * 1.5) * (1 - this.leaning * 0.24)
             height = narrow < 1 ? 1.7 : 1.05
             lens = narrow < 1 ? 50 : 46
             turn = ring.heading + RING_TURN - (narrow < 1 ? 1.22 : 0)
             this.wantAim.set(ring.x, this.hollow.heightAt(ring.x, ring.z) + 0.9, ring.z)
+        } else if (this.view === 'tell' && this.rival) {
+            // Past the shoulder of the one you know, to the one you have to read.
+            const other = this.rival.creature
+            const { root } = other
+            distance = 2.4 + other.heightM * (narrow < 1 ? 1.75 : 1.6)
+            height = 0.35 + other.heightM * 0.2
+            lens = 38
+            turn = root.rotation.y + (narrow < 1 ? 0.62 : 0.72)
+            this.wantAim.set(root.position.x, root.position.y + other.heightM * 0.62, root.position.z)
         } else if (this.view === 'sky') {
             distance = 17
             height = 4
@@ -398,13 +444,15 @@ export class Place {
         this.eye.lerp(this.wantEye, k)
         this.aim.lerp(this.wantAim, k)
         this.jolt = damp(this.jolt, 0, 7, dtS)
+        this.leaning = damp(this.leaning, this.zoom, 6, dtS)
         camera.position.copy(this.eye)
         camera.position.x += (this.rng.next() - 0.5) * this.jolt
         camera.position.y += (this.rng.next() - 0.5) * this.jolt
         camera.lookAt(this.aim)
         // Whatever stands well in front of what you look at gets out of the way.
         const reach = this.eye.distanceTo(this.aim)
-        look.uClearM.value = this.view === 'jar' ? 1.2 : this.view === 'ring' ? reach * 0.95 : reach * 0.72
+        look.uClearM.value =
+            this.view === 'jar' ? 1.2 : this.view === 'ring' || this.view === 'tell' ? reach * 0.9 : reach * 0.72
         this.lens = this.cut ? lens : damp(this.lens, lens, 3, dtS)
         camera.fov = this.lens
         this.cut = false

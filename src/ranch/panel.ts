@@ -135,6 +135,7 @@ export class Panel {
     say(text: string, ...more: Child[]): void {
         this.asking = false
         this.hurryButton.hidden = false
+        this.onHurry?.(this.hurryButton.getAttribute('aria-pressed') === 'true')
         this.sheet.className = 'slim'
         this.sheet.replaceChildren(
             h('p', { class: 'said' }, text),
@@ -151,6 +152,8 @@ export class Panel {
     ask<T>(build: (pick: (answer: T) => void) => readonly Child[], full = false): Promise<T | null> {
         this.asking = true
         this.hurryButton.hidden = true
+        // Nobody is in a hurry while there is a question.
+        this.onHurry?.(false)
         return new Promise((resolve) => {
             const pick = (answer: T | null): void => {
                 this.settle = null

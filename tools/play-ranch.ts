@@ -68,7 +68,9 @@ page.on('console', (message) => {
         problems.push(message.text())
     }
 })
-page.on('pageerror', (error) => problems.push(`${error.message}\n${error.stack ?? ''}`))
+page.on('pageerror', (error) => {
+    problems.push(`${error.message}\n${error.stack ?? ''}`)
+})
 
 /** Steps the game's clock. The empty turns between steps let the story's promises go on. */
 async function run(seconds: number): Promise<void> {
@@ -168,7 +170,11 @@ try {
     for (let step = 0; step < months * 6 && turn <= months; step++) {
         const buttons = await untilAsked('doing')
         const has = (label: string): boolean => buttons.some((button) => button.startsWith(label))
-        if (has('Praise')) {
+        if (has('Strike')) {
+            await picture('corner')
+            await press(['Strike', 'Feint', 'Ward'][step % 3] ?? 'Strike')
+            await picture('call')
+        } else if (has('Praise')) {
             await picture('moment')
             await press(['Praise', 'Scold', 'Let it be'][turn % 3] ?? 'Praise')
         } else if (has('Nothing tonight')) {

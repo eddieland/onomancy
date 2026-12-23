@@ -12,18 +12,22 @@ export interface BreedPart {
     plans: PlanId[]
     coats: CoatId[]
     palettes: string[]
-    line: string
+    lines: string[]
 }
 /** Where it happens, what the creature does there, and what the page says. */
 export interface Doing {
     place: PlaceId
     act: ActionId
-    line: string
+    lines: string[]
     /** The time of day it happens at, when that matters. */
     hour?: number
 }
 export interface HabitPart {
     act: ActionId
+    /** Where you find it at it. `lens` is as close to you as it can get. */
+    place: PlaceId | 'lens'
+    /** What it does when it is praised for it. */
+    thanks: ActionId
     seen: string[]
     praise: string
     scold: string
@@ -33,6 +37,11 @@ export interface ClassPart {
     name: string
     acts: ActionId[]
     line: string
+    /** Whether its acts end in a blow, or in a stance that is held. */
+    blow: boolean
+    /** How a rival stands when it is about to lead with this. The words never name the class. */
+    lead: ActionId
+    tells: string[]
 }
 export interface TemperPart {
     axis: keyof Temperament
@@ -49,7 +58,11 @@ export interface Cast {
     tastes: { loves: string; hates: string }
     tempers: Book<TemperPart>
     classes: Book<ClassPart>
-    impacts: Book<{ act: ActionId; says: string }>
+    impacts: Book<{ act: ActionId; says: string[] }>
+    counter: string[]
+    /** What a call in the corner came to. */
+    answers: Book<string[]>
+    walk: string[]
     stats: Book<string>
     intensities: Book<string>
     effects: Book<string>
@@ -74,6 +87,6 @@ export function nameOf(keyword: string): string {
     return text.slice(0, 1).toUpperCase() + text.slice(1)
 }
 
-export function say(line: string, name: string): string {
-    return line.replaceAll('NAME', name)
+export function say(line: string, name: string, other = '', meet = ''): string {
+    return line.replaceAll('NAME', name).replaceAll('OTHER', other).replaceAll('MEET', meet)
 }

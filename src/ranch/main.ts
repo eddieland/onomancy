@@ -1,7 +1,7 @@
 /** The ranch client. It dispatches the portal's moves and shows the portal's views (ADR 0014, ADR 0016). */
 import { loadContent } from '@content/validate.ts'
 
-import { Panel } from './panel.ts'
+import { Panel, h } from './panel.ts'
 import { Place } from './place.ts'
 
 import './ranch.css'
@@ -14,7 +14,21 @@ if (!canvas) {
 }
 const content = loadContent()
 const panel = new Panel()
-const place = new Place(canvas)
+
+/** The one thing the page cannot do without. */
+function open(on: HTMLCanvasElement): Place {
+    try {
+        return new Place(on)
+    } catch (error) {
+        void panel.ask(() => [
+            h('h2', { class: 'title' }, 'The ranch needs WebGL 2.'),
+            h('p', { class: 'said' }, 'This browser does not have it, or has turned it off. Another browser may.'),
+        ])
+        throw error
+    }
+}
+
+const place = open(canvas)
 panel.onCover = (px) => {
     place.coveredPx = px
 }

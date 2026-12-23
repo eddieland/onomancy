@@ -4,12 +4,13 @@
  */
 /* oxlint-disable no-await-in-loop -- a story is told in order: each step waits for the one before it */
 import type { Content } from '@content/schema/index.ts'
-import { INTENSITIES, TECHNIQUE_CLASSES } from '@content/schema/index.ts'
+import { INTENSITIES } from '@content/schema/index.ts'
 import type { CharacterView, MonthView, Move, Session } from '@portal/index.ts'
 import {
     calendarView,
     canonicalKeyword,
     characterView,
+    cornerView,
     dispatch,
     kitView,
     lineageView,
@@ -21,6 +22,7 @@ import {
     successionView,
     successions,
     undo,
+    withCalls,
 } from '@portal/index.ts'
 import { rankIndex } from '@sim/index.ts'
 import { Rng, clamp, clamp01 } from '@stage/core/rng.ts'
@@ -277,7 +279,7 @@ export class Story {
             h(
                 'p',
                 { class: 'said' },
-                `${article(month.breedName)}, ${temperWords(character.temper)}. ${part(cast.breeds, month.breed).line}`,
+                `${article(month.breedName)}, ${temperWords(character.temper)}. ${new Rng(month.keyword).pick(part(cast.breeds, month.breed).lines)}`,
             ),
             h(
                 'button',
@@ -531,7 +533,7 @@ export class Story {
         const entries = ofType(list, 'enter_tournament')
         const month = monthView(session.state, content)
         const { meets } = calendarView(session.state, content)
-        const kit = kitView(session.state, content)
+        const { lead } = cornerView(session.state, content)
         return h(
             'ul',
             { class: 'list' },
@@ -561,21 +563,14 @@ export class Story {
                             h(
                                 'p',
                                 { class: 'note' },
-                                `Against ${rivals.map((r) => `${r.name} (${part(cast.classes, r.stance).name.toLowerCase()})`).join(', ')}.`,
+                                `Against ${rivals.map((r) => `${r.name}, who likes to ${part(cast.classes, r.stance).name.toLowerCase()}`).join(', and ')}.`,
                             ),
-                        open &&
-                            h(
-                                'div',
-                                { class: 'trio' },
-                                ...TECHNIQUE_CLASSES.map((stance) => {
-                                    const move = mine.find(({ action }) => action.stance === stance)
-                                    const style = part(cast.classes, stance)
-                                    const known = kit.known.filter((technique) => technique.class === stance).length
-                                    return move
-                                        ? go(move, style.name, h('small', {}, known > 0 ? style.line : 'knows none'))
-                                        : null
-                                }),
-                            ),
+                        open && mine[0]
+                            ? go(
+                                  mine.find(({ action }) => action.stance === lead) ?? mine[0],
+                                  meet.fee === 0 ? 'Enter' : `Enter, for ${String(meet.fee)} coins`,
+                              )
+                            : null,
                     )
                 }),
         )
@@ -583,6 +578,10 @@ export class Story {
 
     private async perform(session: Session, move: Move): Promise<void> {
         const { place, panel, content } = this
+        if (move.action.type === 'enter_tournament') {
+            await this.compete(session, move.action)
+            return
+        }
         const { action } = move
         const next = dispatch(session, action)
         if (next === session) {
@@ -597,58 +596,94 @@ export class Story {
         this.keep(next)
         place.audio.play('confirm')
 
-        if (action.type === 'enter_tournament') {
-            const meet = meetView(session.state, action, content)
-            place.hollow.setFair(true)
-            place.setSky({ hour: 13 }, 1)
-            place.mood('fair')
-            place.look('beast')
-            panel.say(`You walk to ${meet.name}. Half the valley is there already.`)
-            void place.go(hero, 'gate', 2)
-            await place.wait(2.6)
-            panel.curtain(meet.name)
-            await place.wait(1.1)
-            await showMeet(place, panel, content, meet, name)
-            const { result } = after.ledger
-            let line =
-                result?.won === true ? `${name} wins ${meet.name}!` : `${name} is out. It was a good walk, anyway.`
-            if (after.rank !== before.rank) {
-                line += ` ${name} is now rank ${after.rank}.`
-            }
-            if (result?.won === true) {
-                place.audio.play('fanfare')
-            }
-            panel.say(line, chips(changes(before, after)))
-            await place.wait(3.4)
-            panel.curtain('')
-            await place.wait(0.6)
-            place.setRival(null)
-            place.hollow.setFair(false)
-            place.grow(growthOf(next))
-            const gate = place.hollow.places.gate
-            place.put(hero, gate.x, gate.z - 1.5, Math.PI)
-            place.setSky({ hour: 18 }, 0)
-            place.mood('evening')
-            place.look('beast', true)
-            panel.curtain(null)
-        } else {
-            const doing = doingOf(action)
-            const line = say(doing.line, name)
-            panel.say(line)
-            place.setSky({ hour: doing.hour ?? 11 }, 2.5)
-            place.look('beast')
-            await place.go(hero, doing.place, 1.8)
-            await place.act(hero, doing.act)
-            const again = place.act(hero, doing.act)
-            panel.say(line, chips(changes(before, after)))
-            place.audio.play('reward')
-            await again
-            await place.wait(0.6)
-        }
+        const doing = doingOf(action)
+        const line = say(this.line(session, doing.lines), name)
+        panel.say(line)
+        place.setSky({ hour: doing.hour ?? 11 }, 2.5)
+        place.look('beast')
+        await place.go(hero, doing.place, 1.8)
+        await place.act(hero, doing.act)
+        const again = place.act(hero, doing.act)
+        panel.say(line, chips(changes(before, after)))
+        place.audio.play('reward')
+        await again
+        await place.wait(0.6)
         this.seat(next)
         if (after.ledger.moment === null) {
             place.setSky({ hour: 18.2 }, 2)
         }
+    }
+
+    /** The same line for the same month, however often it is shown. */
+    private line(session: Session, lines: readonly string[]): string {
+        return new Rng(`${String(session.seed)}/line/${String(session.actions.length)}`).pick(lines)
+    }
+
+    /** Nothing is written until the last bell: the calls are part of the entry. */
+    private async compete(session: Session, entry: MoveOf<'enter_tournament'>['action']): Promise<void> {
+        const { place, panel, content } = this
+        const name = this.name(session)
+        const hero = this.seat(session)
+        const before = monthView(session.state, content)
+        const meet = meetView(session.state, entry, content)
+        const corner = cornerView(session.state, content)
+        hero.boredS = Infinity
+        hero.path = []
+        place.audio.play('confirm')
+        place.hollow.setFair(true)
+        place.setSky({ hour: 13 }, 1)
+        place.mood('fair')
+        place.look('beast')
+        panel.say(say(this.line(session, cast.walk), name, '', meet.name))
+        void place.go(hero, 'gate', 2)
+        await place.wait(2.8)
+        panel.curtain(meet.name)
+        await place.wait(1.1)
+        const calls = await showMeet({
+            place,
+            panel,
+            content,
+            name,
+            heed: corner.heed / corner.scale,
+            tell: (made) => meetView(session.state, withCalls(entry, made), content),
+            ask: async (build) => {
+                for (;;) {
+                    const call = await panel.ask(build)
+                    if (call !== null) {
+                        return call
+                    }
+                    // The menu waits until the meet is over.
+                }
+            },
+        })
+        const next = dispatch(session, withCalls(entry, calls))
+        const after = monthView(next.state, content)
+        this.keep(next)
+        const { result } = after.ledger
+        let line = result?.won === true ? `${name} wins ${meet.name}!` : `${name} is out. It was a good walk, anyway.`
+        if (after.rank !== before.rank) {
+            line += ` ${name} is now rank ${after.rank}.`
+        }
+        if (result?.won === true) {
+            place.audio.play('fanfare')
+        }
+        panel.say(line, chips(changes(before, after)))
+        place.look('face')
+        place.feel(hero, result?.won === true ? { joy: 1, anger: 0 } : { sad: 0.8, joy: 0 })
+        hero.creature.act(result?.won === true ? 'proud' : 'sulk')
+        await place.wait(3.4)
+        panel.curtain('')
+        await place.wait(0.6)
+        place.setRival(null)
+        place.hollow.setFair(false)
+        place.grow(growthOf(next))
+        const gate = place.hollow.places.gate
+        place.put(hero, gate.x, gate.z - 1.5, Math.PI)
+        place.setSky({ hour: 18 }, 0)
+        place.mood('evening')
+        place.look('beast', true)
+        panel.curtain(null)
+        this.seat(next)
     }
 
     private async moment(session: Session, list: readonly Move[]): Promise<void> {
@@ -664,11 +699,22 @@ export class Story {
         const character = characterView(session.state, content)
         const view = character.habits.find((candidate) => candidate.habit === moment.habit)
         hero.boredS = Infinity
-        place.look('beast')
         place.setSky({ hour: 16.5 }, 2)
         const seen = new Rng(`${String(session.seed)}/seen/${String(month.month)}`).pick(habit.seen)
+        if (habit.place === 'lens') {
+            // As close as it can get.
+            place.look('home')
+            await place.goTo(hero, 0.2, 5.4, 1.8)
+            hero.creature.turnTo(0)
+            await place.wait(0.4)
+            place.look('face')
+        } else {
+            place.look('beast')
+            await place.go(hero, habit.place, 1.8)
+        }
         panel.say(say(seen, name))
         await place.act(hero, habit.act)
+        hero.keeps = habit.act === RESTING ? RESTING : null
         hero.creature.lookAt(place.stage.camera.position)
         const picked = await panel.ask<Move | 'silence'>((pick) => {
             const answers = ofType(list, 'respond')
@@ -705,6 +751,7 @@ export class Story {
                 ),
             ]
         })
+        hero.keeps = null
         if (picked === null) {
             return
         }
@@ -718,12 +765,14 @@ export class Story {
         this.keep(next)
         const praised = picked.action.type === 'respond' && picked.action.answer === 'praise'
         const { warm, bold, stubborn } = hero.looks.temperament
-        place.look('face')
+        // It turns its back to sulk, and a close picture would lose it.
+        place.look(praised ? 'face' : 'beast')
         panel.say(say(praised ? habit.praise : habit.scold, name), chips(changes(month, after)))
         if (praised) {
             place.feel(hero, { joy: 1, sad: 0, anger: 0 })
             place.audio.play('twinkle')
-            await place.act(hero, warm > 0.1 ? 'nuzzle' : bold > 0 ? 'proud' : 'dance')
+            await place.act(hero, habit.thanks)
+            await place.act(hero, warm > 0.1 ? 'nuzzle' : bold > 0 ? 'greet' : 'dance')
         } else {
             place.feel(hero, stubborn > 0.3 ? { anger: 0.9, joy: 0 } : { sad: 0.9, fear: bold < 0 ? 0.6 : 0, joy: 0 })
             await place.act(hero, stubborn > 0.3 ? 'sulk' : bold < 0 ? 'cower' : 'sulk')
@@ -746,7 +795,7 @@ export class Story {
         place.setSky({ hour: 18.6 }, 2.5)
         place.mood('evening')
         place.look('beast')
-        void place.go(hero, 'trough', 1.6)
+        const arrives = place.go(hero, 'bowl', 1.8)
         const picked = await panel.ask<Move | 'nothing'>((pick) => [
             h('div', { class: 'head' }, h('h2', {}, 'Supper')),
             h(
@@ -792,7 +841,8 @@ export class Story {
         }
         if (picked === 'nothing') {
             this.hungryIn = month.month
-            panel.say(`${name} looks into the trough, and then at you, and then into the trough.`)
+            panel.say(`${name} looks into the bowl, and then at you, and then into the bowl.`)
+            await arrives
             await place.act(hero, 'sulk')
             return
         }
@@ -804,7 +854,10 @@ export class Story {
         const loved = known.loves?.food === food
         const hated = known.hates?.food === food
         const line = loved ? cast.tastes.loves : hated ? cast.tastes.hates : part(cast.foods, food).line
-        await place.waitFor(() => !hero.creature.moving, 5)
+        await arrives
+        place.hollow.setMeal(part(cast.foods, food).color)
+        place.audio.play('tap')
+        await place.wait(0.5)
         if (hated) {
             await place.act(hero, 'refuse')
         }
@@ -847,6 +900,7 @@ export class Story {
         )
         await place.wait(taken > 0 ? 2 : 0.55)
         this.seat(next)
+        place.hollow.setMeal(null)
         const yard = place.hollow.places.meadow
         place.put(hero, yard.x + place.rng.range(-2, 2), yard.z + place.rng.range(0, 3), place.rng.range(-0.6, 0.6))
         hero.creature.act('wake')
@@ -1034,7 +1088,12 @@ function doingOf(action: Move['action']): Doing {
     if (action.type === 'play') {
         return part(cast.pastimes, action.pastime)
     }
-    return { place: 'barn', act: RESTING, line: 'NAME does nothing, and does it thoroughly.', hour: 14 }
+    return {
+        place: 'barn',
+        act: RESTING,
+        lines: ['NAME does nothing, and does it thoroughly.', 'NAME lies down. The day goes round it.'],
+        hour: 14,
+    }
 }
 
 function feelingOf(month: MonthView, bold: number): Partial<Feeling> {
