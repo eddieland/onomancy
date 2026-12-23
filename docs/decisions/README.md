@@ -26,9 +26,10 @@ new ADR in that style. Do not restyle an old one.
 | [0014](0014-the-client-is-a-portal.md) | The client is a portal, not an owner |
 | [0015](0015-the-canonical-keyword-is-frozen.md) | The canonical keyword is NFC and trim, and it is frozen |
 | [0016](0016-a-ranch-client-on-a-generic-stage.md) | A ranch client on a generic stage (proposed, prototype) |
+| [0017](0017-the-creature-has-a-say.md) | The creature has a say (proposed) |
 
 One prediction in ADR 0004 has not held. It expects harness runtime to become a
 cost to manage with `worker_threads`. The harness is still single-threaded, and
-it finishes in about thirty seconds at the defaults. `src/harness/README.md`
+it finishes in about seventy-five seconds at the defaults. `src/harness/README.md`
 records why that stays the case. An ADR is a record of a decision and not a
 status page, so ADR 0004 keeps its wording.
