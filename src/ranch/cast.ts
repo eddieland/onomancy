@@ -40,6 +40,8 @@ export interface ClassPart {
     /** Whether its acts end in a blow, or in a stance that is held. */
     blow: boolean
     /** How a rival stands when it is about to lead with this. The words never name the class. */
+    /** The way it stands, in plain words, for a first meet. */
+    stance: string
     lead: ActionId
     tells: string[]
 }
@@ -64,6 +66,8 @@ export interface Cast {
     /** What a call in the corner came to. */
     answers: Book<string[]>
     walk: string[]
+    /** On the way to work or to play. */
+    going: string[]
     /** Praise that has lost its worth. */
     worn: string[]
     stats: Book<string>

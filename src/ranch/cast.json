@@ -285,7 +285,8 @@
         "OTHER has picked out a spot on NAME and is looking only at that.",
         "OTHER snorts. The front row moves back."
       ],
-      "blow": true
+      "blow": true,
+      "stance": "about to strike"
     },
     "feint": {
       "name": "Feint",
@@ -300,7 +301,8 @@
         "OTHER smiles at someone who is not there.",
         "OTHER scratches one ear and does not take its eyes off the gap."
       ],
-      "blow": true
+      "blow": true,
+      "stance": "about to feint"
     },
     "ward": {
       "name": "Ward",
@@ -315,7 +317,8 @@
         "OTHER looks like a door that somebody has locked.",
         "OTHER lowers its chin and lets you come."
       ],
-      "blow": false
+      "blow": false,
+      "stance": "set to ward"
     }
   },
   "impacts": {
@@ -323,11 +326,11 @@
       "act": "hit",
       "says": [
         "NAME catches OTHER squarely.",
-        "OTHER sits down harder than it meant to.",
+        "NAME lands one, and OTHER sits down harder than it meant to.",
         "NAME lands one. The front row feels it.",
-        "That one had a run-up.",
-        "OTHER will remember where that was.",
-        "The dust goes one way and OTHER goes the other.",
+        "NAME takes a run-up and does not waste it.",
+        "NAME lands one that OTHER will remember.",
+        "NAME arrives. The dust goes one way and OTHER goes the other.",
         "NAME puts its whole breakfast into that."
       ]
     },
@@ -335,31 +338,30 @@
       "act": "hit",
       "says": [
         "NAME ruffles OTHER, and no more.",
-        "It lands, in the sense that rain lands.",
-        "OTHER looks down at where that went.",
-        "NAME brushes past. Somebody in the crowd says oh.",
-        "That would have been a good one, a little to the right.",
-        "OTHER noticed. That is all that OTHER did."
+        "NAME lands one, in the sense that rain lands.",
+        "NAME lands one, and OTHER looks down to see where.",
+        "NAME brushes past OTHER. Somebody in the crowd says oh.",
+        "NAME would have had OTHER there, a little to the right.",
+        "NAME taps OTHER. OTHER notices, and that is all."
       ]
     },
     "blocked": {
       "act": "guard",
       "says": [
-        "OTHER was waiting for that.",
-        "OTHER takes it on the shoulder and keeps the shoulder.",
-        "It is like hitting a cupboard.",
-        "OTHER lets it arrive, and nothing comes of it."
+        "NAME runs into OTHER, who was waiting for that.",
+        "NAME hits the shoulder of OTHER. OTHER keeps the shoulder.",
+        "NAME finds that OTHER is like a cupboard.",
+        "OTHER lets NAME arrive, and nothing comes of it."
       ]
     },
     "evaded": {
       "act": "dodge",
       "says": [
         "NAME hits the exact place where OTHER was.",
-        "OTHER leans back. A breeze goes by.",
-        "NAME swings, and the ring turns to look.",
-        "OTHER is suddenly somewhere else.",
+        "OTHER leans back from NAME. A breeze goes by.",
+        "NAME swings, and OTHER is suddenly somewhere else.",
         "NAME goes past OTHER and has to come back.",
-        "OTHER ducks, late, and gets away with it."
+        "OTHER ducks under NAME, late, and gets away with it."
       ]
     }
   },
@@ -399,18 +401,22 @@
     ],
     "even": ["NAME hears you. So, it seems, did OTHER.", "NAME and OTHER have the same idea at the same time."],
     "behind": ["NAME hears you. OTHER was hoping for that.", "NAME does as you say. OTHER smiles."],
-    "deaf": [
+    "deaf-ahead": ["NAME did not listen, and was right.", "NAME had a better idea than you. It knows it."],
+    "deaf-even": [
       "NAME heard you. NAME has its own plan.",
       "NAME looks round at you, and then does what it was going to do.",
       "There is a crowd, and NAME is showing it something else."
+    ],
+    "deaf-behind": [
+      "NAME heard you. NAME had its own plan, and this was not a good one.",
+      "There is a crowd, and NAME is showing it something else. OTHER is pleased."
     ]
   },
   "counter": [
-    "OTHER gives it straight back.",
-    "OTHER answers, with interest.",
-    "OTHER had that ready.",
-    "NAME is sent back the way it came.",
-    "OTHER says no, with its whole body."
+    "OTHER gives it straight back to NAME.",
+    "OTHER answers NAME, with interest.",
+    "OTHER had an answer ready for NAME.",
+    "OTHER sends NAME back the way it came."
   ],
   "walk": [
     "You walk to MEET. Half the valley is there already.",
@@ -453,5 +459,11 @@
       "good": "finds coins",
       "bad": "loses coins"
     }
-  }
+  },
+  "going": [
+    "Off you go, NAME.",
+    "NAME sets off, more or less in the right direction.",
+    "You point. NAME considers it, and goes.",
+    "NAME goes ahead. You carry the things."
+  ]
 }

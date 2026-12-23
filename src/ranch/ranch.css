@@ -146,6 +146,12 @@ h3,
 #sheet.slim {
     text-wrap: balance;
 }
+.said,
+.note,
+.title,
+button {
+    overflow-wrap: anywhere;
+}
 .said {
     margin: 0 0 0.85rem;
     font-size: 1.1rem;
@@ -221,7 +227,7 @@ button.main small {
 }
 .grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.55rem;
 }
 .grid button {
@@ -352,9 +358,15 @@ input {
 
 .versus {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.1rem;
     margin-bottom: 0.7rem;
+}
+.versus .who {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .versus > :last-child {
     text-align: right;
@@ -401,11 +413,11 @@ input {
 
 @media (min-width: 800px) {
     #top {
-        inset: 0 auto auto 0;
-        width: 430px;
-        padding: 1.4rem 1.6rem 2rem;
-        background: none;
-        text-shadow: 0 1px 14px rgb(20 10 25 / 0.75);
+        inset: 1.4rem auto auto 1.4rem;
+        width: 410px;
+        padding: 1rem 1.2rem 1.1rem;
+        border-radius: 22px;
+        background: var(--deep);
     }
     #sheet {
         inset: auto auto 1.4rem 1.4rem;
@@ -415,7 +427,12 @@ input {
         border-radius: 22px;
     }
     #sheet.full {
-        max-height: calc(100dvh - 9rem);
+        max-height: calc(100dvh - 11rem);
+    }
+    #hurry {
+        top: 1.4rem;
+        right: auto;
+        left: calc(410px + 2.2rem);
     }
 }
 @media (prefers-reduced-motion: reduce) {

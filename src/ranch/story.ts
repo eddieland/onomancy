@@ -613,10 +613,12 @@ export class Story {
 
         const doing = doingOf(action)
         const line = say(this.line(session, doing.lines), name)
-        panel.say(line)
+        panel.say(say(this.line(session, cast.going), name))
         place.setSky({ hour: doing.hour ?? 11 }, 2.5)
         place.look('beast')
         await place.go(hero, doing.place, 1.8)
+        // It stands another way now, so the picture looks from another side.
+        place.look('beast')
         const again = place.act(hero, doing.act)
         panel.say(line, chips(changes(before, after)))
         place.audio.play('reward')
@@ -662,8 +664,7 @@ export class Story {
             content,
             name,
             heed: corner.heed / corner.scale,
-            // The words on the buttons go once they are learned. The page about the creature keeps them.
-            hints: session.actions.filter((action) => action.type === 'enter_tournament').length < 4,
+            meets: session.actions.filter((action) => action.type === 'enter_tournament').length,
             tell: (made) => meetView(session.state, withCalls(entry, made), content),
             ask: async (build) => {
                 for (;;) {
@@ -749,7 +750,7 @@ export class Story {
                     'p',
                     { class: 'note', style: 'margin-bottom:.8rem' },
                     h('strong', {}, moment.name),
-                    `. If it sticks, ${name} ${trade(moment.habit, content)}.`,
+                    `. Praise it often enough, and ${name} ${trade(moment.habit, content)}.`,
                     view ? bar(view.strength / view.cap) : '',
                 ),
                 h(
@@ -759,7 +760,7 @@ export class Story {
                         'button',
                         { class: worn ? '' : 'main', onclick: on('praise') },
                         'Praise',
-                        worn ? h('small', {}, 'heard it before') : null,
+                        h('small', {}, worn ? 'heard it before' : 'bond up'),
                     ),
                     h(
                         'button',
@@ -1216,7 +1217,8 @@ function meters(month: MonthView): Node {
         meter('Strain', month.stress, true),
         meter('Fed', month.fullness, false),
         meter('Spirits', month.spirits, false),
-        meter('Bond', month.bond, false),
+        // A new creature does not know you yet. That is not a fault, so it is never red.
+        h('div', {}, 'Bond', bar(month.bond.value / month.bond.cap, false)),
     )
 }
 

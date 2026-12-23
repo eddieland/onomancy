@@ -28,8 +28,8 @@ export interface Bout {
     name: string
     /** How likely the creature is to listen, 0 to 1. */
     heed: number
-    /** Whether the buttons say what beats what. */
-    hints: boolean
+    /** Meets before this one. The first says how the rival stands, and the first few say what beats what. */
+    meets: number
     /** The meet, with these calls in it. */
     tell: (calls: Calls) => MeetDayView
     /** Asks until there is an answer. The menu may open in between. */
@@ -96,6 +96,8 @@ class Fight {
     private tense = false
     private countered = false
     private exchanges = 0
+    /** What the rival was about to do at the last corner. */
+    private lead: TechniqueClass | null = null
     /** What the ring has already been told the name of. */
     private readonly named = new Set<string>()
 
@@ -126,14 +128,30 @@ class Fight {
         return battle
     }
 
+    /** What happened in the corner, in the plain words of the rule. */
+    private lesson(beat: Extract<Beat, { beat: 'answer' }>): string {
+        const mine = part(cast.classes, beat.lead).name
+        const theirs = this.lead === null ? mine : part(cast.classes, this.lead).name
+        if (beat.edge === 'even') {
+            return `${mine} against ${theirs}. Nobody has the edge.`
+        }
+        return beat.edge === 'ahead'
+            ? `${mine} beats ${theirs}. ${this.nameOf('self')} hits harder for a while.`
+            : `${theirs} beats ${mine}. ${this.nameOf('opponent')} hits harder for a while.`
+    }
+
     private hurt(side: Side, magnitude: number): void {
         this.health[side] = Math.max(0, this.health[side] - magnitude / this.bout.content.tuning.scale)
         this.draw(side)
+        if (magnitude > 0) {
+            const strip = this.bars[side].lastElementChild
+            strip?.animate([{ filter: 'brightness(2.4)' }, { filter: 'none' }], { duration: 420, easing: 'ease-out' })
+        }
     }
 
     private draw(side: Side): void {
         const share = this.health[side]
-        this.bars[side].replaceChildren(this.nameOf(side), bar(share, share < 0.3))
+        this.bars[side].replaceChildren(h('span', { class: 'who' }, this.nameOf(side)), bar(share, share < 0.3))
     }
 
     private open(): void {
@@ -189,10 +207,12 @@ class Fight {
 
     /** The rival stands a certain way. You say one word. */
     private async corner(lead: TechniqueClass): Promise<TechniqueClass> {
-        const { place, name, heed, hints, ask } = this.bout
+        const { place, name, heed, meets, ask } = this.bout
         const { rival, hero, rivalName } = this
         const style = part(cast.classes, lead)
-        const tell = say(place.rng.pick(style.tells), name, rivalName)
+        const stands = meets === 0 ? ` It is ${style.stance}.` : ''
+        const tell = say(place.rng.pick(style.tells), name, rivalName) + stands
+        this.lead = lead
         place.look('tell', true)
         rival.creature.act(style.lead)
         rival.keeps = style.lead
@@ -215,7 +235,7 @@ class Fight {
                             },
                         },
                         mine.name,
-                        hints ? h('small', {}, mine.line) : null,
+                        meets < 4 ? h('small', {}, mine.line) : null,
                     )
                 }),
             ),
@@ -252,17 +272,16 @@ class Fight {
         const otherSide: Side = beat.side === 'self' ? 'opponent' : 'self'
         const other = this.who(otherSide)
         if (beat.beat === 'answer') {
-            this.speak(part(cast.answers, beat.heeded ? beat.edge : 'deaf'), beat.side)
+            this.speak(part(cast.answers, beat.heeded ? beat.edge : `deaf-${beat.edge}`), beat.side)
             this.exchanges = 0
-            this.footing.textContent =
-                beat.edge === 'even'
-                    ? ''
-                    : `${this.nameOf(beat.edge === 'ahead' ? 'self' : 'opponent')} hits harder and is hit less, for now.`
+            this.footing.textContent = this.lesson(beat)
             place.audio.play(beat.edge === 'ahead' ? 'twinkle' : beat.edge === 'even' ? 'tap' : 'thump')
             // Its face is the answer.
             place.look('face', true)
+            other.creature.root.visible = false
             await place.act(me, beat.heeded ? 'taunt' : 'shake')
-            await place.wait(0.5)
+            await place.wait(0.7)
+            other.creature.root.visible = true
             place.look('ring', true)
         } else if (beat.beat === 'wind_up') {
             const technique = content.techniques.find((candidate) => candidate.id === beat.technique)
@@ -333,7 +352,7 @@ class Fight {
         }
         if (this.health[otherSide] <= 0) {
             this.speak(cast.finish, beat.side)
-        } else if (this.quiet >= 2) {
+        } else if (this.quiet >= 2 || beat.outcome === 'clean') {
             this.speak(impact.says, beat.side)
         }
         await place.wait(0.75)

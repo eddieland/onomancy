@@ -395,7 +395,9 @@ export class Place {
         const hero = this.hero?.creature
         const at = hero ? hero.root.position : this.hollow.places.meadow
         const tallM = hero?.heightM ?? 1.5
-        let distance = 4.6 + tallM * 1.7
+        // A page beside the picture, and not under it, leaves the picture its height.
+        const beside = size.width >= 800
+        let distance = (4.6 + tallM * 1.7) * (beside ? 0.78 : 1)
         let height = 1.1 + tallM * 0.55
         let turn = 0
         let lens = 32
@@ -420,9 +422,14 @@ export class Place {
             const ring = this.hollow.places.ring
             // A tall picture has no room for two side by side, so it looks over the shoulder of the one you know.
             // It stands inside the rope, with a wider lens, so that no flag hangs in front.
+            // On a phone the distance comes from the width of the two of them, so that neither is cut in half.
+            const wide =
+                2 * this.spread * Math.cos(0.98) + (hero?.radiusM ?? 0.6) + (this.rival?.creature.radiusM ?? 0.6)
+            const fits = (wide + 0.5) / (2 * Math.tan((25 * Math.PI) / 180) * narrow)
             distance =
-                (narrow < 1 ? 1.6 + this.spread * 1.1 + tallM * 0.55 : 2.4 + this.spread * 1.5) *
-                (1 - this.leaning * 0.24)
+                narrow < 1
+                    ? (fits / back) * (1 - this.leaning * 0.1)
+                    : (2.4 + this.spread * 1.5) * (1 - this.leaning * 0.24)
             height = narrow < 1 ? 1.7 : 1.05
             lens = narrow < 1 ? 50 : 46
             turn = ring.heading + RING_TURN - (narrow < 1 ? 0.98 : 0)
@@ -466,6 +473,15 @@ export class Place {
         const k = this.cut ? 1 : 1 - Math.exp(-2.6 * dtS)
         this.eye.lerp(this.wantEye, k)
         this.aim.lerp(this.wantAim, k)
+        if (hero && this.view !== 'ring' && this.view !== 'tell') {
+            // It may walk past the camera, but never through it.
+            const x = this.eye.x - at.x
+            const z = this.eye.z - at.z
+            const far = Math.max(0.01, Math.hypot(x, z))
+            const push = Math.max(1, (hero.radiusM + 1.3) / far)
+            this.eye.x = at.x + x * push
+            this.eye.z = at.z + z * push
+        }
         this.jolt = damp(this.jolt, 0, 7, dtS)
         this.leaning = damp(this.leaning, this.zoom, 6, dtS)
         camera.position.copy(this.eye)
@@ -479,7 +495,14 @@ export class Place {
         this.lens = this.cut ? lens : damp(this.lens, lens, 3, dtS)
         camera.fov = this.lens
         this.cut = false
-        camera.setViewOffset(size.width, size.height, 0, this.coveredPx / 2, size.width, size.height)
+        camera.setViewOffset(
+            size.width,
+            size.height,
+            beside ? -Math.min(205, size.width * 0.14) : 0,
+            this.coveredPx / 2,
+            size.width,
+            size.height,
+        )
     }
 
     // --- each frame -------------------------------------------------------------------------------------------
