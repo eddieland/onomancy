@@ -1,6 +1,6 @@
 # 0017. The creature has a say
 
-Status: proposed. Date: 2026-12-23.
+Status: accepted. Date: 2026-12-23.
 
 ## Context
 
