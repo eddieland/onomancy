@@ -12,6 +12,8 @@ const QUIET = 'onomancy.ranch.quiet'
 /** What the rancher has explained, and what the player called her book. Neither is part of a farm. */
 const KNOWN = 'onomancy.ranch.known'
 const TITLE = 'onomancy.ranch.book'
+/** When the newest change on the notice board was made, at the last look (`news.ts`). */
+const NEWS = 'onomancy.ranch.news'
 
 function write(key: string, value: string): boolean {
     try {
@@ -100,7 +102,15 @@ export function nameBook(title: string): void {
     write(TITLE, title)
 }
 
-/** The one clock read. The session records the seed, so every later state is a replay. */
+export function newsSeen(): string | null {
+    return read(NEWS)
+}
+
+export function setNewsSeen(at: string): void {
+    write(NEWS, at)
+}
+
+/** The one clock read that the game depends on. The session records the seed, so every later state is a replay. */
 export function drawSeed(): number {
     const query = new URLSearchParams(location.search)
     const named = query.get('seed')

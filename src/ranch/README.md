@@ -24,6 +24,7 @@ pnpm play:ranch --word pickle --months 3        # plays the page and writes pict
 | `book.ts`            | The page that holds what she explained                                               |
 | `words.ts`           | Numbers and effects as words                                                         |
 | `storage.ts`         | The save, in the browser. It also reads a farm of the older plain page               |
+| `news.ts`            | The notice board on the fence: what changed for a player. `tools/changelog.ts` has the words |
 | `link.ts`            | A farm in the address of the page, to send and to open (ADR 0020)                    |
 
 The About page has the button "Send NAME to a friend". The link opens the
@@ -35,6 +36,10 @@ line in a panel that already asks something, and it comes once. The list of
 lessons is in the browser under `onomancy.ranch.known`, beside the save and not
 in it. To see the opening again, remove that key and the save, and also
 `onomancy.save` if a farm of the older plain page is there.
+
+The notice board opens from the first question ("Say a word to the jar.") and from the About page. A dot marks news
+since the last look, on that button and on About. `localStorage` holds the time of the last look, under
+`onomancy.ranch.news`.
 
 Three rules keep it a client:
 
