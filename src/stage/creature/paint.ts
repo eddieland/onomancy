@@ -62,6 +62,8 @@ function wearOf(dress: Dress, frame: Frame): Wear {
     const B = frame.torsoM
     const [hips] = frame.path
     const { top, cuffY, bootY } = edgesOf(dress, frame)
+    /** How round the lower corner of an armhole is, in meters. */
+    const round = 0.08
     return {
         shirt: new Color(dress.shirt),
         over: new Color(dress.over),
@@ -77,7 +79,10 @@ function wearOf(dress: Dress, frame: Frame): Wear {
             // Open in front, and wider toward the neck.
             const open = 0.022 + 0.11 * smoothstep(hips.y + 0.12, top, p.y)
             const gap = p.z > 0 ? (Math.abs(p.x) - open) / 0.06 : 1
-            return ramp(gap, 1)
+            // The armhole is a curve through the shoulder. A curve keeps its edge when the arm goes up.
+            const inX = Math.max(0, B * 0.72 + round - Math.abs(p.x))
+            const inY = Math.max(0, top - 0.22 + round - p.y)
+            return Math.min(ramp(gap, 1), ramp(Math.hypot(inX, inY) - round, 0.05))
         },
     }
 }
@@ -322,8 +327,7 @@ export class Painter {
         } else {
             out.copy(wear.shirt)
             other.copy(wear.over)
-            // The armhole follows the arm.
-            mark = Math.min(wear.vest(p), ramp((0.3 - onLimb) / 0.3, 1))
+            mark = wear.vest(p)
         }
         out.lerp(other, field ?? smoothstep(0.36, 0.64, mark))
         this.lastField = mark

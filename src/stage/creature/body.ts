@@ -467,7 +467,7 @@ function faceOf(
     const turn = new Quaternion()
     const wide = looks.plan === 'gawp' ? 0.62 : looks.dress ? 0.27 : 0.52
     // Two buttons laugh when the lower lids come up over them.
-    const lowShut = looks.dress ? 0.95 : -0.2
+    const lowShut = looks.dress ? 0.5 : -0.2
     const jaw = bones[head.mouth.jaw]
     /** How far its mouth curls up by itself: a frown has to undo that first. */
     const grin = Math.max(0, head.mouth.sheet(head.mouth.reach) - head.mouth.sheet(0)) / head.radius
