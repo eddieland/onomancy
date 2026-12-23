@@ -211,6 +211,10 @@ button {
     font-size: 1.1rem;
     text-wrap: pretty;
 }
+.said:empty {
+    display: none;
+}
+
 .said:last-child {
     margin-bottom: 0.1rem;
 }
@@ -267,7 +271,8 @@ button[aria-pressed='true'] {
     background: var(--chalk);
     color: var(--ink);
 }
-button:disabled {
+button:disabled,
+button[aria-disabled='true'] {
     opacity: 0.5;
     cursor: default;
 }

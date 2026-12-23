@@ -5,7 +5,7 @@ import type { P3 } from './mold.ts'
 import { Mold, curve, ink, toGeometry } from './mold.ts'
 
 /** Small things that an animal picks up, wears, or eats. The spoon and the sock always lie about somewhere. */
-export type TrinketId = 'spoon' | 'sock' | 'leaf' | 'treat' | 'ball' | 'box'
+export type TrinketId = 'spoon' | 'sock' | 'leaf' | 'treat' | 'ball' | 'box' | 'stone' | 'hole'
 
 export interface Trinkets {
     group: Group
@@ -212,7 +212,61 @@ function box(mold: Mold): void {
     }
 }
 
-const MAKE: Record<TrinketId, (mold: Mold) => void> = { spoon, sock, leaf, treat, ball, box }
+/** Somebody has carried it before, and has left a mark on it. */
+function stone(mold: Mold): void {
+    mold.rock(0, 0.24, 0, 0.34, 0.27, 0.3, '#9a93a8', { square: 0.35, res: 4, moss: 0.5, turn: 0.4 })
+    for (const y of [0.2, 0.29]) {
+        mold.tube(
+            [
+                [-0.09, y, 0.3],
+                [0, y + 0.02, 0.315],
+                [0.1, y - 0.01, 0.29],
+            ],
+            () => 0.012,
+            '#f1cf7a',
+            { sides: 4, steps: 4, knob: 0.2, dip: { stuff: 'plain' } },
+        )
+    }
+}
+
+/** A dark middle with the earth round it, and one worm that had other plans. */
+function hole(mold: Mold): void {
+    mold.sheet(
+        18,
+        3,
+        (u, v, p) => {
+            const a = (u === 1 ? 0 : -u) * Math.PI * 2
+            const r = 0.27 * (1 - v) * (1 + 0.07 * Math.sin(a * 3))
+            p.set(Math.cos(a) * r, 0.05 - 0.012 * v, Math.sin(a) * r)
+        },
+        (_, v) => ink(v < 0.3 ? '#3a2219' : '#140b0a'),
+        { stuff: 'plain' },
+    )
+    for (let i = 0; i < 17; i++) {
+        const a = i * 0.37 + mold.rng.range(-0.1, 0.1)
+        // More of it on the side that it was thrown to.
+        const s = 0.06 + 0.05 * Math.max(0, Math.sin(a)) + mold.rng.range(0, 0.02)
+        mold.rock(Math.cos(a) * 0.3, s * 0.5, Math.sin(a) * 0.3, s * 1.3, s * 0.9, s, i % 3 ? '#6b4128' : '#83553a', {
+            square: 0.1,
+            turn: a,
+            whole: true,
+            dip: { stuff: 'moss' },
+        })
+    }
+    mold.tube(
+        [
+            [0.24, 0.1, 0.1],
+            [0.2, 0.17, 0.14],
+            [0.25, 0.2, 0.19],
+            [0.3, 0.16, 0.2],
+        ],
+        () => 0.013,
+        '#e59a94',
+        { sides: 6, steps: 9, knob: 0.1, cap: 'both', dip: { stuff: 'plain' } },
+    )
+}
+
+const MAKE: Record<TrinketId, (mold: Mold) => void> = { spoon, sock, leaf, treat, ball, box, stone, hole }
 
 /** `props` is the material of all that is built or carved. One mesh for each thing, and no shadow of its own. */
 export function createTrinkets(props: Material): Trinkets {
@@ -242,6 +296,8 @@ export function createTrinkets(props: Material): Trinkets {
         treat: make('treat'),
         ball: make('ball'),
         box: make('box'),
+        stone: make('stone'),
+        hole: make('hole'),
     }
     return {
         group,

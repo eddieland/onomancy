@@ -85,6 +85,7 @@ export function trade(habitId: string, content: Content): string {
 }
 
 const FAR = 0.7
+const EVEN = 0.92
 
 function strongest(rivals: readonly Opponent[]): Opponent | undefined {
     return rivals.toSorted((a, b) => sum(Object.values(b.stats)) - sum(Object.values(a.stats)))[0]
@@ -132,11 +133,15 @@ export function chances(month: MonthView, rivals: readonly Opponent[], name: str
         return ''
     }
     const ratio = strength(month, rivals)
+    // It meets the weaker one first, and that one can be too strong as well.
+    const all = rivals.length > 1 && rivals.every((rival) => strength(month, [rival]) < EVEN)
     if (ratio < FAR) {
-        return `${best.name} is far stronger. Not yet.`
+        return all ? 'They are all stronger, some by far. Not yet.' : `${best.name} is far stronger. Not yet.`
     }
-    if (ratio < 0.92) {
-        return `${best.name} is stronger. Your calls have to be good.`
+    if (ratio < EVEN) {
+        return all
+            ? 'They are all stronger. Good calls help, and more Work helps more.'
+            : `${best.name} is stronger. Your calls have to be good.`
     }
     return ratio < 1.12 ? `${best.name} is about even.` : `${name} is the strongest here.`
 }

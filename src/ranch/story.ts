@@ -30,7 +30,7 @@ import { Rng, clamp, clamp01 } from '@stage/core/rng.ts'
 import type { ActionId, BodyState, Feeling } from '@stage/creature/types.ts'
 import type { Weather } from '@stage/world/hollow.ts'
 
-import { keepPrint } from './album.ts'
+import { keepPrint, prints } from './album.ts'
 import { ageOf } from './animal.ts'
 import { bookPage } from './book.ts'
 import { showMeet } from './bout.ts'
@@ -54,7 +54,7 @@ import { Pocket } from './treat.ts'
 import { chances, changes, effectWords, hopeless, monthName, outdone, temperWords, tooMuch, trade } from './words.ts'
 
 /** The first month of the year with ice on the pond. */
-const WINTER = 9
+const ICE = 10
 const WEATHERS: readonly (readonly Weather[])[] = [
     ['clear', 'petals', 'petals', 'cloudy', 'rain', 'windy'],
     ['clear', 'clear', 'clear', 'cloudy', 'storm', 'mist'],
@@ -118,6 +118,8 @@ export class Story {
     private heard = ''
     private readonly guide: Guide
     private readonly pocket = new Pocket()
+    /** While a treat lies on the grass: the page that says how it goes. */
+    private treat: { shows: (text: string) => void; gone: () => void } | null = null
     /** The last thing that each list of lines said, and when. */
     private readonly told = new Map<readonly string[], { key: string; text: string }>()
     /** What she says when the next month opens: a word about what just happened. */
@@ -218,8 +220,7 @@ export class Story {
             this.seated = who
             this.body = shape
         } else if (this.body !== shape) {
-            hero.creature.setBody(body)
-            hero.voiceAge = body.age
+            place.age(hero, body)
             this.body = shape
         }
         place.feel(hero, feelingOf(month, hero.looks.temperament.bold))
@@ -925,15 +926,18 @@ export class Story {
                         : `A meet in ${String(next.monthsUntil)} months`
                     : 'Nothing near'
                 const point: LessonId | null = news ? null : lesson.id
+                const needsRest: boolean = point === 'danger' || point === 'tired' || this.needsRest(session)
+                const thanks = h('p', { class: 'said', role: 'status' })
                 return [
                     news ? this.spoken(news.line, { NAME: name, ...news.blanks }, news.remark) : lesson.node(),
                     h(
                         'div',
                         { class: 'head' },
                         h('h2', {}, monthName(month.monthOfYear)),
-                        this.treatButton(session),
+                        this.treatButton(session, thanks),
                         this.pictureButton(session),
                     ),
+                    thanks,
                     meters(month, (which) => this.guide.shows(which, point)),
                     h(
                         'div',
@@ -963,7 +967,7 @@ export class Story {
                         h(
                             'button',
                             {
-                                class: point === 'danger' || point === 'tired' ? 'main' : '',
+                                class: needsRest ? 'main' : '',
                                 onclick: () => {
                                     if (rest) {
                                         pick(rest)
@@ -976,8 +980,7 @@ export class Story {
                         h(
                             'button',
                             {
-                                class:
-                                    today.length > 0 && !hard && point !== 'danger' && point !== 'tired' ? 'main' : '',
+                                class: today.length > 0 && !hard && !needsRest ? 'main' : '',
                                 onclick: () => {
                                     pick('meet')
                                 },
@@ -1076,16 +1079,25 @@ export class Story {
         return page
     }
 
-    /** Whether the month would end with it too tired or too strained, if it did this. */
+    /** Whether it would live shorter after this than after a month of rest. It plays both and keeps neither. */
     private costsLife(session: Session, move: Move): boolean {
-        const next = dispatch(session, move.action)
-        const end = next === session ? undefined : ofType(moves(next.state, this.content), 'advance_month')[0]
-        if (!end) {
-            return false
-        }
-        const { fatigue, stress } = monthView(dispatch(next, end.action).state, this.content)
-        const { mistreatment } = this.content.tuning
-        return fatigue.value >= mistreatment.fatigue.threshold || stress.value >= mistreatment.stress.threshold
+        return (
+            this.lifeAfter(session, move) <
+            this.lifeAfter(session, ofType(moves(session.state, this.content), 'rest')[0])
+        )
+    }
+
+    /** Whether the month costs more of its life without a rest. */
+    private needsRest(session: Session): boolean {
+        const rest = ofType(moves(session.state, this.content), 'rest')[0]
+        return this.lifeAfter(session, undefined) < this.lifeAfter(session, rest)
+    }
+
+    /** The months that it has left at the end of this one. */
+    private lifeAfter(session: Session, move: Move | undefined): number {
+        const next = move ? dispatch(session, move.action) : session
+        const end = ofType(moves(next.state, this.content), 'advance_month')[0]
+        return monthView((end ? dispatch(next, end.action) : next).state, this.content).lifespan
     }
 
     private playList(
@@ -1183,24 +1195,49 @@ export class Story {
         )
     }
 
-    /** One each month. The farm does not know about it. */
-    private treatButton(session: Session): Node | null {
+    /** One each month. The farm does not know about it. `thanks` says how it went. */
+    private treatButton(session: Session, thanks: HTMLElement): Node | null {
         const { place, pocket } = this
         const { month, creature } = session.state
-        const when = `${creature.origin.keyword}/${String(month)}`
-        if (!pocket.has(when) || this.guide.pages().written.length < 2) {
+        const { keyword } = creature.origin
+        const when = `${keyword}/${String(month)}`
+        if (!this.hasBook() || (!pocket.has(when) && this.treat === null)) {
             return null
         }
+        // It stays a button that can hold the focus. Only a full pocket answers.
         const button = h('button', { class: 'small', type: 'button' }, 'Treat')
-        const give = async (): Promise<void> => {
-            button.disabled = true
-            if (await place.treat()) {
+        const shows = (text: string): void => {
+            button.textContent = text
+            button.setAttribute('aria-disabled', String(text !== 'Treat'))
+        }
+        const page = {
+            shows,
+            gone: (): void => {
                 pocket.take(when)
-                button.textContent = 'All gone'
+                shows('All gone')
+                thanks.textContent = say(this.line(session, cast.treated), nameOf(keyword))
+            },
+        }
+        const give = async (): Promise<void> => {
+            if (this.treat !== null || !pocket.has(when)) {
+                return
+            }
+            this.treat = page
+            shows('Here!')
+            // The page may be another one by the time that it is eaten.
+            const eaten = await place.treat(() => {
+                this.treat?.gone()
+            })
+            if (eaten) {
                 this.remember('treat', {})
             } else {
-                button.disabled = false
+                this.treat.shows('Treat')
             }
+            this.treat = null
+        }
+        if (this.treat !== null) {
+            this.treat = page
+            shows('Here!')
         }
         button.addEventListener('click', () => {
             void give()
@@ -1208,8 +1245,13 @@ export class Story {
         return button
     }
 
+    /** The first lines of the rancher come alone. After that the book is open, and so is the pocket. */
+    private hasBook(): boolean {
+        return this.guide.quiet || this.guide.pages().written.length >= 2
+    }
+
     private pictureButton(session: Session): Node | null {
-        if (this.guide.pages().written.length < 2) {
+        if (!this.hasBook()) {
             return null
         }
         const { monthOfYear, age } = monthView(session.state, this.content)
@@ -1240,23 +1282,28 @@ export class Story {
         this.keep(next)
         place.audio.play('confirm')
 
-        const doing = doingOf(action)
+        const usual = doingOf(action)
+        const doing = usual.ice && before.monthOfYear >= ICE ? { ...usual, ...usual.ice } : usual
         const known = new Set(kitView(session.state, content).known.map(({ technique }) => technique))
         const learned = kitView(next.state, content).known.filter(({ technique }) => !known.has(technique))
         const line = say(this.line(session, doing.lines), name)
         panel.say(say(this.line(session, cast.going), name))
         place.setSky({ hour: doing.hour ?? 11 }, 2.5)
-        // Nobody swims in a pond with ice on it.
-        const where = doing.place === 'swim' && before.monthOfYear >= WINTER ? 'pond' : doing.place
-        place.near(hero, where)
-        place.lookAtWork(where, true)
-        await place.go(hero, where, 1.6)
+        place.near(hero, doing.place)
+        place.lookAtWork(doing.place, true)
+        await place.go(hero, doing.place, 1.6)
         await place.cheat(hero)
         place.toy(hero, doing.toy ?? null)
         const again = place.act(hero, doing.act)
         panel.say(
             line,
-            chips([...learned.map((one) => ({ text: `Learned ${one.name}!`, good: true })), ...changes(before, after)]),
+            chips([
+                ...learned.map((one) => ({
+                    text: `Learned ${one.name}, to ${part(cast.classes, one.class).name.toLowerCase()} with`,
+                    good: true,
+                })),
+                ...changes(before, after),
+            ]),
         )
         place.audio.play('reward')
         await again
@@ -1383,6 +1430,10 @@ export class Story {
         hero.creature.act(result?.won === true ? 'proud' : 'sulk')
         await place.wait(1.4)
         if (result?.won === true && after.rank !== before.rank) {
+            // It has held its head up long enough, and now one can see that it is happy.
+            hero.creature.stop()
+            place.feel(hero, { joy: 1 })
+            await place.wait(0.6)
             await this.snap(next, `Won ${meet.name}`)
         }
         await place.wait(2)
@@ -1436,6 +1487,9 @@ export class Story {
             place.turnToUs(hero)
         }
         hero.creature.lookAt(place.stage.camera.position)
+        if (habit.toy) {
+            place.toy(hero, habit.toy)
+        }
         const lesson = this.lesson('moment', this.facts(session))
         if (lesson.id !== null) {
             place.standBy()
@@ -1455,7 +1509,9 @@ export class Story {
                     'p',
                     { class: 'note', style: 'margin-bottom:.8rem' },
                     h('strong', {}, moment.name),
-                    `. Praise it often enough, and ${name} ${trade(moment.habit, content)}.`,
+                    view && view.strength >= view.cap
+                        ? `. ${name} has this one for good, so it ${trade(moment.habit, content)}.`
+                        : `. Praise it often enough, and ${name} ${trade(moment.habit, content)}.`,
                     view ? bar(view.strength / view.cap) : '',
                 ),
                 h(
@@ -1465,7 +1521,7 @@ export class Story {
                         'button',
                         { class: worn ? '' : 'main', onclick: on('praise') },
                         'Praise',
-                        h('small', {}, worn ? 'too much of it lately' : 'bond up'),
+                        h('small', {}, worn ? 'worth less for now' : 'bond up'),
                     ),
                     h(
                         'button',
@@ -1540,7 +1596,6 @@ export class Story {
         hero.boredS = Infinity
         place.setSky({ hour: 18.6 }, 2.5)
         place.mood('evening')
-        place.toy(hero, null)
         place.look('beast')
         const { fullness } = content.tuning
         const left = month.fullness.value - fullness.decayPerMonth
@@ -1632,6 +1687,7 @@ export class Story {
             await place.act(hero, 'refuse')
         }
         panel.say(say(line, name), chips(changes(month, after)))
+        place.hollow.eatMeal()
         await place.act(hero, 'eat')
         if (loved) {
             place.feel(hero, { joy: 1 })
@@ -1675,6 +1731,7 @@ export class Story {
         await place.wait(taken > 0 ? 3.2 : 0.55)
         this.seat(next)
         place.hollow.setMeal(null)
+        place.toy(hero, null)
         const yard = place.hollow.places.meadow
         place.put(hero, yard.x + place.rng.range(-2, 2), yard.z + place.rng.range(0, 3), place.rng.range(-0.6, 0.6))
         hero.creature.act('wake')
@@ -1735,7 +1792,12 @@ export class Story {
         if (on === null) {
             return
         }
-        await this.snap(session, span(month.age), true)
+        const line = span(month.age)
+        // Once, also when the player comes back to this page.
+        const [newest] = prints()
+        if (newest?.name !== name || newest.line !== line) {
+            await this.snap(session, line, true)
+        }
         place.look('jar')
         place.setSky({ hour: 21 }, 3)
         let word = ''
@@ -1912,6 +1974,9 @@ export class Story {
             let earlier = undo(session)
             while (earlier.actions.length > 0 && !hasQuestion(earlier.state, content)) {
                 earlier = undo(earlier)
+            }
+            if (place.hero) {
+                place.hero.keeps = null
             }
             this.keep(earlier)
         } else {

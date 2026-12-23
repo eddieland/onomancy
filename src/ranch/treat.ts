@@ -49,7 +49,13 @@ export function leftOf(u: number): number {
  * Puts a treat down in front of somebody and waits until it is gone. False when there is nobody to give it to, or when
  * something else needed the creature first.
  */
-export async function giveTreat(yard: Yard, habits: Habits, things: Things, who: Dweller | null): Promise<boolean> {
+export async function giveTreat(
+    yard: Yard,
+    habits: Habits,
+    things: Things,
+    who: Dweller | null,
+    onGone?: () => void,
+): Promise<boolean> {
     if (!who || yard.rival || who.keeps !== null || isCalled(who)) {
         return false
     }
@@ -98,6 +104,7 @@ export async function giveTreat(yard: Yard, habits: Habits, things: Things, who:
             things.resize('treat', size * leftOf(u))
         }
         things.hide('treat')
+        onGone?.()
         // It is eaten now, also when something calls it away before it can say so.
         if (await errand.pause(lengthS * 0.42)) {
             errand.look(eye)

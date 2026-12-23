@@ -33,9 +33,16 @@ function read(key: string): string | null {
     }
 }
 
-/** False when the browser keeps nothing. The farm then continues in memory. */
+/** False when the browser keeps nothing. The farm then continues in memory. The oldest prints go before the farm does. */
 export function store(session: Session): boolean {
-    return write(KEY, JSON.stringify(toSave(session)))
+    const save = JSON.stringify(toSave(session))
+    while (!write(KEY, save)) {
+        const list = readAlbum()
+        if (!Array.isArray(list) || list.length === 0 || !writeAlbum(list.slice(0, -1))) {
+            return false
+        }
+    }
+    return true
 }
 
 /** The farm, or nothing, or word that there was a farm here that cannot be read. */

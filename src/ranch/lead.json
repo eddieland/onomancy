@@ -237,7 +237,7 @@
     },
     "life": {
       "title": "The row of ticks",
-      "face": "plain",
+      "face": "soft",
       "act": "point",
       "says": "The ticks up top are its life, one for each month. Spend them on purpose."
     },
@@ -362,7 +362,7 @@
     {
       "face": "plain",
       "act": "nod",
-      "says": "The rancher before me kept it all in their head. I want to do better than that."
+      "says": "The rancher before me never wrote a thing down. That is why there is a Book."
     },
     {
       "face": "smile",

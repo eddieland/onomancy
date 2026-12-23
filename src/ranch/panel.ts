@@ -83,6 +83,9 @@ function required(selector: string): HTMLElement {
     return node
 }
 
+/** As long as the `print` animation in `ranch.css`. */
+const PRINT_MS = 2300
+
 export class Panel {
     private readonly top = required('#top')
     private readonly sheet = required('#sheet')
@@ -246,9 +249,10 @@ export class Panel {
     showPrint(url: string): void {
         const print = h('img', { class: 'print', src: url, alt: 'A picture for the book' })
         document.body.append(print)
-        print.addEventListener('animationend', () => {
+        // The clock and not the end of the animation: with less motion there is no animation.
+        setTimeout(() => {
             print.remove()
-        })
+        }, PRINT_MS)
     }
 
     /** Shows the face of a spoken line on the page, or none. */

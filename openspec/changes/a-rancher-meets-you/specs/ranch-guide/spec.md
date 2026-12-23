@@ -77,8 +77,8 @@ action. They SHALL NOT hide or disable a move that the portal lists.
 ### Requirement: The book keeps pictures
 
 The page SHALL put a picture in the book on the first day of a creature, at a
-win that raises its rank, and at the first goodbye. The player SHALL be able to
-take one in any month. A browser with no room for a picture SHALL lose the
+win that raises its rank, and once at each goodbye. The player SHALL be able to
+take one in any month, as soon as the book is open. A browser with no room for a picture SHALL lose the
 picture and SHALL keep the farm.
 
 #### Scenario: The first day

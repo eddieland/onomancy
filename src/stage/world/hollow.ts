@@ -75,8 +75,7 @@ export interface Hollow {
     heightAt: (x: number, z: number) => number
     /** Where to stand to use a place, and the way to look from there. */
     places: Record<PlaceId, Place>
-    /** Things to walk round. The same array for good; its contents change with the upgrades. */
-    /** What one walks round. One sees over the low ones. */
+    /** Things to walk round. One sees over the low ones. The same array for good; its contents change with the upgrades. */
     blocked: { x: number; z: number; radius: number; low?: true }[]
     setSky: (order: SkyOrder) => void
     setUpgrade: (name: Upgrade, level: number) => void
@@ -86,6 +85,8 @@ export interface Hollow {
     cheer: (amount: number) => void
     /** Supper: a bowl of something in front of whoever stands at `places.bowl`. null takes it away. */
     setMeal: (dish: Dish | null) => void
+    /** Whoever stands there eats it. */
+    eatMeal: () => void
     /** The middle of the food, to look at or to eat from. */
     mealAt: Vector3
     /** Small things to pick up, to wear, and to eat. Whoever takes one puts it back into `group`. */
@@ -377,6 +378,7 @@ export function createHollow(options: HollowOptions = {}): Hollow {
             spirit = Math.max(spirit, Math.min(1, amount))
         },
         setMeal: meal.set,
+        eatMeal: meal.eat,
         mealAt: meal.at,
         trinkets,
         flutterNear: air.nearest,

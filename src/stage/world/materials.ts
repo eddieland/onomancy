@@ -131,7 +131,7 @@ const clearWhole = (root: string): string => `
     float gone = ${root}.w * step(distance((modelMatrix * vec4(${root}.xyz, 1.0)).xyz, cameraPosition), uClearM);
     transformed = mix(transformed, ${root}.xyz, gone);`
 const CLEAR_REST = `
-    float melt = (1.0 - vWhole) * smoothstep(uClearM, uClearM * 0.72, length(vViewPosition));
+    float melt = (1.0 - vWhole) * smoothstep(uClearM, uClearM * 0.92, length(vViewPosition));
     if (uClearM > 0.0 && melt > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 0.98 + 0.01) discard;`
 
 /** `dress` plus the hooks only the world needs. */

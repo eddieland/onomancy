@@ -26,10 +26,6 @@ export interface SnapshotOptions {
     hide?: Object3D | null
     /** How many meters of the world go on the paper, from top to bottom. As many as fit, without it. */
     tallM?: number
-    /** Pixels at the bottom of the page that the panel covers. They are not in the picture. */
-    coveredPx?: number
-    /** Pixels at the top of the page to leave out. The name and the months stand there. */
-    topPx?: number
 }
 
 export interface Snapshot {
@@ -47,23 +43,19 @@ export interface Crop {
 }
 
 /**
- * The part of the page that goes on the paper: as large as fits between the top and the panel, in the shape of the
- * print, with the focus a little above its middle. All in the pixels of the page.
+ * The part of the page that goes on the paper: as large as fits, in the shape of the print, with the focus a little above its middle. All in the pixels of the page.
  */
 export function cropOf(
     page: { width: number; height: number },
     focus: { x: number; y: number },
-    topPx: number,
-    coveredPx: number,
     mostPx = Infinity,
 ): Crop {
     const shape = PHOTO.width / PHOTO.height
-    const free = Math.max(80, page.height - topPx - coveredPx)
-    const height = Math.min(free, page.width / shape, Math.max(80, mostPx))
+    const height = Math.min(page.height, page.width / shape, Math.max(80, mostPx))
     const width = height * shape
     return {
         x: within(focus.x - width / 2, 0, page.width - width),
-        y: within(focus.y - height * 0.44, topPx, topPx + free - height),
+        y: within(focus.y - height * 0.44, 0, page.height - height),
         width,
         height,
     }
@@ -111,7 +103,7 @@ function drawPhoto(pen: CanvasRenderingContext2D, stage: Stage, options: Snapsho
     const meterPx =
         size.height / (2 * Math.tan((draw.camera.fov * Math.PI) / 360) * draw.camera.position.distanceTo(options.focus))
     const mostPx = options.tallM === undefined ? Infinity : options.tallM * meterPx
-    const crop = cropOf(size, focus, options.topPx ?? 0, options.coveredPx ?? 0, mostPx)
+    const crop = cropOf(size, focus, mostPx)
     // The browser clears this canvas when the task ends. So it is drawn and read in one go.
     const { hide } = options
     const wasSeen = hide?.visible ?? false

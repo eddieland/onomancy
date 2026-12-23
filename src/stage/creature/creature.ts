@@ -326,9 +326,10 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
             return asleep
         },
         nudge: () => {
-            spring.kick('squash', 1.5)
-            spring.kick('headP', -2)
-            spring.kick('earL', 7)
+            spring.kick('squash', 3)
+            spring.kick('headP', -3)
+            spring.kick('earL', 9)
+            spring.kick('earR', 6)
         },
         update,
         dispose: () => {

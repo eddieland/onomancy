@@ -53,11 +53,18 @@ export class Errand {
         this.who.boredS = OCCUPIED_S
     }
 
+    /** True when it is there. */
     async walk(x: number, z: number, pace: number): Promise<boolean> {
-        const { who } = this
+        const { live: free, who } = this
+        if (!free) {
+            return false
+        }
+        const { position } = who.creature.root
+        const mostS = 6 + (Math.hypot(x - position.x, z - position.z) * 5) / pace
         this.yard.route(who, x, z, pace)
-        await this.yard.waitFor(() => !this.live || (who.path.length === 0 && !who.creature.moving), 12)
-        return this.live
+        const there = (): boolean => who.path.length === 0 && !who.creature.moving
+        await this.yard.waitFor(() => !this.live || there(), mostS)
+        return this.live && there()
     }
 
     /** Walks until it is `short` of a point, so that the point is under its nose. */
@@ -75,6 +82,9 @@ export class Errand {
 
     /** Starts an action and does not wait for its end. `beatS` of the creature says when it matters. */
     begin(action: ActionId): void {
+        if (!this.live) {
+            return
+        }
         this.doing = action
         this.lengthS = this.who.creature.act(action)
     }
@@ -92,6 +102,9 @@ export class Errand {
     }
 
     face(point: { x: number; z: number }, off = 0): Promise<boolean> {
+        if (!this.live) {
+            return Promise.resolve(false)
+        }
         const { root } = this.who.creature
         const heading = Math.atan2(point.x - root.position.x, point.z - root.position.z) + off
         this.who.creature.turnTo(heading)
@@ -99,6 +112,8 @@ export class Errand {
     }
 
     look(at: Vector3 | null): void {
-        this.who.creature.lookAt(at)
+        if (this.live) {
+            this.who.creature.lookAt(at)
+        }
     }
 }

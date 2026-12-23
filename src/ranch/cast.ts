@@ -25,11 +25,15 @@ export interface Doing {
     hour?: number
     /** What lies in front of it there. */
     toy?: TrinketId
+    /** What it does there when the pond has ice on it. */
+    ice?: { place: PlaceId; lines: string[] }
 }
 export interface HabitPart {
     act: ActionId
     /** Where you find it at it. `lens` is as close to you as it can get. */
     place: PlaceId | 'lens'
+    /** What is there afterwards. */
+    toy?: TrinketId
     /** What it does when it is praised for it. */
     thanks: ActionId
     seen: string[]
@@ -75,6 +79,8 @@ export interface Cast {
     going: string[]
     /** Praise that has lost its worth. */
     worn: string[]
+    /** The treat is gone. */
+    treated: string[]
     stats: Book<string>
     /** What each stat is good for, after its name. */
     uses: Book<string>

@@ -12,6 +12,8 @@ export interface Meal {
     /** The middle of the food, for whoever looks at it or eats from it. */
     at: Vector3
     set: (dish: Dish | null) => void
+    /** It is eaten: the food goes down within two seconds. */
+    eat: () => void
     update: (dtS: number) => void
     dispose: () => void
 }
@@ -315,6 +317,8 @@ export function createMeal(world: WorldUniforms, props: Material, steam: (on: bo
         group.add(mesh)
     }
     let ageS = Infinity
+    let left = 1
+    let leftWant = 1
     return {
         group,
         at: new Vector3(BOWL.x, ground + 0.36, BOWL.z),
@@ -326,10 +330,23 @@ export function createMeal(world: WorldUniforms, props: Material, steam: (on: bo
                     ageS = 0
                 }
             }
+            left = 1
+            leftWant = 1
+            food.position.y = 0
+            food.scale.setScalar(1)
             group.visible = dish !== null
             steam(dish !== null)
         },
+        eat() {
+            leftWant = 0.3
+        },
         update(dtS) {
+            if (left > leftWant) {
+                left = Math.max(leftWant, left - dtS * 0.4)
+                // It shrinks to the bottom of the bowl.
+                food.scale.set(0.6 + left * 0.4, left, 0.6 + left * 0.4)
+                food.position.y = (1 - left) * 0.17
+            }
             if (ageS < 1) {
                 // It is put down with a thump.
                 ageS += dtS

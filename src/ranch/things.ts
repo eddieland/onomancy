@@ -15,8 +15,10 @@ const LYING: Record<TrinketId, { pose: Euler; lowM: number }> = {
     treat: { pose: new Euler(0.05, 0, -0.04), lowM: 0.012 },
     ball: { pose: new Euler(0.3, 0, 0.2), lowM: 0.16 },
     box: { pose: new Euler(0, 0, 0), lowM: 0.02 },
+    stone: { pose: new Euler(0, 0, 0), lowM: 0 },
+    hole: { pose: new Euler(0, 0, 0), lowM: 0 },
 }
-const IDS: readonly TrinketId[] = ['spoon', 'sock', 'leaf', 'treat', 'ball', 'box']
+const IDS: readonly TrinketId[] = ['spoon', 'sock', 'leaf', 'treat', 'ball', 'box', 'stone', 'hole']
 /** Where the spoon and the sock are on the first day. Nobody has asked how they came there. */
 const HOMES = [
     ['spoon', -2.4, 1.9],
@@ -60,6 +62,8 @@ export class Things {
             treat: make('treat'),
             ball: make('ball'),
             box: make('box'),
+            stone: make('stone'),
+            hole: make('hole'),
         }
         for (const [id, x, z] of HOMES) {
             this.put(id, x, z, 0, x * 2)

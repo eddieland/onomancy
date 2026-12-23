@@ -63,12 +63,19 @@ const MARKER = { x: 9.05, z: 4.35, radius: 0.1 }
 /** The cart at the stones has long handles, and nobody walks through it. */
 const CART = { x: SITE.haul.x, z: SITE.haul.z, radius: 1.3 }
 /** Sides to look from, away from straight ahead. */
+/** The name and the ticks, at the top of a phone. */
+const TOP_PX = 90
 const ANGLES = [0.45, -0.45, 0.8, -0.8, 0.15, 1.2, -1.2, 1.6, -1.6, 2, -2] as const
-const TOYS = ['ball', 'box'] as const
+const TOYS = ['ball', 'box', 'stone', 'hole'] as const
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const
+
+/** Boots stand in the grass, and not on it. Meters. */
+const lowOf = (looks: Looks): number => (looks.dress ? 0.045 : 0)
 
 export class Resident {
     spot?: Spot
+    /** How wide its body was when the spot was made. */
+    spotM?: number
     creature: Lively
     looks: Looks
     path: Vector3[] = []
@@ -237,7 +244,11 @@ export class Place {
     // --- who lives here ---------------------------------------------------------------------------------------
 
     private make(looks: Looks, body: BodyState, detail: number): Resident {
-        const creature = createCreature(looks, body, { detail, heightAt: this.hollow.heightAt })
+        const lowM = lowOf(looks)
+        const creature = createCreature(looks, body, {
+            detail,
+            heightAt: (x, z) => this.hollow.heightAt(x, z) - lowM,
+        })
         const resident = new Resident(looks, creature)
         resident.voiceAge = body.age
         creature.onStep = (_foot, weight) => {
@@ -248,8 +259,10 @@ export class Place {
         }
         this.audio.warm(looks.voice, { age: body.age })
         const spot = contact(creature.radiusM)
+        spot.position.y += lowM
         creature.root.add(spot)
         resident.spot = spot
+        resident.spotM = creature.radiusM
         this.stage.scene.add(creature.root)
         return resident
     }
@@ -260,6 +273,14 @@ export class Place {
 
     private panOf(root: Object3D): number {
         return clamp(this.scratch.copy(root.position).project(this.stage.camera).x * 0.7, -0.8, 0.8)
+    }
+
+    /** It is a month older. The dark spot under it grows as well. */
+    age(resident: Resident, body: BodyState): void {
+        const { creature, spot, spotM } = resident
+        creature.setBody(body)
+        resident.voiceAge = body.age
+        spot?.scale.setScalar(Math.min(1.1, creature.radiusM) / Math.min(1.1, spotM ?? 1))
     }
 
     setHero(looks: Looks, body: BodyState): Resident {
@@ -308,6 +329,9 @@ export class Place {
         const x = at.x + Math.cos(turn) * aside - Math.sin(turn) * behind
         const z = at.z - Math.sin(turn) * aside - Math.cos(turn) * behind
         this.joined = true
+        // It stays for this. A walk would take it out of the picture.
+        this.habits.leave(hero)
+        hero.boredS = Math.max(hero.boredS, 12)
         if (cut) {
             this.put(lead, x, z, turn)
         } else {
@@ -395,7 +419,7 @@ export class Place {
         resident.path = []
         resident.trip++
         creature.stop()
-        creature.root.position.set(x, this.hollow.heightAt(x, z), z)
+        creature.root.position.set(x, this.hollow.heightAt(x, z) - lowOf(resident.looks), z)
         creature.root.rotation.y = heading
         creature.turnTo(heading)
     }
@@ -648,6 +672,8 @@ export class Place {
         let height = 1.1 + tallM * 0.55
         let turn = 0
         let lens = 32
+        let wideM = (hero?.radiusM ?? 0.6) * 2 + 0.3
+        let highM = tallM * 1.25
         this.wantAim.set(at.x * 0.94, this.hollow.heightAt(at.x, at.z) + tallM * 0.72, at.z)
         if (this.view === 'beast') {
             distance = (3.2 + tallM * 2.6) * (narrow < 1 ? 0.84 : 1)
@@ -660,6 +686,9 @@ export class Place {
             distance = (3.6 + tallM * 2 + apart * 0.8) * (narrow < 1 ? 0.84 : 1)
             height = 1.2 + tallM * 0.7
             turn = this.angle
+            // How far to the side of the middle it stands.
+            const aside = Math.abs((bench.x - at.x) * Math.cos(turn) - (bench.z - at.z) * Math.sin(turn)) * 0.38
+            wideM += aside * 2
             this.wantAim.set(
                 lerp(at.x, bench.x, 0.38),
                 this.hollow.heightAt(at.x, at.z) + tallM * 0.5,
@@ -730,15 +759,24 @@ export class Place {
         }
         if (this.joined && this.lead && narrow < 1 && (this.view === 'home' || this.view === 'beast')) {
             const { root } = this.lead.creature
-            const near = Math.hypot(root.position.x - at.x, root.position.z - at.z) < 3 ? 0.42 : 0
+            const near = Math.hypot(root.position.x - at.x, root.position.z - at.z) < 3 ? 0.5 : 0
             this.wantAim.x = lerp(this.wantAim.x, root.position.x, near)
             this.wantAim.z = lerp(this.wantAim.z, root.position.z, near)
             // She is the taller one, and the name stands over the picture.
             this.wantAim.y = lerp(this.wantAim.y, root.position.y + this.lead.creature.heightM * 0.62, near)
             distance *= 1.22
+            wideM += near > 0 ? Math.hypot(root.position.x - at.x, root.position.z - at.z) + 0.4 : 0
+            highM = Math.max(highM, this.lead.creature.heightM * 1.15)
         }
         turn += this.orbit
-        distance *= back * this.closer
+        distance *= back
+        if (hero && !beside && (this.view === 'home' || this.view === 'beast' || this.view === 'work')) {
+            // The panel and the name leave a part of the page. All of it has to fit in there.
+            const seen = 2 * Math.tan((lens * Math.PI) / 360)
+            const free = Math.max(0.2, (tall - TOP_PX) / size.height)
+            distance = Math.max(distance, (wideM * size.height) / (seen * size.width), highM / (seen * free))
+        }
+        distance *= this.closer
         this.wantEye.set(
             this.wantAim.x + Math.sin(turn) * distance,
             this.wantAim.y + height + this.lift * distance * 0.5,
@@ -857,8 +895,8 @@ export class Place {
      * Puts a treat down in front of the hero, who comes, eats it, and has an opinion. True when it was eaten. False,
      * and at once, while the story has the hero. It changes nothing in the farm.
      */
-    treat(): Promise<boolean> {
-        return giveTreat(this, this.habits, this.things, this.hero)
+    treat(onGone?: () => void): Promise<boolean> {
+        return giveTreat(this, this.habits, this.things, this.hero, onGone)
     }
 
     /** A ranch does not run itself. */

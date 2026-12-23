@@ -29,13 +29,6 @@ pnpm play:ranch --word pickle --months 3        # plays the page and writes pict
 | `lead.ts`            | The types of `lead.json`, and the blanks in a line                                   |
 | `guide.ts`           | Which lesson is due in which panel, and the list of those that were given            |
 | `book.ts`            | The page that holds what she explained                                               |
-| `habits.ts`          | What a creature and the rancher do while nobody asks them for anything               |
-| `hands.ts`           | A finger or a mouse on a creature: a poke, a pat, and a wave to the rancher          |
-| `errand.ts`          | A small job that a creature gives itself, from start to end                          |
-| `company.ts`         | The types for everybody who stands in the yard                                       |
-| `things.ts`          | The small things that lie around, and who carries which                              |
-| `treat.ts`           | One treat each month. The farm does not know about it                                |
-| `snapshot.ts`        | A picture of the ranch on white paper, to keep and to send                           |
 | `album.ts`           | The pictures in the book                                                             |
 | `words.ts`           | Numbers and effects as words                                                         |
 | `storage.ts`         | The save, in the browser. It also reads a farm of the older plain page               |

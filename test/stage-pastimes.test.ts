@@ -172,17 +172,18 @@ describe('the treat', () => {
 })
 
 describe('a print', () => {
-    it('takes the part of the page that nothing covers', () => {
+    it('stays on the page, and shows no more than it is asked for', () => {
         const page = { width: 390, height: 844 }
         for (const focus of [
             { x: 200, y: 300 },
             { x: -50, y: 900 },
         ]) {
-            const crop = cropOf(page, focus, 110, 260)
+            const crop = cropOf(page, focus, 300)
             expect(crop.x).toBeGreaterThanOrEqual(0)
             expect(crop.x + crop.width).toBeLessThanOrEqual(page.width + 1e-6)
-            expect(crop.y).toBeGreaterThanOrEqual(110)
-            expect(crop.y + crop.height).toBeLessThanOrEqual(844 - 260 + 1e-6)
+            expect(crop.y).toBeGreaterThanOrEqual(0)
+            expect(crop.y + crop.height).toBeLessThanOrEqual(844 + 1e-6)
+            expect(crop.height).toBe(300)
         }
     })
 

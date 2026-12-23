@@ -66,7 +66,7 @@ outgoingLight = mix(outgoingLight, lookLit * vec3(0.86, 0.91, 1.0), lookSnow * $
 
 /** An ordered fade: each pixel has its own threshold, so nothing needs sorting. */
 const CLEAR = `
-float lookGone = smoothstep(uClearM, uClearM * 0.72, length(vViewPosition));
+float lookGone = smoothstep(uClearM, uClearM * 0.92, length(vViewPosition));
 if (lookGone > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 0.98 + 0.01) discard;
 `
 

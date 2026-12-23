@@ -17,7 +17,7 @@
 - [x] 3.2 The lessons, the list, and the bars that arrive one at a time
 - [x] 3.3 The book
 - [x] 3.4 What she remembers, and the first goodbye
-- [ ] 3.5 Three players who know nothing play ten months, at most three rounds
+- [x] 3.5 Three players who know nothing play ten months, at most three rounds
 
 ## 4. Cuter
 
@@ -28,4 +28,4 @@
 ## 5. Records
 
 - [x] 5.1 Propose a text for the Vision section, without an edit to `docs/design.md`
-- [ ] 5.2 `pnpm check` passes. `src/sim`, `tuning.json`, and `snapshots/` did not change
+- [x] 5.2 `pnpm check` passes. `src/sim`, `tuning.json`, and `snapshots/` did not change

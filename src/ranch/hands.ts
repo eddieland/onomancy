@@ -462,7 +462,8 @@ export class Hands {
         let best = Infinity
         let found: Dweller | null = null
         for (const who of [yard.hero, yard.lead, ...yard.elders]) {
-            if (!who) {
+            // Nobody pats somebody that the picture does not show.
+            if (!who?.creature.root.visible) {
                 continue
             }
             const far = this.reach(who)

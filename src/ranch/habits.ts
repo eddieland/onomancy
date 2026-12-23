@@ -91,7 +91,9 @@ export function chooseHabit(rng: Rng, facts: HabitFacts, last: HabitId | null): 
     return rng.weighted(HABITS, (habit) => (habit === last ? 0 : wish(habit, facts)))
 }
 
-/** Where a creature with nothing to do goes. */
+/** Where the one you raise goes. The cart stands between you and the other places. */
+const IN_SIGHT: readonly PlaceId[] = ['meadow', 'meadow', 'pond', 'jar']
+/** Where the others go. */
 const STROLLS: readonly PlaceId[] = ['meadow', 'meadow', 'pond', 'orchard', 'trough', 'jar', 'barn', 'balance']
 const FIDGETS: readonly ActionId[] = ['sniff', 'scratch', 'yawn', 'shake', 'play', 'dance']
 /** Open to the sky all day. Warm, by the standards of the place. */
@@ -240,7 +242,7 @@ export class Habits {
 
     private wander(errand: Errand): Promise<boolean> {
         const { rng, hollow } = this.yard
-        const spot = hollow.places[rng.pick(STROLLS)]
+        const spot = hollow.places[rng.pick(errand.who === this.yard.hero ? IN_SIGHT : STROLLS)]
         const away = spot.radius * 0.7
         return errand.walk(spot.x + rng.range(-away, away), spot.z + rng.range(-away, away), this.pace(errand))
     }
@@ -325,7 +327,9 @@ export class Habits {
         }
         things.drop('spoon')
         yard.audio.play('step', { weight: 0.2, ground: 'wood' })
-        await errand.pause(1)
+        if (!(await errand.pause(1))) {
+            return
+        }
         const { x, z } = who.creature.root.position
         const { y } = who.creature.root.rotation
         // One step back, so that you can see it.
