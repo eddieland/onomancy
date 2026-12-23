@@ -41,7 +41,7 @@ export const PALETTES: readonly Palette[] = [
     { id: 'tide', base: '#2f7f9e', belly: '#d9f0e3', mark: '#174a6b', accent: '#ff9b71', eye: '#ffdd77' },
     { id: 'frost', base: '#a9cfe0', belly: '#ffffff', mark: '#5a86b0', accent: '#f39bb4', eye: '#2d6fb0' },
     { id: 'cloud', base: '#d8dcea', belly: '#fffaf0', mark: '#9aa3c7', accent: '#f7b267', eye: '#6a5fb0' },
-    { id: 'midnight', base: '#33345e', belly: '#8e8cc0', mark: '#1a1836', accent: '#ffd97a', eye: '#ffe08a' },
+    { id: 'midnight', base: '#474a86', belly: '#b3b0e2', mark: '#23214a', accent: '#ffd97a', eye: '#ffe08a' },
     { id: 'dusk', base: '#7d5aa6', belly: '#f3cfe0', mark: '#47306e', accent: '#ffb35c', eye: '#9be3c8' },
     { id: 'slate', base: '#7c8791', belly: '#dfe0d6', mark: '#48525e', accent: '#d9743f', eye: '#f2b13c' },
     { id: 'cocoa', base: '#7a4a32', belly: '#edcfa5', mark: '#43261d', accent: '#e9b44c', eye: '#8fbf6a' },
