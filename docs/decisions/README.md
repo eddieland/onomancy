@@ -28,6 +28,7 @@ new ADR in that style. Do not restyle an old one.
 | [0016](0016-a-ranch-client-on-a-generic-stage.md) | A ranch client on a generic stage |
 | [0017](0017-the-creature-has-a-say.md) | The creature has a say |
 | [0018](0018-the-calls-are-data-on-the-entry.md) | The calls are data on the entry |
+| [0019](0019-the-deployed-site-serves-the-ranch.md) | The deployed site serves the ranch (amends 0016) |
 
 One prediction in ADR 0004 has not held. It expects harness runtime to become a
 cost to manage with `worker_threads`. The harness is still single-threaded, and
