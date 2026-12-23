@@ -68,6 +68,6 @@ describe('how far behind the record may be', () => {
     })
 
     it('fails main before a line leaves the ten commits that Vercel sees', () => {
-        expect(onMain).toBeLessThanOrEqual(10)
+        expect(onMain).toBeLessThan(10)
     })
 })

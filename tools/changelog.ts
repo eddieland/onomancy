@@ -80,12 +80,12 @@ export function mergedInGit(): Merged[] {
 }
 
 /**
- * How many merges `changelog.json` may lack. A build on Vercel sees ten commits, so main fails only when a line can be
- * lost. A pull request stops at five. The rest is room for what merges after its check, and for the merge itself.
+ * How many merges `changelog.json` may lack. A build on Vercel sees ten commits, so main fails at ten, before a line
+ * is lost. A pull request may lack five. The rest is room for what merges after its check, and for the merge itself.
  * `ref` is `GITHUB_REF`. It is absent outside CI, and the limit is then the one of a pull request.
  */
 export function allowedBehind(ref: string | undefined): number {
-    return ref === 'refs/heads/main' ? 10 : 5
+    return ref === 'refs/heads/main' ? 9 : 5
 }
 
 export function readRecord(): ChangeRecord {
