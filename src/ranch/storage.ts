@@ -9,6 +9,8 @@ const OLDER = 'onomancy.save'
 /** The last save that this version could not read. It is kept, because it was somebody's farm. */
 const UNREAD = 'onomancy.ranch.unread'
 const QUIET = 'onomancy.ranch.quiet'
+/** When the newest change on the notice board was made, at the last look (`news.ts`). */
+const NEWS = 'onomancy.ranch.news'
 
 function write(key: string, value: string): boolean {
     try {
@@ -70,7 +72,15 @@ export function setQuiet(quiet: boolean): void {
     write(QUIET, quiet ? 'yes' : 'no')
 }
 
-/** The one clock read. The session records the seed, so every later state is a replay. */
+export function newsSeen(): string | null {
+    return read(NEWS)
+}
+
+export function setNewsSeen(at: string): void {
+    write(NEWS, at)
+}
+
+/** The one clock read that the game depends on. The session records the seed, so every later state is a replay. */
 export function drawSeed(): number {
     const query = new URLSearchParams(location.search)
     const named = query.get('seed')

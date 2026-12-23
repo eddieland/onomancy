@@ -37,6 +37,7 @@ import { cast, nameOf, part, say } from './cast.ts'
 import { familyOf } from './farm.ts'
 import { canSend, leaveVisit, linkTo, wordInAddress } from './link.ts'
 import type { visited } from './link.ts'
+import { hasNews, newsDoor, newsPage, readNews } from './news.ts'
 import type { Panel } from './panel.ts'
 import { bar, h } from './panel.ts'
 import type { Place, Resident } from './place.ts'
@@ -188,6 +189,7 @@ export class Story {
         }
         place.feel(hero, feelingOf(month, hero.looks.temperament.bold))
         const total = session.state.creature.origin.lifespanMonths
+        panel.news = hasNews()
         panel.who(
             {
                 name: this.name(session),
@@ -414,7 +416,8 @@ export class Story {
         place.look('jar', true)
         place.setSky({ monthOfYear: 0, hour: 20.4, weather: 'clear' }, 0)
         place.mood('hatch')
-        const word = await panel.ask<string>((pick) => [
+        // `false` is the way to the notice board. Any string is a word for the jar.
+        const word = await panel.ask<string | false>((pick) => [
             h('h2', { class: 'title' }, 'Say a word to the jar.'),
             h('p', { class: 'said' }, 'Any word. Something will answer to it, and it will be yours to raise.'),
             this.unreadable &&
@@ -436,7 +439,16 @@ export class Story {
                     },
                     `Back to ${this.name(left)}`,
                 ),
+            newsDoor('quiet', () => {
+                // The word waits in the jar until the player is back.
+                this.heard = document.querySelector<HTMLInputElement>('#sheet input')?.value ?? ''
+                pick(false)
+            }),
         ])
+        if (word === false) {
+            await this.board()
+            return
+        }
         this.heard = ''
         if (word === null || word === '') {
             this.session = left
@@ -1372,10 +1384,24 @@ export class Story {
         }
     }
 
+    /** The notice board, over whatever the picture shows. */
+    private async board(): Promise<void> {
+        const closed = this.panel.ask<true>(
+            (pick) =>
+                newsPage(() => {
+                    pick(true)
+                }),
+            true,
+        )
+        // The page is up, with its marks of what is new.
+        readNews()
+        await closed
+    }
+
     private async about(session: Session): Promise<void> {
         const { panel, place, content } = this
         place.look('face')
-        const picked = await panel.ask<'back' | 'undo' | 'leave' | 'send'>(
+        const picked = await panel.ask<'back' | 'undo' | 'leave' | 'send' | 'news'>(
             (pick) => [
                 ...aboutPage(session, content, this.name(session), place, pick),
                 this.forgetful &&
@@ -1388,6 +1414,11 @@ export class Story {
         }
         if (picked === 'send') {
             await this.send(session)
+            this.wantsMenu = true
+            return
+        }
+        if (picked === 'news') {
+            await this.board()
             this.wantsMenu = true
             return
         }
@@ -1511,8 +1542,8 @@ function aboutPage(
     content: Content,
     name: string,
     place: Place,
-    pick: (answer: 'back' | 'undo' | 'leave' | 'send') => void,
-): (Node | string)[] {
+    pick: (answer: 'back' | 'undo' | 'leave' | 'send' | 'news') => void,
+): (Node | string | false)[] {
     const sound = h('button', {}, place.audio.muted ? 'Sound on' : 'Sound off')
     sound.addEventListener('click', () => {
         place.audio.muted = !place.audio.muted
@@ -1528,6 +1559,9 @@ function aboutPage(
         }
         sure = true
         leave.textContent = `Leave ${name}?`
+    })
+    const door = newsDoor('quiet', () => {
+        pick('news')
     })
     return [
         h(
@@ -1545,6 +1579,8 @@ function aboutPage(
                 'Back',
             ),
         ),
+        // The dot on About led here, so the way on is in sight. With nothing new it stands at the end.
+        hasNews() && door,
         ...factsOf(session, content),
         ...(canSend()
             ? [
@@ -1576,6 +1612,7 @@ function aboutPage(
             ),
             leave,
         ),
+        !hasNews() && door,
     ]
 }
 

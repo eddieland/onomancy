@@ -21,6 +21,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          # The changelog step compares the last merges with tools/changelog.json.
+          fetch-depth: 20
 
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         # Version comes from the packageManager field in package.json.
@@ -49,6 +51,9 @@ jobs:
 
       - name: specs
         run: pnpm specs
+
+      - name: changelog
+        run: pnpm changelog check
 
       - name: build
         run: pnpm build

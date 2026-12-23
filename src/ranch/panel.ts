@@ -40,6 +40,11 @@ export function h<K extends keyof HTMLElementTagNameMap>(
     return node
 }
 
+/** Beside a way to the notice board that has something new. */
+export function newDot(): HTMLElement {
+    return h('i', { class: 'dot', role: 'img', 'aria-label': 'something new' })
+}
+
 /** A strip that is full at 1. With a name, a screen reader says the name and the value. */
 export function bar(share: number, bad = false, name = ''): HTMLElement {
     const width = Math.round(Math.min(1, Math.max(0, share)) * 100)
@@ -84,6 +89,8 @@ export class Panel {
     private keyed = false
     /** A question is open, so the menu may act. */
     asking = false
+    /** The notice board has something new, and the way to it is behind About. */
+    news = false
     onHurry: ((on: boolean) => void) | null = null
     onCover: ((px: number) => void) | null = null
     onTap: (() => void) | null = null
@@ -158,7 +165,9 @@ export class Panel {
             const kind = month < who.lived ? 'lived' : month === who.lived && who.left > 0 ? 'now' : lost ? 'lost' : ''
             life.append(h('i', { class: kind }))
         }
-        const about = menu && h('button', { onclick: menu, type: 'button', style: 'pointer-events:auto' }, 'About')
+        const about =
+            menu &&
+            h('button', { onclick: menu, type: 'button', style: 'pointer-events:auto' }, 'About', this.news && newDot())
         this.top.replaceChildren(
             h('div', { class: 'row' }, h('h1', {}, who.name), about),
             h('p', {}, who.line, ' · ', h('span', { class: 'coins' }, `${String(who.coins)} coins`)),
