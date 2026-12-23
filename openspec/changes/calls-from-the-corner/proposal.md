@@ -10,8 +10,8 @@ have real decisions. Bond also needs a use.
   when either side first falls to half its hit points.
 - **Tells.** In each corner, the opponent settles on a class to lead with. The
   log says which one, so that a client can show it as a pose.
-- **Calls.** The player answers with a class. A strike beats a feint, a feint
-  beats a ward, and a ward beats a strike. The side whose lead beats the other
+- **Calls.** The player answers with a class. A strike beats a ward, a ward
+  beats a feint, and a feint beats a strike (ADR 0013). The side whose lead beats the other
   hits harder and is hit less until the next corner.
 - **Heed.** The creature listens or does not. Its bond and its temper decide the
   chance.
