@@ -2,13 +2,14 @@
 
 The state of the work. Read this first when you continue it.
 
-## The stack
+## The parts
 
-| Order | Branch | Holds |
-| --- | --- | --- |
-| 1 | `claude/ranch-stage` | `src/stage`: creatures, voices, and the ranch, from plain data. ADR 0016. |
-| 2 | `claude/ranch-rules` | The creature has a say (ADR 0017), and calls from the corner (ADR 0018). |
-| 3 | `claude/ranch-client` | `src/ranch`, `ranch.html`, the play tool, and the two proposals in `docs/brief/`. |
+| Part | Holds |
+| --- | --- |
+| `src/stage` | Creatures, voices, and the ranch, from plain data. ADR 0016. |
+| `src/sim`, `src/content`, `src/portal` | The creature has a say (ADR 0017), and calls from the corner (ADR 0018). |
+| `src/ranch` | The client. `ranch.html` is its page. |
+| `docs/brief/` | `directions.md` and `ranch.md`, both proposals. |
 
 ## Status
 
@@ -19,8 +20,7 @@ The state of the work. Read this first when you continue it.
 - [x] Rules: calls from the corner
 - [x] Client: a life, a farewell, a succession, and a family on the ranch
 - [x] One file to open: `pnpm build:ranch`
-- [x] Critic rounds one and two
-- [ ] Critic round three
+- [x] Three critic rounds, on pictures, play logs, and the built file
 - [ ] A person plays it
 - [ ] A real phone runs it. The picture lowers its own resolution when frames run long, but nobody has measured that.
 

@@ -1,7 +1,6 @@
 # The ranch client
 
-A second client for the game, on the portal. It is a prototype. `/ranch.html` is its page. The deployed page does not
-change.
+A second client for the game, on the portal. `/ranch.html` is its page.
 
 ```sh
 pnpm dev                                        # then open /ranch.html
