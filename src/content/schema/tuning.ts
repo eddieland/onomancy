@@ -7,6 +7,8 @@
  */
 import { z } from 'zod'
 
+import { temperBlockSchema } from './temper.ts'
+
 const intensitySchema = z.strictObject({
     /** Multiplier on stat gain. */
     gain: z.int().nonnegative(),
@@ -14,6 +16,8 @@ const intensitySchema = z.strictObject({
     fatigue: z.int().nonnegative(),
     /** Multiplier on the drill's stress cost. */
     stress: z.int().nonnegative(),
+    /** Points of spirits a month of drills at this intensity costs. */
+    spirits: z.int().nonnegative(),
 })
 
 const mistreatmentTermSchema = z.strictObject({
@@ -75,6 +79,21 @@ export const tuningSchema = z.strictObject({
         cost: z.strictObject({
             fatigue: z.int().nonnegative(),
             stress: z.int().nonnegative(),
+        }),
+    }),
+    /** Called bouts (ADR 0018). An entry without calls reads none of this. */
+    corner: z.strictObject({
+        /** Damage gained by the side whose lead beats the other's, and lost by the other, in scale units. */
+        edge: z.int().nonnegative(),
+        /** How often an opponent keeps its own stance, against 1 for each other class. */
+        ownStanceWeight: z.int().positive(),
+        /** The chance that the creature listens, in scale units. */
+        heed: z.strictObject({
+            base: z.int(),
+            perBond: z.int(),
+            perTemper: z.strictObject({ bold: z.int(), warm: z.int(), lively: z.int(), stubborn: z.int() }),
+            min: z.int().nonnegative(),
+            max: z.int().nonnegative(),
         }),
     }),
     /** The keys of this object are exactly the `Intensity` union. */
@@ -149,14 +168,113 @@ export const tuningSchema = z.strictObject({
         affinity: z.strictObject({ spread: z.int().nonnegative() }),
         /** Half-width of the starting-lifespan band, in months. */
         lifespan: z.strictObject({ spread: z.int().nonnegative() }),
+        /** Half-width of the band on each temper axis, in points. The centre is 0. */
+        temper: z.strictObject({ spread: z.int().nonnegative() }),
     }),
-    /** Offspring. One key, and it is the one that makes the ratchet converge. */
+    /**
+     * How the creature feels this season. Spirits drift toward a resting point
+     * that its temper sets, and they decide what a month in the gym is worth.
+     */
+    spirits: z.strictObject({
+        cap: z.int().positive(),
+        /** The value at which spirits change nothing in the gym. */
+        neutral: z.int().nonnegative(),
+        /** The resting point of a creature with a temper of 0 on every axis. */
+        restingBase: z.int().nonnegative(),
+        /** What one point of each temper axis adds to the resting point, in scale units. */
+        restingPerTemper: temperBlockSchema,
+        /** The most points spirits move toward the resting point in a month. */
+        driftPerMonth: z.int().nonnegative(),
+        /** Added to the training multiplier per point above neutral, in scale units. */
+        trainingPerPoint: z.int().nonnegative(),
+        lovedMeal: z.int().nonnegative(),
+        /** Points lost to a hated meal. */
+        hatedMeal: z.int().nonnegative(),
+    }),
+    /** What the creature thinks of you. Slow to grow and quick to lose. */
+    bond: z.strictObject({
+        cap: z.int().positive(),
+        initial: z.int().nonnegative(),
+        /** Points a month that did not overwork it adds. */
+        growthPerMonth: z.int().nonnegative(),
+        /** Points a month costs when fatigue or stress reaches its mistreatment threshold. */
+        overwork: z.int().nonnegative(),
+        lovedMeal: z.int().nonnegative(),
+        /** Points lost to a hated meal. */
+        hatedMeal: z.int().nonnegative(),
+    }),
+    habits: z.strictObject({
+        cap: z.int().positive(),
+        /** The habits a temper brings with it, before anybody answered one. */
+        innate: z.strictObject({
+            /** Leaning a habit needs before the creature arrives with any of it. */
+            threshold: z.int().nonnegative(),
+            /** Strength per point of leaning above the threshold, in scale units. */
+            perPoint: z.int().nonnegative(),
+        }),
+        /** What decides which habit shows. Added to the habit's own `during` weight. */
+        moment: z.strictObject({
+            /** Chance a month has one at a `lively` of 0, in scale units. */
+            chance: z.int().nonnegative(),
+            /** Chance added per point of `lively`, in scale units. */
+            chancePerLively: z.int().nonnegative(),
+            /** Weight per point of leaning, in scale units. */
+            perLeaning: z.int().nonnegative(),
+            /** Weight per point of strength, in scale units. */
+            perStrength: z.int().nonnegative(),
+        }),
+    }),
+    /** What an answer does. Silence is an answer too, and the month's end gives it. */
+    answers: z.strictObject({
+        /**
+         * How much less a stubborn creature changes, in scale units per point. An
+         * eager one changes more by the same amount.
+         */
+        stubbornness: z.int().nonnegative(),
+        praise: z.strictObject({
+            /** Points of strength the habit gains. */
+            habit: z.int().nonnegative(),
+            spirits: z.int().nonnegative(),
+            bond: z.int().nonnegative(),
+        }),
+        scold: z.strictObject({
+            /** Points of strength the habit loses. */
+            habit: z.int().nonnegative(),
+            /** Points of spirits it costs. */
+            spirits: z.int().nonnegative(),
+            /** Points of bond it costs a creature with a temper of 0. */
+            bond: z.int().nonnegative(),
+            /** What one point of each temper axis adds to that cost, in scale units. */
+            bondPerTemper: temperBlockSchema,
+        }),
+        silence: z.strictObject({
+            /** Points of strength the habit loses. */
+            habit: z.int().nonnegative(),
+        }),
+        /**
+         * How much praise the creature has had lately. Praise is worth its full
+         * weight at 0 and nothing at the cap.
+         */
+        indulgence: z.strictObject({
+            cap: z.int().positive(),
+            perPraise: z.int().nonnegative(),
+            fadePerMonth: z.int().nonnegative(),
+        }),
+    }),
+    /** Offspring. `inheritance` is the key that makes the ratchet converge. */
     combine: z.strictObject({
         /**
          * Share of the parent's trained surplus an offspring starts with, in
          * scale units. Strictly below `scale`, or the chain compounds forever.
          */
         inheritance: z.int().nonnegative(),
+        /** What an offspring takes of its parent's character. */
+        habits: z.strictObject({
+            /** How many of the parent's strongest habits it takes a share of. */
+            count: z.int().nonnegative(),
+            /** The share, in scale units. Strictly below `scale`. */
+            inheritance: z.int().nonnegative(),
+        }),
     }),
     /** Each term costs extra lifespan while its meter is out of band. */
     mistreatment: z.strictObject({

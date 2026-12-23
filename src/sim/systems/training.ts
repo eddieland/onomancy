@@ -16,15 +16,21 @@
  * part in 1e10 and keeps the worst case near 7e13. The double floor is
  * specified, not incidental.
  *
+ * What the creature brings to the gym comes after that. Its spirits and its
+ * habits add one more term M, in scale units and possibly negative, and the
+ * gain is `floor((C + floor(C / scale) x M) / scale^4)` where C is the
+ * coached numerator above. At neutral spirits and with no habit M is 0 and the
+ * gain is the coached one bit for bit.
+ *
  * `jitter` is drawn once per action, not once per stat, so a lucky month is
- * lucky across the board and the RNG advances exactly one step per `train`.
+ * lucky across the board and this module advances the RNG by exactly one step.
  *
  * The affinity is the creature's own, read from its origin. Two creatures of
  * one breed train at different speeds when the shrine read them differently,
  * which is the band's whole purpose; at zero bands the origin's affinity is
  * the breed's and the gain is the pre-shrine one bit for bit.
  */
-import type { Drill, Intensity, StatId, Tuning } from '@content/schema/index.ts'
+import type { Content, Drill, Intensity, StatId, Tuning } from '@content/schema/index.ts'
 import { STAT_IDS } from '@content/schema/index.ts'
 
 import { clamp, idiv } from '../math.ts'
@@ -32,6 +38,8 @@ import type { RngState } from '../rng.ts'
 import { nextInt } from '../rng.ts'
 import type { Coach, Creature, Stats } from '../state.ts'
 import { coachBonus } from './coaching.ts'
+import { habitBonus } from './habits.ts'
+import { spiritsBonus } from './temper.ts'
 
 export interface TrainingOutcome {
     readonly stats: Stats
@@ -52,9 +60,10 @@ export function trainStats(
     drill: Drill,
     intensity: Intensity,
     coaches: readonly Coach[],
-    tuning: Tuning,
+    content: Content,
     rng: RngState,
 ): TrainingOutcome {
+    const { tuning } = content
     const { scale } = tuning
     const [jitter, nextRng] = nextInt(rng, scale - tuning.training.jitter, scale + tuning.training.jitter)
 
@@ -62,6 +71,7 @@ export function trainStats(
     const penalty = fatiguePenalty(creature.fatigue, tuning)
     const denominator = scale * scale * scale * scale
     const bonus = coachBonus(coaches, tuning)
+    const mood = spiritsBonus(creature.spirits, tuning)
 
     const stats: Record<StatId, number> = { ...creature.stats }
     for (const stat of STAT_IDS) {
@@ -71,7 +81,9 @@ export function trainStats(
         }
         const numerator = base * gainMultiplier * creature.origin.affinity[stat] * penalty * jitter
         const coached = numerator + idiv(numerator, scale) * bonus[stat]
-        stats[stat] = clamp(creature.stats[stat] + idiv(coached, denominator), 0, tuning.stats.cap)
+        const brought = Math.max(-scale, mood + habitBonus(creature.habits, 'training', content, stat))
+        const felt = coached + idiv(coached, scale) * brought
+        stats[stat] = clamp(creature.stats[stat] + idiv(felt, denominator), 0, tuning.stats.cap)
     }
 
     return { stats, rng: nextRng }

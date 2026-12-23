@@ -10,12 +10,20 @@ import { RANK_IDS, STAT_IDS } from '@content/schema/index.ts'
 
 import type { RngState } from './rng.ts'
 import { seedRng } from './rng.ts'
+import type { Habits } from './systems/habits.ts'
+import { innateHabits } from './systems/habits.ts'
 import type { Origin } from './systems/shrine.ts'
 import { consultShrine } from './systems/shrine.ts'
 import { innateTechniques } from './systems/techniques.ts'
+import { restingSpirits } from './systems/temper.ts'
+
+/** What a player says to a moment. A closed set, and the order a client offers it in. */
+export const ANSWERS = ['praise', 'scold'] as const
+
+export type Answer = (typeof ANSWERS)[number]
 
 /** Bumped when the shape changes in a way a saved state would notice. */
-export const STATE_VERSION = 6
+export const STATE_VERSION = 7
 
 /**
  * Re-exported from the system that produces it. The reading lives beside the
@@ -27,7 +35,7 @@ export type { Origin } from './systems/shrine.ts'
 export type Stats = Readonly<Record<StatId, number>>
 
 /** What the player did with this month. Cleared by `advance_month`. */
-export type Regimen = 'none' | 'train' | 'rest' | 'compete'
+export type Regimen = 'none' | 'train' | 'rest' | 'play' | 'compete'
 
 /** How this month's tournament went. Transient: the ledger clears it. */
 export interface TournamentResult {
@@ -38,10 +46,20 @@ export interface TournamentResult {
     readonly won: boolean
 }
 
+/** Something the creature did this month, and what was said about it. */
+export interface Moment {
+    /** The habit it showed. */
+    readonly habit: string
+    /** `none` while the moment is open. An answer is given once. */
+    readonly answer: 'none' | Answer
+}
+
 export interface Ledger {
     readonly regimen: Regimen
     readonly fed: boolean
     readonly tournament: TournamentResult | null
+    /** What the creature did after the month's regimen action, if anything. */
+    readonly moment: Moment | null
 }
 
 export interface Creature {
@@ -69,6 +87,19 @@ export interface Creature {
      * than thrown on, which is what keeps `reduce` total across a content edit.
      */
     readonly techniques: readonly string[]
+    /** How it feels this season. Drifts toward a point its temper sets. */
+    readonly spirits: number
+    /** What it thinks of you. */
+    readonly bond: number
+    /** Strength per habit id. A habit it never showed reads 0. */
+    readonly habits: Habits
+    /** How much praise it has had lately. The more, the less the next is worth. */
+    readonly indulgence: number
+    /**
+     * The food ids it has eaten, in the order it first ate them. What the farm
+     * knows of its tastes is read off this and never off the origin.
+     */
+    readonly tasted: readonly string[]
 }
 
 /**
@@ -106,6 +137,9 @@ export interface State {
     readonly ledger: Ledger
 }
 
+/** A month in which nothing has happened yet. */
+export const EMPTY_LEDGER: Ledger = { regimen: 'none', fed: false, tournament: null, moment: null }
+
 /** Aliveness is derived, never stored. */
 export function isAlive(state: State): boolean {
     return state.creature.lifespan > 0
@@ -139,6 +173,10 @@ export function findFood(content: Content, foodId: string) {
     return content.foods.find((food) => food.id === foodId)
 }
 
+export function findPastime(content: Content, pastimeId: string) {
+    return content.pastimes.find((pastime) => pastime.id === pastimeId)
+}
+
 export function findTournament(content: Content, tournamentId: string) {
     return content.tournaments.find((tournament) => tournament.id === tournamentId)
 }
@@ -163,14 +201,19 @@ export function startingRank(): RankId {
  * months rather than its own would quietly undo it (AGENTS.md invariant 2).
  * Weight comes from the breed, because the shrine does not vary weight.
  *
- * `stats` is an override rather than a second function: an offspring differs
- * from a newborn in its stats and in nothing else.
+ * `stats` and `habits` are overrides rather than a second function: an
+ * offspring differs from a newborn in those two and in nothing else.
  *
  * Techniques come from the breed, never from the parent: an offspring
  * inherits surplus, and a coach teaches nothing. So every arrival starts over
  * on what it knows, whatever the legacy (generational-ratchet spec).
  */
-export function newborn(origin: Origin, content: Content, stats: Stats = origin.base): Creature {
+export function newborn(
+    origin: Origin,
+    content: Content,
+    stats: Stats = origin.base,
+    habits: Habits = innateHabits(origin.temper, content),
+): Creature {
     const breed = findBreed(content, origin.breed)
     return {
         origin,
@@ -182,6 +225,11 @@ export function newborn(origin: Origin, content: Content, stats: Stats = origin.
         lifespan: origin.lifespanMonths,
         rank: startingRank(),
         techniques: innateTechniques(origin.breed, content),
+        spirits: restingSpirits(origin.temper, content.tuning),
+        bond: content.tuning.bond.initial,
+        habits,
+        indulgence: 0,
+        tasted: [],
     }
 }
 
@@ -211,6 +259,6 @@ export function initialState(seed: number, keyword: string, content: Content, st
         generation: 0,
         creature: newborn(consultShrine(keyword, content), content),
         coaches: [],
-        ledger: { regimen: 'none', fed: false, tournament: null },
+        ledger: EMPTY_LEDGER,
     }
 }

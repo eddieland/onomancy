@@ -8,7 +8,8 @@ therefore a readable diff of the game's balance.
 | --- | --- |
 | `raising-loop.json` | Version 4. Per raising policy: the lifetime, peak-rank, final-money, final-stat-total, and techniques-known distributions, plus a `promotion` block and a `learned` block. It also holds the train-heavy against rest-heavy comparison and the design assertions. One creature per run, all on the reference keyword. |
 | `generations/chained-runs.json` | Version 3. The same kind of distributions per *disposition* and per generation, including techniques known at death. It also holds increments, cross-disposition comparisons, and the ten chained assertions. 2000 farms of 9 creatures each, all under `balanced`, all on the reference keyword. |
-| `shrine/keyword-sweep.json` | Version 2. A hundred sampled keywords rather than one. It holds breed uniformity over two hash samples, an `origins` summary, one compact row per keyword, both corners of every breed, the ceiling spread, the three play blocks, the access experiment, and the eight sweep assertions. |
+| `character/character.json` | Version 1. The same hundred keywords under eight players, plus the habit grid. It holds one matchup per pair of answers, two for pastimes, every cell of the habit grid, and the seven character assertions. |
+| `shrine/keyword-sweep.json` | Version 3. A hundred sampled keywords rather than one. It holds breed uniformity over two hash samples, an `origins` summary, one compact row per keyword, both corners of every breed, the ceiling spread, the three play blocks, the access experiment, and the eight sweep assertions. |
 
 Rules:
 
@@ -18,15 +19,15 @@ Rules:
 
 The committed files hold 5000 runs per policy and 2000 farms per disposition.
 They also hold 100 keywords at 40 seeds over ten policies, plus the access
-experiment. Everything runs at seed 1, and the whole run takes about thirty
-seconds. The split depends on the machine. Chained mode takes roughly half of
-it, the sweep a little less, and single mode the remainder.
+experiment. Everything runs at seed 1, and the whole run takes about
+seventy-five seconds. The split depends on the machine. The character mode is
+the largest share.
 
 If that ever makes CI uncomfortable, pass `--runs`, `--chain-runs`, and
 `--keywords` there, and keep the committed values here. The CI dirty-tree
 check then has to go, because a different run count is a different file.
-`--chain-runs` is the knob that matters most, because chained mode is the
-largest share.
+`--keywords` is the knob that matters most, because the sweep and the
+character mode both read it.
 
 The first two files hold the **reference keyword**'s creature, and they say so
 in their headers. `--keyword <s>` runs another one. Like `--policy <name>`, it
@@ -123,8 +124,8 @@ asks three questions. Does the shrine decide a game or a costume? Does any
 technique class sweep? Is a breed's technique list a costume on its stat block?
 
 Everything in it runs on the **same paired seed set**, `seed + i` for `i` in
-`[0, keywordRuns)`. That covers every keyword, every corner, every stance
-race, and every access cell. A comparison between any two of them therefore
+`[0, keywordRuns)`. That covers every keyword, every corner, and every stance
+race. An access cell runs on the same start and five times the length. A comparison between any two of them therefore
 isolates that difference and nothing else.
 
 `uniformity` is the frozen digest's own row, and it is not tunable. It is
@@ -155,7 +156,7 @@ this is a strong check and not a proof.
 at Cliff's delta 0.33. `spread.noiseFloor` is the same statistic computed
 *within* each keyword, its even seeds against its odd ones. The noise floor is
 reported beside the pair share. It tells a real spread from a sample too small
-to see one. On the committed tuning they read 0.661 and 0.030.
+to see one. On the committed tuning they read 0.807 and 0.060.
 
 `play` asks the sharper question, once per axis. For each keyword the four
 drill-focus policies race on the climb order, over paired seeds. The keyword's
@@ -181,14 +182,14 @@ costume. Take each ordered pair of breeds `(b, a)`. The harness seats `b`'s
 the breed itself. The harness then replaces the `breed` field with `a`. The
 creature therefore carries `b`'s stats, affinities, and lifespan, and `a`'s
 innate list and learning access. Each cell runs under the three stance policies
-on the same seeds. Each cell is scored under its decided best stance. When a
+on five times the keyword seeds. Each cell is scored under its decided best stance. When a
 cell decides none, it is scored under the first in the tie-broken order.
 `byBreed` holds the largest absolute Cliff's delta any other access produced
 against a breed's own. The assertion minimises over the breeds. One comparison
 is enough to show that a list matters, and two breeds may legitimately share
 most of theirs. The diagonal cell is the control its row is read against.
 
-Both technique rows pass on the committed tuning, at 0.120 and 0.786. They used
+Both technique rows pass on the committed tuning, at 0.100 and 0.407. They used
 to read 0, and the cause was one field. `p50RoundsFought` read **14**, over a
 life of 64 months. The creature ran out of money around month 19. Its purse
 started at 100. It paid a 50 entry fee per meet, and it earned only on a
@@ -197,7 +198,7 @@ months. It learned all four of its non-innate techniques *after its last
 fight*. Every creature in the population therefore fought its whole career
 throwing only `plain-blow`. No stance could differ from another, and no access
 could matter. ADR 0013 fixed the economy and re-tuned the ladder, and
-`p50RoundsFought` now reads **52**. Read that field first on any technique row
+`p50RoundsFought` then read **52**. It now reads **49**. Read that field first on any technique row
 that reads 0. If it is back near 14, nothing about the classes has been
 measured.
 
@@ -208,3 +209,21 @@ stance. ADR 0013 unpins the rank. With the ladder as the difficulty, it
 is `roundWins` that goes flat instead. A creature that outgrows its bracket
 moves into a harder one. It wins the same share of what it meets. Both
 measures are still reported, and `roundsFought` sits beside them.
+
+## Reading the character file
+
+Every number in it is Cliff's delta on the climb order, in thousandths, or a
+share of keywords in thousandths.
+
+`answers` holds one matchup for each ordered pair of players. `delta`
+summarizes one value per keyword. `wins` is the share of keywords for which
+`better` is better at the effect size, and `losses` is the share for which it
+is worse. A median near 0 with wins on both sides is the healthy reading. It
+says that the answer depends on the creature.
+
+`pastimes` holds `playful` and `idler` against `balanced`. `idler` loses to
+nearly every keyword, because it never trains.
+
+`habits` holds each habit's effect at full strength in eighteen cells, one per
+breed and training plan. `best` and `worst` are the two ends. A habit whose
+`worst` is near 0 is one that nobody would scold.

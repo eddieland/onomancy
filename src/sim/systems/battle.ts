@@ -32,6 +32,8 @@ import { clamp, idiv } from '../math.ts'
 import type { RngState } from '../rng.ts'
 import { nextInt } from '../rng.ts'
 import type { Stats } from '../state.ts'
+import type { Corner, Edge } from './corner.ts'
+import { drawLead, edgeOf, edgedDamage } from './corner.ts'
 import { selectTechnique } from './techniques.ts'
 
 /**
@@ -44,6 +46,8 @@ export interface Combatant {
     readonly fatigue: number
     readonly techniques: readonly Technique[]
     readonly stance: TechniqueClass
+    /** Present on a challenger whose player calls. An opponent never has one. */
+    readonly corner?: Corner
 }
 
 /** Which corner won. Nothing else about the battle is reported. */
@@ -146,7 +150,10 @@ interface Fighter {
     readonly side: BattleSide
     readonly winner: BattleWinner
     readonly pace: number
-    readonly stance: TechniqueClass
+    /** The class it leads with. A corner can change it. */
+    stance: TechniqueClass
+    /** What its lead is worth against the other's. */
+    edge: Edge
     readonly known: readonly Technique[]
     readonly moves: ReadonlyMap<string, Move>
     readonly maxHp: number
@@ -179,6 +186,7 @@ function fighterFor(
         winner,
         pace: own.pace,
         stance: side.stance,
+        edge: 'even',
         known: side.techniques,
         moves,
         maxHp,
@@ -237,6 +245,11 @@ function actionsThisTick(challenger: Fighter, opponent: Fighter, threshold: numb
     return []
 }
 
+/** Whether either side is down to half its hit points: the second corner. */
+function isHalfway(challenger: Fighter, opponent: Fighter): boolean {
+    return challenger.hp * 2 <= challenger.maxHp || opponent.hp * 2 <= opponent.maxHp
+}
+
 /** Cross-multiplied hit-point fractions. An exact tie goes to the house. */
 function winnerOnPoints(challenger: Fighter, opponent: Fighter): BattleWinner {
     return challenger.hp * opponent.maxHp > opponent.hp * challenger.maxHp ? 'challenger' : 'opponent'
@@ -292,7 +305,31 @@ function fight(
     let actions = 0
     let state = rng
 
+    let corners = 0
+
     while (winner === null && actions < battle.maxActions) {
+        const { corner } = challenger
+        if (corner !== undefined && (corners === 0 || (corners === 1 && isHalfway(mine, yours)))) {
+            const [lead, drawn] = drawLead(opponent.stance, tuning, state)
+            state = drawn
+            yours.stance = lead
+            mine.stance = challenger.stance
+            mine.edge = 'even'
+            yours.edge = 'even'
+            sink?.({ beat: 'corner', side: 'opponent', lead })
+            const call = corner.calls[corners]
+            if (call !== undefined) {
+                const [roll, next] = nextInt(state, 0, tuning.scale - 1)
+                state = next
+                const heeded = roll < corner.heed
+                mine.stance = heeded ? call : challenger.stance
+                mine.edge = edgeOf(mine.stance, lead)
+                yours.edge = edgeOf(lead, mine.stance)
+                sink?.({ beat: 'answer', side: 'self', lead: mine.stance, heeded, edge: mine.edge })
+            }
+            corners += 1
+        }
+
         const skip = Math.min(ticksUntilReady(mine, threshold), ticksUntilReady(yours, threshold))
         if (!Number.isFinite(skip)) {
             break
@@ -348,11 +385,12 @@ function fight(
                 continue
             }
 
-            const carried = share(move.damage, defender.maxHp, tuning)
+            const damage = edgedDamage(move.damage, attacker.edge, tuning)
+            const carried = share(damage, defender.maxHp, tuning)
             const ward = defender.ward
 
             if (ward === null) {
-                defender.hp -= move.damage
+                defender.hp -= damage
                 sink?.({
                     beat: 'impact',
                     side: attacker.side,
@@ -370,9 +408,9 @@ function fight(
             // What the brace stops, less what the blow drives through it. A `bypass`
             // of 0 is the plain case and leaves `prevented` exactly `power`'s share,
             // so a content file with no bypass in it resolves as it always did.
-            const stopped = idiv(move.damage * ward.power, tuning.scale)
+            const stopped = idiv(damage * ward.power, tuning.scale)
             const prevented = stopped - idiv(stopped * technique.bypass, tuning.scale)
-            const through = move.damage - prevented
+            const through = damage - prevented
             defender.hp -= through
             defender.ward = null
             sink?.({
@@ -492,7 +530,23 @@ export interface FatigueEvent {
     readonly magnitude: number
 }
 
-export type BattleEvent = WindUpEvent | ImpactEvent | ReactionEvent | FatigueEvent
+/** A corner of a called bout: the opponent settles on what it will lead with. */
+export interface CornerEvent {
+    readonly beat: 'corner'
+    readonly side: BattleSide
+    readonly lead: TechniqueClass
+}
+
+/** What the creature made of the call: whether it listened, what it leads with, and how that compares. */
+export interface AnswerEvent {
+    readonly beat: 'answer'
+    readonly side: BattleSide
+    readonly lead: TechniqueClass
+    readonly heeded: boolean
+    readonly edge: Edge
+}
+
+export type BattleEvent = WindUpEvent | ImpactEvent | ReactionEvent | FatigueEvent | CornerEvent | AnswerEvent
 
 export interface BattleLog {
     readonly version: number

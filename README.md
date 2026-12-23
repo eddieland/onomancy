@@ -118,7 +118,8 @@ from the state the meet was entered from. It stores the log nowhere
 
 `pnpm sim --play` is the other mode, and the other shape. It reads one command
 per line on stdin. The grammar covers `train stone h`, `feed field`,
-`enter paddock`, `next`, `undo`, `moves`, `save`, and `quit`. After each
+`play pond`, `praise`, `enter paddock`, `next`, `undo`, `moves`, `lineage`,
+`save`, and `quit`. After each
 command it prints the portal's whole text render. That render holds every fact
 of every view, one per line. It then lists every move with the sim's verdict.
 When the sim refuses a move, the render prints its reason. Ids match by
@@ -126,16 +127,18 @@ unambiguous prefix. Play mode is deterministic under a scripted stdin, so a
 script and its output make a committed golden. It is also the surface an agent
 reads. See [`src/cli/README.md`](src/cli/README.md) for the grammar.
 
-`pnpm harness` runs all three modes:
+`pnpm harness` runs all four modes:
 
 - 5000 lifecycles per raising policy, into `snapshots/raising-loop.json`
 - 2000 nine-generation farms per disposition, into
   `snapshots/generations/chained-runs.json`
 - 100 sampled keywords under ten policies, plus the access experiment, into
   `snapshots/shrine/keyword-sweep.json`
+- the same keywords under eight players, plus a grid of habits, into
+  `snapshots/character/character.json`
 
 The harness exits non-zero if a design assertion fails in any of them. None
-currently do. The whole run takes about thirty seconds. The first two modes
+currently do. The whole run takes about seventy-five seconds. The first two modes
 run on a fixed reference keyword, and they say so in their headers.
 `--keyword <s>` runs another creature. Like `--policy <name>`, it prints its
 summaries and writes nothing.
@@ -145,8 +148,11 @@ summaries and writes nothing.
 The raising loop, the tournament ladder, the generational ratchet, the shrine,
 and techniques are all in. That means:
 
-- one farm and six actions: `train`, `rest`, `feed`, `enter_tournament`,
-  `succeed`, `advance_month`
+- one farm and eight actions: `train`, `rest`, `play`, `respond`, `feed`,
+  `enter_tournament`, `succeed`, `advance_month`
+- a creature with a temper, tastes, spirits, a bond, and habits. It does
+  something about two months in three, and praise or a scolding shapes it
+- six pastimes, three of which open at a later generation of the farm
 - training, fatigue, and aging systems
 - a technique-driven battle resolver with an emitted battle log
 - a fixed calendar of ranked meets, with entry fees and prizes
@@ -154,7 +160,7 @@ and techniques are all in. That means:
 - a coach roster and offspring inheritance
 - a frozen keyword hash that seats every creature in the game
 - three scripted raising policies and four dispositions
-- the balance harness in three modes, and the headless CLI
+- the balance harness in four modes, and the headless CLI
 
 There is no targeting and no graphical UI. The game is still playable by hand.
 `pnpm sim --play` reads commands from stdin. It prints the portal's text
@@ -177,24 +183,32 @@ chose the direction from three rendered directions. An agent then wrote the
 brief at [`docs/brief/web-client.md`](docs/brief/web-client.md) and the Feel
 section, at the owner's request. The React tasks are open.
 
-**All twenty-three assertions pass on the committed tuning.** Five belong to
-single mode, ten to chained mode, and eight to the sweep. These are the
+**All thirty assertions pass on the committed tuning.** Five belong to
+single mode, ten to chained mode, eight to the sweep, and seven to the
+character mode. These are the
 numbers the committed snapshots hold today:
 
 | Assertion | Observed | Threshold |
 | --- | --- | --- |
 | `train-heavy-lives-shorter` | -1.000 | <= -0.33 |
-| `train-heavy-climbs-higher` | 0.874 | >= 0.33 |
-| `train-heavy-ends-stronger` | 0.999 | >= 0.33 |
-| `balanced-reaches-rank-a` | 0.238 | 0.05 to 0.40 |
+| `train-heavy-climbs-higher` | 0.873 | >= 0.33 |
+| `train-heavy-ends-stronger` | 1.000 | >= 0.33 |
+| `balanced-reaches-rank-a` | 0.098 | 0.05 to 0.40 |
 | `shrine-breeds-are-uniform-hash` | 0.788 | <= 9.210 |
 | `shrine-breeds-are-uniform-short` | 3.239 | <= 9.210 |
 | `shrine-no-dead-keywords` | 1.000 | >= 0.5 |
 | `shrine-no-dead-corners` | 1.000 | >= 0.5 |
-| `shrine-ceilings-differ` | 0.661 | >= 0.25 |
-| `shrine-play-differs` | 0.360 | >= 0.2 |
-| `no-dominant-technique-class` | 0.120 | >= 0.10 |
-| `technique-access-differentiates-breeds` | 0.786 | >= 0.33 |
+| `shrine-ceilings-differ` | 0.807 | >= 0.25 |
+| `shrine-play-differs` | 0.300 | >= 0.2 |
+| `no-dominant-technique-class` | 0.100 | >= 0.10 |
+| `technique-access-differentiates-breeds` | 0.407 | >= 0.33 |
+| `no-answer-is-always-right` | 0.070 | >= 0.05 |
+| `a-habit-plan-beats-random-answers` | 0.340 | >= 0.25 |
+| `a-habit-plan-seldom-costs` | 0.000 | <= 0.05 |
+| `pastimes-are-worth-using` | 0.270 | >= 0.10 |
+| `pastimes-do-not-pull-away` | 0.015 | <= 0.33 |
+| `pastimes-do-not-replace-training` | -1.000 | <= -0.33 |
+| `every-habit-has-two-sides` | 0.338 | >= 0.33 |
 
 The ten chained rows sit in
 [`snapshots/generations/chained-runs.json`](snapshots/generations/chained-runs.json).
@@ -219,14 +233,25 @@ The sections below record findings in the order they landed. Each section
 names the numbers as they read at the time. The table above holds the current
 numbers.
 
+### No answer is right for every creature
+
+The creature does something about two months in three. The player praises it,
+scolds it, or says nothing. The character mode raises a hundred keywords under
+each answer. The median difference between any two of them is under 0.07. Each
+one still beats each other one for at least 7% of keywords.
+
+A player who praises what serves a training plan, and scolds what works
+against it, beats random answers for 34% of keywords. The plan loses to random
+answers for none of them.
+
 ### The shrine is not decorative
 
 All six sweep assertions passed on the committed bands. They passed on the
 first run, and with no tuning pass. Two of them were the real questions.
 
 **Ceilings differ.** Sampled keyword pairs separate on the climb order at
-Cliff's delta 0.33. The row read 0.789 at the time, and it reads 0.661 today.
-The noise floor is 0.030. That floor is the same statistic computed within
+Cliff's delta 0.33. The row read 0.789 at the time, and it reads 0.807 today.
+The noise floor is 0.060. That floor is the same statistic computed within
 each keyword, its even seeds against its odd ones.
 
 **Play differs.** Most sampled keywords have a decided best drill. Some of
@@ -523,15 +548,17 @@ now handles it. It is no longer a reason to build a taller ladder.
    difficulty.~~ Done and measured. It covers the rank-drop fallback and the
    ladder re-tune. It also covers the `bypass` field, per-breed technique
    kits, drills worth choosing, and a re-tuned ratchet. All twenty-three
-   assertions pass. The median life now fights fifty-two rounds instead of
+   assertions passed. The median life now fights fifty-two rounds instead of
    fourteen.
 9. Ugly text and web UI over the CLI API. **Half done.** The portal half is
    in. It covers `src/portal` (the session, the save, the frozen canonical
    keyword, the move enumeration, the views, and the text renderer). It also
-   covers six curated scenes with a committed text golden each, and
+   covers seven curated scenes with a committed text golden each, and
    `pnpm sim --play`. That is a playable game, on stdin, that an agent can
    read. The React half follows the brief in `docs/brief/web-client.md`. See "Current status" above.
-10. Content scale-up.
+10. ~~A creature with a character that the player shapes.~~ Built and measured
+    as a proposal. ADR 0017 is not accepted yet.
+11. Content scale-up.
 
 ## Working on it
 

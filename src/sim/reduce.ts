@@ -10,27 +10,49 @@
  */
 import type { Content } from '@content/schema/index.ts'
 
-import type { Action, EnterTournamentAction, FeedAction, SucceedAction, TrainAction } from './actions.ts'
+import type {
+    Action,
+    EnterTournamentAction,
+    FeedAction,
+    PlayAction,
+    RespondAction,
+    SucceedAction,
+    TrainAction,
+} from './actions.ts'
 import { isApplicable } from './actions.ts'
 import type { State } from './state.ts'
-import { findDrill, findFood, findTournament, newborn } from './state.ts'
+import { EMPTY_LEDGER, findDrill, findFood, findPastime, findTournament, newborn } from './state.ts'
 import { applyAging } from './systems/aging.ts'
 import { withCoach } from './systems/coaching.ts'
 import { offspringStats } from './systems/combine.ts'
 import { applyFeed, applyPassiveStep, applyRest, applyTrainingCost } from './systems/fatigue.ts'
+import { habitBonus, inheritedHabits, innateHabits } from './systems/habits.ts'
+import type { Occasion } from './systems/moments.ts'
+import { applyAnswer, openMoment, settleMoment } from './systems/moments.ts'
+import { applyPastime } from './systems/pastimes.ts'
 import { consultShrine } from './systems/shrine.ts'
 import { learnTechniques } from './systems/techniques.ts'
+import { applyFeelingsStep, applyTaste, feel } from './systems/temper.ts'
 import { runTournament } from './systems/tournament.ts'
 import { trainStats } from './systems/training.ts'
+
+/**
+ * The end of every regimen action: the creature may do something of its own.
+ * Reads the creature as the action left it, and always spends two draws.
+ */
+function withMoment(state: State, occasion: Occasion, content: Content): State {
+    const opened = openMoment(state.creature, occasion, content, state.rng)
+    return { ...state, rng: opened.rng, ledger: { ...state.ledger, moment: opened.moment } }
+}
 
 /**
  * A month in the gym: the gain, the cost, and then whatever the month taught.
  *
  * Learning comes last, and it reads the post-gain stats, so a creature one
  * point short of a threshold learns in the month it crosses. It draws
- * nothing: `trainStats` spends the action's one jitter draw and no step here
- * touches the RNG, so a `train` advances the stream by exactly one whether or
- * not it taught anything (design D5).
+ * nothing: `trainStats` spends the one jitter draw and `withMoment` spends
+ * two, so a `train` advances the stream by exactly three whether or not it
+ * taught anything (design D5).
  */
 function train(state: State, action: TrainAction, content: Content): State {
     const drill = findDrill(content, action.drill)
@@ -39,22 +61,64 @@ function train(state: State, action: TrainAction, content: Content): State {
     }
 
     const { tuning } = content
-    const outcome = trainStats(state.creature, drill, action.intensity, state.coaches, tuning, state.rng)
-    const worked = applyTrainingCost({ ...state.creature, stats: outcome.stats }, drill, action.intensity, tuning)
+    const outcome = trainStats(state.creature, drill, action.intensity, state.coaches, content, state.rng)
+    const worked = feel(
+        applyTrainingCost({ ...state.creature, stats: outcome.stats }, drill, action.intensity, content),
+        -tuning.intensity[action.intensity].spirits,
+        0,
+        tuning,
+    )
 
-    return {
-        ...state,
-        rng: outcome.rng,
-        creature: { ...worked, techniques: learnTechniques(worked, drill.id, content) },
-        ledger: { ...state.ledger, regimen: 'train' },
-    }
+    return withMoment(
+        {
+            ...state,
+            rng: outcome.rng,
+            creature: { ...worked, techniques: learnTechniques(worked, drill.id, content) },
+            ledger: { ...state.ledger, regimen: 'train' },
+        },
+        'train',
+        content,
+    )
 }
 
 function rest(state: State, content: Content): State {
+    return withMoment(
+        {
+            ...state,
+            creature: applyRest(state.creature, content),
+            ledger: { ...state.ledger, regimen: 'rest' },
+        },
+        'rest',
+        content,
+    )
+}
+
+function play(state: State, action: PlayAction, content: Content): State {
+    const pastime = findPastime(content, action.pastime)
+    if (pastime === undefined) {
+        return state
+    }
+    return withMoment(
+        {
+            ...state,
+            creature: applyPastime(state.creature, pastime, content.tuning),
+            ledger: { ...state.ledger, regimen: 'play' },
+        },
+        'play',
+        content,
+    )
+}
+
+/** Praise or a scolding, once. The moment stays on the ledger with its answer. */
+function respond(state: State, action: RespondAction, content: Content): State {
+    const { moment } = state.ledger
+    if (moment === null) {
+        return state
+    }
     return {
         ...state,
-        creature: applyRest(state.creature, content.tuning),
-        ledger: { ...state.ledger, regimen: 'rest' },
+        creature: applyAnswer(state.creature, moment.habit, action.answer, content.tuning),
+        ledger: { ...state.ledger, moment: { ...moment, answer: action.answer } },
     }
 }
 
@@ -66,7 +130,12 @@ function feed(state: State, action: FeedAction, content: Content): State {
 
     return {
         ...state,
-        creature: applyFeed(state.creature, food, content.tuning),
+        creature: {
+            ...applyTaste(applyFeed(state.creature, food, content.tuning), food.id, content.tuning),
+            tasted: state.creature.tasted.includes(food.id)
+                ? state.creature.tasted
+                : [...state.creature.tasted, food.id],
+        },
         ledger: { ...state.ledger, fed: true },
     }
 }
@@ -76,7 +145,7 @@ function enterTournament(state: State, action: EnterTournamentAction, content: C
     if (tournament === undefined) {
         return state
     }
-    return runTournament(state, tournament, action.stance, content)
+    return withMoment(runTournament(state, tournament, action.stance, content, action.calls), 'compete', content)
 }
 
 /**
@@ -113,6 +182,10 @@ function succeed(state: State, action: SucceedAction, content: Content): State {
             ? offspringStats(state.creature.stats, parent, origin, content.tuning)
             : origin.base
 
+    // Character runs in the line with the stats, and by the same legacy.
+    const own = innateHabits(origin.temper, content)
+    const habits = action.legacy === 'offspring' ? inheritedHabits(state.creature.habits, own, content) : own
+
     const coaches =
         action.legacy === 'coach'
             ? withCoach(
@@ -128,26 +201,34 @@ function succeed(state: State, action: SucceedAction, content: Content): State {
         arrival: state.month,
         money: content.tuning.money.initial,
         generation: state.generation + 1,
-        creature: newborn(origin, content, stats),
+        creature: newborn(origin, content, stats, habits),
         coaches,
     }
 }
 
 /**
- * The month boundary, in the order the spec fixes: meters drift, then the
- * month is charged against lifespan, then the calendar and the ledger turn
- * over. The order matters -- mistreatment is judged on the drifted meters.
+ * The month boundary, in the order the spec fixes: an unanswered moment
+ * settles into silence, then meters drift, then the month is charged against
+ * lifespan, then the calendar and the ledger turn over. The order matters --
+ * mistreatment and overwork are both judged on the drifted meters.
+ *
+ * The purse moves by what the habits found or lost, and never below 0. A
+ * month's find and its prize together stay under `money.boundPerMonth` by
+ * content validation, which is what keeps invariant 4.
  */
 function advanceMonth(state: State, content: Content): State {
     const { tuning } = content
-    const drifted = applyPassiveStep(state.creature, tuning)
+    const settled = settleMoment(state.creature, state.ledger.moment, tuning)
+    const drifted = applyFeelingsStep(applyPassiveStep(settled, content), tuning)
     const aged = applyAging(drifted, tuning)
+    const found = habitBonus(settled.habits, 'coins', content)
 
     return {
         ...state,
         month: state.month + 1,
+        money: Math.max(0, state.money + found),
         creature: aged,
-        ledger: { regimen: 'none', fed: false, tournament: null },
+        ledger: EMPTY_LEDGER,
     }
 }
 
@@ -162,6 +243,12 @@ export function reduce(state: State, action: Action, content: Content): State {
         }
         case 'rest': {
             return rest(state, content)
+        }
+        case 'play': {
+            return play(state, action, content)
+        }
+        case 'respond': {
+            return respond(state, action, content)
         }
         case 'feed': {
             return feed(state, action, content)

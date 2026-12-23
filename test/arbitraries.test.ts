@@ -14,7 +14,16 @@ describe('the action arbitrary', () => {
             { numRuns: 500 },
         )
 
-        expect([...seen].toSorted()).toEqual(['advance_month', 'enter_tournament', 'feed', 'rest', 'succeed', 'train'])
+        expect([...seen].toSorted()).toEqual([
+            'advance_month',
+            'enter_tournament',
+            'feed',
+            'play',
+            'respond',
+            'rest',
+            'succeed',
+            'train',
+        ])
     })
 
     it('names a keyword, a legacy, and a replacement index or none', () => {

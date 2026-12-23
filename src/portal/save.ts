@@ -18,13 +18,22 @@ import { z } from 'zod'
 
 import type { Content, Intensity, TechniqueClass } from '@content/schema/index.ts'
 import { INTENSITIES, TECHNIQUE_CLASSES } from '@content/schema/index.ts'
-import type { Action, SucceedAction } from '@sim/index.ts'
+import type { Action, EnterTournamentAction, SucceedAction } from '@sim/index.ts'
+import { ANSWERS } from '@sim/index.ts'
 
 import type { Session } from './session.ts'
 import { dispatch, startSession } from './session.ts'
 
-/** Bumped when the shape of a save changes. The first save format there has been. */
-export const SAVE_VERSION = 1
+/**
+ * Bumped when a save written before the change would not mean the same farm.
+ *
+ * Version 2 is the version with moments in it. Its four fields are version
+ * 1's, and its log has two more actions, but the reason for the bump is the
+ * RNG: every regimen action now draws for a moment, so a version 1 log replays
+ * to a different life. `parseSave` therefore refuses it. A farm that loads and
+ * is quietly someone else's is worse than one that does not load.
+ */
+export const SAVE_VERSION = 2
 
 /**
  * The intensities and the stances come from the schema, never from a literal
@@ -42,16 +51,26 @@ const trainSchema = z.strictObject({
 
 const restSchema = z.strictObject({ type: z.literal('rest') })
 
+const playSchema = z.strictObject({ type: z.literal('play'), pastime: z.string() })
+
+const respondSchema = z.strictObject({ type: z.literal('respond'), answer: z.enum(ANSWERS) })
+
 const feedSchema = z.strictObject({ type: z.literal('feed'), food: z.string() })
 
-const enterTournamentSchema = z.strictObject({
-    type: z.literal('enter_tournament'),
-    tournament: z.string(),
-    stance: stanceSchema,
-})
+const enterTournamentSchema = z
+    .strictObject({
+        type: z.literal('enter_tournament'),
+        tournament: z.string(),
+        stance: stanceSchema,
+        calls: z.array(z.array(stanceSchema).readonly()).readonly().optional(),
+    })
+    // The key is present or absent, for the reason `succeedSchema` gives.
+    .transform(({ type, tournament, stance, calls }): EnterTournamentAction =>
+        calls === undefined ? { type, tournament, stance } : { type, tournament, stance, calls },
+    )
 
 /**
- * The one action with an optional field, and the one that needs a transform.
+ * An optional field needs a transform.
  *
  * `exactOptionalPropertyTypes` makes `{ replace?: number }` and
  * `{ replace?: number | undefined }` different types: the sim writes the
@@ -81,6 +100,8 @@ export const enterTournamentActionSchema = enterTournamentSchema
 export const actionSchema = z.discriminatedUnion('type', [
     trainSchema,
     restSchema,
+    playSchema,
+    respondSchema,
     feedSchema,
     enterTournamentSchema,
     succeedSchema,
@@ -95,7 +116,7 @@ export const actionSchema = z.discriminatedUnion('type', [
  */
 export const saveSchema = z
     .strictObject({
-        version: z.int().positive(),
+        version: z.literal(SAVE_VERSION, { error: `not a version ${String(SAVE_VERSION)} save` }),
         seed: z.int(),
         keyword: z.string(),
         actions: z.array(actionSchema).readonly(),

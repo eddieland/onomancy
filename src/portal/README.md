@@ -35,8 +35,8 @@ rules below. `AGENTS.md` restates them.
 | `save.ts` | `SAVE_VERSION`, `toSave`, `fromSave`, `parseSave`. A save is the log and a version, and nothing else. |
 | `keyword.ts` | `canonicalKeyword`: NFC and trim, frozen (ADR 0015). |
 | `moves.ts` | `moves`, `successions`. Enumerates every candidate action in content order, and asks the sim about each. |
-| `views.ts` | One function per view: the month, the kit, the calendar, the roster, the meet, the succession. |
-| `text.ts` | `renderText`, `renderMeet`, and the leaf walk they and every completeness test share. |
+| `views.ts` | One function per view: the month, the character, the pastimes, the kit, the calendar, the roster, the meet, the succession, the lineage. |
+| `text.ts` | `renderText`, `renderMeet`, `renderLineage`, and the leaf walk they and every completeness test share. |
 
 ## The session is the log
 
@@ -53,6 +53,46 @@ replay. It serves a client that reviews an earlier month without writing
 anything down.
 
 There is no store here. `State` is the store.
+
+## The creature's character
+
+Four things on the portal tell a client what the creature is like and what the
+player can do about it.
+
+- `characterView(state, content)` holds `temper` (four axes, each
+  `{ id, value, limit }`), `spirits` (`value`, `cap`, `resting`, and
+  `training`), `bond`, `loves`, `hates`, `praiseWorth`, `scoldingCost`, and
+  `habits`. `training` and `praiseWorth` are in thousandths. `habits` lists
+  every habit in content order as `{ habit, name, strength, cap, effects }`.
+  An effect is `{ kind, stat, full, now }`.
+- `monthView(state, content).ledger.moment` is `null`, or
+  `{ habit, name, strength, answer }`. `answer` is `none` while the moment is
+  open. The month view also has `spirits` and `bond` as meters.
+- `pastimesView(state, content)` lists every pastime, with `opensAt`, `open`,
+  and the signed change to each meter.
+- `successionView` has `temper`, `habits`, and `inherited`. `inherited` is
+  what the successor holds when it arrives as an offspring.
+
+`loves` and `hates` are `null` until the creature has eaten that food. A client
+reads them here. It does not read `state.creature.origin`, because that object
+holds the answer from the first month.
+
+`moves` lists `play` for every pastime and `respond` for every answer. A
+pastime that is not open yet is refused with `not_open_yet`.
+
+## The lineage
+
+`lineageView(session)` is the one view of a session. Its `past` holds one
+entry for each creature the farm has replaced, oldest first: `generation`,
+`keyword`, `breed`, `breedName`, `months`, `rank`, `legacy`, and `habit`.
+`habit` is its strongest habit at death, or `null`. A state holds nothing about
+a past creature (ADR 0008), so the view folds the log through the sim's
+`generations`.
+
+## Saves
+
+`SAVE_VERSION` is 2. `parseSave` refuses version 1. Every regimen action now
+draws for a moment, so a version 1 log replays to a different life.
 
 ## The keyword
 

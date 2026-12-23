@@ -56,6 +56,11 @@ export { focus, focusName } from './focus.ts'
 // Built per technique class by the sweep, and absent from `policies` for the
 // same reason: an instrument, not a way to play (design D13).
 export { stance, stanceName } from './stance.ts'
+// What a player says to a moment, and the two players who use pastimes. The
+// character mode's instruments, and absent from `policies` like the others.
+export type { AnswerRule, TrainingPlan } from './answers.ts'
+export { alwaysPraise, alwaysScold, answering, fickle, habitWorth, planFor, silent, towardPlan } from './answers.ts'
+export { idler, playful } from './pastimes.ts'
 export type { Cadence } from './cadence.ts'
 export { cadencePolicy, REFERENCE_STANCE } from './cadence.ts'
 export { alwaysCoach, alwaysCombine, coachThenCombine, noRatchet }

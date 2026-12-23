@@ -42,9 +42,253 @@ month
   month.fullness.cap  100
   month.weight.value  42
   month.weight.cap  999
+  month.spirits.value  47
+  month.spirits.cap  100
+  month.bond.value  20
+  month.bond.cap  100
   month.ledger.regimen  "none"
   month.ledger.fed  false
   month.ledger.result  null
+  month.ledger.moment  null
+character
+  character.temper.0.id  "bold"
+  character.temper.0.value  23
+  character.temper.0.limit  100
+  character.temper.1.id  "warm"
+  character.temper.1.value  25
+  character.temper.1.limit  100
+  character.temper.2.id  "lively"
+  character.temper.2.value  -61
+  character.temper.2.limit  100
+  character.temper.3.id  "stubborn"
+  character.temper.3.value  -68
+  character.temper.3.limit  100
+  character.spirits.value  47
+  character.spirits.cap  100
+  character.spirits.resting  47
+  character.spirits.training  -24
+  character.bond.value  20
+  character.bond.cap  100
+  character.loves  null
+  character.hates  null
+  character.praiseWorth  1000
+  character.scoldingCost  7
+  character.habits.0.habit  "digging"
+  character.habits.0.name  "Digging"
+  character.habits.0.strength  0
+  character.habits.0.cap  100
+  character.habits.0.effects.0.kind  "coins"
+  character.habits.0.effects.0.stat  null
+  character.habits.0.effects.0.full  2
+  character.habits.0.effects.0.now  0
+  character.habits.0.effects.1.kind  "training"
+  character.habits.0.effects.1.stat  "grit"
+  character.habits.0.effects.1.full  300
+  character.habits.0.effects.1.now  0
+  character.habits.0.effects.2.kind  "ring"
+  character.habits.0.effects.2.stat  "guard"
+  character.habits.0.effects.2.full  150
+  character.habits.0.effects.2.now  0
+  character.habits.0.effects.3.kind  "fatigue_cost"
+  character.habits.0.effects.3.stat  null
+  character.habits.0.effects.3.full  350
+  character.habits.0.effects.3.now  0
+  character.habits.1.habit  "napping"
+  character.habits.1.name  "Napping"
+  character.habits.1.strength  28
+  character.habits.1.cap  100
+  character.habits.1.effects.0.kind  "rest"
+  character.habits.1.effects.0.stat  null
+  character.habits.1.effects.0.full  400
+  character.habits.1.effects.0.now  112
+  character.habits.1.effects.1.kind  "fatigue_cost"
+  character.habits.1.effects.1.stat  null
+  character.habits.1.effects.1.full  -250
+  character.habits.1.effects.1.now  -70
+  character.habits.1.effects.2.kind  "training"
+  character.habits.1.effects.2.stat  "pace"
+  character.habits.1.effects.2.full  -250
+  character.habits.1.effects.2.now  -70
+  character.habits.1.effects.3.kind  "training"
+  character.habits.1.effects.3.stat  "wit"
+  character.habits.1.effects.3.full  -200
+  character.habits.1.effects.3.now  -56
+  character.habits.2.habit  "showing-off"
+  character.habits.2.name  "Showing Off"
+  character.habits.2.strength  0
+  character.habits.2.cap  100
+  character.habits.2.effects.0.kind  "ring"
+  character.habits.2.effects.0.stat  "might"
+  character.habits.2.effects.0.full  120
+  character.habits.2.effects.0.now  0
+  character.habits.2.effects.1.kind  "ring"
+  character.habits.2.effects.1.stat  "wit"
+  character.habits.2.effects.1.full  100
+  character.habits.2.effects.1.now  0
+  character.habits.2.effects.2.kind  "training"
+  character.habits.2.effects.2.stat  "grit"
+  character.habits.2.effects.2.full  -250
+  character.habits.2.effects.2.now  0
+  character.habits.2.effects.3.kind  "training"
+  character.habits.2.effects.3.stat  "guard"
+  character.habits.2.effects.3.full  -300
+  character.habits.2.effects.3.now  0
+  character.habits.3.habit  "roughhousing"
+  character.habits.3.name  "Roughhousing"
+  character.habits.3.strength  0
+  character.habits.3.cap  100
+  character.habits.3.effects.0.kind  "training"
+  character.habits.3.effects.0.stat  "might"
+  character.habits.3.effects.0.full  300
+  character.habits.3.effects.0.now  0
+  character.habits.3.effects.1.kind  "ring"
+  character.habits.3.effects.1.stat  "guard"
+  character.habits.3.effects.1.full  -250
+  character.habits.3.effects.1.now  0
+  character.habits.3.effects.2.kind  "stress_cost"
+  character.habits.3.effects.2.stat  null
+  character.habits.3.effects.2.full  250
+  character.habits.3.effects.2.now  0
+  character.habits.4.habit  "gorging"
+  character.habits.4.name  "Gorging"
+  character.habits.4.strength  0
+  character.habits.4.cap  100
+  character.habits.4.effects.0.kind  "ring"
+  character.habits.4.effects.0.stat  "grit"
+  character.habits.4.effects.0.full  350
+  character.habits.4.effects.0.now  0
+  character.habits.4.effects.1.kind  "training"
+  character.habits.4.effects.1.stat  "guard"
+  character.habits.4.effects.1.full  300
+  character.habits.4.effects.1.now  0
+  character.habits.4.effects.2.kind  "ring"
+  character.habits.4.effects.2.stat  "pace"
+  character.habits.4.effects.2.full  -120
+  character.habits.4.effects.2.now  0
+  character.habits.4.effects.3.kind  "appetite"
+  character.habits.4.effects.3.stat  null
+  character.habits.4.effects.3.full  250
+  character.habits.4.effects.3.now  0
+  character.habits.5.habit  "wandering"
+  character.habits.5.name  "Wandering"
+  character.habits.5.strength  0
+  character.habits.5.cap  100
+  character.habits.5.effects.0.kind  "training"
+  character.habits.5.effects.0.stat  "pace"
+  character.habits.5.effects.0.full  300
+  character.habits.5.effects.0.now  0
+  character.habits.5.effects.1.kind  "coins"
+  character.habits.5.effects.1.stat  null
+  character.habits.5.effects.1.full  -2
+  character.habits.5.effects.1.now  0
+  character.habits.5.effects.2.kind  "training"
+  character.habits.5.effects.2.stat  "guard"
+  character.habits.5.effects.2.full  -250
+  character.habits.5.effects.2.now  0
+  character.habits.6.habit  "clinging"
+  character.habits.6.name  "Clinging"
+  character.habits.6.strength  0
+  character.habits.6.cap  100
+  character.habits.6.effects.0.kind  "stress_cost"
+  character.habits.6.effects.0.stat  null
+  character.habits.6.effects.0.full  -400
+  character.habits.6.effects.0.now  0
+  character.habits.6.effects.1.kind  "training"
+  character.habits.6.effects.1.stat  "poise"
+  character.habits.6.effects.1.full  300
+  character.habits.6.effects.1.now  0
+  character.habits.6.effects.2.kind  "training"
+  character.habits.6.effects.2.stat  "guard"
+  character.habits.6.effects.2.full  150
+  character.habits.6.effects.2.now  0
+  character.habits.6.effects.3.kind  "ring"
+  character.habits.6.effects.3.stat  "might"
+  character.habits.6.effects.3.full  -100
+  character.habits.6.effects.3.now  0
+  character.habits.7.habit  "watching"
+  character.habits.7.name  "Watching"
+  character.habits.7.strength  0
+  character.habits.7.cap  100
+  character.habits.7.effects.0.kind  "training"
+  character.habits.7.effects.0.stat  "wit"
+  character.habits.7.effects.0.full  350
+  character.habits.7.effects.0.now  0
+  character.habits.7.effects.1.kind  "ring"
+  character.habits.7.effects.1.stat  "wit"
+  character.habits.7.effects.1.full  350
+  character.habits.7.effects.1.now  0
+  character.habits.7.effects.2.kind  "ring"
+  character.habits.7.effects.2.stat  "poise"
+  character.habits.7.effects.2.full  200
+  character.habits.7.effects.2.now  0
+  character.habits.7.effects.3.kind  "training"
+  character.habits.7.effects.3.stat  "might"
+  character.habits.7.effects.3.full  -250
+  character.habits.7.effects.3.now  0
+pastimes
+  pastimes.pastimes.0.pastime  "hedge-walk"
+  pastimes.pastimes.0.name  "A Walk Past the Hedge"
+  pastimes.pastimes.0.opensAt  0
+  pastimes.pastimes.0.open  true
+  pastimes.pastimes.0.fatigue  -14
+  pastimes.pastimes.0.stress  -24
+  pastimes.pastimes.0.spirits  16
+  pastimes.pastimes.0.bond  3
+  pastimes.pastimes.0.weight  -1
+  pastimes.pastimes.0.gain  null
+  pastimes.pastimes.1.pastime  "pond-swim"
+  pastimes.pastimes.1.name  "A Swim in the Pond"
+  pastimes.pastimes.1.opensAt  0
+  pastimes.pastimes.1.open  true
+  pastimes.pastimes.1.fatigue  -22
+  pastimes.pastimes.1.stress  -30
+  pastimes.pastimes.1.spirits  10
+  pastimes.pastimes.1.bond  2
+  pastimes.pastimes.1.weight  -2
+  pastimes.pastimes.1.gain  null
+  pastimes.pastimes.2.pastime  "long-brushing"
+  pastimes.pastimes.2.name  "A Long Brushing"
+  pastimes.pastimes.2.opensAt  0
+  pastimes.pastimes.2.open  true
+  pastimes.pastimes.2.fatigue  -34
+  pastimes.pastimes.2.stress  -18
+  pastimes.pastimes.2.spirits  6
+  pastimes.pastimes.2.bond  6
+  pastimes.pastimes.2.weight  0
+  pastimes.pastimes.2.gain  null
+  pastimes.pastimes.3.pastime  "ball-game"
+  pastimes.pastimes.3.name  "A Game with a Ball"
+  pastimes.pastimes.3.opensAt  1
+  pastimes.pastimes.3.open  false
+  pastimes.pastimes.3.fatigue  6
+  pastimes.pastimes.3.stress  -28
+  pastimes.pastimes.3.spirits  26
+  pastimes.pastimes.3.bond  4
+  pastimes.pastimes.3.weight  -2
+  pastimes.pastimes.3.gain.id  "pace"
+  pastimes.pastimes.3.gain.value  2
+  pastimes.pastimes.4.pastime  "open-sky-night"
+  pastimes.pastimes.4.name  "A Night Under the Stars"
+  pastimes.pastimes.4.opensAt  2
+  pastimes.pastimes.4.open  false
+  pastimes.pastimes.4.fatigue  -28
+  pastimes.pastimes.4.stress  -36
+  pastimes.pastimes.4.spirits  14
+  pastimes.pastimes.4.bond  4
+  pastimes.pastimes.4.weight  0
+  pastimes.pastimes.4.gain.id  "wit"
+  pastimes.pastimes.4.gain.value  2
+  pastimes.pastimes.5.pastime  "market-day"
+  pastimes.pastimes.5.name  "A Day at the Market"
+  pastimes.pastimes.5.opensAt  3
+  pastimes.pastimes.5.open  false
+  pastimes.pastimes.5.fatigue  0
+  pastimes.pastimes.5.stress  -12
+  pastimes.pastimes.5.spirits  30
+  pastimes.pastimes.5.bond  3
+  pastimes.pastimes.5.weight  3
+  pastimes.pastimes.5.gain.id  "poise"
+  pastimes.pastimes.5.gain.value  3
 kit
   kit.known.0.technique  "plain-blow"
   kit.known.0.name  "Plain Blow"
@@ -231,6 +475,24 @@ succession
   succession.origin.affinity.4.value  981
   succession.origin.affinity.5.id  "poise"
   succession.origin.affinity.5.value  1149
+  succession.temper.0.id  "bold"
+  succession.temper.0.value  23
+  succession.temper.0.limit  100
+  succession.temper.1.id  "warm"
+  succession.temper.1.value  25
+  succession.temper.1.limit  100
+  succession.temper.2.id  "lively"
+  succession.temper.2.value  -61
+  succession.temper.2.limit  100
+  succession.temper.3.id  "stubborn"
+  succession.temper.3.value  -68
+  succession.temper.3.limit  100
+  succession.habits.0.habit  "napping"
+  succession.habits.0.name  "Napping"
+  succession.habits.0.strength  28
+  succession.inherited.0.habit  "napping"
+  succession.inherited.0.name  "Napping"
+  succession.inherited.0.strength  28
   succession.asCoach.0.id  "might"
   succession.asCoach.0.value  228
   succession.asCoach.1.id  "guard"
@@ -269,6 +531,14 @@ moves
   train drill=puzzle-box intensity=normal  ok
   train drill=puzzle-box intensity=hard  ok
   rest  ok
+  play pastime=hedge-walk  ok
+  play pastime=pond-swim  ok
+  play pastime=long-brushing  ok
+  play pastime=ball-game  refused not_open_yet
+  play pastime=open-sky-night  refused not_open_yet
+  play pastime=market-day  refused not_open_yet
+  respond answer=praise  refused no_moment
+  respond answer=scold  refused no_moment
   feed food=field-mash  ok
   feed food=river-catch  ok
   feed food=honeycake  ok

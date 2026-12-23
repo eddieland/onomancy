@@ -14,8 +14,8 @@
  * keyword is special, there is no lookup table, and there are no reserved
  * words -- which is the whole claim ADR 0007 makes about the shrine.
  */
-import type { Content, StatId } from '@content/schema/index.ts'
-import { STAT_IDS } from '@content/schema/index.ts'
+import type { Content, StatId, TemperId } from '@content/schema/index.ts'
+import { STAT_IDS, TEMPER_IDS } from '@content/schema/index.ts'
 
 import type { Digest } from '../hash.ts'
 import { keywordDigest, lane, laneToRange, SHRINE_VERSION } from '../hash.ts'
@@ -47,6 +47,11 @@ export interface Origin {
     readonly affinity: Block
     /** Starting lifespan in months: its breed's, offset by the shrine. */
     readonly lifespanMonths: number
+    /** What it is like, in `[-spread, +spread]` on every axis. 0 is neither end. */
+    readonly temper: Readonly<Record<TemperId, number>>
+    /** The food it loves, and the one it hates. Never the same one. */
+    readonly loves: string
+    readonly hates: string
 }
 
 /** Lane 0 chooses the breed; the offsets follow it. */
@@ -54,18 +59,24 @@ const BREED_LANE = 0
 const FIRST_BASE_LANE = 1
 const FIRST_AFFINITY_LANE = FIRST_BASE_LANE + STAT_IDS.length
 const LIFESPAN_LANE = FIRST_AFFINITY_LANE + STAT_IDS.length
+const FIRST_TEMPER_LANE = LIFESPAN_LANE + 1
+const LOVES_LANE = FIRST_TEMPER_LANE + TEMPER_IDS.length
+const HATES_LANE = LOVES_LANE + 1
 
 /**
  * Lanes a reading consumes: one for the breed, one per stat for the base
- * offsets, one per stat for the affinity offsets, one for lifespan.
+ * offsets, one per stat for the affinity offsets, one for lifespan, one per
+ * temper axis, and one each for the loved and the hated food.
  *
- * A seventh stat extends the lane list rather than reshuffling it, because
- * every lane is expanded independently from the digest pair. `content` is
+ * The character lanes came last and moved none of the ones before them,
+ * because every lane is expanded independently from the digest pair. A keyword
+ * therefore kept its breed, its stats, and its lifespan when it gained a
+ * temper. `content` is
  * taken so the signature does not move on the day the stat set becomes
  * content-driven rather than the fixed `STAT_IDS`.
  */
 export function laneCount(_content: Content): number {
-    return 2 + 2 * STAT_IDS.length
+    return HATES_LANE + 1
 }
 
 /** The first `count` lanes of a digest, in order. */
@@ -75,6 +86,19 @@ export function lanes(digest: Digest, count: number): readonly number[] {
         drawn.push(lane(digest, index))
     }
     return drawn
+}
+
+/**
+ * The two foods a pair of lanes chooses. The hated one is drawn from the foods
+ * that are left, so the two never coincide. Content validation guarantees two
+ * foods; the empty id is the total answer for content that has none.
+ */
+function readTastes(drawn: readonly number[], content: Content): { readonly loves: string; readonly hates: string } {
+    const foods = content.foods.map((food) => food.id)
+    const loves = foods[laneToRange(drawn[LOVES_LANE] ?? 0, 0, foods.length - 1)] ?? ''
+    const others = foods.filter((food) => food !== loves)
+    const hates = others[laneToRange(drawn[HATES_LANE] ?? 0, 0, others.length - 1)] ?? ''
+    return { loves, hates }
 }
 
 /**
@@ -111,7 +135,23 @@ export function readOrigin(keyword: string, drawn: readonly number[], content: C
     const lifespanMonths =
         chosen.lifespanMonths + laneToRange(lifespanLane, -shrine.lifespan.spread, shrine.lifespan.spread)
 
-    return { version: SHRINE_VERSION, keyword, breed: chosen.id, base, affinity, lifespanMonths }
+    const temper: Record<TemperId, number> = {} as Record<TemperId, number>
+    for (const [index, axis] of TEMPER_IDS.entries()) {
+        const temperLane = drawn[FIRST_TEMPER_LANE + index] ?? 0
+        // `0 - spread` and not `-spread`: at a zero band the second is -0, which JSON loses.
+        temper[axis] = laneToRange(temperLane, 0 - shrine.temper.spread, shrine.temper.spread)
+    }
+
+    return {
+        version: SHRINE_VERSION,
+        keyword,
+        breed: chosen.id,
+        base,
+        affinity,
+        lifespanMonths,
+        temper,
+        ...readTastes(drawn, content),
+    }
 }
 
 /**

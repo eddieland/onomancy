@@ -109,6 +109,9 @@ describe('runLifecycle', () => {
     })
 })
 
+/** The character mode's file, under any `--out`. */
+const CHARACTER = join('character', 'character.json')
+
 const read = (dir: string) => readFileSync(join(dir, 'raising-loop.json'), 'utf8')
 
 describe('the harness entry point', () => {
@@ -195,7 +198,7 @@ describe('the harness entry point', () => {
         expect(readFileSync(join(out, 'raising-loop.json'), 'utf8')).toBe(
             readFileSync(join('snapshots', 'raising-loop.json'), 'utf8'),
         )
-    })
+    }, 60_000)
 })
 
 describe('chained mode', () => {
@@ -216,7 +219,7 @@ describe('chained mode', () => {
         expect(existsSync(join(out, 'raising-loop.json'))).toBe(false)
     })
 
-    it('writes all three files in the default mode', () => {
+    it('writes all four files in the default mode', () => {
         const out = join(temp, 'both')
         harness([
             '--runs',
@@ -229,6 +232,8 @@ describe('chained mode', () => {
             '4',
             '--keyword-runs',
             '4',
+            '--habit-runs',
+            '1',
             '--hash-samples',
             '200',
             '--out',
@@ -237,6 +242,7 @@ describe('chained mode', () => {
         expect(existsSync(join(out, 'raising-loop.json'))).toBe(true)
         expect(existsSync(join(out, CHAINED))).toBe(true)
         expect(existsSync(join(out, 'shrine', 'keyword-sweep.json'))).toBe(true)
+        expect(existsSync(join(out, CHARACTER))).toBe(true)
     })
 
     it('writes a byte-identical chained snapshot on two identical runs', () => {
@@ -347,7 +353,7 @@ describe('chained mode', () => {
         expect(readFileSync(join(out, CHAINED), 'utf8')).toBe(
             readFileSync(join('snapshots', 'generations', 'chained-runs.json'), 'utf8'),
         )
-    }, 60_000)
+    }, 180_000)
 })
 
 describe('sweep mode', () => {
@@ -393,7 +399,7 @@ describe('sweep mode', () => {
             assertions: { id: string }[]
         }
 
-        expect(snapshot.version).toBe(2)
+        expect(snapshot.version).toBe(3)
         expect(snapshot.seed).toBe(2)
         expect(snapshot.keywords).toBe(6)
         expect(snapshot.keywordRuns).toBe(4)
@@ -441,5 +447,43 @@ describe('sweep mode', () => {
         const printed = JSON.parse(stdout) as { keyword: string; origin: unknown }
         expect(printed.keyword).toBe('fable')
         expect(printed.origin).toEqual(consultShrine('fable', content))
+    })
+})
+
+describe('character mode', () => {
+    const args = ['--mode', 'character', '--keywords', '3', '--keyword-runs', '3', '--habit-runs', '2']
+
+    it('writes its own file, byte-identical on two identical runs, and no other', () => {
+        const first = join(temp, 'character-first')
+        const second = join(temp, 'character-second')
+        harness([...args, '--out', first])
+        harness([...args, '--out', second])
+        expect(readFileSync(join(second, CHARACTER), 'utf8')).toBe(readFileSync(join(first, CHARACTER), 'utf8'))
+        expect(existsSync(join(first, 'raising-loop.json'))).toBe(false)
+
+        const snapshot = JSON.parse(readFileSync(join(first, CHARACTER), 'utf8')) as {
+            tuningVersion: number
+            answers: unknown[]
+            pastimes: unknown[]
+            habits: { habit: string; cells: Record<string, number> }[]
+            assertions: unknown[]
+        }
+        expect(snapshot.tuningVersion).toBe(content.tuning.version)
+        expect(snapshot.answers).toHaveLength(6 + 4)
+        expect(snapshot.pastimes).toHaveLength(2)
+        expect(snapshot.habits.map((entry) => entry.habit)).toEqual(content.habits.map((habit) => habit.id))
+        for (const { cells } of snapshot.habits) {
+            expect(Object.keys(cells)).toHaveLength(content.breeds.length * (content.drills.length + 2))
+        }
+        expect(snapshot.assertions).toHaveLength(7)
+    }, 60_000)
+
+    it('is committed at the shipped tuning, with every assertion passing', () => {
+        const committed = JSON.parse(readFileSync(join('snapshots', CHARACTER), 'utf8')) as {
+            tuningVersion: number
+            assertions: { id: string; passed: boolean }[]
+        }
+        expect(committed.tuningVersion).toBe(content.tuning.version)
+        expect(committed.assertions.filter((entry) => !entry.passed)).toEqual([])
     })
 })

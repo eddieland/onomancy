@@ -44,7 +44,8 @@ records.
 | `rest-heavy` | Trains 1 month in 4 | The floor of the trade-off: healthy and weak. |
 
 All three train at `normal` intensity. They rotate through the drills in
-content order, and they feed the first food in content order. They enter every
+content order, and they feed the first food in content order that the creature
+is not known to hate. They enter every
 meet at their own rank that they can afford. When they can afford none, they
 take the best meet below it.
 
@@ -83,6 +84,33 @@ assertion reads the result.
 `stance('strike')` is `balanced` action for action, because `strike` is what
 the reference cadence already enters in. A test says so. They are not in the
 `policies` map either, for the same reason the focus policies are not.
+
+## Answer policies
+
+`answering(raising, rule)` lets `rule` speak when the ledger holds an open
+moment, and leaves the rest of the month to `raising`. Two rules on one raising
+policy therefore differ only in the answers.
+
+| Rule | Says |
+| --- | --- |
+| `silent` | Nothing. Every reference policy already does this. |
+| `alwaysPraise`, `alwaysScold` | The same thing every time. |
+| `fickle` | Praise, a scolding, or nothing, at random. The control for a plan. |
+| `towardPlan(plan)` | Praise for a habit that serves the plan, and a scolding for one that works against it. |
+
+A plan is the share of its training that each stat gets. `habitWorth` reads a
+habit's effects from content and weighs them against the plan. No list of good
+habits exists anywhere. The weights are a judgment about play, so they are
+literals here.
+
+## Pastime policies
+
+`playful` is `balanced` with every second rest spent on a pastime. `idler` is
+`balanced` with every training month spent on one. Both take the open pastimes
+in turn.
+
+The answer rules and the pastime policies are instruments. They are not in the
+`policies` map, for the same reason the focus policies are not.
 
 ## Dispositions
 

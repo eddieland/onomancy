@@ -50,6 +50,7 @@ import {
     tradeOffAssertions,
     uniformityAssertions,
 } from './assertions.ts'
+import { runCharacter } from './character.ts'
 import type { GenerationResult } from './generations.ts'
 import { farmStartMonth, runFarm } from './generations.ts'
 import { REFERENCE_KEYWORD } from './reference.ts'
@@ -85,13 +86,24 @@ const SNAPSHOT_VERSION = 4
 const SNAPSHOT_FILE = 'raising-loop.json'
 const CHAINED_SNAPSHOT_VERSION = 3
 const CHAINED_SNAPSHOT_FILE = join('generations', 'chained-runs.json')
-const SWEEP_SNAPSHOT_VERSION = 2
+const SWEEP_SNAPSHOT_VERSION = 3
 const SWEEP_SNAPSHOT_FILE = join('shrine', 'keyword-sweep.json')
+const CHARACTER_SNAPSHOT_VERSION = 1
+const CHARACTER_SNAPSHOT_FILE = join('character', 'character.json')
 const DEFAULT_RUNS = 5000
 const DEFAULT_CHAIN_RUNS = 2000
 const DEFAULT_GENERATIONS = 9
 const DEFAULT_KEYWORDS = 100
 const DEFAULT_KEYWORD_RUNS = 40
+/**
+ * How many seeds an access cell gets for each one a keyword gets. The row
+ * reads one delta per breed and takes the smallest, so it has no population to
+ * average over. At 40 seeds the same content read anywhere from 0.31 to 0.65
+ * on the harness seed alone, which is a reading of the seed (ADR 0017).
+ */
+const ACCESS_SEEDS_PER_RUN = 5
+/** Seeds per cell of the habit grid. It has eighteen cells for each habit. */
+const DEFAULT_HABIT_RUNS = 100
 const DEFAULT_HASH_SAMPLES = 100000
 const DEFAULT_SEED = 1
 const MILLI = 1000
@@ -99,7 +111,7 @@ const MILLI = 1000
 /** The raising policy every chained farm is driven by. */
 const CHAINED_RAISING_POLICY: PolicyName = 'balanced'
 
-const MODES = ['single', 'chained', 'sweep', 'all'] as const
+const MODES = ['single', 'chained', 'sweep', 'character', 'all'] as const
 type Mode = (typeof MODES)[number]
 
 function isMode(name: string): name is Mode {
@@ -1066,7 +1078,7 @@ function runSweep(
     )
     const floors = runCorners(seed, keywordRuns, content, false)
     const ceilings = runCorners(seed, keywordRuns, content, true)
-    const cells = runAccessCells(seed, keywordRuns, content)
+    const cells = runAccessCells(seed, keywordRuns * ACCESS_SEEDS_PER_RUN, content)
 
     const snapshot = buildSweepSnapshot(
         seed,
@@ -1089,6 +1101,35 @@ function runSweep(
     return report('sweep', snapshot.assertions)
 }
 
+function runCharacterMode(
+    seed: number,
+    keywords: number,
+    keywordRuns: number,
+    habitRuns: number,
+    out: string,
+    content: Content,
+): boolean {
+    const result = runCharacter(sweepSample(seed, keywords), seed, keywordRuns, habitRuns, content)
+    const snapshot = {
+        version: CHARACTER_SNAPSHOT_VERSION,
+        seed,
+        keywords,
+        keywordRuns,
+        habitRuns,
+        shrineVersion: SHRINE_VERSION,
+        tuningVersion: content.tuning.version,
+        ...result,
+    }
+    const path = join(out, CHARACTER_SNAPSHOT_FILE)
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8')
+
+    console.log(
+        `harness: ${String(keywords)} keywords x ${String(keywordRuns)} seeds and ${String(content.habits.length)} habits x ${String(habitRuns)} seeds, seed ${String(seed)} -> ${path}`,
+    )
+    return report('character', snapshot.assertions)
+}
+
 function main(): number {
     const { values } = parseArgs({
         options: {
@@ -1099,6 +1140,7 @@ function main(): number {
             generations: { type: 'string', default: String(DEFAULT_GENERATIONS) },
             keywords: { type: 'string', default: String(DEFAULT_KEYWORDS) },
             'keyword-runs': { type: 'string', default: String(DEFAULT_KEYWORD_RUNS) },
+            'habit-runs': { type: 'string', default: String(DEFAULT_HABIT_RUNS) },
             'hash-samples': { type: 'string', default: String(DEFAULT_HASH_SAMPLES) },
             keyword: { type: 'string' },
             seed: { type: 'string', default: String(DEFAULT_SEED) },
@@ -1111,6 +1153,7 @@ function main(): number {
     const generations = positiveInt(values.generations, 'generations')
     const keywords = positiveInt(values.keywords, 'keywords')
     const keywordRuns = positiveInt(values['keyword-runs'], 'keyword-runs')
+    const habitRuns = positiveInt(values['habit-runs'], 'habit-runs')
     const hashSamples = positiveInt(values['hash-samples'], 'hash-samples')
     const seed = integer(values.seed, 'seed')
 
@@ -1149,6 +1192,10 @@ function main(): number {
     }
     if (values.mode === 'sweep' || values.mode === 'all') {
         passed = runSweep(seed, keywords, keywordRuns, hashSamples, values.out, content) && passed
+    }
+
+    if (values.mode === 'character' || values.mode === 'all') {
+        passed = runCharacterMode(seed, keywords, keywordRuns, habitRuns, values.out, content) && passed
     }
 
     return passed ? 0 : 1

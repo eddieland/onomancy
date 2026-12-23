@@ -4,6 +4,11 @@
  */
 import { cliffsDelta, summarize } from './stats.ts'
 import {
+    ANSWER_LIVENESS,
+    CHARACTER_EFFECT_SIZE,
+    HABIT_PLAN_COST_MAX,
+    HABIT_PLAN_SHARE,
+    PASTIME_SHARE,
     chiSquareCriticalMilli,
     RANK_A_REACH_MAX,
     RANK_A_REACH_MIN,
@@ -655,5 +660,64 @@ export function accessDifferentiationAssertions(deltas: readonly AccessDelta[]):
             observed: lowest,
             threshold: TECHNIQUE_ACCESS_EFFECT_SIZE,
         },
+    ]
+}
+
+/** One player against another, over the sampled keywords, in thousandths. */
+export interface MatchupReading {
+    readonly better: string
+    readonly worse: string
+    readonly delta: { readonly p50: number }
+    readonly wins: number
+    readonly losses: number
+}
+
+export interface CharacterInput {
+    readonly answers: readonly MatchupReading[]
+    readonly pastimes: readonly MatchupReading[]
+    /** Each habit's best and worst cell, as Cliff's delta in thousandths. */
+    readonly habits: readonly { readonly best: number; readonly worst: number }[]
+}
+
+function reading(matchups: readonly MatchupReading[], better: string, worse: string): MatchupReading {
+    const found = matchups.find((entry) => entry.better === better && entry.worse === worse)
+    if (found === undefined) {
+        throw new Error(`harness: no matchup of '${better}' against '${worse}'`)
+    }
+    return found
+}
+
+function atLeast(id: string, observed: number, threshold: number): AssertionResult {
+    return { id, passed: observed >= threshold, observed, threshold }
+}
+
+function atMost(id: string, observed: number, threshold: number): AssertionResult {
+    return { id, passed: observed <= threshold, observed, threshold }
+}
+
+/**
+ * The character assertions (ADR 0017).
+ *
+ * No blanket answer is right for everybody. Answers that follow a plan beat
+ * answers that follow nothing, and seldom cost anything. A pastime is worth a
+ * month and does not replace training, which is one claim in two halves: the
+ * player who gives up training for it falls behind, and the one who gives up
+ * rests for it does not pull away. And every habit is wanted by somebody and
+ * unwanted by somebody.
+ */
+export function characterAssertions(input: CharacterInput): readonly AssertionResult[] {
+    const blanket = input.answers.filter((entry) => entry.better !== 'plan')
+    const plan = reading(input.answers, 'plan', 'fickle')
+    const playful = reading(input.pastimes, 'playful', 'balanced')
+    const idler = reading(input.pastimes, 'idler', 'balanced')
+    const sides = input.habits.map((habit) => Math.min(habit.best, -habit.worst))
+    return [
+        atLeast('no-answer-is-always-right', Math.min(...blanket.map((entry) => entry.wins)), ANSWER_LIVENESS),
+        atLeast('a-habit-plan-beats-random-answers', plan.wins, HABIT_PLAN_SHARE),
+        atMost('a-habit-plan-seldom-costs', plan.losses, HABIT_PLAN_COST_MAX),
+        atLeast('pastimes-are-worth-using', playful.wins, PASTIME_SHARE),
+        atMost('pastimes-do-not-pull-away', playful.delta.p50, CHARACTER_EFFECT_SIZE),
+        atMost('pastimes-do-not-replace-training', idler.delta.p50, -CHARACTER_EFFECT_SIZE),
+        atLeast('every-habit-has-two-sides', Math.min(...sides), CHARACTER_EFFECT_SIZE),
     ]
 }

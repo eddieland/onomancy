@@ -12,8 +12,9 @@
 import type { Content, Intensity, TechniqueClass } from '@content/schema/index.ts'
 import { rankIndex } from '@content/schema/index.ts'
 
-import type { State } from './state.ts'
-import { findDrill, findFood, findTournament, isAlive } from './state.ts'
+import type { Answer, State } from './state.ts'
+import { findDrill, findFood, findPastime, findTournament, isAlive } from './state.ts'
+import { isOpen } from './systems/pastimes.ts'
 
 export interface TrainAction {
     readonly type: 'train'
@@ -23,6 +24,21 @@ export interface TrainAction {
 
 export interface RestAction {
     readonly type: 'rest'
+}
+
+/** A month spent on neither. Takes the regimen slot, like the other three. */
+export interface PlayAction {
+    readonly type: 'play'
+    readonly pastime: string
+}
+
+/**
+ * What the player says to the moment the ledger holds. Saying nothing is not
+ * an action: the month's end is what makes it silence.
+ */
+export interface RespondAction {
+    readonly type: 'respond'
+    readonly answer: Answer
 }
 
 export interface FeedAction {
@@ -45,6 +61,11 @@ export interface EnterTournamentAction {
     readonly type: 'enter_tournament'
     readonly tournament: string
     readonly stance: TechniqueClass
+    /**
+     * What the player calls, one list for each battle in bracket order and one class for each corner of it. Absent
+     * means a bout without corners, which is every entry a policy makes (ADR 0018).
+     */
+    readonly calls?: readonly (readonly TechniqueClass[])[]
 }
 
 export interface AdvanceMonthAction {
@@ -69,7 +90,15 @@ export interface SucceedAction {
     readonly replace?: number
 }
 
-export type Action = TrainAction | RestAction | FeedAction | EnterTournamentAction | SucceedAction | AdvanceMonthAction
+export type Action =
+    | TrainAction
+    | RestAction
+    | PlayAction
+    | RespondAction
+    | FeedAction
+    | EnterTournamentAction
+    | SucceedAction
+    | AdvanceMonthAction
 
 /**
  * Why `reduce` would return its input untouched. A closed set, one member
@@ -87,6 +116,10 @@ export type InapplicableReason =
     | 'regimen_spent'
     | 'already_fed'
     | 'unknown_drill'
+    | 'unknown_pastime'
+    | 'not_open_yet'
+    | 'no_moment'
+    | 'already_answered'
     | 'unknown_food'
     | 'unknown_tournament'
     | 'wrong_month'
@@ -135,6 +168,18 @@ function canEnter(state: State, tournamentId: string, content: Content): Applica
         return refused('cannot_pay')
     }
     return APPLIES
+}
+
+/** A pastime needs a free month and a farm old enough to know it. */
+function canPlay(state: State, pastimeId: string, content: Content): Applicability {
+    if (state.ledger.regimen !== 'none') {
+        return refused('regimen_spent')
+    }
+    const pastime = findPastime(content, pastimeId)
+    if (pastime === undefined) {
+        return refused('unknown_pastime')
+    }
+    return isOpen(state, pastime) ? APPLIES : refused('not_open_yet')
 }
 
 /**
@@ -195,6 +240,15 @@ export function applicability(state: State, action: Action, content: Content): A
         }
         case 'rest': {
             return state.ledger.regimen === 'none' ? APPLIES : refused('regimen_spent')
+        }
+        case 'play': {
+            return canPlay(state, action.pastime, content)
+        }
+        case 'respond': {
+            if (state.ledger.moment === null) {
+                return refused('no_moment')
+            }
+            return state.ledger.moment.answer === 'none' ? APPLIES : refused('already_answered')
         }
         case 'feed': {
             if (state.ledger.fed) {
