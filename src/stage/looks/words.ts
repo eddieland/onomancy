@@ -137,10 +137,47 @@ for (const [words, meaning] of GROUPS) {
     }
 }
 
+/** Pictures that people type. Each one stands for words that the list above knows. */
+const PICTURES: [string, string][] = [
+    ['🦑🐙', 'jellyfish dusk'],
+    ['🍄', 'mushroom'],
+    ['🔥🌶', 'fire'],
+    ['☀🌞🍯🐝', 'sun'],
+    ['❤💖💕🌹🍓🍒', 'love'],
+    ['🌲🌳🌿🍀', 'forest'],
+    ['🐸🥒🌵', 'frog pickle'],
+    ['🌊🐟🐠🐳🐋', 'sea'],
+    ['❄⛄🧊🐧', 'snow'],
+    ['☁👻💨', 'ghost'],
+    ['🌙⭐🌟🦉🦇', 'moon'],
+    ['🔮🍇🧙', 'magic'],
+    ['🪨⛰', 'stone'],
+    ['🥔🍫☕🍞💩', 'potato'],
+    ['🤖⚙', 'robot'],
+    ['🎉🌈🪩🦜', 'party'],
+    ['🦀🦐🦞🦩', 'coral'],
+    ['⚡⛈🥁', 'thunder'],
+    ['🐻🐘🦛', 'bear'],
+    ['😴💤🐌🦥', 'sleepy snail'],
+    ['🚀🐇🐰🐿', 'rocket'],
+    ['🍝🍜🐍🪱', 'noodle'],
+    ['🦒🪜', 'giraffe'],
+    ['🍔🥟🐊', 'burger'],
+    ['🐱🐈🦊🐺🐯', 'fox cat'],
+    ['🎈🪁🪼', 'balloon'],
+    ['🐢🛡', 'turtle'],
+    ['🦔', 'hedgehog'],
+    ['💎', 'diamond'],
+    ['🌸🌼🌷🌻', 'flower'],
+]
+
 /** The meaning of a phrase: of its words, and of the words hiding inside them (`moonbeam` has a moon in it). */
 export function meaningOf(word: string): Meaning {
     const found: Meaning = {}
-    for (const part of plain(word).split(' ')) {
+    const seen = PICTURES.flatMap(([pictures, words]) =>
+        [...pictures].some((one) => word.includes(one)) ? words.split(' ') : [],
+    )
+    for (const part of [...plain(word).split(' '), ...seen]) {
         const exact = MEANINGS.get(part) ?? MEANINGS.get(part.replace(/(s|y|ing)$/u, ''))
         if (exact) {
             Object.assign(found, exact)
