@@ -20,6 +20,11 @@ pnpm play:ranch --word pickle --months 3        # plays the page and writes pict
 | `cast.json`          | Every content id, as a place, a movement, and words. No id is in the code            |
 | `words.ts`           | Numbers and effects as words                                                         |
 | `storage.ts`         | The save, in the browser                                                             |
+| `link.ts`            | A farm in the address of the page, to send and to open (ADR 0020)                    |
+
+The About page has the button "Send NAME to a friend". The link opens the
+creature for somebody else, to look at. A visit writes nothing to the reader's
+save.
 
 Three rules keep it a client:
 

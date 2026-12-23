@@ -1,6 +1,7 @@
 /** The ranch client. It dispatches the portal's moves and shows the portal's views (ADR 0014, ADR 0016). */
 import { loadContent } from '@content/validate.ts'
 
+import { followLinks, visited } from './link.ts'
 import { Panel, h } from './panel.ts'
 import { Place } from './place.ts'
 
@@ -44,5 +45,6 @@ panel.onTap = () => {
 }
 place.audio.muted = isQuiet()
 followOtherTabs()
-void new Story(content, place, panel, restore(content)).run()
+followLinks()
+void new Story(content, place, panel, restore(content), visited(content)).run()
 place.stage.ready()

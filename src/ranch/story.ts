@@ -35,6 +35,8 @@ import { showMeet } from './bout.ts'
 import type { Doing } from './cast.ts'
 import { cast, nameOf, part, say } from './cast.ts'
 import { familyOf } from './farm.ts'
+import { canSend, leaveVisit, linkTo } from './link.ts'
+import type { visited } from './link.ts'
 import type { Panel } from './panel.ts'
 import { bar, h } from './panel.ts'
 import type { Place, Resident } from './place.ts'
@@ -82,19 +84,36 @@ export class Story {
     private effort: (typeof INTENSITIES)[number] = INTENSITIES[1]
     private body = ''
     private seated = ''
+    /** The farm that a link holds. It is only shown: nothing here plays it or keeps it. */
+    private visit: ReturnType<typeof visited>
+    /** The word that the jar already has in it, from a link. */
+    private heard = ''
 
-    constructor(content: Content, place: Place, panel: Panel, found: ReturnType<typeof restore>) {
+    constructor(
+        content: Content,
+        place: Place,
+        panel: Panel,
+        found: ReturnType<typeof restore>,
+        visit: ReturnType<typeof visited>,
+    ) {
         this.content = content
         this.place = place
         this.panel = panel
         this.session = typeof found === 'string' ? null : found
         this.unreadable = found === 'unreadable'
+        this.visit = visit
         place.onTouch = (resident) => {
             this.greet(resident)
         }
     }
 
     async run(): Promise<never> {
+        if (this.visit !== 'nothing') {
+            await (this.visit === 'unreadable' ? this.deadLink() : this.meetGuest(this.visit))
+            leaveVisit()
+            this.visit = 'nothing'
+            this.seated = ''
+        }
         for (;;) {
             if (this.session === null) {
                 await this.firstWord()
@@ -177,9 +196,11 @@ export class Story {
                 left: month.lifespan,
                 lost: Math.max(0, total - month.age - month.lifespan),
             },
-            () => {
-                this.menu()
-            },
+            session === this.visit
+                ? null
+                : () => {
+                      this.menu()
+                  },
         )
         return hero
     }
@@ -201,11 +222,194 @@ export class Story {
         resident.boredS = Math.max(resident.boredS, creature.act(answer) + 2)
     }
 
+    // --- a link -----------------------------------------------------------------------------------------------
+
+    private async deadLink(): Promise<void> {
+        this.place.look('jar', true)
+        await this.panel.ask<true>((pick) => [
+            h('h2', { class: 'title' }, 'This link leads nowhere.'),
+            h(
+                'p',
+                { class: 'said' },
+                'Part of it is missing, or it comes from an earlier version of the ranch. Ask your friend for a new one.',
+            ),
+            h(
+                'button',
+                {
+                    class: 'main wide',
+                    onclick: () => {
+                        pick(true)
+                    },
+                },
+                this.session === null ? 'Go to the jar' : `Back to ${this.name(this.session)}`,
+            ),
+        ])
+    }
+
+    /** A creature that somebody sent. Your own farm waits, and nothing here changes it. */
+    private async meetGuest(guest: Session): Promise<void> {
+        const { place, panel, content, session } = this
+        const month = monthView(guest.state, content)
+        const { temper } = characterView(guest.state, content)
+        const name = this.name(guest)
+        const { keyword } = month
+        const hero = this.seat(guest)
+        this.dayBreak(month)
+        // It waits in the yard and looks at whoever opened the link.
+        const { meadow } = place.hollow.places
+        hero.boredS = Infinity
+        place.put(hero, meadow.x, meadow.z, 0)
+        place.look('beast', true)
+        if (month.alive) {
+            hero.creature.lookAt(place.stage.camera.position)
+            hero.creature.act('greet')
+        } else {
+            hero.keeps = RESTING
+        }
+        const kind = `${article(month.breedName)}, ${temperWords(temper)}.`
+        const life = month.alive
+            ? `It is ${span(month.age)} old, and rank ${month.rank}.`
+            : `It lived ${span(month.age)}, and reached rank ${month.rank}.`
+        const said = [
+            h('h2', { class: 'title' }, `Meet ${name}.`),
+            h('p', { class: 'said' }, `${kind} ${life} A friend raised it, and sent you this link.`),
+            h(
+                'p',
+                { class: 'note', style: 'margin-bottom:.8rem' },
+                session === null
+                    ? `It came from the word “${keyword}”. The same word brings you one like it, to raise your own way.`
+                    : `It came from the word “${keyword}”. Say it to your jar one day, and one like it will come.`,
+            ),
+        ]
+        const onward = session === null ? 'Raise your own' : `Back to ${this.name(session)}`
+        for (;;) {
+            place.look('beast')
+            const picked = await panel.ask<'more' | 'done'>((pick) => [
+                ...said,
+                h(
+                    'div',
+                    { class: 'trio' },
+                    h(
+                        'button',
+                        {
+                            class: 'main',
+                            onclick: () => {
+                                pick('done')
+                            },
+                        },
+                        onward,
+                    ),
+                    h(
+                        'button',
+                        {
+                            onclick: () => {
+                                pick('more')
+                            },
+                        },
+                        `About ${name}`,
+                    ),
+                ),
+            ])
+            if (picked !== 'more') {
+                break
+            }
+            place.look('face')
+            await panel.ask<true>(
+                (pick) => [
+                    h(
+                        'div',
+                        { class: 'head' },
+                        h('h2', {}, name),
+                        h(
+                            'button',
+                            {
+                                class: 'main',
+                                onclick: () => {
+                                    pick(true)
+                                },
+                            },
+                            'Back',
+                        ),
+                    ),
+                    ...factsOf(guest, content),
+                ],
+                true,
+            )
+        }
+        hero.keeps = null
+        this.heard = session === null ? keyword : ''
+    }
+
+    /** The link to the farm as it is now. The page sends nothing: the player does. */
+    private async send(session: Session): Promise<void> {
+        const { panel } = this
+        const name = this.name(session)
+        const link = linkTo(session)
+        await panel.ask<true>((pick) => {
+            const field = h('input', { type: 'text', 'aria-label': 'The link' })
+            field.value = link
+            field.readOnly = true
+            field.addEventListener('focus', () => {
+                field.select()
+            })
+            const copy = h('button', { class: 'main' }, 'Copy the link')
+            const copied = async (): Promise<void> => {
+                try {
+                    await navigator.clipboard.writeText(link)
+                    copy.textContent = 'Copied'
+                } catch {
+                    // The browser does not allow it. The link is selected, so the player can.
+                    field.focus()
+                    copy.textContent = 'Copy it from above'
+                }
+            }
+            copy.addEventListener('click', () => {
+                void copied()
+            })
+            const share = h('button', {}, 'Share')
+            share.addEventListener('click', () => {
+                navigator.share({ title: `Meet ${name}`, url: link }).catch(nothing)
+            })
+            return [
+                h(
+                    'div',
+                    { class: 'head' },
+                    h('h2', {}, `Send ${name}`),
+                    h(
+                        'button',
+                        {
+                            class: 'quiet',
+                            onclick: () => {
+                                pick(true)
+                            },
+                        },
+                        'Back',
+                    ),
+                ),
+                h(
+                    'p',
+                    { class: 'said' },
+                    `Whoever opens this link meets ${name}, with everything it has become. Nothing changes on your farm.`,
+                ),
+                // Not a form: Enter in a form with one field loads the page again.
+                h('div', { style: 'display:flex' }, field),
+                h('div', { class: 'trio' }, copy, 'share' in navigator && share),
+                h(
+                    'p',
+                    { class: 'note', style: 'margin-top:.8rem' },
+                    session.state.generation === 0
+                        ? `The link holds the word “${session.keyword}” and everything the two of you did.`
+                        : 'The link holds the whole farm: every word you said to the jar, and everything you did.',
+                ),
+            ]
+        })
+    }
+
     // --- a new word -------------------------------------------------------------------------------------------
 
     private async firstWord(): Promise<void> {
         const { place, panel, left } = this
-        panel.who(null, nothing)
+        panel.who(null)
         place.look('jar', true)
         place.setSky({ monthOfYear: 0, hour: 20.4, weather: 'clear' }, 0)
         place.mood('hatch')
@@ -218,7 +422,7 @@ export class Story {
                     { class: 'note', style: 'margin-bottom:.8rem' },
                     'There was a farm here that this version cannot read. A copy of it stays in this browser.',
                 ),
-            this.wordForm('', 'Say it', pick),
+            this.wordForm(this.heard, 'Say it', pick),
             left &&
                 h(
                     'button',
@@ -232,6 +436,7 @@ export class Story {
                     `Back to ${this.name(left)}`,
                 ),
         ])
+        this.heard = ''
         if (word === null || word === '') {
             this.session = left
             this.left = null
@@ -1017,11 +1222,14 @@ export class Story {
         const habit = character.habits.toSorted((a, b) => b.strength - a.strength)[0]
         const known = habit && habit.strength > 0 ? ` It was known ${part(cast.habits, habit.habit).known}.` : ''
         const loved = character.loves ? ` It loved ${character.loves.name.toLowerCase()}.` : ''
-        const years = `${String(Math.floor(month.age / 12))} years and ${String(month.age % 12)} months`
         const deeds = this.deeds(session)
         const on = await panel.ask<true>((pick) => [
             h('h2', { class: 'title' }, `Good night, ${name}.`),
-            h('p', { class: 'said' }, `${name} lived ${years} and reached rank ${month.rank}.${known}${loved}`),
+            h(
+                'p',
+                { class: 'said' },
+                `${name} lived ${span(month.age)} and reached rank ${month.rank}.${known}${loved}`,
+            ),
             ...deeds.map((deed) => h('p', { class: 'note' }, deed)),
             h(
                 'button',
@@ -1166,7 +1374,7 @@ export class Story {
     private async about(session: Session): Promise<void> {
         const { panel, place, content } = this
         place.look('face')
-        const picked = await panel.ask<'back' | 'undo' | 'leave'>(
+        const picked = await panel.ask<'back' | 'undo' | 'leave' | 'send'>(
             (pick) => [
                 ...aboutPage(session, content, this.name(session), place, pick),
                 this.forgetful &&
@@ -1175,6 +1383,11 @@ export class Story {
             true,
         )
         if (picked === 'back' || picked === null) {
+            return
+        }
+        if (picked === 'send') {
+            await this.send(session)
+            this.wantsMenu = true
             return
         }
         this.silentIn = -1
@@ -1200,6 +1413,16 @@ function hasQuestion(state: Session['state'], content: Content): boolean {
     const { alive, ledger } = monthView(state, content)
     const free = moves(state, content).some((move) => move.action.type === 'rest' && move.applicability.ok)
     return !alive || free || !ledger.fed
+}
+
+function span(months: number): string {
+    const years = Math.floor(months / 12)
+    const rest = months % 12
+    const said = [
+        years > 0 ? `${String(years)} ${years === 1 ? 'year' : 'years'}` : '',
+        rest > 0 || years === 0 ? `${String(rest)} ${rest === 1 ? 'month' : 'months'}` : '',
+    ]
+    return said.filter((word) => word !== '').join(' and ')
 }
 
 function nothing(): void {
@@ -1287,18 +1510,8 @@ function aboutPage(
     content: Content,
     name: string,
     place: Place,
-    pick: (answer: 'back' | 'undo' | 'leave') => void,
+    pick: (answer: 'back' | 'undo' | 'leave' | 'send') => void,
 ): (Node | string)[] {
-    const month = monthView(session.state, content)
-    const character: CharacterView = characterView(session.state, content)
-    const kit = kitView(session.state, content)
-    const { past } = lineageView(session)
-    const top = Math.max(60, ...month.stats.map((stat) => stat.value))
-    const habits = character.habits.filter((habit) => habit.strength > 0).toSorted((a, b) => b.strength - a.strength)
-    const tastes = [
-        character.loves ? `Loves ${character.loves.name.toLowerCase()}.` : 'Its favorite food is still a secret.',
-        character.hates ? `Cannot stand ${character.hates.name.toLowerCase()}.` : '',
-    ]
     const sound = h('button', {}, place.audio.muted ? 'Sound on' : 'Sound off')
     sound.addEventListener('click', () => {
         place.audio.muted = !place.audio.muted
@@ -1331,10 +1544,60 @@ function aboutPage(
                 'Back',
             ),
         ),
+        ...factsOf(session, content),
+        ...(canSend()
+            ? [
+                  h(
+                      'button',
+                      {
+                          class: 'wide block',
+                          onclick: () => {
+                              pick('send')
+                          },
+                      },
+                      `Send ${name} to a friend`,
+                  ),
+              ]
+            : []),
+        h(
+            'div',
+            { class: 'trio block' },
+            sound,
+            h(
+                'button',
+                {
+                    disabled: session.actions.length === 0,
+                    onclick: () => {
+                        pick('undo')
+                    },
+                },
+                'Take back',
+            ),
+            leave,
+        ),
+    ]
+}
+
+/** What there is to know about a creature, its own page or a guest's. */
+function factsOf(session: Session, content: Content): Node[] {
+    const month = monthView(session.state, content)
+    const character: CharacterView = characterView(session.state, content)
+    const kit = kitView(session.state, content)
+    const { past } = lineageView(session)
+    const top = Math.max(60, ...month.stats.map((stat) => stat.value))
+    const habits = character.habits.filter((habit) => habit.strength > 0).toSorted((a, b) => b.strength - a.strength)
+    const age = month.alive
+        ? `${String(month.age)} months old, about ${String(month.lifespan)} to go.`
+        : `It lived ${span(month.age)}.`
+    const tastes = [
+        character.loves ? `Loves ${character.loves.name.toLowerCase()}.` : 'Its favorite food is still a secret.',
+        character.hates ? `Cannot stand ${character.hates.name.toLowerCase()}.` : '',
+    ]
+    return [
         h(
             'p',
             { class: 'said' },
-            `${article(month.breedName)}, ${temperWords(character.temper)}. ${String(month.age)} months old, about ${String(month.lifespan)} to go. ${tastes.join(' ')}`,
+            `${article(month.breedName)}, ${temperWords(character.temper)}. ${age} ${tastes.join(' ')}`,
         ),
         h(
             'div',
@@ -1406,21 +1669,5 @@ function aboutPage(
                       ),
                   ),
               ]),
-        h(
-            'div',
-            { class: 'trio block' },
-            sound,
-            h(
-                'button',
-                {
-                    disabled: session.actions.length === 0,
-                    onclick: () => {
-                        pick('undo')
-                    },
-                },
-                'Take back',
-            ),
-            leave,
-        ),
     ]
 }

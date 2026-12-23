@@ -33,6 +33,7 @@ rules below. `AGENTS.md` restates them.
 | --- | --- |
 | `session.ts` | `Session`, `startSession`, `dispatch`, `undo`, `stateAt`. The state is always the replay of the log. |
 | `save.ts` | `SAVE_VERSION`, `toSave`, `fromSave`, `parseSave`. A save is the log and a version, and nothing else. |
+| `link.ts` | `LINK_VERSION`, `toLink`, `fromLink`. A farm as a short text for the end of a link (ADR 0020). |
 | `keyword.ts` | `canonicalKeyword`: NFC and trim, frozen (ADR 0015). |
 | `moves.ts` | `moves`, `successions`. Enumerates every candidate action in content order, and asks the sim about each. |
 | `views.ts` | One function per view: the month, the character, the pastimes, the kit, the calendar, the roster, the meet, the succession, the lineage. |
@@ -93,6 +94,14 @@ a past creature (ADR 0008), so the view folds the log through the sim's
 
 `SAVE_VERSION` is 2. `parseSave` refuses version 1. Every regimen action now
 draws for a moment, so a version 1 log replays to a different life.
+
+## Links
+
+`toLink` writes a session as letters, digits, and one hyphen. `fromLink` reads it
+back, or returns `null`. The text holds the log as positions in the list of
+allowed moves, so it means nothing without the content it was written under. It
+also holds a check of the final state. A text that was cut, or one from before a
+tuning change, returns `null`.
 
 ## The keyword
 

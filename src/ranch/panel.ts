@@ -144,7 +144,8 @@ export class Panel {
         )
     }
 
-    who(who: Who | null, menu: () => void): void {
+    /** Without a menu there is no way to the page about the creature: it is somebody else's. */
+    who(who: Who | null, menu: (() => void) | null = null): void {
         if (!who) {
             this.top.replaceChildren()
             return
@@ -157,7 +158,7 @@ export class Panel {
             const kind = month < who.lived ? 'lived' : month === who.lived && who.left > 0 ? 'now' : lost ? 'lost' : ''
             life.append(h('i', { class: kind }))
         }
-        const about = h('button', { onclick: menu, type: 'button', style: 'pointer-events:auto' }, 'About')
+        const about = menu && h('button', { onclick: menu, type: 'button', style: 'pointer-events:auto' }, 'About')
         this.top.replaceChildren(
             h('div', { class: 'row' }, h('h1', {}, who.name), about),
             h('p', {}, who.line, ' · ', h('span', { class: 'coins' }, `${String(who.coins)} coins`)),
