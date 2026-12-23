@@ -85,13 +85,20 @@ const SNAPSHOT_VERSION = 4
 const SNAPSHOT_FILE = 'raising-loop.json'
 const CHAINED_SNAPSHOT_VERSION = 3
 const CHAINED_SNAPSHOT_FILE = join('generations', 'chained-runs.json')
-const SWEEP_SNAPSHOT_VERSION = 2
+const SWEEP_SNAPSHOT_VERSION = 3
 const SWEEP_SNAPSHOT_FILE = join('shrine', 'keyword-sweep.json')
 const DEFAULT_RUNS = 5000
 const DEFAULT_CHAIN_RUNS = 2000
 const DEFAULT_GENERATIONS = 9
 const DEFAULT_KEYWORDS = 100
 const DEFAULT_KEYWORD_RUNS = 40
+/**
+ * How many seeds an access cell gets for each one a keyword gets. The row
+ * reads one delta per breed and takes the smallest, so it has no population to
+ * average over. At 40 seeds the same content read anywhere from 0.31 to 0.65
+ * on the harness seed alone, which is a reading of the seed (ADR 0017).
+ */
+const ACCESS_SEEDS_PER_RUN = 5
 const DEFAULT_HASH_SAMPLES = 100000
 const DEFAULT_SEED = 1
 const MILLI = 1000
@@ -1066,7 +1073,7 @@ function runSweep(
     )
     const floors = runCorners(seed, keywordRuns, content, false)
     const ceilings = runCorners(seed, keywordRuns, content, true)
-    const cells = runAccessCells(seed, keywordRuns, content)
+    const cells = runAccessCells(seed, keywordRuns * ACCESS_SEEDS_PER_RUN, content)
 
     const snapshot = buildSweepSnapshot(
         seed,

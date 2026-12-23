@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "scale": 1000,
   "stats": { "cap": 999 },
   "calendar": { "monthsPerYear": 12 },
@@ -14,9 +14,9 @@
     "cost": { "fatigue": 6, "stress": 4 }
   },
   "intensity": {
-    "light": { "gain": 600, "fatigue": 500, "stress": 500 },
-    "normal": { "gain": 1000, "fatigue": 1000, "stress": 1000 },
-    "hard": { "gain": 1500, "fatigue": 1800, "stress": 1600 }
+    "light": { "gain": 600, "fatigue": 500, "stress": 500, "spirits": 1 },
+    "normal": { "gain": 1000, "fatigue": 1000, "stress": 1000, "spirits": 4 },
+    "hard": { "gain": 1500, "fatigue": 1800, "stress": 1600, "spirits": 10 }
   },
   "training": { "jitter": 200 },
   "fatigue": {
@@ -39,7 +39,43 @@
   "shrine": {
     "base": { "spread": 6 },
     "affinity": { "spread": 200 },
-    "lifespan": { "spread": 9 }
+    "lifespan": { "spread": 9 },
+    "temper": { "spread": 100 }
   },
-  "combine": { "inheritance": 680 }
+  "spirits": {
+    "cap": 100,
+    "neutral": 50,
+    "restingBase": 50,
+    "restingPerTemper": { "bold": 0, "warm": 100, "lively": 150, "stubborn": -50 },
+    "driftPerMonth": 6,
+    "trainingPerPoint": 8,
+    "lovedMeal": 6,
+    "hatedMeal": 10
+  },
+  "bond": {
+    "cap": 100,
+    "initial": 20,
+    "growthPerMonth": 1,
+    "overwork": 4,
+    "lovedMeal": 1,
+    "hatedMeal": 3
+  },
+  "habits": {
+    "cap": 100,
+    "innate": { "threshold": 50, "perPoint": 800 },
+    "moment": { "chance": 667, "chancePerLively": 1, "perLeaning": 150, "perStrength": 900 }
+  },
+  "answers": {
+    "stubbornness": 3,
+    "praise": { "habit": 28, "spirits": 8, "bond": 2 },
+    "scold": {
+      "habit": 20,
+      "spirits": 7,
+      "bond": 6,
+      "bondPerTemper": { "bold": -40, "warm": 0, "lively": 0, "stubborn": -30 }
+    },
+    "silence": { "habit": 2 },
+    "indulgence": { "cap": 100, "perPraise": 35, "fadePerMonth": 12 }
+  },
+  "combine": { "inheritance": 680, "habits": { "count": 2, "inheritance": 500 } }
 }

@@ -75,7 +75,11 @@ describe('applicability', () => {
             'alive',
             'regimen_spent',
             'already_fed',
+            'no_moment',
+            'already_answered',
             'unknown_drill',
+            'unknown_pastime',
+            'not_open_yet',
             'unknown_food',
             'unknown_tournament',
             'wrong_month',
@@ -149,7 +153,7 @@ describe('death explains everything', () => {
         ]
         // A spent regimen, a spent feed slot, and unknown ids are all true at
         // once here. None of them is the reason.
-        const busy = { ...dead, ledger: { regimen: 'train' as const, fed: true, tournament: null } }
+        const busy = { ...dead, ledger: { regimen: 'train' as const, fed: true, tournament: null, moment: null } }
         for (const action of actions) {
             expect({ action, reason: reasonOf(busy, action) }).toEqual({ action, reason: 'dead' })
         }

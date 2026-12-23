@@ -7,13 +7,17 @@
  */
 import breedsData from './data/breeds.json'
 import foodsData from './data/foods.json'
+import habitsData from './data/habits.json'
+import pastimesData from './data/pastimes.json'
 import techniquesData from './data/techniques.json'
 import tournamentsData from './data/tournaments.json'
 import trainingData from './data/training.json'
 import tuningData from './data/tuning.json'
 import { breedsFileSchema } from './schema/breed.ts'
 import { foodsFileSchema } from './schema/food.ts'
-import type { Content } from './schema/index.ts'
+import { habitsFileSchema, isBenefit, isDrawback } from './schema/habit.ts'
+import type { Content, HabitEffect } from './schema/index.ts'
+import { pastimesFileSchema } from './schema/pastime.ts'
 import { RANK_IDS } from './schema/rank.ts'
 import { STAT_IDS } from './schema/stats.ts'
 import { techniquesFileSchema, TECHNIQUE_CLASSES } from './schema/technique.ts'
@@ -106,6 +110,8 @@ export function crossCheck(content: Content): void {
         ['food', content.foods.map((f) => f.id)],
         ['tournament', content.tournaments.map((t) => t.id)],
         ['technique', content.techniques.map((t) => t.id)],
+        ['pastime', content.pastimes.map((p) => p.id)],
+        ['habit', content.habits.map((h) => h.id)],
     ] as const
 
     for (const [kind, ids] of collections) {
@@ -162,6 +168,93 @@ export function crossCheck(content: Content): void {
     }
 
     crossCheckShrine(content)
+    crossCheckTemperament(content)
+    crossCheckPastimes(content)
+    crossCheckHabits(content)
+}
+
+/** The meters a temper moves, and the two foods it needs. */
+function crossCheckTemperament(content: Content): void {
+    const { tuning } = content
+    // A loved food and a hated one, and never the same one.
+    if (content.foods.length <= 1) {
+        throw new ContentError('a creature loves one food and hates another, and there are not two')
+    }
+    if (tuning.spirits.neutral > tuning.spirits.cap) {
+        throw new ContentError('spirits.neutral exceeds spirits.cap')
+    }
+    if (tuning.bond.initial > tuning.bond.cap) {
+        throw new ContentError('bond.initial exceeds bond.cap')
+    }
+    // Low spirits may make a month worth less, and never less than nothing.
+    if (tuning.spirits.neutral * tuning.spirits.trainingPerPoint >= tuning.scale) {
+        throw new ContentError('spirits.trainingPerPoint can make a month of training worth nothing')
+    }
+    if (tuning.shrine.temper.spread * tuning.answers.stubbornness >= tuning.scale) {
+        throw new ContentError('answers.stubbornness can read a creature that no answer changes')
+    }
+    if (tuning.combine.habits.inheritance >= tuning.scale) {
+        throw new ContentError('combine.habits.inheritance must be smaller than scale, or a habit never leaves a line')
+    }
+}
+
+/**
+ * The pastimes open one generation at a time with no gap, so every succession
+ * up to the last opening brings something new to do.
+ */
+function crossCheckPastimes(content: Content): void {
+    const openings = new Set(content.pastimes.map((pastime) => pastime.opensAt))
+    const last = Math.max(...openings)
+    for (let generation = 0; generation <= last; generation += 1) {
+        if (!openings.has(generation)) {
+            throw new ContentError(`no pastime opens at generation ${String(generation)}, and a later one does`)
+        }
+    }
+}
+
+/** Where an effect lands: its kind, and its stat when it has one. */
+function effectTarget(effect: HabitEffect): string {
+    return 'stat' in effect ? `${effect.kind} ${effect.stat}` : effect.kind
+}
+
+/**
+ * Every habit has a use and a price, no stack of habits turns a multiplier
+ * negative, and no month finds more coins than invariant 4 allows.
+ */
+function crossCheckHabits(content: Content): void {
+    const { tuning } = content
+    const lowest = new Map<string, number>()
+    let found = 0
+
+    for (const habit of content.habits) {
+        if (!habit.effects.some((effect) => isBenefit(effect))) {
+            throw new ContentError(`habit '${habit.id}' has no good side`)
+        }
+        if (!habit.effects.some((effect) => isDrawback(effect))) {
+            throw new ContentError(`habit '${habit.id}' has no bad side`)
+        }
+        for (const effect of habit.effects) {
+            if (effect.kind === 'coins') {
+                found += Math.max(0, effect.amount)
+            } else {
+                const target = effectTarget(effect)
+                lowest.set(target, (lowest.get(target) ?? 0) + Math.min(0, effect.amount))
+            }
+        }
+    }
+
+    for (const [target, total] of lowest) {
+        if (total <= -tuning.scale) {
+            throw new ContentError(`the habits together take the whole of '${target}'`)
+        }
+    }
+    // A month holds at most one prize and one find, so the two together are
+    // what `money.boundPerMonth` has to cover.
+    for (const tournament of content.tournaments) {
+        if (tournament.prize - tournament.entryFee + found > tuning.money.boundPerMonth) {
+            throw new ContentError(`tournament '${tournament.id}' and the habits together pay more than boundPerMonth`)
+        }
+    }
 }
 
 /**
@@ -325,6 +418,8 @@ export function loadContent(): Content {
         foods: foodsFileSchema.parse(foodsData).foods,
         tournaments: tournamentsFileSchema.parse(tournamentsData).tournaments,
         techniques: techniquesFileSchema.parse(techniquesData).techniques,
+        pastimes: pastimesFileSchema.parse(pastimesData).pastimes,
+        habits: habitsFileSchema.parse(habitsData).habits,
         tuning: tuningSchema.parse(tuningData),
     }
     crossCheck(content)

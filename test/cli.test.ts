@@ -179,7 +179,10 @@ describe('pnpm sim', () => {
         expect(run.keyword).toBe(REFERENCE_KEYWORD)
         expect(run.origin).toEqual(consultShrine(REFERENCE_KEYWORD, content))
         expect(run.months.map((m) => m.month)).toEqual(Array.from({ length: 12 }, (_month, index) => index))
-        expect(run.months.every((m) => m.food === content.foods[0]?.id)).toBe(true)
+        // Fed every month, and never twice on what it turned out to hate.
+        const { hates } = consultShrine(REFERENCE_KEYWORD, content)
+        expect(run.months.every((m) => content.foods.some((food) => food.id === m.food))).toBe(true)
+        expect(run.months.filter((m) => m.food === hates).length).toBeLessThanOrEqual(1)
     })
 
     it('lists the policies and exits non-zero on an unknown one', () => {

@@ -21,24 +21,45 @@ export { moves, successions } from './moves.ts'
 export type {
     BattleView,
     CalendarView,
+    CharacterView,
     CoachView,
+    EffectView,
+    FoodView,
+    HabitView,
+    HeldHabitView,
     KitView,
     KnownView,
     LedgerView,
+    LineageView,
     MeetDayView,
     MeetView,
     MeterView,
+    MomentView,
     MonthView,
+    PastCreatureView,
+    PastimesView,
+    PastimeView,
     ProspectView,
     ResultView,
     RosterView,
     StatView,
     SuccessionView,
+    TemperView,
 } from './views.ts'
-export { calendarView, kitView, meetView, monthView, rosterView, successionView } from './views.ts'
+export {
+    calendarView,
+    characterView,
+    kitView,
+    lineageView,
+    meetView,
+    monthView,
+    pastimesView,
+    rosterView,
+    successionView,
+} from './views.ts'
 
 export type { Scene } from './scenes.ts'
 export { SCENES, SCENES_VERSION, SCENE_IDS, sceneById, sceneSession } from './scenes.ts'
 
 export type { Fact, Leaf } from './text.ts'
-export { allMoves, factLine, facts, leaves, renderMeet, renderText } from './text.ts'
+export { allMoves, factLine, facts, leaves, renderLineage, renderMeet, renderText } from './text.ts'

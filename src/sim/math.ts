@@ -5,9 +5,9 @@
  */
 
 /**
- * Euclidean-style floor division for non-negative operands, written without
- * `Math.floor` so the intent -- exact integer arithmetic -- is on the page.
- * `b` must be positive.
+ * Exact integer division, written without `Math.floor` so the intent is on the
+ * page. It floors a non-negative `a` and truncates a negative one toward 0,
+ * and it never returns -0. `b` must be positive.
  */
 export function idiv(a: number, b: number): number {
     return (a - (a % b)) / b

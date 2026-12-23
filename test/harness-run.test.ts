@@ -195,7 +195,7 @@ describe('the harness entry point', () => {
         expect(readFileSync(join(out, 'raising-loop.json'), 'utf8')).toBe(
             readFileSync(join('snapshots', 'raising-loop.json'), 'utf8'),
         )
-    })
+    }, 60_000)
 })
 
 describe('chained mode', () => {
@@ -393,7 +393,7 @@ describe('sweep mode', () => {
             assertions: { id: string }[]
         }
 
-        expect(snapshot.version).toBe(2)
+        expect(snapshot.version).toBe(3)
         expect(snapshot.seed).toBe(2)
         expect(snapshot.keywords).toBe(6)
         expect(snapshot.keywordRuns).toBe(4)

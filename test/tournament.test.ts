@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Content, Opponent, RankId, TechniqueClass, Tournament } from '@content/schema/index'
 import { STAT_IDS, TECHNIQUE_CLASSES } from '@content/schema/index'
 import type { EnterTournamentAction, State, Stats } from '@sim/index'
-import { isApplicable, narrateTournament, reduce, runTournament } from '@sim/index'
+import { EMPTY_LEDGER, isApplicable, narrateTournament, reduce, runTournament } from '@sim/index'
 
 import { content, firstDrill, freshState, tuning, withCreature } from './helpers.ts'
 
@@ -322,7 +322,7 @@ describe('the tournament result is transient', () => {
         const competed = reduce(state, enter(paddock), content)
         const next = reduce(competed, { type: 'advance_month' }, content)
 
-        expect(next.ledger).toEqual({ regimen: 'none', fed: false, tournament: null })
+        expect(next.ledger).toEqual(EMPTY_LEDGER)
         expect(next.creature.rank).toBe(competed.creature.rank)
         expect(next.money).toBe(competed.money)
     })

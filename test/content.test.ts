@@ -30,7 +30,9 @@ describe('content', () => {
         expect(content.drills).toHaveLength(4)
         expect(content.foods).toHaveLength(3)
         expect(content.tournaments).toHaveLength(content.tuning.calendar.monthsPerYear)
-        expect(content.tuning.version).toBe(5)
+        expect(content.pastimes).toHaveLength(6)
+        expect(content.habits).toHaveLength(8)
+        expect(content.tuning.version).toBe(6)
     })
 
     it('exposes exactly six stats on every breed and drill', () => {
@@ -409,7 +411,7 @@ describe('the ratchet blocks', () => {
 
     it('rejects an inheritance fraction that would compound', () => {
         const content = loadContent()
-        const tuning = { ...content.tuning, combine: { inheritance: content.tuning.scale } }
+        const tuning = { ...content.tuning, combine: { ...content.tuning.combine, inheritance: content.tuning.scale } }
         expect(() => {
             crossCheck({ ...content, tuning })
         }).toThrow(/combine.inheritance/u)

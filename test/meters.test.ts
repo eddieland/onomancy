@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest'
 import type { Action } from '@sim/index'
 import { reduce } from '@sim/index'
 
-import { content, freshState, tuning, withCreature } from './helpers.ts'
+import { content, evenState, freshState, tuning, withCreature } from './helpers.ts'
 
 const rest: Action = { type: 'rest' }
 
 describe('rest recovers meters', () => {
     it('lowers fatigue and stress and leaves everything else alone', () => {
-        const before = withCreature(freshState(), { fatigue: 80, stress: 50 })
+        const before = withCreature(evenState(), { fatigue: 80, stress: 50 })
         const after = reduce(before, rest, content)
 
         expect(after.creature.fatigue).toBe(80 - tuning.fatigue.restRecovery)

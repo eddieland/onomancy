@@ -10,6 +10,7 @@ import { withCoach } from '@sim/systems/coaching'
 import {
     content,
     defaultBreed,
+    evenState,
     firstDrill,
     flatCoach,
     flatStats,
@@ -127,7 +128,7 @@ describe('coaches raise training gains', () => {
 
         for (const drill of content.drills) {
             for (const intensity of ['light', 'normal', 'hard'] as const) {
-                const before = freshState(7)
+                const before = evenState(7)
                 const [jitter] = nextInt(
                     before.rng,
                     tuning.scale - tuning.training.jitter,

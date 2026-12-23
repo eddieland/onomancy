@@ -20,7 +20,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { INTENSITIES, RANK_IDS, STAT_IDS, TECHNIQUE_CLASSES } from '@content/schema/index'
+import { INTENSITIES, RANK_IDS, STAT_IDS, TECHNIQUE_CLASSES, TEMPER_IDS } from '@content/schema/index'
 
 import { content } from './helpers.ts'
 
@@ -72,6 +72,9 @@ const VOCABULARY: ReadonlySet<string> = new Set<string>([
     ...content.tournaments.map((meet) => meet.id),
     ...content.tournaments.flatMap((meet) => meet.opponents.map((opponent) => opponent.id)),
     ...content.techniques.map((technique) => technique.id),
+    ...content.pastimes.map((pastime) => pastime.id),
+    ...content.habits.map((habit) => habit.id),
+    ...TEMPER_IDS,
     ...STAT_IDS,
     ...RANK_IDS,
     ...TECHNIQUE_CLASSES,
