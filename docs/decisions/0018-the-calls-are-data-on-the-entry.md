@@ -1,6 +1,6 @@
 # 0018. The calls are data on the entry
 
-Status: proposed. Date: 2026-12-23.
+Status: accepted. Date: 2026-12-23.
 
 ## Context
 

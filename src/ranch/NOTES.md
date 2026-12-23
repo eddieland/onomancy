@@ -1,7 +1,6 @@
-# Prototype notes
+# Ranch notes
 
-The state of the work. Read this first when you continue it. The stack is a prototype. Nothing in it merges without the
-owner.
+The state of the work. Read this first when you continue it.
 
 ## The stack
 
