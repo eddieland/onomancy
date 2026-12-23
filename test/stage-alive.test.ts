@@ -1,0 +1,166 @@
+import { Vector3 } from 'three'
+import { describe, expect, it } from 'vitest'
+
+import type { CreatureOptions, Lively } from '@stage/creature/creature.ts'
+import { createCreature } from '@stage/creature/creature.ts'
+import type { ActionId } from '@stage/creature/types.ts'
+import type { PlanId } from '@stage/looks/looks.ts'
+import { PLANS, completeLooks } from '@stage/looks/looks.ts'
+
+const ACTIONS: readonly ActionId[] = [
+    'greet',
+    'eat',
+    'refuse',
+    'nap',
+    'wake',
+    'shake',
+    'sniff',
+    'dig',
+    'play',
+    'dance',
+    'sulk',
+    'startle',
+    'nuzzle',
+    'yawn',
+    'scratch',
+    'proud',
+    'cower',
+    'haul',
+    'leap',
+    'ponder',
+    'balance',
+    'brace',
+    'rush',
+    'slam',
+    'trick',
+    'guard',
+    'dodge',
+    'taunt',
+    'hit',
+    'fall',
+    'win',
+]
+const FRAME_S = 1 / 60
+
+const make = (plan: PlanId, options: CreatureOptions = {}): Lively =>
+    createCreature(completeLooks({ seed: 11, plan }), { age: 0.6, girth: 0 }, { detail: 0.3, ...options })
+
+const live = (creature: Lively, seconds: number, each?: () => void): void => {
+    for (let t = 0; t < seconds; t += FRAME_S) {
+        creature.update(FRAME_S)
+        each?.()
+    }
+}
+
+/** The bones whose jumps an eye would catch. */
+const spots = (creature: Lively): Vector3[] => {
+    const { body } = creature
+    return [body.pelvis, body.chest, body.head, body.jaw, ...body.limbs.map((limb) => limb.foot)].map((bone) =>
+        new Vector3().setFromMatrixPosition(bone.matrixWorld),
+    )
+}
+
+describe('a living creature', () => {
+    it('plays every action on every plan without a jump, a hole in the ground, or a bad number', () => {
+        const wrong: string[] = []
+        for (const plan of PLANS) {
+            const creature = make(plan)
+            live(creature, 0.5)
+            for (const action of ACTIONS) {
+                const lengthS = creature.act(action)
+                if (!(lengthS >= 0.8 && lengthS <= 4.8)) {
+                    wrong.push(`${plan} ${action} takes ${lengthS} s`)
+                }
+                let was = spots(creature)
+                let fastest = 0
+                let lowest = 1
+                live(creature, lengthS + 0.05, () => {
+                    const now = spots(creature)
+                    for (const [i, at] of now.entries()) {
+                        const before = was[i]
+                        fastest = Math.max(fastest, before ? at.distanceTo(before) / FRAME_S : 0)
+                        lowest = Math.min(lowest, at.y)
+                    }
+                    was = now
+                })
+                if (!(fastest < 22)) {
+                    wrong.push(`${plan} ${action} moves at ${fastest.toFixed(1)} m/s`)
+                }
+                if (!(lowest > -0.06)) {
+                    wrong.push(`${plan} ${action} goes ${lowest.toFixed(2)} m down`)
+                }
+                if (creature.acting !== null) {
+                    wrong.push(`${plan} ${action} does not end`)
+                }
+            }
+            creature.dispose()
+        }
+        expect(wrong).toEqual([])
+    }, 60_000)
+
+    it('walks to where it is sent and keeps its planted feet still', () => {
+        const bad: string[] = []
+        for (const plan of PLANS) {
+            const creature = make(plan, { heightAt: (x, z) => 0.1 * Math.sin(x + z) })
+            const steps: number[] = []
+            creature.onStep = (foot) => void steps.push(foot)
+            live(creature, 0.1)
+            creature.walkTo(1.6, 2.2)
+            const slides: number[] = []
+            let was = spots(creature).slice(4)
+            live(creature, 9, () => {
+                const feet = spots(creature).slice(4)
+                if (creature.moving && plan !== 'drift' && plan !== 'lump' && plan !== 'stilt') {
+                    // At any moment some foot carries it.
+                    slides.push(Math.min(...feet.map((at, i) => at.distanceTo(was[i] ?? at) / FRAME_S)))
+                }
+                was = feet
+            })
+            expect([plan, creature.moving]).toEqual([plan, false])
+            const { x, z } = creature.root.position
+            expect(Math.hypot(x - 1.6, z - 2.2)).toBeLessThan(0.35)
+            expect(steps.length > 4).toBe(plan !== 'drift')
+            if (Math.max(...slides, 0) > 0.6) {
+                bad.push(plan)
+            }
+            creature.dispose()
+        }
+        expect(bad).toEqual([])
+    })
+
+    it('does the same thing every time from the same seeds, and something else from another', () => {
+        const [a, b, c] = [1, 1, 2].map((seed) => {
+            const creature = make('skulk', { seed })
+            live(creature, 12)
+            return spots(creature).map((at) => at.toArray())
+        })
+        expect(a).toEqual(b)
+        expect(a).not.toEqual(c)
+    })
+
+    it('keeps its feelings, its place and what it carries when its body changes', () => {
+        const creature = make('trundle')
+        const thing = new Vector3()
+        creature.feel({ fear: 1 })
+        creature.walkTo(0, 1)
+        live(creature, 1.2)
+        const before = creature.root.position.clone()
+        creature.setBody({ age: 1, girth: 0.6 })
+        live(creature, FRAME_S)
+        expect(creature.root.position.distanceTo(before)).toBeLessThan(0.05)
+        expect(creature.body.face.pupil).toBeLessThan(0.3)
+        expect(creature.face.distanceTo(thing)).toBeGreaterThan(0.2)
+        creature.dispose()
+    })
+
+    it('says something at the right moment of a move', () => {
+        const creature = make('lump')
+        const heard: string[] = []
+        creature.onVoice = (kind) => void heard.push(kind)
+        const lengthS = creature.act('eat')
+        live(creature, lengthS)
+        expect(heard).toEqual(['munch', 'munch', 'munch', 'munch', 'happy'])
+        expect(creature.beatS).toBeGreaterThan(0)
+        expect(creature.beatS).toBeLessThan(lengthS)
+    })
+})
