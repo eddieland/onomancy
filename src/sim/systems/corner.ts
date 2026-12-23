@@ -6,8 +6,8 @@
  * calls a class. The creature leads with it when it listens, and with its own stance when it does not. Whoever leads
  * with the class that beats the other hits harder and is hit less until the next corner.
  *
- * The circle is the one the techniques already draw: a ward holds a strike, a feint goes round a ward, and a strike
- * lands before a feint is ready.
+ * The circle is the one the techniques already draw (ADR 0013): a strike goes through a ward, a ward waits out a feint,
+ * and a feint is quicker than a strike.
  *
  * All of it is data on the entry, so a meet is still one action and a replay is still the log (ADR 0018). An entry
  * without calls has no corners and draws exactly what it drew before there were any.
@@ -21,7 +21,7 @@ import { nextInt } from '../rng.ts'
 import type { Creature } from '../state.ts'
 
 /** What each class beats. */
-const BEATS: Readonly<Record<TechniqueClass, TechniqueClass>> = { strike: 'feint', feint: 'ward', ward: 'strike' }
+const BEATS: Readonly<Record<TechniqueClass, TechniqueClass>> = { strike: 'ward', feint: 'strike', ward: 'feint' }
 
 /** How two leads compare, from the first one's side. */
 export type Edge = 'ahead' | 'even' | 'behind'

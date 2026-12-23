@@ -19,8 +19,8 @@ the opponent SHALL settle on a technique class to lead with.
 ### Requirement: The class that beats the other has an edge
 
 The system SHALL give the side whose lead beats the other's more damage, and the
-other side less, until the next corner. A strike beats a feint, a feint beats a
-ward, and a ward beats a strike.
+other side less, until the next corner. A strike beats a ward, a ward beats a
+feint, and a feint beats a strike.
 
 #### Scenario: The player reads the tell
 
