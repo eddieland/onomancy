@@ -1,0 +1,1184 @@
+/**
+ * The order of a life: a word, a creature, its months, its end, and the next word. Every choice is a move from the
+ * portal. This file asks for one, dispatches it, and shows what the state then says.
+ */
+/* oxlint-disable no-await-in-loop -- a story is told in order: each step waits for the one before it */
+import type { Content } from '@content/schema/index.ts'
+import { INTENSITIES, TECHNIQUE_CLASSES } from '@content/schema/index.ts'
+import type { CharacterView, MonthView, Move, Session } from '@portal/index.ts'
+import {
+    calendarView,
+    canonicalKeyword,
+    characterView,
+    dispatch,
+    kitView,
+    lineageView,
+    meetView,
+    monthView,
+    moves,
+    pastimesView,
+    startSession,
+    successionView,
+    successions,
+    undo,
+} from '@portal/index.ts'
+import { Rng, clamp, clamp01 } from '@stage/core/rng.ts'
+import type { ActionId, BodyState, Feeling } from '@stage/creature/types.ts'
+import type { Weather } from '@stage/world/hollow.ts'
+
+import { ageOf } from './animal.ts'
+import { showMeet } from './bout.ts'
+import type { Doing } from './cast.ts'
+import { cast, nameOf, part, say } from './cast.ts'
+import { familyOf } from './farm.ts'
+import type { Panel } from './panel.ts'
+import { bar, h } from './panel.ts'
+import type { Place, Resident } from './place.ts'
+import { clear, drawSeed, store } from './storage.ts'
+import { changes, effectWords, monthName, temperWords } from './words.ts'
+
+const WEATHERS: readonly (readonly Weather[])[] = [
+    ['clear', 'petals', 'petals', 'cloudy', 'rain', 'windy'],
+    ['clear', 'clear', 'clear', 'cloudy', 'storm', 'mist'],
+    ['clear', 'windy', 'cloudy', 'rain', 'mist', 'clear'],
+    ['snow', 'snow', 'clear', 'cloudy', 'snow', 'mist'],
+]
+const SUGGESTIONS = ['thunder', 'grandma', 'pickle', 'moonbeam', 'biscuit', 'your own name'] as const
+const MORNING = 9
+const RESTING = 'nap' satisfies ActionId
+
+type MoveOf<T extends Move['action']['type']> = Move & { action: Extract<Move['action'], { type: T }> }
+
+function ofType<T extends Move['action']['type']>(list: readonly Move[], type: T): MoveOf<T>[] {
+    return list.filter((move): move is MoveOf<T> => move.action.type === type)
+}
+
+function refusal(move: Move): string {
+    return move.applicability.ok
+        ? ''
+        : (cast.refusals[move.applicability.reason] ?? move.applicability.reason.replaceAll('_', ' '))
+}
+
+export class Story {
+    private session: Session | null
+    private readonly content: Content
+    private readonly place: Place
+    private readonly panel: Panel
+    /** The month in which the player chose to say nothing, or to give no dinner. */
+    private silentIn = -1
+    private hungryIn = -1
+    private wantsMenu = false
+    private effort: (typeof INTENSITIES)[number] = INTENSITIES[1]
+    private body = ''
+    private seated = ''
+
+    constructor(content: Content, place: Place, panel: Panel, session: Session | null) {
+        this.content = content
+        this.place = place
+        this.panel = panel
+        this.session = session
+        place.onTouch = (resident) => {
+            this.greet(resident)
+        }
+    }
+
+    async run(): Promise<never> {
+        for (;;) {
+            if (this.session === null) {
+                await this.firstWord()
+                continue
+            }
+            this.seat(this.session)
+            if (this.wantsMenu) {
+                this.wantsMenu = false
+                await this.about(this.session)
+                continue
+            }
+            const { state } = this.session
+            const month = monthView(state, this.content)
+            if (!month.alive) {
+                await this.farewell(this.session)
+                continue
+            }
+            const list = moves(state, this.content)
+            if (list.some((move) => move.action.type === 'rest' && move.applicability.ok)) {
+                await this.plan(this.session, list)
+            } else if (month.ledger.moment?.answer === 'none' && this.silentIn !== month.month) {
+                await this.moment(this.session, list)
+            } else if (!month.ledger.fed && this.hungryIn !== month.month) {
+                await this.dinner(this.session, list)
+            } else {
+                await this.turn(this.session, list)
+            }
+        }
+    }
+
+    // --- the state, shown -------------------------------------------------------------------------------------
+
+    private keep(session: Session): void {
+        this.session = session
+        store(session)
+    }
+
+    private name(session: Session): string {
+        return nameOf(session.state.creature.origin.keyword)
+    }
+
+    private bodyOf(month: MonthView): BodyState {
+        const base = this.content.breeds.find((breed) => breed.id === month.breed)?.baseWeight ?? month.weight.value
+        return {
+            // In steps, because a new body takes a moment to make.
+            age: Math.round(ageOf(month.age, month.lifespan) * 9) / 9,
+            girth: Math.round(clamp((month.weight.value - base) / 28, -1, 1) * 3) / 3,
+        }
+    }
+
+    /** Puts the right creature on the ranch, in the right shape and temper. */
+    private seat(session: Session): Resident {
+        const { place, panel } = this
+        const month = monthView(session.state, this.content)
+        const who = `${String(month.generation)}/${month.keyword}`
+        const body = this.bodyOf(month)
+        const shape = `${String(body.age)}/${String(body.girth)}`
+        let { hero } = place
+        if (!hero || this.seated !== who) {
+            const family = familyOf(session, this.content)
+            place.setElders(family.coaches.map((coach) => coach.looks))
+            hero = place.setHero(family.now, body)
+            panel.wear(family.now)
+            this.seated = who
+            this.body = shape
+        } else if (this.body !== shape) {
+            hero.creature.setBody(body)
+            hero.voiceAge = body.age
+            this.body = shape
+        }
+        place.feel(hero, feelingOf(month, hero.looks.temperament.bold))
+        const total = session.state.creature.origin.lifespanMonths
+        panel.who(
+            {
+                name: this.name(session),
+                line: `${month.breedName}, rank ${month.rank}`,
+                coins: month.money,
+                lived: month.age,
+                left: month.lifespan,
+                lost: Math.max(0, total - month.age - month.lifespan),
+            },
+            () => {
+                this.menu()
+            },
+        )
+        return hero
+    }
+
+    /** A tap on somebody. It changes nothing in the farm: it is only good manners. */
+    private greet(resident: Resident): void {
+        const { creature, looks } = resident
+        if (creature.acting !== null) {
+            return
+        }
+        creature.stop()
+        resident.path = []
+        creature.lookAt(this.place.stage.camera.position)
+        const { warm, bold, stubborn } = looks.temperament
+        const bond = this.session === null ? 0.5 : bondOf(monthView(this.session.state, this.content))
+        const liking = warm * 0.5 + bond - 0.25
+        const answer: ActionId =
+            liking > 0.35 ? 'nuzzle' : bold < -0.4 ? 'cower' : liking < -0.15 && stubborn > 0 ? 'sulk' : 'greet'
+        resident.boredS = Math.max(resident.boredS, creature.act(answer) + 2)
+    }
+
+    // --- a new word -------------------------------------------------------------------------------------------
+
+    private async firstWord(): Promise<void> {
+        const { place, panel } = this
+        panel.who(null, nothing)
+        place.look('jar', true)
+        place.setSky({ monthOfYear: 0, hour: 20.4, weather: 'clear' }, 0)
+        place.mood('hatch')
+        const word = await panel.ask<string>((pick) => [
+            h('h2', { class: 'title' }, 'Say a word to the jar.'),
+            h('p', { class: 'said' }, 'Any word. Something will answer to it, and it will be yours to raise.'),
+            this.wordForm('', 'Say it', pick),
+        ])
+        if (word === null || word === '') {
+            return
+        }
+        const session = startSession(drawSeed(), word, this.content)
+        await this.hatch(session)
+    }
+
+    /** The jar listens while you type. */
+    private wordForm(value: string, label: string, done: (word: string) => void, typed?: (word: string) => void): Node {
+        const { place } = this
+        const input = h('input', { type: 'text' })
+        input.value = value
+        input.maxLength = 40
+        input.autocomplete = 'off'
+        input.placeholder = SUGGESTIONS[this.place.rng.int(0, SUGGESTIONS.length - 1)]
+        input.setAttribute('aria-label', 'A word')
+        input.addEventListener('input', () => {
+            const glow = clamp01(0.15 + input.value.length * 0.09)
+            place.hollow.setJarGlow(glow)
+            place.audio.unlock()
+            place.audio.rumble(glow * 0.7)
+            typed?.(canonicalKeyword(input.value))
+        })
+        const form = h('form', {}, input, label === '' ? null : h('button', { class: 'main', type: 'submit' }, label))
+        form.addEventListener('submit', (event) => {
+            event.preventDefault()
+            place.audio.unlock()
+            const word = canonicalKeyword(input.value)
+            if (word !== '') {
+                input.blur()
+                done(word)
+            }
+        })
+        return form
+    }
+
+    private async hatch(session: Session): Promise<void> {
+        const { place, panel } = this
+        const name = this.name(session)
+        place.look('jar')
+        place.mood('hatch')
+        panel.say(`“${session.state.creature.origin.keyword}”`)
+        for (let glow = 0.4; glow < 1.05; glow += 0.1) {
+            place.hollow.setJarGlow(glow)
+            place.audio.rumble(Math.min(1, glow))
+            place.shake(glow * 0.05)
+            await place.wait(0.22)
+        }
+        this.keep(session)
+        const hero = this.seat(session)
+        hero.boredS = Infinity
+        const { jarMouth } = place.hollow
+        const door = place.hollow.places.jar
+        place.put(hero, door.x, door.z + 0.7, 0)
+        place.audio.rumble(0)
+        place.audio.play('burst')
+        // It brings the morning with it.
+        place.setSky({ hour: 7.6 }, 2.4)
+        place.shake(0.35)
+        hero.creature.lookAt(jarMouth)
+        place.look('beast')
+        await place.act(hero, 'startle')
+        place.hollow.setJarGlow(0.1)
+        await place.act(hero, 'shake')
+        hero.creature.lookAt(place.stage.camera.position)
+        place.look('face')
+        hero.creature.act('greet')
+        const month = monthView(session.state, this.content)
+        const character = characterView(session.state, this.content)
+        await panel.ask<true>((pick) => [
+            h('h2', { class: 'title' }, name),
+            h(
+                'p',
+                { class: 'said' },
+                `${article(month.breedName)}, ${temperWords(character.temper)}. ${part(cast.breeds, month.breed).line}`,
+            ),
+            h(
+                'button',
+                {
+                    class: 'main wide',
+                    onclick: () => {
+                        pick(true)
+                    },
+                },
+                `Take ${name} home`,
+            ),
+        ])
+        hero.creature.lookAt(null)
+        hero.boredS = 1
+        this.dayBreak(month)
+    }
+
+    private dayBreak(month: MonthView): void {
+        const { place } = this
+        const rng = new Rng(`${String(this.session?.seed)}/${String(month.month)}`)
+        place.setSky(
+            {
+                monthOfYear: month.monthOfYear,
+                hour: MORNING,
+                weather: rng.pick(WEATHERS[Math.floor(month.monthOfYear / 3) % 4]),
+            },
+            2.5,
+        )
+        place.mood('day')
+        place.look('home')
+    }
+
+    // --- a month ----------------------------------------------------------------------------------------------
+
+    private async plan(session: Session, list: readonly Move[]): Promise<void> {
+        const { place, panel, content } = this
+        const month = monthView(session.state, content)
+        const name = this.name(session)
+        if (place.hero?.boredS === Infinity || place.sky.monthOfYear !== month.monthOfYear) {
+            this.dayBreak(month)
+        }
+        if (place.hero) {
+            place.hero.boredS = Math.min(place.hero.boredS, 2)
+        }
+        place.look('home')
+        const today = ofType(list, 'enter_tournament').filter((move) => move.applicability.ok)
+        const rest = ofType(list, 'rest')[0]
+        let page: 'home' | 'work' | 'play' | 'meet' = 'home'
+        for (;;) {
+            const here = page
+            const picked: Move | 'home' | 'work' | 'play' | 'meet' | null = await panel.ask((pick) => {
+                const back = (title: string): Node =>
+                    h(
+                        'div',
+                        { class: 'head' },
+                        h('h2', {}, title),
+                        h(
+                            'button',
+                            {
+                                class: 'quiet',
+                                onclick: () => {
+                                    pick('home')
+                                },
+                            },
+                            'Back',
+                        ),
+                    )
+                const go = (move: Move, ...label: (Node | string)[]): Node =>
+                    h(
+                        'button',
+                        {
+                            disabled: !move.applicability.ok,
+                            onclick: () => {
+                                pick(move)
+                            },
+                        },
+                        ...label,
+                    )
+                if (here === 'work') {
+                    return [back('Work'), this.workList(list, pick)]
+                }
+                if (here === 'play') {
+                    return [back('Time together'), this.playList(session, list, go)]
+                }
+                if (here === 'meet') {
+                    return [back('The ring'), this.meetList(session, list, go)]
+                }
+                const next = calendarView(session.state, content)
+                    .meets.filter((meet) => meet.ranked && meet.rank === month.rank && meet.monthsUntil > 0)
+                    .toSorted((a, b) => a.monthsUntil - b.monthsUntil)[0]
+                const wait = next ? `${next.name} in ${String(next.monthsUntil)} mo.` : 'Nothing near'
+                return [
+                    h('div', { class: 'head' }, h('h2', {}, monthName(month.monthOfYear))),
+                    meters(month),
+                    h(
+                        'div',
+                        { class: 'grid' },
+                        h(
+                            'button',
+                            {
+                                onclick: () => {
+                                    pick('work')
+                                },
+                            },
+                            h('b', {}, 'Work'),
+                            h('small', {}, 'Get stronger, get tired'),
+                        ),
+                        h(
+                            'button',
+                            {
+                                onclick: () => {
+                                    pick('play')
+                                },
+                            },
+                            h('b', {}, 'Play'),
+                            h('small', {}, 'Time together'),
+                        ),
+                        h(
+                            'button',
+                            {
+                                onclick: () => {
+                                    if (rest) {
+                                        pick(rest)
+                                    }
+                                },
+                            },
+                            h('b', {}, 'Rest'),
+                            h('small', {}, `Let ${name} be`),
+                        ),
+                        h(
+                            'button',
+                            {
+                                class: today.length > 0 ? 'main' : '',
+                                onclick: () => {
+                                    pick('meet')
+                                },
+                            },
+                            h('b', {}, 'Compete'),
+                            h('small', {}, today.length > 0 ? 'A meet today!' : wait),
+                        ),
+                    ),
+                ]
+            })
+            if (picked === null) {
+                return
+            }
+            if (typeof picked === 'string') {
+                page = picked
+                continue
+            }
+            await this.perform(session, picked)
+            return
+        }
+    }
+
+    /** How hard, once for the page, and then what. The choice stays for the next month. */
+    private workList(list: readonly Move[], pick: (move: Move) => void): Node {
+        const train = ofType(list, 'train')
+        const page = h('div')
+        const draw = (): void => {
+            const hard = this.effort
+            page.replaceChildren(
+                h(
+                    'div',
+                    { class: 'trio', style: 'margin:0 0 .7rem' },
+                    ...INTENSITIES.map((intensity) => {
+                        const button = h('button', {}, part(cast.intensities, intensity))
+                        button.setAttribute('aria-pressed', String(intensity === hard))
+                        button.addEventListener('click', () => {
+                            this.effort = intensity
+                            draw()
+                        })
+                        return button
+                    }),
+                ),
+                h(
+                    'div',
+                    { class: 'grid' },
+                    ...this.content.drills.map((drill) => {
+                        const gains = Object.entries(drill.gains)
+                            .filter(([, gain]) => gain > 2)
+                            .toSorted((a, b) => b[1] - a[1])
+                            .map(([stat]) => part(cast.stats, stat).toLowerCase())
+                        const move = train.find(({ action }) => action.drill === drill.id && action.intensity === hard)
+                        return h(
+                            'button',
+                            {
+                                disabled: move?.applicability.ok !== true,
+                                onclick: () => {
+                                    if (move) {
+                                        pick(move)
+                                    }
+                                },
+                            },
+                            drill.name,
+                            h('small', {}, gains.join(', ')),
+                        )
+                    }),
+                ),
+            )
+        }
+        draw()
+        return page
+    }
+
+    private playList(
+        session: Session,
+        list: readonly Move[],
+        go: (move: Move, ...label: (Node | string)[]) => Node,
+    ): Node {
+        const { pastimes } = pastimesView(session.state, this.content)
+        return h(
+            'ul',
+            { class: 'list' },
+            ...ofType(list, 'play').map((move) => {
+                const view = pastimes.find((pastime) => pastime.pastime === move.action.pastime)
+                if (!view) {
+                    return null
+                }
+                const good = [
+                    [view.fatigue < -20, 'restful'],
+                    [view.stress < -25, 'calming'],
+                    [view.spirits > 12, 'good fun'],
+                    [view.bond > 3, 'brings you closer'],
+                    [view.weight < -1, 'slimming'],
+                    [
+                        view.gain !== null,
+                        view.gain ? `${part(cast.stats, view.gain.id)} ${String(view.gain.value)}` : '',
+                    ],
+                ] as const
+                const says = good.filter(([is]) => is).map(([, word]) => word)
+                const button = go(
+                    move,
+                    view.name,
+                    h('small', {}, view.open ? says.join(', ') : `From generation ${String(view.opensAt + 1)}`),
+                )
+                if (button instanceof HTMLElement) {
+                    button.classList.add('wide')
+                }
+                return h('li', {}, button)
+            }),
+        )
+    }
+
+    private meetList(
+        session: Session,
+        list: readonly Move[],
+        go: (move: Move, ...label: (Node | string)[]) => Node,
+    ): Node {
+        const { content } = this
+        const entries = ofType(list, 'enter_tournament')
+        const month = monthView(session.state, content)
+        const { meets } = calendarView(session.state, content)
+        const kit = kitView(session.state, content)
+        return h(
+            'ul',
+            { class: 'list' },
+            ...meets
+                .filter((meet) => meet.ranked && (meet.rank === month.rank || meet.monthsUntil === 0))
+                .toSorted((a, b) => a.monthsUntil - b.monthsUntil)
+                .slice(0, 4)
+                .map((meet) => {
+                    const mine = entries.filter((move) => move.action.tournament === meet.tournament)
+                    const open = mine.some((move) => move.applicability.ok)
+                    const rivals = content.tournaments.find((t) => t.id === meet.tournament)?.opponents ?? []
+                    const when = open
+                        ? 'today'
+                        : meet.monthsUntil === 0 && mine[0]
+                          ? refusal(mine[0])
+                          : `in ${String(meet.monthsUntil)} months`
+                    return h(
+                        'li',
+                        {},
+                        h('h3', {}, meet.name),
+                        h(
+                            'p',
+                            { class: 'note' },
+                            `Rank ${meet.rank}, ${when}. Costs ${String(meet.fee)}, pays ${String(meet.prize)}.`,
+                        ),
+                        open &&
+                            h(
+                                'p',
+                                { class: 'note' },
+                                `Against ${rivals.map((r) => `${r.name} (${part(cast.classes, r.stance).name.toLowerCase()})`).join(', ')}.`,
+                            ),
+                        open &&
+                            h(
+                                'div',
+                                { class: 'trio' },
+                                ...TECHNIQUE_CLASSES.map((stance) => {
+                                    const move = mine.find(({ action }) => action.stance === stance)
+                                    const style = part(cast.classes, stance)
+                                    const known = kit.known.filter((technique) => technique.class === stance).length
+                                    return move
+                                        ? go(move, style.name, h('small', {}, known > 0 ? style.line : 'knows none'))
+                                        : null
+                                }),
+                            ),
+                    )
+                }),
+        )
+    }
+
+    private async perform(session: Session, move: Move): Promise<void> {
+        const { place, panel, content } = this
+        const { action } = move
+        const next = dispatch(session, action)
+        if (next === session) {
+            return
+        }
+        const name = this.name(session)
+        const hero = this.seat(session)
+        const before = monthView(session.state, content)
+        const after = monthView(next.state, content)
+        hero.boredS = Infinity
+        hero.path = []
+        this.keep(next)
+        place.audio.play('confirm')
+
+        if (action.type === 'enter_tournament') {
+            const meet = meetView(session.state, action, content)
+            place.hollow.setFair(true)
+            place.setSky({ hour: 13 }, 1)
+            place.mood('fair')
+            place.look('beast')
+            panel.say(`You walk to ${meet.name}. Half the valley is there already.`)
+            await place.go(hero, 'gate', 2)
+            panel.curtain(meet.name)
+            await place.wait(1.1)
+            await showMeet(place, panel, content, meet, name)
+            const { result } = after.ledger
+            let line =
+                result?.won === true ? `${name} wins ${meet.name}!` : `${name} is out. It was a good walk, anyway.`
+            if (after.rank !== before.rank) {
+                line += ` ${name} is now rank ${after.rank}.`
+            }
+            if (result?.won === true) {
+                place.audio.play('fanfare')
+            }
+            panel.say(line, chips(changes(before, after)))
+            await place.wait(3.4)
+            panel.curtain('')
+            await place.wait(0.6)
+            place.setRival(null)
+            place.hollow.setFair(false)
+            const gate = place.hollow.places.gate
+            place.put(hero, gate.x, gate.z - 1.5, Math.PI)
+            place.setSky({ hour: 18 }, 0)
+            place.mood('evening')
+            place.look('beast', true)
+            panel.curtain(null)
+        } else {
+            const doing = doingOf(action)
+            const line = say(doing.line, name)
+            panel.say(line)
+            place.setSky({ hour: doing.hour ?? 11 }, 2.5)
+            place.look('beast')
+            await place.go(hero, doing.place, 1.8)
+            await place.act(hero, doing.act)
+            const again = place.act(hero, doing.act)
+            panel.say(line, chips(changes(before, after)))
+            place.audio.play('reward')
+            await again
+            await place.wait(0.6)
+        }
+        this.seat(next)
+        if (after.ledger.moment === null) {
+            place.setSky({ hour: 18.2 }, 2)
+        }
+    }
+
+    private async moment(session: Session, list: readonly Move[]): Promise<void> {
+        const { place, panel, content } = this
+        const month = monthView(session.state, content)
+        const { moment } = month.ledger
+        const { hero } = place
+        if (!moment || !hero) {
+            return
+        }
+        const name = this.name(session)
+        const habit = part(cast.habits, moment.habit)
+        const character = characterView(session.state, content)
+        const view = character.habits.find((candidate) => candidate.habit === moment.habit)
+        hero.boredS = Infinity
+        place.look('beast')
+        place.setSky({ hour: 16.5 }, 2)
+        const seen = new Rng(`${String(session.seed)}/seen/${String(month.month)}`).pick(habit.seen)
+        panel.say(say(seen, name))
+        await place.act(hero, habit.act)
+        hero.creature.lookAt(place.stage.camera.position)
+        const picked = await panel.ask<Move | 'silence'>((pick) => {
+            const answers = ofType(list, 'respond')
+            const on = (answer: 'praise' | 'scold') => (): void => {
+                const move = answers.find((candidate) => candidate.action.answer === answer)
+                if (move) {
+                    pick(move)
+                }
+            }
+            return [
+                h('p', { class: 'said' }, say(seen, name)),
+                h(
+                    'p',
+                    { class: 'note', style: 'margin-bottom:.8rem' },
+                    h('strong', {}, moment.name),
+                    view ? `, once it is a habit: ${effectWords(view.effects, content.tuning.scale, false)}.` : '',
+                    view ? bar(view.strength / view.cap) : '',
+                ),
+                h(
+                    'div',
+                    { class: 'trio' },
+                    h('button', { class: 'main', onclick: on('praise') }, 'Praise'),
+                    h('button', { onclick: on('scold') }, 'Scold'),
+                    h(
+                        'button',
+                        {
+                            class: 'quiet',
+                            onclick: () => {
+                                pick('silence')
+                            },
+                        },
+                        'Let it be',
+                    ),
+                ),
+            ]
+        })
+        if (picked === null) {
+            return
+        }
+        if (picked === 'silence') {
+            this.silentIn = month.month
+            hero.creature.lookAt(null)
+            return
+        }
+        const next = dispatch(session, picked.action)
+        const after = monthView(next.state, content)
+        this.keep(next)
+        const praised = picked.action.type === 'respond' && picked.action.answer === 'praise'
+        const { warm, bold, stubborn } = hero.looks.temperament
+        place.look('face')
+        panel.say(say(praised ? habit.praise : habit.scold, name), chips(changes(month, after)))
+        if (praised) {
+            place.feel(hero, { joy: 1, sad: 0, anger: 0 })
+            place.audio.play('twinkle')
+            await place.act(hero, warm > 0.1 ? 'nuzzle' : bold > 0 ? 'proud' : 'dance')
+        } else {
+            place.feel(hero, stubborn > 0.3 ? { anger: 0.9, joy: 0 } : { sad: 0.9, fear: bold < 0 ? 0.6 : 0, joy: 0 })
+            await place.act(hero, stubborn > 0.3 ? 'sulk' : bold < 0 ? 'cower' : 'sulk')
+        }
+        await place.wait(0.9)
+        hero.creature.lookAt(null)
+        this.seat(next)
+    }
+
+    private async dinner(session: Session, list: readonly Move[]): Promise<void> {
+        const { place, panel, content } = this
+        const { hero } = place
+        if (!hero) {
+            return
+        }
+        const name = this.name(session)
+        const month = monthView(session.state, content)
+        const character = characterView(session.state, content)
+        hero.boredS = Infinity
+        place.setSky({ hour: 18.6 }, 2.5)
+        place.mood('evening')
+        place.look('beast')
+        void place.go(hero, 'trough', 1.6)
+        const picked = await panel.ask<Move | 'nothing'>((pick) => [
+            h('div', { class: 'head' }, h('h2', {}, 'Supper')),
+            h(
+                'div',
+                { class: 'grid' },
+                ...ofType(list, 'feed').map((move) => {
+                    const food = content.foods.find((candidate) => candidate.id === move.action.food)
+                    const taste =
+                        character.loves?.food === move.action.food
+                            ? 'Loves this'
+                            : character.hates?.food === move.action.food
+                              ? 'Cannot stand it'
+                              : food && food.weight > 3
+                                ? 'Soothing, fattening'
+                                : food && food.stress < 0
+                                  ? 'Light and calming'
+                                  : 'Filling'
+                    return h(
+                        'button',
+                        {
+                            onclick: () => {
+                                pick(move)
+                            },
+                        },
+                        food?.name ?? '',
+                        h('small', {}, taste),
+                    )
+                }),
+                h(
+                    'button',
+                    {
+                        class: 'quiet',
+                        onclick: () => {
+                            pick('nothing')
+                        },
+                    },
+                    'Nothing tonight',
+                ),
+            ),
+        ])
+        if (picked === null) {
+            return
+        }
+        if (picked === 'nothing') {
+            this.hungryIn = month.month
+            panel.say(`${name} looks into the trough, and then at you, and then into the trough.`)
+            await place.act(hero, 'sulk')
+            return
+        }
+        const next = dispatch(session, picked.action)
+        const after = monthView(next.state, content)
+        const known = characterView(next.state, content)
+        this.keep(next)
+        const food = picked.action.type === 'feed' ? picked.action.food : ''
+        const loved = known.loves?.food === food
+        const hated = known.hates?.food === food
+        const line = loved ? cast.tastes.loves : hated ? cast.tastes.hates : part(cast.foods, food).line
+        await place.waitFor(() => !hero.creature.moving, 5)
+        if (hated) {
+            await place.act(hero, 'refuse')
+        }
+        panel.say(say(line, name), chips(changes(month, after)))
+        await place.act(hero, 'eat')
+        if (loved) {
+            place.feel(hero, { joy: 1 })
+            await place.act(hero, 'dance')
+        }
+        await place.wait(0.5)
+    }
+
+    private async turn(session: Session, list: readonly Move[]): Promise<void> {
+        const { place, panel, content } = this
+        const { hero } = place
+        const move = ofType(list, 'advance_month')[0]
+        if (!hero || !move) {
+            throw new Error('the month cannot end')
+        }
+        const next = dispatch(session, move.action)
+        const after = monthView(next.state, content)
+        place.setSky({ hour: 22 }, 1.6)
+        place.mood('night')
+        place.look('home')
+        panel.hide()
+        hero.creature.act(RESTING)
+        await place.wait(1.5)
+        this.keep(next)
+        if (!after.alive) {
+            return
+        }
+        panel.curtain(monthName(after.monthOfYear))
+        await place.wait(0.55)
+        this.seat(next)
+        const yard = place.hollow.places.meadow
+        place.put(hero, yard.x + place.rng.range(-2, 2), yard.z + place.rng.range(0, 3), place.rng.range(-0.6, 0.6))
+        hero.creature.act('wake')
+        hero.boredS = 3
+        const weather = place.rng.pick(WEATHERS[Math.floor(after.monthOfYear / 3) % 4])
+        place.setSky({ monthOfYear: after.monthOfYear, hour: 6.2, weather }, 0)
+        place.setSky({ hour: MORNING }, 4)
+        place.mood('day')
+        place.look('home', true)
+        await place.wait(0.35)
+        panel.curtain(null)
+    }
+
+    // --- the end ----------------------------------------------------------------------------------------------
+
+    private async farewell(session: Session): Promise<void> {
+        const { place, panel, content } = this
+        const { hero } = place
+        const name = this.name(session)
+        const month = monthView(session.state, content)
+        const character = characterView(session.state, content)
+        if (hero) {
+            hero.boredS = Infinity
+            const spot = place.hollow.places.orchard
+            place.put(hero, spot.x, spot.z, spot.heading + Math.PI)
+            hero.creature.act(RESTING)
+        }
+        place.setSky({ monthOfYear: month.monthOfYear, hour: 19.6, weather: 'clear' }, 0)
+        place.mood('farewell')
+        place.look('beast', true)
+        const habit = character.habits.toSorted((a, b) => b.strength - a.strength)[0]
+        const known = habit && habit.strength > 0 ? ` It was known ${part(cast.habits, habit.habit).known}.` : ''
+        const loved = character.loves ? ` It loved ${character.loves.name.toLowerCase()}.` : ''
+        const years = `${String(Math.floor(month.age / 12))} years and ${String(month.age % 12)} months`
+        const on = await panel.ask<true>((pick) => [
+            h('h2', { class: 'title' }, `Good night, ${name}.`),
+            h('p', { class: 'said' }, `${name} lived ${years} and reached rank ${month.rank}.${known}${loved}`),
+            h(
+                'button',
+                {
+                    class: 'main wide',
+                    onclick: () => {
+                        pick(true)
+                    },
+                },
+                'Go to the jar',
+            ),
+        ])
+        if (on === null) {
+            return
+        }
+        place.look('jar')
+        place.setSky({ hour: 21 }, 3)
+        let word = ''
+        const picked = await panel.ask<Move>((pick) => {
+            const answer = h('div')
+            const read = (keyword: string): void => {
+                word = keyword
+                answer.replaceChildren(...(word === '' ? [] : this.futures(session, word, name, pick)))
+            }
+            return [
+                h('h2', { class: 'title' }, 'Who is next?'),
+                h('p', { class: 'said' }, `Say a word, and choose what ${name} leaves behind.`),
+                this.wordForm('', '', nothing, read),
+                answer,
+            ]
+        }, true)
+        if (picked === null) {
+            return
+        }
+        await this.hatch(dispatch(session, picked.action))
+    }
+
+    /** The legacies for a word, each with what it is worth. The portal says all of it. */
+    private futures(session: Session, word: string, name: string, pick: (move: Move) => void): Node[] {
+        const { content } = this
+        const view = successionView(session.state, content, word)
+        const inherited = view.inherited.map((habit) => habit.name.toLowerCase()).slice(0, 2)
+        const family = familyOf(session, content)
+        const offers = successions(session.state, content, word).flatMap((move) => {
+            const { action } = move
+            if (action.type !== 'succeed' || !move.applicability.ok) {
+                return []
+            }
+            const seat = action.replace === undefined ? undefined : family.coaches[action.replace]
+            const words: [string, string] =
+                action.legacy === 'offspring'
+                    ? [
+                          `It is ${name}'s child`,
+                          `Family looks${inherited.length > 0 ? `, and ${inherited.join(' and ')}` : ''}. Starts strong in ${best(view.offspring)}.`,
+                      ]
+                    : action.legacy === 'coach'
+                      ? [
+                            `${name} stays to teach`,
+                            seat
+                                ? `${nameOf(seat.keyword)} gives up its place on the ranch.`
+                                : `Lives on the ranch and teaches ${best(view.asCoach)}.`,
+                        ]
+                      : ['A stranger', 'Nothing carries over.']
+            return [
+                h(
+                    'button',
+                    {
+                        class: 'wide',
+                        style: 'margin-top:.55rem',
+                        onclick: () => {
+                            pick(move)
+                        },
+                    },
+                    words[0],
+                    h('small', {}, words[1]),
+                ),
+            ]
+        })
+        const reading = `The jar hears ${article(view.origin.breedName).toLowerCase()}, ${temperWords(view.temper)}, strong in ${best(view.origin.affinity)}.`
+        return [h('p', { class: 'said', style: 'margin:.9rem 0 .3rem' }, reading), ...offers]
+    }
+
+    // --- the menu ---------------------------------------------------------------------------------------------
+
+    /** Only while a question is open. The loop then shows the page in the question's place. */
+    private menu(): void {
+        if (this.panel.asking) {
+            this.wantsMenu = true
+            this.panel.interrupt()
+        }
+    }
+
+    private async about(session: Session): Promise<void> {
+        const { panel, place, content } = this
+        place.look('face')
+        const picked = await panel.ask<'back' | 'undo' | 'leave'>(
+            (pick) => aboutPage(session, content, this.name(session), place, pick),
+            true,
+        )
+        if (picked === 'undo') {
+            this.silentIn = -1
+            this.hungryIn = -1
+            this.keep(undo(session))
+        } else if (picked === 'leave') {
+            clear()
+            this.session = null
+            this.seated = ''
+        }
+    }
+}
+
+function nothing(): void {
+    // The story goes on without it.
+}
+
+/** The two highest, as words. */
+function best(list: readonly { readonly id: string; readonly value: number }[]): string {
+    return list
+        .toSorted((a, b) => b.value - a.value)
+        .slice(0, 2)
+        .map((stat) => part(cast.stats, stat.id).toLowerCase())
+        .join(' and ')
+}
+
+function meter(name: string, value: MonthView['fatigue'], badHigh: boolean): Node {
+    const bad = badHigh ? value.value * 2 > value.cap : value.value * 4 < value.cap
+    return h('div', {}, name, bar(value.value / value.cap, bad))
+}
+
+function article(noun: string): string {
+    return `${/^[aeiou]/iu.test(noun) ? 'An' : 'A'} ${noun}`
+}
+
+function bondOf(month: MonthView): number {
+    return month.bond.value / month.bond.cap
+}
+
+function doingOf(action: Move['action']): Doing {
+    if (action.type === 'train') {
+        return part(cast.drills, action.drill)
+    }
+    if (action.type === 'play') {
+        return part(cast.pastimes, action.pastime)
+    }
+    return { place: 'barn', act: RESTING, line: 'NAME does nothing, and does it thoroughly.', hour: 14 }
+}
+
+function feelingOf(month: MonthView, bold: number): Partial<Feeling> {
+    const spirits = month.spirits.value / month.spirits.cap
+    const strain = clamp01((month.stress.value / month.stress.cap - 0.35) * 1.5)
+    return {
+        joy: clamp01((spirits - 0.45) * 1.8),
+        sad: clamp01((0.4 - spirits) * 2.2),
+        tired: clamp01((month.fatigue.value / month.fatigue.cap - 0.3) * 1.4),
+        anger: bold > 0 ? strain * 0.8 : 0,
+        fear: bold > 0 ? 0 : strain * 0.8,
+    }
+}
+
+function meters(month: MonthView): Node {
+    return h(
+        'div',
+        { class: 'meters' },
+        meter('Tired', month.fatigue, true),
+        meter('Strain', month.stress, true),
+        meter('Spirits', month.spirits, false),
+        meter('Bond', month.bond, false),
+    )
+}
+
+function chips(list: ReturnType<typeof changes>): Node | null {
+    if (list.length === 0) {
+        return null
+    }
+    return h('div', { class: 'chips' }, ...list.map((c) => h('span', { class: c.good ? 'up' : 'down' }, c.text)))
+}
+
+function aboutPage(
+    session: Session,
+    content: Content,
+    name: string,
+    place: Place,
+    pick: (answer: 'back' | 'undo' | 'leave') => void,
+): (Node | string)[] {
+    const month = monthView(session.state, content)
+    const character: CharacterView = characterView(session.state, content)
+    const kit = kitView(session.state, content)
+    const { past } = lineageView(session)
+    const top = Math.max(60, ...month.stats.map((stat) => stat.value))
+    const habits = character.habits.filter((habit) => habit.strength > 0).toSorted((a, b) => b.strength - a.strength)
+    const tastes = [
+        character.loves ? `Loves ${character.loves.name.toLowerCase()}.` : 'Its favorite food is still a secret.',
+        character.hates ? `Cannot stand ${character.hates.name.toLowerCase()}.` : '',
+    ]
+    const sound = h('button', {}, place.audio.muted ? 'Sound on' : 'Sound off')
+    sound.addEventListener('click', () => {
+        place.audio.muted = !place.audio.muted
+        sound.textContent = place.audio.muted ? 'Sound on' : 'Sound off'
+    })
+    return [
+        h(
+            'div',
+            { class: 'head' },
+            h('h2', {}, name),
+            h(
+                'button',
+                {
+                    class: 'main',
+                    onclick: () => {
+                        pick('back')
+                    },
+                },
+                'Back',
+            ),
+        ),
+        h(
+            'p',
+            { class: 'said' },
+            `${article(month.breedName)}, ${temperWords(character.temper)}. ${String(month.age)} months old, about ${String(month.lifespan)} to go. ${tastes.join(' ')}`,
+        ),
+        h(
+            'div',
+            { class: 'stats' },
+            ...month.stats.map((stat) =>
+                h('div', {}, part(cast.stats, stat.id), h('span', {}, String(stat.value)), bar(stat.value / top)),
+            ),
+        ),
+        h(
+            'section',
+            { class: 'block' },
+            h('h3', {}, 'Habits'),
+            ...(habits.length === 0
+                ? [h('p', { class: 'note' }, 'None yet. What you praise, it becomes.')]
+                : habits.map((habit) =>
+                      h(
+                          'p',
+                          {},
+                          `${habit.name} `,
+                          h('span', { class: 'note' }, effectWords(habit.effects, content.tuning.scale, true)),
+                          bar(habit.strength / habit.cap),
+                      ),
+                  )),
+        ),
+        h(
+            'section',
+            { class: 'block' },
+            h('h3', {}, 'In the ring'),
+            ...kit.known.map((technique) =>
+                h(
+                    'p',
+                    {},
+                    `${technique.name} `,
+                    h('span', { class: 'note' }, part(cast.classes, technique.class).name),
+                ),
+            ),
+            ...kit.prospects.map((prospect) => {
+                const missing = prospect.shortfall
+                    .filter((stat) => stat.value > 0)
+                    .map((stat) => `${String(stat.value)} more ${part(cast.stats, stat.id).toLowerCase()}`)
+                const wants = missing.length === 0 ? 'ready to learn' : `needs ${missing.join(' and ')}`
+                return h('p', { class: 'note' }, `${prospect.name}: ${wants}, at ${prospect.drillName}.`)
+            }),
+        ),
+        ...(past.length === 0
+            ? []
+            : [
+                  h(
+                      'section',
+                      { class: 'block' },
+                      h('h3', {}, 'Before'),
+                      ...past.map((life) =>
+                          h(
+                              'p',
+                              {},
+                              `${nameOf(life.keyword)} `,
+                              h(
+                                  'span',
+                                  { class: 'note' },
+                                  `${life.breedName}, ${String(life.months)} months, rank ${life.rank}${life.habit ? `, known ${part(cast.habits, life.habit.habit).known}` : ''}`,
+                              ),
+                          ),
+                      ),
+                  ),
+              ]),
+        h(
+            'div',
+            { class: 'trio block' },
+            sound,
+            h(
+                'button',
+                {
+                    disabled: session.actions.length === 0,
+                    onclick: () => {
+                        pick('undo')
+                    },
+                },
+                'Take back',
+            ),
+            h(
+                'button',
+                {
+                    class: 'quiet',
+                    onclick: () => {
+                        pick('leave')
+                    },
+                },
+                'New farm',
+            ),
+        ),
+    ]
+}

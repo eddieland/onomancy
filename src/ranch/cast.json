@@ -1,0 +1,211 @@
+{
+  "breeds": {
+    "loam-strider": {
+      "plans": ["trundle", "lump", "gawp"],
+      "coats": ["shaggy", "plush"],
+      "palettes": ["moss", "cocoa", "marmalade", "oat", "slate", "honey"],
+      "line": "It smells of rain on dug earth and has already sat on something."
+    },
+    "ashvane": {
+      "plans": ["stilt", "trundle", "skulk"],
+      "coats": ["shaggy", "downy", "slick"],
+      "palettes": ["ember", "storm", "copper", "toadstool", "honey", "jam"],
+      "line": "It is warm to the touch and would like a word with whoever is in charge."
+    },
+    "mirefox": {
+      "plans": ["drift", "dawdle", "skulk"],
+      "coats": ["plush", "downy", "slick"],
+      "palettes": ["tide", "midnight", "dusk", "cloud", "carnival", "coral"],
+      "line": "It looked at the gate, the latch, and you, in that order."
+    }
+  },
+  "drills": {
+    "stone-haul": {
+      "place": "haul",
+      "act": "haul",
+      "line": "NAME moves the big stones to where the other big stones were."
+    },
+    "ridge-circuit": {
+      "place": "leap",
+      "act": "leap",
+      "line": "NAME runs the ridge, and then the ridge again, in case it had changed."
+    },
+    "set-forms": { "place": "brace", "act": "brace", "line": "NAME holds each pose until the fence looks away first." },
+    "puzzle-box": { "place": "ponder", "act": "ponder", "line": "NAME studies the box. The box gives nothing away." }
+  },
+  "pastimes": {
+    "hedge-walk": {
+      "place": "gate",
+      "act": "sniff",
+      "hour": 9,
+      "line": "You walk the long way round. NAME reads every post like a letter."
+    },
+    "pond-swim": {
+      "place": "pond",
+      "act": "play",
+      "hour": 14,
+      "line": "NAME enters the pond with dignity and leaves it without."
+    },
+    "long-brushing": {
+      "place": "barn",
+      "act": "nuzzle",
+      "hour": 17,
+      "line": "An hour with the brush. There is now enough left over for a second NAME."
+    },
+    "ball-game": {
+      "place": "meadow",
+      "act": "play",
+      "hour": 11,
+      "line": "The rules change four times. NAME wins under all of them."
+    },
+    "open-sky-night": {
+      "place": "orchard",
+      "act": "nap",
+      "hour": 22.5,
+      "line": "You name some stars. NAME names one too. It will not say what."
+    },
+    "market-day": {
+      "place": "gate",
+      "act": "proud",
+      "hour": 10,
+      "line": "Everybody at the market wanted to meet NAME. NAME agreed with them."
+    }
+  },
+  "habits": {
+    "digging": {
+      "act": "dig",
+      "seen": [
+        "NAME has dug a hole. There is nothing in it, and NAME is thrilled.",
+        "NAME dug a second hole, so that the first has company.",
+        "The path is now mostly holes. NAME presents them to you."
+      ],
+      "praise": "NAME will be digging again. It thinks you like holes. Perhaps you do.",
+      "scold": "NAME fills in one hole, slowly, looking at you the whole time.",
+      "known": "for holes"
+    },
+    "napping": {
+      "act": "nap",
+      "seen": [
+        "NAME is asleep in the exact middle of everything.",
+        "NAME sat down to think and thought itself unconscious.",
+        "NAME has found the one warm stone and will not be moved."
+      ],
+      "praise": "NAME opens one eye, approves of you, and closes it.",
+      "scold": "NAME gets up as if the ground had let it down.",
+      "known": "for sleeping anywhere"
+    },
+    "showing-off": {
+      "act": "proud",
+      "seen": [
+        "NAME is walking up and down in front of the window. There is nobody at the window.",
+        "NAME did a small jump and is waiting for you to have seen it.",
+        "NAME holds a pose. It has been a while now."
+      ],
+      "praise": "NAME grows by about a hand. This will come back to you.",
+      "scold": "NAME finishes the pose, but quietly.",
+      "known": "for an audience, or without one"
+    },
+    "roughhousing": {
+      "act": "slam",
+      "seen": [
+        "NAME has beaten the fence post, two falls to one.",
+        "NAME charged the haystack. The haystack was not ready.",
+        "NAME wants you to push back. You would lose."
+      ],
+      "praise": "NAME knocks you over to say thank you.",
+      "scold": "NAME puts the post back, more or less upright.",
+      "known": "for fighting furniture"
+    },
+    "gorging": {
+      "act": "eat",
+      "seen": [
+        "The trough was full. NAME looks at the trough as if it had been robbed.",
+        "NAME ate the lunch, and then the bag.",
+        "NAME is chewing. You had not given it anything."
+      ],
+      "praise": "NAME licks your hand, and then checks the hand for more.",
+      "scold": "NAME returns half a carrot.",
+      "known": "for second suppers"
+    },
+    "wandering": {
+      "act": "sniff",
+      "seen": [
+        "NAME was gone all morning and came back with a stick and no explanation.",
+        "The gate is open. NAME is on the other side of it, admiring the gate.",
+        "NAME has been seen in the next valley. People waved."
+      ],
+      "praise": "NAME looks at the hills. The hills look back.",
+      "scold": "NAME comes in, but leaves one foot outside.",
+      "known": "for being somewhere else"
+    },
+    "clinging": {
+      "act": "nuzzle",
+      "seen": [
+        "NAME is standing on your foot. It is not an accident.",
+        "NAME has followed you to the well, the shed, and the well.",
+        "NAME leans on you until you are holding up most of NAME."
+      ],
+      "praise": "NAME stays. You may as well sit down.",
+      "scold": "NAME moves one step away and watches to see if that was enough.",
+      "known": "for leaning on people"
+    },
+    "watching": {
+      "act": "ponder",
+      "seen": [
+        "NAME has watched a beetle for an hour. It seems to have learned something.",
+        "NAME sits very still and knows where everybody is.",
+        "NAME looked at you for some time, and then nodded."
+      ],
+      "praise": "NAME already knew you were going to say that.",
+      "scold": "NAME turns round and watches you in the pond instead.",
+      "known": "for noticing"
+    }
+  },
+  "foods": {
+    "field-mash": { "color": "#d9b45b", "line": "NAME eats the mash the way one fills in a form." },
+    "river-catch": {
+      "color": "#7fa9c0",
+      "line": "NAME carries the fish round once, so that everyone can see it, and eats it."
+    },
+    "honeycake": { "color": "#e8a13a", "line": "There was honeycake. There are now crumbs, and soon not those." }
+  },
+  "tastes": {
+    "loves": "NAME stops, stares at the bowl, and makes a sound you have not heard before. This is the one.",
+    "hates": "NAME eats it one crumb at a time, looking straight at you. Never this again."
+  },
+  "tempers": {
+    "bold": { "axis": "bold", "low": "timid", "high": "bold" },
+    "warm": { "axis": "warm", "low": "aloof", "high": "affectionate" },
+    "lively": { "axis": "busy", "low": "unhurried", "high": "restless" },
+    "stubborn": { "axis": "stubborn", "low": "easygoing", "high": "stubborn" }
+  },
+  "classes": {
+    "strike": { "name": "Strike", "acts": ["rush", "slam"], "line": "hit first" },
+    "feint": { "name": "Feint", "acts": ["trick"], "line": "be elsewhere" },
+    "ward": { "name": "Ward", "acts": ["brace"], "line": "let them tire" }
+  },
+  "stats": {
+    "might": "Might",
+    "guard": "Guard",
+    "pace": "Pace",
+    "wit": "Wit",
+    "grit": "Grit",
+    "poise": "Poise"
+  },
+  "intensities": { "light": "Easy", "normal": "Steady", "hard": "Hard" },
+  "effects": {
+    "training": "learns STAT",
+    "ring": "STAT in the ring",
+    "rest": "recovers from rest",
+    "fatigue_cost": "tires from work",
+    "stress_cost": "strains from work",
+    "appetite": "gets hungry",
+    "coins": "coins a month"
+  },
+  "refusals": {
+    "wrong_month": "not this month",
+    "rank_too_low": "rank too low",
+    "cannot_pay": "cannot pay the fee",
+    "not_open_yet": "for a later generation"
+  }
+}
