@@ -31,10 +31,10 @@
     },
     "eyes": {
       "count": 2,
-      "size": 0,
-      "spacing": 0.5,
+      "size": 0.35,
+      "spacing": 0.6,
       "pupil": "round",
-      "lid": 0.3
+      "lid": 0
     },
     "temperament": {
       "bold": 0.45,
@@ -52,8 +52,7 @@
       "legs": "#33426b",
       "boots": "#3f2a20",
       "trim": "#e2a93f",
-      "rolled": 0.8,
-      "lines": 1
+      "rolled": 0.3
     },
     "voice": {
       "pitchHz": 196,
@@ -72,46 +71,46 @@
   },
   "faces": {
     "plain": {
-      "lidUpper": [0.2, 0.2],
+      "lidUpper": [0, 0],
       "lidLower": [0, 0],
       "smile": [0.15, 0.15],
       "browRaise": [0, 0],
       "browAngle": [0, 0]
     },
     "smile": {
-      "lidUpper": [0.24, 0.24],
-      "lidLower": [0.35, 0.35],
-      "smile": [0.75, 0.6],
+      "lidUpper": [0, 0],
+      "lidLower": [0.2, 0.2],
+      "smile": [0.7, 0.55],
       "browRaise": [0.3, 0.3],
       "browAngle": [0, 0]
     },
     "laugh": {
-      "lidUpper": [0.42, 0.42],
-      "lidLower": [0.85, 0.85],
+      "lidUpper": [0, 0],
+      "lidLower": [1, 1],
       "smile": [1, 1],
       "browRaise": [0.5, 0.5],
       "browAngle": [0, 0]
     },
     "doubt": {
-      "lidUpper": [0.05, 0.42],
+      "lidUpper": [0, 0.45],
       "lidLower": [0, 0.1],
       "smile": [0.5, -0.2],
       "browRaise": [0.9, -0.4],
       "browAngle": [0, 0.1]
     },
     "soft": {
-      "lidUpper": [0.34, 0.34],
+      "lidUpper": [0.15, 0.15],
       "lidLower": [0.15, 0.15],
       "smile": [0.3, 0.3],
       "browRaise": [0.25, 0.25],
       "browAngle": [-0.5, -0.5]
     },
     "worry": {
-      "lidUpper": [0.3, 0.3],
-      "lidLower": [0.1, 0.1],
+      "lidUpper": [0.05, 0.05],
+      "lidLower": [0, 0],
       "smile": [-0.4, -0.4],
-      "browRaise": [0.45, 0.45],
-      "browAngle": [-0.75, -0.75]
+      "browRaise": [0.8, 0.8],
+      "browAngle": [-1, -1]
     }
   },
   "gate": [

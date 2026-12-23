@@ -106,7 +106,7 @@ export function skinMaterial(coat: CoatId, uniforms: SkinUniforms, clothed = fal
             wrap: 0.7,
             mottle: 0.1,
             mottleScale: 7,
-            rim: 2.1,
+            rim: 1.5,
             fragment: MARK_FRAGMENT + SKIN_FRAGMENT + FELT,
         })
     }
@@ -220,6 +220,23 @@ const PUPIL: Record<PupilId, string> = {
     bar: 'length(max(abs(q) - vec2(s * 1.05, s * 0.18), 0.0)) - s * 0.3',
     star: 'length(q) - s * (0.92 + 0.3 * cos(atan(q.x, q.y) * 5.0))',
     heart: 'heart(q / s) * s',
+}
+
+/** A boot button, sewn on: black, round and polished, with one window in it. A person has these. */
+export function beadMaterial(): MeshLambertMaterial {
+    return dress(new MeshLambertMaterial({ color: '#1f1315' }), {
+        wrap: 0.6,
+        mottle: 0,
+        rim: 0.5,
+        uniforms: {},
+        fragment: `
+            {
+                ${LIGHT}
+                vec3 n = normalize(vNormal);
+                float window = 1.0 - smoothstep(0.17, 0.23, length(n.xy - vec2(-0.3, 0.4)));
+                totalEmissiveRadiance += (sceneLight + 0.12) * window;
+            }`,
+    })
 }
 
 /** Wet, deep and awake. The iris lies behind the surface, so it slides against the rim as you move around it. */

@@ -70,6 +70,8 @@ interface MouthShape {
     reach: number
     /** Height of the cut in skull radii, from the middle (0) to a corner (1). */
     curve: (t: number) => number
+    /** How far the fold along it goes into the face, in skull radii. */
+    crease?: number
 }
 
 const WIDE: Record<PlanId, number> = {
@@ -91,7 +93,7 @@ const EYES: Record<MouthId, [number, number]> = {
     jowl: [0.5, 0.24],
     tusks: [0.5, 0.24],
     beak: [0.54, 0.2],
-    lips: [0.4, 0.06],
+    lips: [0.44, 0.02],
 }
 
 export function buildHead(looks: Looks, life: Life, frame: Frame, b: Build): HeadPlan {
@@ -110,12 +112,17 @@ export function buildHead(looks: Looks, life: Life, frame: Frame, b: Build): Hea
 
     // Skull, crown and cheeks. Weight and babyhood both sit in the cheeks.
     const plump = 1 + girth * 0.12 + baby * 0.08 + (shape.round - 0.5) * 0.2
-    ball(0, 0.06, -0.06, w, 0.92 * tall, 0.95, 0.2)
-    ball(0, 0.36 * tall, 0.12, 0.72 * w, 0.56, 0.7, 0.3)
+    if (plan === 'folk') {
+        // A bun: wider than it is high, with no chin and no brow.
+        ball(0, 0, 0, 1.06, 0.92, 0.96, 0.2)
+        ball(0, -0.3, 0.14, 1.02, 0.62, 0.84, 0.3)
+    } else {
+        ball(0, 0.06, -0.06, w, 0.92 * tall, 0.95, 0.2)
+        ball(0, 0.36 * tall, 0.12, 0.72 * w, 0.56, 0.7, 0.3)
+    }
     for (const side of SIDES) {
         if (plan === 'folk') {
-            ball(0.44 * side, -0.26, 0.42, 0.36 * plump, 0.32 * plump, 0.36 * plump, 0.26)
-            ball(0.98 * side, -0.06, -0.08, 0.12, 0.2, 0.14, 0.07, side * -0.2)
+            ball(1.08 * side, -0.12, -0.04, 0.15, 0.2, 0.12, 0.05, side * -0.2)
         } else {
             ball(0.5 * side, -0.3 - old * 0.14, 0.3, 0.46 * plump, (0.42 + old * 0.06) * plump, 0.46 * plump, 0.28)
         }
@@ -130,7 +137,13 @@ export function buildHead(looks: Looks, life: Life, frame: Frame, b: Build): Hea
     const [turn0, up0] = EYES[looks.mouth]
     const count = looks.eyes.count
     const big =
-        R * lerp(0.225, 0.35, looks.eyes.size) * (1 + baby * 0.26) * (1 - old * 0.06) * (plan === 'gawp' ? 0.88 : 1)
+        plan === 'folk'
+            ? R * lerp(0.13, 0.2, looks.eyes.size)
+            : R *
+              lerp(0.225, 0.35, looks.eyes.size) *
+              (1 + baby * 0.26) *
+              (1 - old * 0.06) *
+              (plan === 'gawp' ? 0.88 : 1)
     const apart = turn0 + (looks.eyes.spacing - 0.5) * 0.16 + (plan === 'skulk' || plan === 'stilt' ? 0.08 : 0)
     const up = plan === 'gawp' ? up0 + 0.38 : up0
     const spots: { turn: number; up: number; size: number }[] = []
@@ -177,8 +190,8 @@ export function buildHead(looks: Looks, life: Life, frame: Frame, b: Build): Hea
             brow: b.joint(`${tag}-brow`, bone, browAt),
         }
     })
-    // Flesh around each eye, and then the socket out of it.
-    for (const eye of eyes) {
+    // Flesh around each eye, and then the socket out of it. A button has no flesh around it.
+    for (const eye of plan === 'folk' ? [] : eyes) {
         const out = v3(0, 0, 1).applyQuaternion(eye.turn)
         const above = v3(0, 1, 0).applyQuaternion(eye.turn)
         const mound = eye.at.clone().addScaledVector(out, -eye.radius * 0.3)
@@ -314,26 +327,21 @@ const MUZZLES: Record<MouthId, Muzzle> = {
             curve: (t) => 0.05 - 0.1 * t * t + smileOf(looks) * 0.9 * t ** 4,
         }
     },
-    // A person: a long upper lip, a chin, and a nose like a potato or like a rudder.
+    // A person, drawn as simply as the crowd at a meet: a face like a bun, and a nose like a potato. The mouth is one line.
     lips: (clay, P, R, bone, long, looks) => {
-        const o = { bone, region: 'head' } as const
-        const wide = vary(looks.shape.round, 0.5)
-        clay.ball(P(0, -0.42, 0.5), 0.42 * R, 0.34 * R, 0.4 * R, { ...o, k: 0.26 * R })
-        clay.ball(P(0, -0.76, 0.5), 0.3 * R * wide, 0.2 * R, 0.26 * R, { ...o, k: 0.2 * R })
-        clay.cone(P(0, 0.1, 0.84), P(0, -0.13, 0.98 + long * 0.3), 0.085 * R, 0.14 * R * wide, { ...o, k: 0.12 * R })
-        clay.ball(P(0, -0.15, 1 + long * 0.3), 0.17 * R * wide, 0.14 * R * wide, 0.15 * R, { ...o, k: 0.05 * R })
-        for (const side of SIDES) {
-            clay.ball(P(side * 0.14 * wide, -0.18, 0.93 + long * 0.18), 0.09 * R, 0.08 * R, 0.1 * R, {
-                ...o,
-                k: 0.05 * R,
-            })
-        }
+        const wide = vary(looks.shape.round, 0.3)
+        clay.ball(P(0, -0.13, 1.02 + long * 0.1), 0.2 * R * wide, 0.16 * R, 0.17 * R, {
+            bone,
+            region: 'head',
+            k: 0.03 * R,
+        })
         const smile = smileOf(looks)
         return {
-            y: -0.5,
+            y: -0.42,
             axisZ: 0.1,
-            reach: 0.46,
-            curve: (t) => 0.03 * (1 - smoothstep(0, 0.3, t)) + smile * 0.8 * t * t,
+            reach: 0.36,
+            crease: 0.02,
+            curve: (t) => smile * 0.8 * t * t,
         }
     },
     beak: (clay, P, R, bone, long, looks) => {
@@ -390,7 +398,7 @@ function mouthOn(m: MouthShape, clay: Sculpt, c: Vector3, R: number, frame: Fram
             bone: frame.head,
             region: 'head',
             carve: true,
-            k: 0.085 * R,
+            k: (m.crease ?? 0.085) * R,
         })
     }
     const corners: [Vector3, Vector3] = [lips[0], lips[steps]]

@@ -83,7 +83,7 @@ export const FOLK_MOVES: Record<FolkActionId, Move> = {
             p.headR += side * 0.26 * on
             p.browL += 0.9 * on
             p.browR += 0.9 * on
-            p.smirk += side * 0.9 * on
+            p.smirk += side * 0.5 * on
             p.lidL += 0.25 * on
             p.lidR += 0.25 * on
             voice(0.24, 'sigh', 0.3)
@@ -117,7 +117,7 @@ export const FOLK_MOVES: Record<FolkActionId, Move> = {
             p.browR += on * (side > 0 ? -0.35 : 1)
             p.lidL += on * (side > 0 ? 0 : 0.32)
             p.lidR += on * (side > 0 ? 0.32 : 0)
-            p.smirk += side * on
+            p.smirk += side * 0.55 * on
             p.smile += 0.25 * on
         },
     },
@@ -127,13 +127,11 @@ export const FOLK_MOVES: Record<FolkActionId, Move> = {
         beat: 0.5,
         play: ({ pose: p, u, t }) => {
             const on = hold(0.06, 0.18, 0.84, 1, u)
-            hand(p, 1, -0.25 * on, 0.62 * on, 0.62 * on)
-            hand(p, -1, -0.3 * on + Math.sin(t * 13) * 0.05 * on, (0.74 + Math.sin(t * 26) * 0.02) * on, 0.66 * on)
+            hand(p, 1, -0.25 * on, 0.4 * on, 0.62 * on)
+            hand(p, -1, -0.3 * on + Math.sin(t * 13) * 0.05 * on, (0.5 + Math.sin(t * 26) * 0.02) * on, 0.66 * on)
             p.headP += 0.42 * on
             p.gazeY -= 0.5 * on
             p.gazeOn += on
-            p.tongue += 0.7 * on
-            p.jaw += 0.1 * on
             p.browL -= 0.25 * on
             p.browR -= 0.25 * on
         },
