@@ -2,18 +2,28 @@ import { describe, expect, it } from 'vitest'
 
 import { TECHNIQUE_CLASSES } from '@content/schema/index'
 import {
+    alwaysPraise,
+    alwaysScold,
+    answering,
     balanced,
     chain,
     coachThenCombine,
     dispositionNames,
     dispositions,
+    fickle,
     focus,
     focusName,
+    habitWorth,
+    idler,
+    planFor,
+    playful,
     policies,
     policyNames,
     REFERENCE_STANCE,
     stance,
+    silent,
     stanceName,
+    towardPlan,
     weakestCoach,
 } from '@policies/index'
 import type { Policy } from '@policies/index'
@@ -476,5 +486,62 @@ describe('a line keeps its name', () => {
                 expect(after.creature.origin).toEqual(state.creature.origin)
             }
         }
+    })
+})
+
+/** Every action a policy takes over one whole life. */
+function lifeOf(policy: Policy, seed: number, keyword: string): readonly Action[] {
+    let state = freshState(seed, keyword)
+    const taken: Action[] = []
+    while (state.creature.lifespan > 0) {
+        const action = policy(state, content)
+        const next = reduce(state, action, content)
+        if (next === state) {
+            throw new Error(`stalled on ${action.type}`)
+        }
+        taken.push(action)
+        state = next
+    }
+    return taken
+}
+
+/** Every answer a policy gives over one life. */
+const said = (policy: Policy) =>
+    lifeOf(policy, 5, 'fable').flatMap((action) => (action.type === 'respond' ? [action.answer] : []))
+
+describe('answer policies', () => {
+    const plan = planFor(content.drills.slice(0, 1))
+
+    it('say what their rule says, and never stall', () => {
+        expect(new Set(said(answering(balanced, alwaysPraise)))).toEqual(new Set(['praise']))
+        expect(new Set(said(answering(balanced, alwaysScold)))).toEqual(new Set(['scold']))
+        expect(new Set(said(answering(balanced, fickle)))).toEqual(new Set(['praise', 'scold']))
+        expect(said(answering(balanced, towardPlan(plan))).length).toBeGreaterThan(0)
+    })
+
+    it('leave the raising policy alone when they say nothing', () => {
+        expect(lifeOf(answering(balanced, silent), 5, 'fable')).toEqual(lifeOf(balanced, 5, 'fable'))
+    })
+
+    it('read a habit`s worth off content and the plan', () => {
+        const worths = content.habits.map((habit) => habitWorth(habit, plan))
+        expect(Math.max(...worths)).toBeGreaterThan(0)
+        expect(Math.min(...worths)).toBeLessThan(0)
+        // Another plan ranks the same habits differently, which is the point.
+        const other = planFor(content.drills.slice(1, 2))
+        expect(content.habits.map((habit) => habitWorth(habit, other))).not.toEqual(worths)
+    })
+})
+
+describe('pastime policies', () => {
+    it('play, and only the pastimes this farm has open', () => {
+        const open = new Set(content.pastimes.filter((entry) => entry.opensAt === 0).map((entry) => entry.id))
+        for (const policy of [playful, idler]) {
+            const played = lifeOf(policy, 5, 'fable').flatMap((action) =>
+                action.type === 'play' ? [action.pastime] : [],
+            )
+            expect(new Set(played)).toEqual(open)
+        }
+        expect(lifeOf(idler, 5, 'fable').some((action) => action.type === 'train')).toBe(false)
     })
 })

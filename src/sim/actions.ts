@@ -61,6 +61,11 @@ export interface EnterTournamentAction {
     readonly type: 'enter_tournament'
     readonly tournament: string
     readonly stance: TechniqueClass
+    /**
+     * What the player calls, one list for each battle in bracket order and one class for each corner of it. Absent
+     * means a bout without corners, which is every entry a policy makes (ADR 0018).
+     */
+    readonly calls?: readonly (readonly TechniqueClass[])[]
 }
 
 export interface AdvanceMonthAction {

@@ -4,6 +4,7 @@ import type { ChainedSamples, GenerationDistributions, TradeOffInput } from '@ha
 import {
     accessDifferentiationAssertions,
     chainedMoneyBoundAssertions,
+    characterAssertions,
     classLivenessAssertions,
     controlAssertions,
     decelerationAssertions,
@@ -14,6 +15,11 @@ import {
     tradeOffAssertions,
 } from '@harness/assertions'
 import {
+    ANSWER_LIVENESS,
+    CHARACTER_EFFECT_SIZE,
+    HABIT_PLAN_COST_MAX,
+    HABIT_PLAN_SHARE,
+    PASTIME_SHARE,
     RANK_A_REACH_MAX,
     RANK_A_REACH_MIN,
     RATCHET_CAP_HIT_MAX,
@@ -554,5 +560,65 @@ describe('the technique access assertion', () => {
         expect(
             accessDifferentiationAssertions([{ breed: 'a', delta: TECHNIQUE_ACCESS_EFFECT_SIZE - 1 }])[0]?.passed,
         ).toBe(false)
+    })
+})
+
+/** One matchup, with the parts an assertion reads. */
+const entry = (better: string, worse: string, wins: number, losses = 0, p50 = 0) => ({
+    better,
+    worse,
+    delta: { p50 },
+    wins,
+    losses,
+})
+
+/** The ids of the assertions that fail on this input. */
+const failed = (input: Parameters<typeof characterAssertions>[0]) =>
+    characterAssertions(input).flatMap((result) => (result.passed ? [] : [result.id]))
+
+describe('the character assertions', () => {
+    const effect = CHARACTER_EFFECT_SIZE
+    const names = ['silent', 'praise', 'scold']
+    const blanket = (wins: number) =>
+        names.flatMap((better) => names.filter((worse) => worse !== better).map((worse) => entry(better, worse, wins)))
+    const good = {
+        answers: [...blanket(ANSWER_LIVENESS), entry('plan', 'fickle', HABIT_PLAN_SHARE, HABIT_PLAN_COST_MAX)],
+        pastimes: [
+            entry('playful', 'balanced', PASTIME_SHARE, 0, effect),
+            entry('idler', 'balanced', 0, 1000, -effect),
+        ],
+        habits: [{ best: effect, worst: -effect }],
+    }
+    it('pass at every threshold', () => {
+        expect(failed(good)).toEqual([])
+    })
+
+    it('fail one at a time, on the claim that broke', () => {
+        const [first, ...others] = good.answers
+        if (first === undefined) {
+            throw new Error('no matchups')
+        }
+        expect(failed({ ...good, answers: [{ ...first, wins: ANSWER_LIVENESS - 1 }, ...others] })).toEqual([
+            'no-answer-is-always-right',
+        ])
+        expect(failed({ ...good, answers: [...blanket(1000), entry('plan', 'fickle', 0)] })).toEqual([
+            'a-habit-plan-beats-random-answers',
+        ])
+        expect(failed({ ...good, answers: [...blanket(1000), entry('plan', 'fickle', 1000, 51)] })).toEqual([
+            'a-habit-plan-seldom-costs',
+        ])
+        const idler = entry('idler', 'balanced', 0, 1000, -effect)
+        expect(failed({ ...good, pastimes: [entry('playful', 'balanced', 0), idler] })).toEqual([
+            'pastimes-are-worth-using',
+        ])
+        expect(failed({ ...good, pastimes: [entry('playful', 'balanced', 1000, 0, effect + 1), idler] })).toEqual([
+            'pastimes-do-not-pull-away',
+        ])
+        expect(
+            failed({ ...good, pastimes: [entry('playful', 'balanced', 1000), { ...idler, delta: { p50: 0 } }] }),
+        ).toEqual(['pastimes-do-not-replace-training'])
+        expect(failed({ ...good, habits: [...good.habits, { best: 1000, worst: 0 }] })).toEqual([
+            'every-habit-has-two-sides',
+        ])
     })
 })

@@ -18,7 +18,7 @@ import { z } from 'zod'
 
 import type { Content, Intensity, TechniqueClass } from '@content/schema/index.ts'
 import { INTENSITIES, TECHNIQUE_CLASSES } from '@content/schema/index.ts'
-import type { Action, SucceedAction } from '@sim/index.ts'
+import type { Action, EnterTournamentAction, SucceedAction } from '@sim/index.ts'
 import { ANSWERS } from '@sim/index.ts'
 
 import type { Session } from './session.ts'
@@ -57,14 +57,20 @@ const respondSchema = z.strictObject({ type: z.literal('respond'), answer: z.enu
 
 const feedSchema = z.strictObject({ type: z.literal('feed'), food: z.string() })
 
-const enterTournamentSchema = z.strictObject({
-    type: z.literal('enter_tournament'),
-    tournament: z.string(),
-    stance: stanceSchema,
-})
+const enterTournamentSchema = z
+    .strictObject({
+        type: z.literal('enter_tournament'),
+        tournament: z.string(),
+        stance: stanceSchema,
+        calls: z.array(z.array(stanceSchema).readonly()).readonly().optional(),
+    })
+    // The key is present or absent, for the reason `succeedSchema` gives.
+    .transform(({ type, tournament, stance, calls }): EnterTournamentAction =>
+        calls === undefined ? { type, tournament, stance } : { type, tournament, stance, calls },
+    )
 
 /**
- * The one action with an optional field, and the one that needs a transform.
+ * An optional field needs a transform.
  *
  * `exactOptionalPropertyTypes` makes `{ replace?: number }` and
  * `{ replace?: number | undefined }` different types: the sim writes the

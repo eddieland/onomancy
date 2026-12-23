@@ -16,13 +16,14 @@ export { SAVE_VERSION, fromSave, parseSave, refused, saveSchema, toSave } from '
 export { KEYWORD_CANON_VERSION, canonicalKeyword } from './keyword.ts'
 
 export type { Move } from './moves.ts'
-export { moves, successions } from './moves.ts'
+export { moves, successions, withCalls } from './moves.ts'
 
 export type {
     BattleView,
     CalendarView,
     CharacterView,
     CoachView,
+    CornerView,
     EffectView,
     FoodView,
     HabitView,
@@ -49,6 +50,7 @@ export type {
 export {
     calendarView,
     characterView,
+    cornerView,
     kitView,
     lineageView,
     meetView,

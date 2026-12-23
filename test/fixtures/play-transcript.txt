@@ -1236,7 +1236,7 @@ month
   month.fullness.cap  100
   month.weight.value  42
   month.weight.cap  999
-  month.spirits.value  45
+  month.spirits.value  43
   month.spirits.cap  100
   month.bond.value  22
   month.bond.cap  100
@@ -1245,7 +1245,7 @@ month
   month.ledger.result  null
   month.ledger.moment.habit  "roughhousing"
   month.ledger.moment.name  "Roughhousing"
-  month.ledger.moment.strength  33
+  month.ledger.moment.strength  38
   month.ledger.moment.answer  "praise"
 character
   character.temper.0.id  "bold"
@@ -1260,10 +1260,10 @@ character
   character.temper.3.id  "stubborn"
   character.temper.3.value  -68
   character.temper.3.limit  100
-  character.spirits.value  45
+  character.spirits.value  43
   character.spirits.cap  100
   character.spirits.resting  47
-  character.spirits.training  -40
+  character.spirits.training  -56
   character.bond.value  22
   character.bond.cap  100
   character.loves  null
@@ -1332,20 +1332,20 @@ character
   character.habits.2.effects.3.now  0
   character.habits.3.habit  "roughhousing"
   character.habits.3.name  "Roughhousing"
-  character.habits.3.strength  33
+  character.habits.3.strength  38
   character.habits.3.cap  100
   character.habits.3.effects.0.kind  "training"
   character.habits.3.effects.0.stat  "might"
   character.habits.3.effects.0.full  300
-  character.habits.3.effects.0.now  99
+  character.habits.3.effects.0.now  114
   character.habits.3.effects.1.kind  "ring"
   character.habits.3.effects.1.stat  "guard"
   character.habits.3.effects.1.full  -250
-  character.habits.3.effects.1.now  -82
+  character.habits.3.effects.1.now  -95
   character.habits.3.effects.2.kind  "stress_cost"
   character.habits.3.effects.2.stat  null
   character.habits.3.effects.2.full  250
-  character.habits.3.effects.2.now  82
+  character.habits.3.effects.2.now  95
   character.habits.4.habit  "gorging"
   character.habits.4.name  "Gorging"
   character.habits.4.strength  0
@@ -1692,7 +1692,7 @@ succession
   succession.inherited.0.strength  28
   succession.inherited.1.habit  "roughhousing"
   succession.inherited.1.name  "Roughhousing"
-  succession.inherited.1.strength  16
+  succession.inherited.1.strength  19
   succession.asCoach.0.id  "might"
   succession.asCoach.0.value  396
   succession.asCoach.1.id  "guard"
@@ -1829,7 +1829,7 @@ month
   month.fullness.cap  100
   month.weight.value  44
   month.weight.cap  999
-  month.spirits.value  35
+  month.spirits.value  33
   month.spirits.cap  100
   month.bond.value  19
   month.bond.cap  100
@@ -1838,7 +1838,7 @@ month
   month.ledger.result  null
   month.ledger.moment.habit  "roughhousing"
   month.ledger.moment.name  "Roughhousing"
-  month.ledger.moment.strength  33
+  month.ledger.moment.strength  38
   month.ledger.moment.answer  "praise"
 character
   character.temper.0.id  "bold"
@@ -1853,10 +1853,10 @@ character
   character.temper.3.id  "stubborn"
   character.temper.3.value  -68
   character.temper.3.limit  100
-  character.spirits.value  35
+  character.spirits.value  33
   character.spirits.cap  100
   character.spirits.resting  47
-  character.spirits.training  -120
+  character.spirits.training  -136
   character.bond.value  19
   character.bond.cap  100
   character.loves  null
@@ -1926,20 +1926,20 @@ character
   character.habits.2.effects.3.now  0
   character.habits.3.habit  "roughhousing"
   character.habits.3.name  "Roughhousing"
-  character.habits.3.strength  33
+  character.habits.3.strength  38
   character.habits.3.cap  100
   character.habits.3.effects.0.kind  "training"
   character.habits.3.effects.0.stat  "might"
   character.habits.3.effects.0.full  300
-  character.habits.3.effects.0.now  99
+  character.habits.3.effects.0.now  114
   character.habits.3.effects.1.kind  "ring"
   character.habits.3.effects.1.stat  "guard"
   character.habits.3.effects.1.full  -250
-  character.habits.3.effects.1.now  -82
+  character.habits.3.effects.1.now  -95
   character.habits.3.effects.2.kind  "stress_cost"
   character.habits.3.effects.2.stat  null
   character.habits.3.effects.2.full  250
-  character.habits.3.effects.2.now  82
+  character.habits.3.effects.2.now  95
   character.habits.4.habit  "gorging"
   character.habits.4.name  "Gorging"
   character.habits.4.strength  0
@@ -2286,7 +2286,7 @@ succession
   succession.inherited.0.strength  28
   succession.inherited.1.habit  "roughhousing"
   succession.inherited.1.name  "Roughhousing"
-  succession.inherited.1.strength  16
+  succession.inherited.1.strength  19
   succession.asCoach.0.id  "might"
   succession.asCoach.0.value  396
   succession.asCoach.1.id  "guard"
@@ -2438,7 +2438,7 @@ month
   month.fullness.cap  100
   month.weight.value  42
   month.weight.cap  999
-  month.spirits.value  41
+  month.spirits.value  39
   month.spirits.cap  100
   month.bond.value  20
   month.bond.cap  100
@@ -2459,10 +2459,10 @@ character
   character.temper.3.id  "stubborn"
   character.temper.3.value  -68
   character.temper.3.limit  100
-  character.spirits.value  41
+  character.spirits.value  39
   character.spirits.cap  100
   character.spirits.resting  47
-  character.spirits.training  -72
+  character.spirits.training  -88
   character.bond.value  20
   character.bond.cap  100
   character.loves  null
@@ -2532,20 +2532,20 @@ character
   character.habits.2.effects.3.now  0
   character.habits.3.habit  "roughhousing"
   character.habits.3.name  "Roughhousing"
-  character.habits.3.strength  33
+  character.habits.3.strength  38
   character.habits.3.cap  100
   character.habits.3.effects.0.kind  "training"
   character.habits.3.effects.0.stat  "might"
   character.habits.3.effects.0.full  300
-  character.habits.3.effects.0.now  99
+  character.habits.3.effects.0.now  114
   character.habits.3.effects.1.kind  "ring"
   character.habits.3.effects.1.stat  "guard"
   character.habits.3.effects.1.full  -250
-  character.habits.3.effects.1.now  -82
+  character.habits.3.effects.1.now  -95
   character.habits.3.effects.2.kind  "stress_cost"
   character.habits.3.effects.2.stat  null
   character.habits.3.effects.2.full  250
-  character.habits.3.effects.2.now  82
+  character.habits.3.effects.2.now  95
   character.habits.4.habit  "gorging"
   character.habits.4.name  "Gorging"
   character.habits.4.strength  0
@@ -2892,7 +2892,7 @@ succession
   succession.inherited.0.strength  28
   succession.inherited.1.habit  "roughhousing"
   succession.inherited.1.name  "Roughhousing"
-  succession.inherited.1.strength  16
+  succession.inherited.1.strength  19
   succession.asCoach.0.id  "might"
   succession.asCoach.0.value  396
   succession.asCoach.1.id  "guard"
@@ -3027,7 +3027,7 @@ month
   month.fullness.cap  100
   month.weight.value  44
   month.weight.cap  999
-  month.spirits.value  35
+  month.spirits.value  33
   month.spirits.cap  100
   month.bond.value  19
   month.bond.cap  100
@@ -3036,7 +3036,7 @@ month
   month.ledger.result  null
   month.ledger.moment.habit  "roughhousing"
   month.ledger.moment.name  "Roughhousing"
-  month.ledger.moment.strength  33
+  month.ledger.moment.strength  38
   month.ledger.moment.answer  "praise"
 character
   character.temper.0.id  "bold"
@@ -3051,10 +3051,10 @@ character
   character.temper.3.id  "stubborn"
   character.temper.3.value  -68
   character.temper.3.limit  100
-  character.spirits.value  35
+  character.spirits.value  33
   character.spirits.cap  100
   character.spirits.resting  47
-  character.spirits.training  -120
+  character.spirits.training  -136
   character.bond.value  19
   character.bond.cap  100
   character.loves  null
@@ -3124,20 +3124,20 @@ character
   character.habits.2.effects.3.now  0
   character.habits.3.habit  "roughhousing"
   character.habits.3.name  "Roughhousing"
-  character.habits.3.strength  33
+  character.habits.3.strength  38
   character.habits.3.cap  100
   character.habits.3.effects.0.kind  "training"
   character.habits.3.effects.0.stat  "might"
   character.habits.3.effects.0.full  300
-  character.habits.3.effects.0.now  99
+  character.habits.3.effects.0.now  114
   character.habits.3.effects.1.kind  "ring"
   character.habits.3.effects.1.stat  "guard"
   character.habits.3.effects.1.full  -250
-  character.habits.3.effects.1.now  -82
+  character.habits.3.effects.1.now  -95
   character.habits.3.effects.2.kind  "stress_cost"
   character.habits.3.effects.2.stat  null
   character.habits.3.effects.2.full  250
-  character.habits.3.effects.2.now  82
+  character.habits.3.effects.2.now  95
   character.habits.4.habit  "gorging"
   character.habits.4.name  "Gorging"
   character.habits.4.strength  0
@@ -3484,7 +3484,7 @@ succession
   succession.inherited.0.strength  28
   succession.inherited.1.habit  "roughhousing"
   succession.inherited.1.name  "Roughhousing"
-  succession.inherited.1.strength  16
+  succession.inherited.1.strength  19
   succession.asCoach.0.id  "might"
   succession.asCoach.0.value  396
   succession.asCoach.1.id  "guard"

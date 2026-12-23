@@ -81,6 +81,21 @@ export const tuningSchema = z.strictObject({
             stress: z.int().nonnegative(),
         }),
     }),
+    /** Called bouts (ADR 0018). An entry without calls reads none of this. */
+    corner: z.strictObject({
+        /** Damage gained by the side whose lead beats the other's, and lost by the other, in scale units. */
+        edge: z.int().nonnegative(),
+        /** How often an opponent keeps its own stance, against 1 for each other class. */
+        ownStanceWeight: z.int().positive(),
+        /** The chance that the creature listens, in scale units. */
+        heed: z.strictObject({
+            base: z.int(),
+            perBond: z.int(),
+            perTemper: z.strictObject({ bold: z.int(), warm: z.int(), lively: z.int(), stubborn: z.int() }),
+            min: z.int().nonnegative(),
+            max: z.int().nonnegative(),
+        }),
+    }),
     /** The keys of this object are exactly the `Intensity` union. */
     intensity: z.strictObject({
         light: intensitySchema,

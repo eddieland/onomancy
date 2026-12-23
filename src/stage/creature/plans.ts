@@ -494,7 +494,9 @@ function lump({ looks, life, b, root, fat, paunch, lean, bigHead, stubby }: Made
             [r * 1.75, r * 1.35, r * 1.2],
             { wide: r * 1.45, long: r * 1.9, high: r * 0.95, toes: 3, out: 0.28 },
         )
-        const low = Math.max(leg + 0.1, 0.24, top.y - (0.52 + shape.legs * 0.12) * (1 - baby * 0.3))
+        // Held a little away from the sides: two cells of the mesh or more, so that a hand never melts into a hip.
+        const low = Math.max(leg + 0.16, 0.3, top.y - (0.44 + shape.legs * 0.12) * (1 - baby * 0.3))
+        const flank = B * Math.max(1, paunch)
         b.limb(
             {
                 name: `arm-${handed(side)}`,
@@ -506,8 +508,8 @@ function lump({ looks, life, b, root, fat, paunch, lean, bigHead, stubby }: Made
                 style: 'hand',
             },
             v3(B * 0.72 * side, top.y + 0.02, 0),
-            v3(B * 1.16 * side, lerp(top.y, low, 0.5), -0.01),
-            v3(B * 1.2 * side, low, 0.13),
+            v3((flank + r + 0.1) * side, lerp(top.y, low, 0.5), -0.01),
+            v3((flank + r * 1.15 + 0.17) * side, low, 0.1),
             [r * 1.25, r * 0.98, r * 0.95],
             { wide: r * 1.05, long: r * 1.35, high: r, toes: 3 },
         )

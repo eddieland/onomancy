@@ -30,6 +30,7 @@ export { consultShrine, laneCount, lanes, readOrigin } from './systems/shrine.ts
 export { coachBonus, contribution, contributionTotal } from './systems/coaching.ts'
 export { offspringStats } from './systems/combine.ts'
 export { narrateBattle, resolveBattle } from './systems/battle.ts'
+export { edgeOf, heedChance } from './systems/corner.ts'
 export { calendar, narrateTournament, runTournament } from './systems/tournament.ts'
 // Character. What a creature is like, what it does of its own accord, and what
 // an answer is worth, read from the functions the reducer reads.
@@ -90,11 +91,14 @@ export { INTENSITIES, STAT_IDS } from '@content/schema/index.ts'
 
 // The log. `narrateBattle` and `narrateTournament` above are its only
 // producers; no field of `State` holds one (ADR 0011).
+export type { Edge } from './systems/corner.ts'
 export type {
+    AnswerEvent,
     BattleEvent,
     BattleLog,
     BattleSide,
     BattleSink,
+    CornerEvent,
     FatigueEvent,
     ImpactEvent,
     ImpactOutcome,

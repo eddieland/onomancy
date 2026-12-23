@@ -93,9 +93,9 @@ describe('the battle event log', () => {
         }
     })
 
-    it('covers exactly the four beats, and a log knows who won', () => {
-        const beats: BattleEvent['beat'][] = ['wind_up', 'impact', 'reaction', 'fatigue']
-        expect(new Set(beats).size).toBe(4)
+    it('covers exactly the six beats, and a log knows who won', () => {
+        const beats: BattleEvent['beat'][] = ['wind_up', 'impact', 'reaction', 'fatigue', 'corner', 'answer']
+        expect(new Set(beats).size).toBe(6)
 
         // Compiles iff the union has the shape the spec fixes.
         const log: BattleLog = {
@@ -106,6 +106,8 @@ describe('the battle event log', () => {
                 { beat: 'impact', side: 'self', technique: 'placeholder', outcome: 'clean', magnitude: 3 },
                 { beat: 'reaction', side: 'opponent', outcome: 'staggered', magnitude: 2 },
                 { beat: 'fatigue', side: 'opponent', magnitude: 1 },
+                { beat: 'corner', side: 'opponent', lead: 'ward' },
+                { beat: 'answer', side: 'self', lead: 'feint', heeded: true, edge: 'ahead' },
             ],
         }
         expect(log.events.map((event) => event.beat)).toEqual(beats)

@@ -13,6 +13,17 @@
     "fatiguePenalty": { "threshold": 60, "multiplier": 700 },
     "cost": { "fatigue": 6, "stress": 4 }
   },
+  "corner": {
+    "edge": 200,
+    "ownStanceWeight": 2,
+    "heed": {
+      "base": 450,
+      "perBond": 5,
+      "perTemper": { "bold": 0, "warm": 1, "lively": -1, "stubborn": -2 },
+      "min": 200,
+      "max": 950
+    }
+  },
   "intensity": {
     "light": { "gain": 600, "fatigue": 500, "stress": 500, "spirits": 1 },
     "normal": { "gain": 1000, "fatigue": 1000, "stress": 1000, "spirits": 4 },
@@ -67,10 +78,10 @@
   },
   "answers": {
     "stubbornness": 3,
-    "praise": { "habit": 28, "spirits": 8, "bond": 2 },
+    "praise": { "habit": 32, "spirits": 6, "bond": 2 },
     "scold": {
-      "habit": 20,
-      "spirits": 7,
+      "habit": 24,
+      "spirits": 5,
       "bond": 6,
       "bondPerTemper": { "bold": -40, "warm": 0, "lively": 0, "stubborn": -30 }
     },
