@@ -25,6 +25,11 @@ export function visited(content: Content): Session | 'nothing' | 'unreadable' {
     return text === undefined ? 'nothing' : (fromLink(text, content) ?? 'unreadable')
 }
 
+/** The word of an address that the plain page wrote: it named a creature by its seed and its keyword (ADR 0021). */
+export function wordInAddress(): string {
+    return new URLSearchParams(location.search).get('keyword') ?? ''
+}
+
 /** The page is the player's own again, also after a reload. */
 export function leaveVisit(): void {
     history.replaceState(null, '', `${location.pathname}${location.search}`)

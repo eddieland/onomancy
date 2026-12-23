@@ -72,6 +72,13 @@ export function setQuiet(quiet: boolean): void {
 
 /** The one clock read. The session records the seed, so every later state is a replay. */
 export function drawSeed(): number {
-    const named = new URLSearchParams(location.search).get('seed')
+    const query = new URLSearchParams(location.search)
+    const named = query.get('seed')
+    if (named !== null || query.has('keyword')) {
+        // An address names one creature. The next word draws a seed of its own.
+        query.delete('seed')
+        query.delete('keyword')
+        history.replaceState(null, '', `${location.pathname}${query.size > 0 ? `?${query.toString()}` : ''}`)
+    }
     return named !== null && Number.isSafeInteger(Number(named)) ? Number(named) : Date.now() >>> 0
 }

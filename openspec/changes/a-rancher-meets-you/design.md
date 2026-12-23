@@ -22,7 +22,9 @@ page that was closed in the middle shows it again.
 
 **The page keeps the list under its own key.** The farm's save format does not
 change, and a link to a farm does not say what its owner knows. A player who has a
-farm and no list has played before. That player knows everything already.
+farm and no list has played before. That player knows everything already. The gate
+writes the list, still empty, before it opens the jar. A new player who loads the
+page again therefore keeps the lessons.
 
 **She is a creature of the stage with a new body plan.** `folk` uses the same
 clay, rig, face, and springs as the animals, so she looks and moves like them. The
@@ -37,7 +39,7 @@ goodbye reads. The page stores no second history.
 
 ## Risks
 
-- She can take the light from the creature. She stands at the edge of the picture,
-  she speaks once about each thing, and she is silent in the ring after the first
-  meet.
+- She can take the light from the creature. She therefore stands at the edge of the
+  picture and speaks once about each thing. After the first meet she is silent in
+  the ring.
 - She can repeat her joke. A line that is only a joke appears once in a life.

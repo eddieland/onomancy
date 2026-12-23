@@ -10,8 +10,8 @@ import { startSession, toLink, toSave } from '@portal/index.ts'
 
 import front from '../index.html?raw'
 import older from '../ranch.html?raw'
-import { linkTo, visited } from '../src/ranch/link.ts'
-import { restore, store } from '../src/ranch/storage.ts'
+import { linkTo, visited, wordInAddress } from '../src/ranch/link.ts'
+import { drawSeed, restore, store } from '../src/ranch/storage.ts'
 import config from '../vite.config.ts'
 import { content, FIXTURE_KEYWORD } from './helpers.ts'
 
@@ -61,6 +61,23 @@ describe('the addresses', () => {
 
         vi.stubGlobal('location', new URL(link))
         expect(visited(content)).toMatchObject({ state: farm.state })
+    })
+})
+
+describe('an address of the plain page', () => {
+    it('names one creature, and the next word draws its own seed', () => {
+        const at = new URL('https://host/?still&seed=7&keyword=pickle')
+        vi.stubGlobal('location', at)
+        vi.stubGlobal('history', {
+            replaceState: (_state: null, _title: string, url: string) => {
+                at.href = new URL(url, at).href
+            },
+        })
+        expect(wordInAddress()).toBe('pickle')
+        expect(drawSeed()).toBe(7)
+        expect(wordInAddress()).toBe('')
+        expect(at.search).toBe('?still=')
+        expect(drawSeed()).not.toBe(7)
     })
 })
 

@@ -2,9 +2,9 @@
 
 A new player meets a jar, five bars, and four buttons, and nobody says what they
 are for. The game assumes a player who has raised creatures in another game. The
-owner wants the ranch to welcome a player who has not. The owner also wants a
-strong female lead who walks the player through the ranch, and more of what makes
-a creature dear.
+owner wants the ranch to welcome a player who has not. A strong female lead walks
+that player through the ranch. The owner also wants more of what makes a creature
+dear.
 
 ## What Changes
 
@@ -20,7 +20,7 @@ a creature dear.
 - **She helps with the first goodbye.**
 - **The creatures have more small habits.** They react to a poke and a pat, they
   nap, they take a treat, and small things stand around the ranch.
-- **The ranch is the front page.** The plain page goes away (ADR 0021).
+- **The ranch is the front page.** The plain page is removed (ADR 0021).
 
 ## Non-goals
 

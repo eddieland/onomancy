@@ -21,6 +21,11 @@ farm of its own. It SHALL NOT change the older save.
 - **WHEN** a player opens `/ranch.html#visit=…`
 - **THEN** the ranch shows the creature of that link
 
+#### Scenario: An older address of the plain page
+
+- **WHEN** a player without a farm opens `/?seed=7&keyword=pickle`
+- **THEN** the jar holds the word, and the creature hatches from that seed
+
 #### Scenario: A farm of the plain page
 
 - **WHEN** the browser holds a farm of the plain page and none of the ranch

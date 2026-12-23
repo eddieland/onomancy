@@ -35,7 +35,7 @@ import { showMeet } from './bout.ts'
 import type { Doing } from './cast.ts'
 import { cast, nameOf, part, say } from './cast.ts'
 import { familyOf } from './farm.ts'
-import { canSend, leaveVisit, linkTo } from './link.ts'
+import { canSend, leaveVisit, linkTo, wordInAddress } from './link.ts'
 import type { visited } from './link.ts'
 import type { Panel } from './panel.ts'
 import { bar, h } from './panel.ts'
@@ -102,6 +102,7 @@ export class Story {
         this.session = typeof found === 'string' ? null : found
         this.unreadable = found === 'unreadable'
         this.visit = visit
+        this.heard = wordInAddress()
         place.onTouch = (resident) => {
             this.greet(resident)
         }

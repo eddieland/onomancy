@@ -297,5 +297,5 @@ starting point, not because the current value is right.
 ## Toolchain
 
 TypeScript strict, Node 22, pnpm (no workspaces), Vitest, fast-check, zod,
-pure-rand, dependency-cruiser, oxlint, oxfmt. The web client will use Vite,
-React, and Tailwind.
+pure-rand, dependency-cruiser, oxlint, oxfmt. The ranch uses Vite and
+three. The plan for a React client waits for the owner (ADR 0021).

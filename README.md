@@ -172,7 +172,8 @@ Vercel serves the ranch at `onomancy.eddie.land`, and `ono.eddie.land` redirects
 `/ranch.html` forwards to the front page, so that older links to a creature work
 ([ADR 0021](docs/decisions/0021-the-ranch-is-the-front-page.md)).
 
-**The React client waits on a design brief, deliberately.** The portal half of
+**The React client waits for the owner.** The ranch is the web client now
+([ADR 0021](docs/decisions/0021-the-ranch-is-the-front-page.md)). The portal half of
 roadmap item 9 is done and stands on its own. The client half needs the feel
 section of `docs/design.md`. That section must name four things:
 
@@ -559,7 +560,7 @@ now handles it. It is no longer a reason to build a taller ladder.
    keyword, the move enumeration, the views, and the text renderer). It also
    covers seven curated scenes with a committed text golden each, and
    `pnpm sim --play`. That is a playable game, on stdin, that an agent can
-   read. The React half follows the brief in `docs/brief/web-client.md`. See "Current status" above.
+   read. The React half waits for the owner (ADR 0021). See "Current status" above.
 10. ~~A creature with a character that the player shapes.~~ Built and measured
     as a proposal. ADR 0017 is not accepted yet.
 11. Content scale-up.
