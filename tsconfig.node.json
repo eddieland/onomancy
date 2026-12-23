@@ -18,5 +18,5 @@
     "tools",
     "*.ts"
   ],
-  "exclude": ["src/web", "src/stage", "src/ranch", "test/stage-*.test.ts"]
+  "exclude": ["src/stage", "src/ranch", "test/stage-*.test.ts"]
 }

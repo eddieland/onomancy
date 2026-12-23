@@ -14,8 +14,9 @@ export function canSend(): boolean {
     return location.protocol.startsWith('http')
 }
 
+/** The front page has two addresses, `/` and `/index.html`. A link has the short one. */
 export function linkTo(session: Session): string {
-    return `${location.origin}${location.pathname}#visit=${toLink(session)}`
+    return `${location.origin}${location.pathname.replace(/index\.html$/u, '')}#visit=${toLink(session)}`
 }
 
 /** The farm that the page was opened with, or nothing, or word that the link leads nowhere. */

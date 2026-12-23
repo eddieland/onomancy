@@ -69,7 +69,7 @@ export interface Who {
 function required(selector: string): HTMLElement {
     const node = document.querySelector<HTMLElement>(selector)
     if (!node) {
-        throw new Error(`ranch.html has no ${selector}`)
+        throw new Error(`index.html has no ${selector}`)
     }
     return node
 }

@@ -1,4 +1,4 @@
-import { readFileSync, rmSync } from 'node:fs'
+import { renameSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
 import type { Plugin } from 'vite'
@@ -40,14 +40,15 @@ function oneFile(): Plugin {
             },
         },
         closeBundle() {
+            // The name that a person sees when the file arrives.
+            renameSync(join(out, 'index.html'), join(out, 'ranch.html'))
             // The page holds a copy of everything here.
-            readFileSync(join(out, 'ranch.html'))
             rmSync(join(out, 'assets'), { recursive: true, force: true })
         },
     }
 }
 
-/** The ranch as one self-contained page in `dist-ranch/`, to send or to open from disk. The site has its own build. */
+/** The ranch as one self-contained page, `dist-ranch/ranch.html`, to send or to open from disk. The site has its own build. */
 export default defineConfig({
     resolve: { tsconfigPaths: true },
     publicDir: false,
@@ -56,6 +57,6 @@ export default defineConfig({
         outDir: 'dist-ranch',
         assetsInlineLimit: 1_000_000,
         modulePreload: false,
-        rolldownOptions: { input: 'ranch.html' },
+        rolldownOptions: { input: 'index.html' },
     },
 })

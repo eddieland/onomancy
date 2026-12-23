@@ -1,3 +1,6 @@
+> ADR 0021 removed the plain page and `src/web`, which this change builds on.
+> The owner decides whether to archive this change.
+
 ## Why
 
 The harness is green: all twenty-three assertions pass on the committed

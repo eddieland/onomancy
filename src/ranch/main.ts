@@ -11,7 +11,7 @@ import { Story } from './story.ts'
 
 const canvas = document.querySelector<HTMLCanvasElement>('#place')
 if (!canvas) {
-    throw new Error('ranch.html has no #place')
+    throw new Error('index.html has no #place')
 }
 const content = loadContent()
 const panel = new Panel()
