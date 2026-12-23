@@ -60,12 +60,17 @@ export interface Cast {
     classes: Book<ClassPart>
     impacts: Book<{ act: ActionId; says: string[] }>
     counter: string[]
+    finish: string[]
     /** What a call in the corner came to. */
     answers: Book<string[]>
     walk: string[]
+    /** Praise that has lost its worth. */
+    worn: string[]
     stats: Book<string>
     intensities: Book<string>
     effects: Book<string>
+    /** Each kind of effect as a gain and as a price. */
+    trades: Book<{ good: string; bad: string }>
     refusals: Book<string>
 }
 

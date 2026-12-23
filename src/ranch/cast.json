@@ -12,7 +12,7 @@
     },
     "ashvane": {
       "plans": ["stilt", "trundle", "skulk"],
-      "coats": ["shaggy", "downy", "slick"],
+      "coats": ["shaggy", "downy", "plush"],
       "palettes": ["ember", "storm", "copper", "toadstool", "honey", "jam"],
       "lines": [
         "It is warm to the touch and would like a word with whoever is in charge.",
@@ -22,7 +22,7 @@
     },
     "mirefox": {
       "plans": ["drift", "dawdle", "skulk"],
-      "coats": ["plush", "downy", "slick"],
+      "coats": ["plush", "downy", "shaggy"],
       "palettes": ["tide", "midnight", "dusk", "cloud", "carnival", "coral"],
       "lines": [
         "It looked at the gate, the latch, and you, in that order.",
@@ -149,7 +149,7 @@
       "praise": "NAME opens one eye, approves of you, and closes it.",
       "scold": "NAME gets up as if the ground had let it down.",
       "known": "for sleeping anywhere",
-      "place": "home",
+      "place": "meadow",
       "thanks": "yawn"
     },
     "showing-off": {
@@ -162,7 +162,7 @@
       "praise": "NAME grows by about a hand. This will come back to you.",
       "scold": "NAME finishes the pose, but quietly.",
       "known": "for an audience, or without one",
-      "place": "home",
+      "place": "meadow",
       "thanks": "proud"
     },
     "roughhousing": {
@@ -280,7 +280,10 @@
       "tells": [
         "OTHER lowers its head and paws the ground.",
         "OTHER is breathing through its nose, loudly.",
-        "OTHER has stopped blinking and leans in."
+        "OTHER has stopped blinking and leans in.",
+        "OTHER rolls one shoulder and then the other.",
+        "OTHER has picked out a spot on NAME and is looking only at that.",
+        "OTHER snorts. The front row moves back."
       ],
       "blow": true
     },
@@ -292,7 +295,10 @@
       "tells": [
         "OTHER looks at your left side. Then it looks at nothing at all.",
         "OTHER takes a small step to one side and pretends that it did not.",
-        "OTHER is very interested in a cloud behind you."
+        "OTHER is very interested in a cloud behind you.",
+        "OTHER is bouncing a little. It seems to be thinking of a song.",
+        "OTHER smiles at someone who is not there.",
+        "OTHER scratches one ear and does not take its eyes off the gap."
       ],
       "blow": true
     },
@@ -304,7 +310,10 @@
       "tells": [
         "OTHER plants its feet, one at a time.",
         "OTHER sits back on its weight and waits.",
-        "OTHER makes itself wide and says nothing."
+        "OTHER makes itself wide and says nothing.",
+        "OTHER breathes out and gets heavier.",
+        "OTHER looks like a door that somebody has locked.",
+        "OTHER lowers its chin and lets you come."
       ],
       "blow": false
     }
@@ -317,16 +326,30 @@
         "OTHER sits down harder than it meant to.",
         "NAME lands one. The front row feels it.",
         "That one had a run-up.",
-        "OTHER will remember where that was."
+        "OTHER will remember where that was.",
+        "The dust goes one way and OTHER goes the other.",
+        "NAME puts its whole breakfast into that."
       ]
     },
     "glancing": {
       "act": "hit",
-      "says": ["NAME ruffles OTHER, and no more.", "It lands, in the sense that rain lands."]
+      "says": [
+        "NAME ruffles OTHER, and no more.",
+        "It lands, in the sense that rain lands.",
+        "OTHER looks down at where that went.",
+        "NAME brushes past. Somebody in the crowd says oh.",
+        "That would have been a good one, a little to the right.",
+        "OTHER noticed. That is all that OTHER did."
+      ]
     },
     "blocked": {
       "act": "guard",
-      "says": ["OTHER was waiting for that.", "OTHER takes it on the shoulder and keeps the shoulder."]
+      "says": [
+        "OTHER was waiting for that.",
+        "OTHER takes it on the shoulder and keeps the shoulder.",
+        "It is like hitting a cupboard.",
+        "OTHER lets it arrive, and nothing comes of it."
+      ]
     },
     "evaded": {
       "act": "dodge",
@@ -334,7 +357,9 @@
         "NAME hits the exact place where OTHER was.",
         "OTHER leans back. A breeze goes by.",
         "NAME swings, and the ring turns to look.",
-        "OTHER is suddenly somewhere else."
+        "OTHER is suddenly somewhere else.",
+        "NAME goes past OTHER and has to come back.",
+        "OTHER ducks, late, and gets away with it."
       ]
     }
   },
@@ -380,10 +405,53 @@
       "There is a crowd, and NAME is showing it something else."
     ]
   },
-  "counter": ["OTHER gives it straight back.", "OTHER answers, with interest."],
+  "counter": [
+    "OTHER gives it straight back.",
+    "OTHER answers, with interest.",
+    "OTHER had that ready.",
+    "NAME is sent back the way it came.",
+    "OTHER says no, with its whole body."
+  ],
   "walk": [
     "You walk to MEET. Half the valley is there already.",
-    "It is an hour to MEET. NAME waves at a scarecrow.",
-    "The road to MEET. NAME walks in front, as if it had arranged the road."
-  ]
+    "It is an hour to MEET. NAME greets every gatepost on the way.",
+    "The road to MEET. NAME walks in front, as if it had arranged the road.",
+    "MEET today. NAME has not been told, and knows."
+  ],
+  "finish": [
+    "NAME lands it, and OTHER folds up like a tent.",
+    "One more from NAME, and OTHER lies down to think.",
+    "NAME leans in, and that is all OTHER had."
+  ],
+  "worn": ["NAME has heard that a lot lately.", "NAME nods. It hears it every day now."],
+  "trades": {
+    "training": {
+      "good": "learns STAT faster",
+      "bad": "learns STAT slower"
+    },
+    "ring": {
+      "good": "has more STAT in the ring",
+      "bad": "has less STAT in the ring"
+    },
+    "rest": {
+      "good": "rests better",
+      "bad": "rests badly"
+    },
+    "fatigue_cost": {
+      "good": "tires less at work",
+      "bad": "tires sooner at work"
+    },
+    "stress_cost": {
+      "good": "strains less at work",
+      "bad": "strains sooner at work"
+    },
+    "appetite": {
+      "good": "eats less",
+      "bad": "is always hungry"
+    },
+    "coins": {
+      "good": "finds coins",
+      "bad": "loses coins"
+    }
+  }
 }

@@ -19,12 +19,13 @@ import {
     moves,
     pastimesView,
     startSession,
+    stateAt,
     successionView,
     successions,
     undo,
     withCalls,
 } from '@portal/index.ts'
-import { rankIndex } from '@sim/index.ts'
+import { rankIndex, reduce, startingRank } from '@sim/index.ts'
 import { Rng, clamp, clamp01 } from '@stage/core/rng.ts'
 import type { ActionId, BodyState, Feeling } from '@stage/creature/types.ts'
 import type { Weather } from '@stage/world/hollow.ts'
@@ -38,7 +39,7 @@ import type { Panel } from './panel.ts'
 import { bar, h } from './panel.ts'
 import type { Place, Resident } from './place.ts'
 import { clear, drawSeed, store } from './storage.ts'
-import { changes, effectWords, monthName, temperWords } from './words.ts'
+import { chances, changes, effectWords, monthName, temperWords, trade } from './words.ts'
 
 const WEATHERS: readonly (readonly Weather[])[] = [
     ['clear', 'petals', 'petals', 'cloudy', 'rain', 'windy'],
@@ -325,7 +326,10 @@ export class Story {
             place.hero.boredS = Math.min(place.hero.boredS, 2)
         }
         place.look('home')
-        const today = ofType(list, 'enter_tournament').filter((move) => move.applicability.ok)
+        const open = ofType(list, 'enter_tournament').filter((move) => move.applicability.ok)
+        const rankOf = (id: string): string => content.tournaments.find((meet) => meet.id === id)?.rank ?? ''
+        /** Only a meet at its own rank can raise it. A lower one pays coins. */
+        const today = open.filter((move) => rankOf(move.action.tournament) === month.rank)
         const rest = ofType(list, 'rest')[0]
         let page: 'home' | 'work' | 'play' | 'meet' = 'home'
         for (;;) {
@@ -418,7 +422,15 @@ export class Story {
                                 },
                             },
                             h('b', {}, 'Compete'),
-                            h('small', {}, today.length > 0 ? 'A meet today!' : wait),
+                            h(
+                                'small',
+                                {},
+                                today.length > 0
+                                    ? 'A meet today!'
+                                    : open[0]
+                                      ? `Rank ${rankOf(open[0].action.tournament)} today, for coins`
+                                      : wait,
+                            ),
                         ),
                     ),
                 ]
@@ -549,7 +561,9 @@ export class Story {
                         ? 'today'
                         : meet.monthsUntil === 0 && mine[0]
                           ? refusal(mine[0])
-                          : `in ${String(meet.monthsUntil)} months`
+                          : meet.monthsUntil === 1
+                            ? 'next month'
+                            : `in ${String(meet.monthsUntil)} months`
                     return h(
                         'li',
                         {},
@@ -565,6 +579,7 @@ export class Story {
                                 { class: 'note' },
                                 `Against ${rivals.map((r) => `${r.name}, who likes to ${part(cast.classes, r.stance).name.toLowerCase()}`).join(', and ')}.`,
                             ),
+                        open && h('p', { class: 'note', style: 'margin-bottom:.5rem' }, chances(month, rivals)),
                         open && mine[0]
                             ? go(
                                   mine.find(({ action }) => action.stance === lead) ?? mine[0],
@@ -602,7 +617,6 @@ export class Story {
         place.setSky({ hour: doing.hour ?? 11 }, 2.5)
         place.look('beast')
         await place.go(hero, doing.place, 1.8)
-        await place.act(hero, doing.act)
         const again = place.act(hero, doing.act)
         panel.say(line, chips(changes(before, after)))
         place.audio.play('reward')
@@ -633,9 +647,12 @@ export class Story {
         place.hollow.setFair(true)
         place.setSky({ hour: 13 }, 1)
         place.mood('fair')
-        place.look('beast')
+        // Out of the yard, past the camera, and through the gate.
+        const { gate } = place.hollow.places
+        place.put(hero, gate.x + 1.2, gate.z - 5.5, gate.heading)
+        place.look('beast', true)
         panel.say(say(this.line(session, cast.walk), name, '', meet.name))
-        void place.go(hero, 'gate', 2)
+        void place.goTo(hero, gate.x, gate.z + 1, 1.3)
         await place.wait(2.8)
         panel.curtain(meet.name)
         await place.wait(1.1)
@@ -645,6 +662,8 @@ export class Story {
             content,
             name,
             heed: corner.heed / corner.scale,
+            // The words on the buttons go once they are learned. The page about the creature keeps them.
+            hints: session.actions.filter((action) => action.type === 'enter_tournament').length < 4,
             tell: (made) => meetView(session.state, withCalls(entry, made), content),
             ask: async (build) => {
                 for (;;) {
@@ -677,7 +696,6 @@ export class Story {
         place.setRival(null)
         place.hollow.setFair(false)
         place.grow(growthOf(next))
-        const gate = place.hollow.places.gate
         place.put(hero, gate.x, gate.z - 1.5, Math.PI)
         place.setSky({ hour: 18 }, 0)
         place.mood('evening')
@@ -698,6 +716,7 @@ export class Story {
         const habit = part(cast.habits, moment.habit)
         const character = characterView(session.state, content)
         const view = character.habits.find((candidate) => candidate.habit === moment.habit)
+        const worn = character.praiseWorth * 2 < content.tuning.scale
         hero.boredS = Infinity
         place.setSky({ hour: 16.5 }, 2)
         const seen = new Rng(`${String(session.seed)}/seen/${String(month.month)}`).pick(habit.seen)
@@ -730,14 +749,24 @@ export class Story {
                     'p',
                     { class: 'note', style: 'margin-bottom:.8rem' },
                     h('strong', {}, moment.name),
-                    view ? `, once it is a habit: ${effectWords(view.effects, content.tuning.scale, false)}.` : '',
+                    `. If it sticks, ${name} ${trade(moment.habit, content)}.`,
                     view ? bar(view.strength / view.cap) : '',
                 ),
                 h(
                     'div',
                     { class: 'trio' },
-                    h('button', { class: 'main', onclick: on('praise') }, 'Praise'),
-                    h('button', { onclick: on('scold') }, 'Scold'),
+                    h(
+                        'button',
+                        { class: worn ? '' : 'main', onclick: on('praise') },
+                        'Praise',
+                        worn ? h('small', {}, 'heard it before') : null,
+                    ),
+                    h(
+                        'button',
+                        { onclick: on('scold') },
+                        'Scold',
+                        h('small', {}, `bond −${String(character.scoldingCost)}`),
+                    ),
                     h(
                         'button',
                         {
@@ -767,7 +796,10 @@ export class Story {
         const { warm, bold, stubborn } = hero.looks.temperament
         // It turns its back to sulk, and a close picture would lose it.
         place.look(praised ? 'face' : 'beast')
-        panel.say(say(praised ? habit.praise : habit.scold, name), chips(changes(month, after)))
+        panel.say(
+            say(praised ? (worn ? this.line(session, cast.worn) : habit.praise) : habit.scold, name),
+            chips(changes(month, after)),
+        )
         if (praised) {
             place.feel(hero, { joy: 1, sad: 0, anger: 0 })
             place.audio.play('twinkle')
@@ -795,24 +827,35 @@ export class Story {
         place.setSky({ hour: 18.6 }, 2.5)
         place.mood('evening')
         place.look('beast')
+        const { fullness } = content.tuning
+        const left = month.fullness.value - fullness.decayPerMonth
+        const hunger =
+            left < content.tuning.mistreatment.fullness.threshold
+                ? `Fed ${String(month.fullness.value)}, and a month takes ${String(fullness.decayPerMonth)}`
+                : 'Not very hungry'
+        // It starts close by. Nobody wants to watch a walk to supper seventy times.
+        const { bowl } = place.hollow.places
+        place.put(hero, bowl.x - 2.2, bowl.z - 1.6, bowl.heading)
+        place.look('beast', true)
         const arrives = place.go(hero, 'bowl', 1.8)
         const picked = await panel.ask<Move | 'nothing'>((pick) => [
-            h('div', { class: 'head' }, h('h2', {}, 'Supper')),
+            h('div', { class: 'head' }, h('h2', {}, 'Supper'), h('p', { class: 'note' }, hunger)),
             h(
                 'div',
                 { class: 'grid' },
                 ...ofType(list, 'feed').map((move) => {
                     const food = content.foods.find((candidate) => candidate.id === move.action.food)
+                    const fills = `Fills ${String(food?.fullness ?? 0)}. `
                     const taste =
                         character.loves?.food === move.action.food
                             ? 'Loves this'
                             : character.hates?.food === move.action.food
                               ? 'Cannot stand it'
                               : food && food.weight > 3
-                                ? 'Soothing, fattening'
+                                ? 'Soothing'
                                 : food && food.stress < 0
-                                  ? 'Light and calming'
-                                  : 'Filling'
+                                  ? 'Calming'
+                                  : 'Plain'
                     return h(
                         'button',
                         {
@@ -821,7 +864,7 @@ export class Story {
                             },
                         },
                         food?.name ?? '',
-                        h('small', {}, taste),
+                        h('small', {}, fills + taste),
                     )
                 }),
                 h(
@@ -855,6 +898,7 @@ export class Story {
         const hated = known.hates?.food === food
         const line = loved ? cast.tastes.loves : hated ? cast.tastes.hates : part(cast.foods, food).line
         await arrives
+        place.look('supper')
         place.hollow.setMeal(part(cast.foods, food).color)
         place.audio.play('tap')
         await place.wait(0.5)
@@ -891,11 +935,16 @@ export class Story {
         }
         const before = monthView(session.state, content)
         const taken = before.lifespan - after.lifespan - 1
-        const why = before.fatigue.value * before.stress.cap > before.stress.value * before.fatigue.cap
+        const { mistreatment } = content.tuning
+        const why = [
+            after.fatigue.value >= mistreatment.fatigue.threshold ? 'too tired' : '',
+            after.stress.value >= mistreatment.stress.threshold ? 'too strained' : '',
+            after.fullness.value < mistreatment.fullness.threshold ? 'hungry' : '',
+        ].filter((word) => word !== '')
         panel.curtain(
             monthName(after.monthOfYear),
             taken > 0
-                ? `${this.name(session)} was too ${why ? 'tired' : 'strained'}. It cost ${taken === 1 ? 'a month' : `${String(taken)} months`} of its life.`
+                ? `${this.name(session)} was ${why.join(' and ')}. It cost ${taken === 1 ? 'a month' : `${String(taken)} months`} of its life.`
                 : '',
         )
         await place.wait(taken > 0 ? 2 : 0.55)
@@ -935,9 +984,11 @@ export class Story {
         const known = habit && habit.strength > 0 ? ` It was known ${part(cast.habits, habit.habit).known}.` : ''
         const loved = character.loves ? ` It loved ${character.loves.name.toLowerCase()}.` : ''
         const years = `${String(Math.floor(month.age / 12))} years and ${String(month.age % 12)} months`
+        const deeds = this.deeds(session)
         const on = await panel.ask<true>((pick) => [
             h('h2', { class: 'title' }, `Good night, ${name}.`),
             h('p', { class: 'said' }, `${name} lived ${years} and reached rank ${month.rank}.${known}${loved}`),
+            ...deeds.map((deed) => h('p', { class: 'note' }, deed)),
             h(
                 'button',
                 {
@@ -964,6 +1015,11 @@ export class Story {
             return [
                 h('h2', { class: 'title' }, 'Who is next?'),
                 h('p', { class: 'said' }, `Say a word, and choose what ${name} leaves behind.`),
+                h(
+                    'p',
+                    { class: 'note' },
+                    `Whoever comes starts at rank ${startingRank()}, with ${String(content.tuning.money.initial)} coins.`,
+                ),
                 this.wordForm('', '', nothing, read),
                 answer,
             ]
@@ -972,6 +1028,50 @@ export class Story {
             return
         }
         await this.hatch(dispatch(session, picked.action))
+    }
+
+    /** What there is to say about a life that is over. It walks the log, because the sim keeps no past. */
+    private deeds(session: Session): string[] {
+        const { content } = this
+        const name = this.name(session)
+        const since = session.actions.findLastIndex((action) => action.type === 'succeed') + 1
+        let state = stateAt(session, since)
+        let won = ''
+        let wins = 0
+        let answered = 0
+        let deaf = 0
+        const kinds: Record<string, number> = {}
+        for (const action of session.actions.slice(since)) {
+            const next = reduce(state, action, content)
+            const { result } = monthView(next, content).ledger
+            if (action.type === 'enter_tournament' && result) {
+                wins += result.won ? 1 : 0
+                won = result.won ? result.name : won
+                const answers = meetView(state, action, content)
+                    .battles.flatMap((battle) => battle.beats)
+                    .filter((beat) => beat.beat === 'answer')
+                answered += answers.length
+                deaf += answers.filter((beat) => !beat.heeded).length
+            }
+            if (action.type === 'feed') {
+                kinds[action.food] = (kinds[action.food] ?? 0) + 1
+            }
+            state = next
+        }
+        const month = monthView(session.state, content)
+        const lost = session.state.creature.origin.lifespanMonths - month.age
+        const [food, meals] = Object.entries(kinds).toSorted((a, b) => b[1] - a[1])[0] ?? ['', 0]
+        const dish = content.foods.find((candidate) => candidate.id === food)?.name.toLowerCase()
+        return [
+            wins > 0 ? `It won ${String(wins)} ${wins === 1 ? 'meet' : 'meets'}, and ${won} was the last.` : '',
+            answered > 0
+                ? `You shouted ${String(answered)} times in the ring. ${name} heard you ${String(answered - deaf)} times, and had its own plan ${String(deaf)}.`
+                : '',
+            dish !== undefined && meals > 0 ? `You cooked it ${dish} ${String(meals)} times.` : '',
+            lost > 0
+                ? `Hunger, strain, and tired months took ${String(lost)} ${lost === 1 ? 'month' : 'months'} from it.`
+                : '',
+        ].filter((line) => line !== '')
     }
 
     /** The legacies for a word, each with what it is worth. The portal says all of it. */
@@ -1062,7 +1162,7 @@ function best(list: readonly { readonly id: string; readonly value: number }[]):
 }
 
 function meter(name: string, value: MonthView['fatigue'], badHigh: boolean): Node {
-    const bad = badHigh ? value.value * 2 > value.cap : value.value * 4 < value.cap
+    const bad = badHigh ? value.value * 2 > value.cap : value.value * 10 < value.cap * 3
     return h('div', {}, name, bar(value.value / value.cap, bad))
 }
 
@@ -1114,6 +1214,7 @@ function meters(month: MonthView): Node {
         { class: 'meters' },
         meter('Tired', month.fatigue, true),
         meter('Strain', month.stress, true),
+        meter('Fed', month.fullness, false),
         meter('Spirits', month.spirits, false),
         meter('Bond', month.bond, false),
     )

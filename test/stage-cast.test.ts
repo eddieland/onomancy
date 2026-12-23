@@ -32,6 +32,11 @@ describe('the cast', () => {
     it('names only places, bodies, coats, and colors that the stage has', () => {
         for (const doing of [...Object.values(cast.drills), ...Object.values(cast.pastimes)]) {
             expect(PLACES).toHaveProperty(doing.place)
+            expect(doing.lines.length).toBeGreaterThan(1)
+        }
+        for (const habit of Object.values(cast.habits)) {
+            expect([...Object.keys(PLACES), 'lens']).toContain(habit.place)
+            expect(habit.seen.length).toBeGreaterThan(1)
         }
         for (const breed of Object.values(cast.breeds)) {
             expect(PLANS).toEqual(expect.arrayContaining(breed.plans))

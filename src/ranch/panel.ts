@@ -68,6 +68,8 @@ export class Panel {
     onHurry: ((on: boolean) => void) | null = null
     onCover: ((px: number) => void) | null = null
     onTap: (() => void) | null = null
+    /** A tap on a line that is being shown: on to the next one. */
+    onSkim: ((on: boolean) => void) | null = null
 
     constructor() {
         this.dark.setAttribute('aria-live', 'polite')
@@ -82,6 +84,8 @@ export class Panel {
         this.sheet.addEventListener('click', (event) => {
             if (event.target instanceof Element && event.target.closest('button')) {
                 this.onTap?.()
+            } else if (!this.asking) {
+                this.onSkim?.(true)
             }
         })
         const cover = (): void => {
@@ -134,6 +138,7 @@ export class Panel {
     /** A line and no question, while something happens in the picture. */
     say(text: string, ...more: Child[]): void {
         this.asking = false
+        this.onSkim?.(false)
         this.hurryButton.hidden = false
         this.onHurry?.(this.hurryButton.getAttribute('aria-pressed') === 'true')
         this.sheet.className = 'slim'
@@ -151,6 +156,7 @@ export class Panel {
     /** Shows a question and waits for its answer. `null` means that the menu changed the farm. */
     ask<T>(build: (pick: (answer: T) => void) => readonly Child[], full = false): Promise<T | null> {
         this.asking = true
+        this.onSkim?.(false)
         this.hurryButton.hidden = true
         // Nobody is in a hurry while there is a question.
         this.onHurry?.(false)

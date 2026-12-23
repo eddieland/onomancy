@@ -35,6 +35,9 @@ panel.onCover = (px) => {
 panel.onHurry = (on) => {
     place.rate = on ? 3 : 1
 }
+panel.onSkim = (on) => {
+    place.skim = on
+}
 panel.onTap = () => {
     place.audio.unlock()
     place.audio.play('tap')

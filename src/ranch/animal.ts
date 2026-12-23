@@ -43,11 +43,14 @@ export function looksOf(origin: Origin, temperLimit: number, parent: Looks | nul
 /** An opponent: its name and id are all the game says of it, so they decide how it looks. */
 export function looksOfRival(id: string, name: string, boldness: number): Looks {
     const meaning = meaningOf(name)
-    return completeLooks({
+    const input = {
         seed: hashText(id),
         ...(meaning.palette === undefined ? {} : { palette: meaning.palette }),
         temperament: { bold: boldness, warm: -0.6, stubborn: 0.6 },
-    })
+    }
+    const looks = completeLooks(input)
+    // Everybody at the ring has a coat. A bare one looks unfinished beside them.
+    return looks.coat === 'slick' ? completeLooks({ ...input, coat: 'downy' }) : looks
 }
 
 /** Where it is in its life: 0 newborn, 1 at the end. Months already lost to bad care count as lived. */

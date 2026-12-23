@@ -73,7 +73,9 @@ page.on('pageerror', (error) => {
 })
 
 /** Steps the game's clock. The empty turns between steps let the story's promises go on. */
+let played = 0
 async function run(seconds: number): Promise<void> {
+    played += seconds
     await page.evaluate(`(async () => {
         for (let left = ${String(seconds)}; left > 0; left -= ${coarse ? '0.6' : '0.1'}) {
             ${coarse ? 'lab.step(0.6)' : 'lab.step(0.05); lab.step(0.05)'}
@@ -182,7 +184,7 @@ try {
             await press(buttons[turn % 3] ?? 'Nothing tonight')
         } else if (has('Compete')) {
             turn += 1
-            log.push(`-- month ${String(turn)}`)
+            log.push(`-- month ${String(turn)}, after ${String(Math.round(played))} s`)
             await run(1.5)
             await picture('month')
             const fair = buttons.some((button) => button.includes('A meet today'))

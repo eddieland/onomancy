@@ -19,7 +19,7 @@ import type { Looks } from '@stage/looks/looks.ts'
 import type { Hollow, PlaceId, Weather } from '@stage/world/hollow.ts'
 import { UPGRADES, UPGRADE_MAX, createHollow } from '@stage/world/hollow.ts'
 
-export type View = 'home' | 'beast' | 'face' | 'jar' | 'ring' | 'tell' | 'sky'
+export type View = 'home' | 'beast' | 'face' | 'jar' | 'ring' | 'tell' | 'supper' | 'sky'
 
 export interface Sky {
     /** 0 to 11. */
@@ -84,6 +84,8 @@ export class Place {
     coveredPx = 0
     /** 3 when the player is in a hurry. */
     rate = 1
+    /** The player has read this and wants the next thing. */
+    skim = false
     /** Time in a long bout runs a little faster. */
     haste = 1
     /** From the middle of the ring to each fighter, meters. */
@@ -121,7 +123,7 @@ export class Place {
         this.stage.scene.fog = this.hollow.fog
         this.audio = createAudio()
         this.stage.onFrame((dtS) => {
-            for (let i = 0; i < this.rate; i++) {
+            for (let i = 0; i < (this.skim ? 6 : this.rate); i++) {
                 // A heavy blow holds the picture for a moment.
                 const held = this.hitchS > 0
                 this.hitchS -= dtS
@@ -255,7 +257,14 @@ export class Place {
     async go(resident: Resident, place: PlaceId, pace = 1.4): Promise<void> {
         const spot = this.hollow.places[place]
         const trip = ++resident.trip
-        await this.goTo(resident, spot.x, spot.z, pace)
+        // A big one stops earlier, so that it does not stand in the thing it came for.
+        const early = Math.max(0, resident.creature.radiusM - 0.55)
+        await this.goTo(
+            resident,
+            spot.x - Math.sin(spot.heading) * early,
+            spot.z - Math.cos(spot.heading) * early,
+            pace,
+        )
         if (resident.trip !== trip) {
             return
         }
@@ -392,7 +401,7 @@ export class Place {
         let lens = 32
         this.wantAim.set(at.x * 0.94, this.hollow.heightAt(at.x, at.z) + tallM * 0.72, at.z)
         if (this.view === 'beast') {
-            distance = 3.2 + tallM * 2.6
+            distance = (3.2 + tallM * 2.6) * (narrow < 1 ? 0.84 : 1)
             height = 0.9 + tallM * 0.7
             turn = this.angle
             this.wantAim.set(at.x, this.hollow.heightAt(at.x, at.z) + tallM * 0.52, at.z)
@@ -411,10 +420,12 @@ export class Place {
             const ring = this.hollow.places.ring
             // A tall picture has no room for two side by side, so it looks over the shoulder of the one you know.
             // It stands inside the rope, with a wider lens, so that no flag hangs in front.
-            distance = (narrow < 1 ? 2.3 + this.spread * 1.1 : 2.4 + this.spread * 1.5) * (1 - this.leaning * 0.24)
+            distance =
+                (narrow < 1 ? 1.6 + this.spread * 1.1 + tallM * 0.55 : 2.4 + this.spread * 1.5) *
+                (1 - this.leaning * 0.24)
             height = narrow < 1 ? 1.7 : 1.05
             lens = narrow < 1 ? 50 : 46
-            turn = ring.heading + RING_TURN - (narrow < 1 ? 1.22 : 0)
+            turn = ring.heading + RING_TURN - (narrow < 1 ? 0.98 : 0)
             this.wantAim.set(ring.x, this.hollow.heightAt(ring.x, ring.z) + 0.9, ring.z)
         } else if (this.view === 'tell' && this.rival) {
             // Past the shoulder of the one you know, to the one you have to read.
@@ -424,7 +435,19 @@ export class Place {
             height = 0.35 + other.heightM * 0.2
             lens = 38
             turn = root.rotation.y + (narrow < 1 ? 0.62 : 0.72)
-            this.wantAim.set(root.position.x, root.position.y + other.heightM * 0.62, root.position.z)
+            // A long one has its face far from its middle.
+            this.wantAim.set(
+                lerp(root.position.x, other.face.x, 0.6),
+                root.position.y + other.heightM * 0.62,
+                lerp(root.position.z, other.face.z, 0.6),
+            )
+        } else if (this.view === 'supper') {
+            // The one who eats, what it eats, and its face.
+            const bowl = this.hollow.mealAt
+            distance = 3.1 + tallM * 1.5
+            height = 1 + tallM * 0.35
+            turn = this.hollow.places.bowl.heading + 0.42
+            this.wantAim.set((at.x + bowl.x) / 2, bowl.y + tallM * 0.42, (at.z + bowl.z) / 2)
         } else if (this.view === 'sky') {
             distance = 17
             height = 4

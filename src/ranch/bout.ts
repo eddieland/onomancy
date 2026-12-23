@@ -28,6 +28,8 @@ export interface Bout {
     name: string
     /** How likely the creature is to listen, 0 to 1. */
     heed: number
+    /** Whether the buttons say what beats what. */
+    hints: boolean
     /** The meet, with these calls in it. */
     tell: (calls: Calls) => MeetDayView
     /** Asks until there is an answer. The menu may open in between. */
@@ -92,6 +94,10 @@ class Fight {
     /** Exchanges since the last line, so that a line stays long enough to read. */
     private quiet = 9
     private tense = false
+    private countered = false
+    private exchanges = 0
+    /** What the ring has already been told the name of. */
+    private readonly named = new Set<string>()
 
     constructor(
         private readonly bout: Bout,
@@ -183,11 +189,11 @@ class Fight {
 
     /** The rival stands a certain way. You say one word. */
     private async corner(lead: TechniqueClass): Promise<TechniqueClass> {
-        const { place, name, heed, ask } = this.bout
+        const { place, name, heed, hints, ask } = this.bout
         const { rival, hero, rivalName } = this
         const style = part(cast.classes, lead)
         const tell = say(place.rng.pick(style.tells), name, rivalName)
-        place.look('tell')
+        place.look('tell', true)
         rival.creature.act(style.lead)
         rival.keeps = style.lead
         hero.creature.act('brace')
@@ -209,7 +215,7 @@ class Fight {
                             },
                         },
                         mine.name,
-                        h('small', {}, mine.line),
+                        hints ? h('small', {}, mine.line) : null,
                     )
                 }),
             ),
@@ -247,6 +253,7 @@ class Fight {
         const other = this.who(otherSide)
         if (beat.beat === 'answer') {
             this.speak(part(cast.answers, beat.heeded ? beat.edge : 'deaf'), beat.side)
+            this.exchanges = 0
             this.footing.textContent =
                 beat.edge === 'even'
                     ? ''
@@ -265,7 +272,12 @@ class Fight {
             const act = acts[beat.technique.length % Math.max(1, acts.length)] ?? 'rush'
             me.creature.act(act)
             this.quiet++
-            if (technique && !technique.innate) {
+            this.exchanges++
+            if (this.exchanges > 3) {
+                this.footing.textContent = ''
+            }
+            if (technique && !technique.innate && !this.named.has(technique.id)) {
+                this.named.add(technique.id)
                 this.line.textContent = `${this.nameOf(beat.side)}: ${technique.name}!`
                 this.quiet = 1
             }
@@ -283,7 +295,10 @@ class Fight {
                 this.hurt(otherSide, beat.magnitude)
                 other.creature.act('hit')
                 place.audio.play('hit', { weight: 0.5 })
-                this.speak(cast.counter, otherSide)
+                if (!this.countered) {
+                    this.countered = true
+                    this.speak(cast.counter, otherSide)
+                }
                 await place.wait(0.7)
             }
         } else if (beat.beat === 'fatigue') {
@@ -316,7 +331,9 @@ class Fight {
         } else {
             place.audio.play('whoosh', { pan })
         }
-        if (this.quiet >= 2) {
+        if (this.health[otherSide] <= 0) {
+            this.speak(cast.finish, beat.side)
+        } else if (this.quiet >= 2) {
             this.speak(impact.says, beat.side)
         }
         await place.wait(0.75)
