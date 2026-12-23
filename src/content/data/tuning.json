@@ -14,7 +14,7 @@
     "cost": { "fatigue": 6, "stress": 4 }
   },
   "corner": {
-    "edge": 200,
+    "edge": 500,
     "ownStanceWeight": 2,
     "heed": {
       "base": 450,
