@@ -11,17 +11,19 @@ import {
 
 import type { Lively } from '../creature/creature.ts'
 import { createCreature } from '../creature/creature.ts'
+import { FOLK_MOVES } from '../creature/folk-moves.ts'
 import { MOVES } from '../creature/moves.ts'
 import type { ActionId } from '../creature/types.ts'
 import { dress, look } from '../look/look.ts'
 import { createStage } from '../look/stage.ts'
-import type { Looks, PlanId, Temperament } from '../looks/looks.ts'
+import type { Looks, LooksInput, PlanId, Temperament } from '../looks/looks.ts'
 import { PLANS, completeLooks } from '../looks/looks.ts'
 import { looksFromWord } from '../looks/words.ts'
 
 /**
  * Creatures that move, as a contact strip: one row for each creature, move or feeling, one column for each moment.
  * ?word=marmalade,thunder or ?plan=all (or trundle,stilt; &seed=5) &act=greet,eat &feel=joy:1/fear:1,sad:0.5
+ * ?looks=[{...}] draws exact looks, as the sheet does.
  * &from=0 &every=0.2 &n=6 (the columns, seconds) &walk=1 (a pace) &turn=1.5 (radians) &look=x,y,z &age=0.6 &girth=0
  * &warm=2 (seconds of life before the move) &angle=35 &temper=bold:1,busy:-1 &zoom=1 &resize=0.9 (an age to grow to)
  */
@@ -34,8 +36,10 @@ export function run(params: URLSearchParams, canvas: HTMLCanvasElement): void {
     const temperament: Partial<Temperament> & Record<string, number> = pairs(params.get('temper') ?? '')
     const plans = params.get('plan') === 'all' ? [...PLANS] : (list('plan') as PlanId[])
     const seed = number('seed', 5)
-    const words = params.has('plan') ? list('word') : (params.get('word') ?? 'marmalade').split(',')
+    const given = JSON.parse(params.get('looks') ?? '[]') as LooksInput[]
+    const words = params.has('plan') || given.length > 0 ? list('word') : (params.get('word') ?? 'marmalade').split(',')
     const animals: Looks[] = [
+        ...given.map((looks) => completeLooks(looks)),
         ...plans.map((plan, i) => completeLooks({ seed: seed + i, plan, temperament })),
         ...words.map((word) => {
             const own = looksFromWord(word)
@@ -151,7 +155,7 @@ export function run(params: URLSearchParams, canvas: HTMLCanvasElement): void {
         settle()
     })
     // oxlint-disable-next-line eslint/no-console -- the capture tool prints this: it is the page's report.
-    console.log(`${Object.keys(MOVES).length} moves; ${heard.join('; ')}`)
+    console.log(`${Object.keys({ ...MOVES, ...FOLK_MOVES }).length} moves; ${heard.join('; ')}`)
     stage.ready()
 }
 

@@ -47,7 +47,7 @@ export interface NoseSpot {
     at: Vector3
     normal: Vector3
     size: number
-    kind: 'pad' | 'disc' | 'slits'
+    kind: 'pad' | 'disc' | 'slits' | 'none'
 }
 
 export interface HeadPlan {
@@ -80,6 +80,7 @@ const WIDE: Record<PlanId, number> = {
     skulk: 0.95,
     drift: 1.08,
     lump: 1.04,
+    folk: 0.94,
 }
 
 /** Where the eyes sit over each kind of mouth: around from the front, and up, in radians. */
@@ -90,6 +91,7 @@ const EYES: Record<MouthId, [number, number]> = {
     jowl: [0.5, 0.24],
     tusks: [0.5, 0.24],
     beak: [0.54, 0.2],
+    lips: [0.4, 0.06],
 }
 
 export function buildHead(looks: Looks, life: Life, frame: Frame, b: Build): HeadPlan {
@@ -111,7 +113,12 @@ export function buildHead(looks: Looks, life: Life, frame: Frame, b: Build): Hea
     ball(0, 0.06, -0.06, w, 0.92 * tall, 0.95, 0.2)
     ball(0, 0.36 * tall, 0.12, 0.72 * w, 0.56, 0.7, 0.3)
     for (const side of SIDES) {
-        ball(0.5 * side, -0.3 - old * 0.14, 0.3, 0.46 * plump, (0.42 + old * 0.06) * plump, 0.46 * plump, 0.28)
+        if (plan === 'folk') {
+            ball(0.44 * side, -0.26, 0.42, 0.36 * plump, 0.32 * plump, 0.36 * plump, 0.26)
+            ball(0.98 * side, -0.06, -0.08, 0.12, 0.2, 0.14, 0.07, side * -0.2)
+        } else {
+            ball(0.5 * side, -0.3 - old * 0.14, 0.3, 0.46 * plump, (0.42 + old * 0.06) * plump, 0.46 * plump, 0.28)
+        }
     }
     const small = plan === 'gawp' ? 0.42 : plan === 'skulk' ? 1.2 : 1
     const long = lerp(0.1, 0.72, shape.snout) * (1 - baby * 0.45) * small
@@ -307,6 +314,28 @@ const MUZZLES: Record<MouthId, Muzzle> = {
             curve: (t) => 0.05 - 0.1 * t * t + smileOf(looks) * 0.9 * t ** 4,
         }
     },
+    // A person: a long upper lip, a chin, and a nose like a potato or like a rudder.
+    lips: (clay, P, R, bone, long, looks) => {
+        const o = { bone, region: 'head' } as const
+        const wide = vary(looks.shape.round, 0.5)
+        clay.ball(P(0, -0.42, 0.5), 0.42 * R, 0.34 * R, 0.4 * R, { ...o, k: 0.26 * R })
+        clay.ball(P(0, -0.76, 0.5), 0.3 * R * wide, 0.2 * R, 0.26 * R, { ...o, k: 0.2 * R })
+        clay.cone(P(0, 0.1, 0.84), P(0, -0.13, 0.98 + long * 0.3), 0.085 * R, 0.14 * R * wide, { ...o, k: 0.12 * R })
+        clay.ball(P(0, -0.15, 1 + long * 0.3), 0.17 * R * wide, 0.14 * R * wide, 0.15 * R, { ...o, k: 0.05 * R })
+        for (const side of SIDES) {
+            clay.ball(P(side * 0.14 * wide, -0.18, 0.93 + long * 0.18), 0.09 * R, 0.08 * R, 0.1 * R, {
+                ...o,
+                k: 0.05 * R,
+            })
+        }
+        const smile = smileOf(looks)
+        return {
+            y: -0.5,
+            axisZ: 0.1,
+            reach: 0.46,
+            curve: (t) => 0.03 * (1 - smoothstep(0, 0.3, t)) + smile * 0.8 * t * t,
+        }
+    },
     beak: (clay, P, R, bone, long, looks) => {
         const o = { bone, region: 'beak' } as const
         const tip = 0.84 + long * 0.55
@@ -329,6 +358,9 @@ function noseOn(looks: Looks, clay: Sculpt, c: Vector3, R: number, mouth: MouthS
     const make = (kind: NoseSpot['kind'], y: number, size: number): NoseSpot => {
         const p = at(y)
         return { at: p, normal: clay.normal(p.x, p.y, p.z, new Vector3(), R * 0.08), size: size * R, kind }
+    }
+    if (looks.mouth === 'lips') {
+        return make('none', -0.14, 0.14)
     }
     if (looks.mouth === 'button') {
         return make('pad', -0.17, 0.105)

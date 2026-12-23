@@ -40,6 +40,8 @@ export class Idle {
     pupil = 0
     /** A move it would like to make, for the creature to start or to ignore. */
     wants: MoveId | null = null
+    /** Whether it sits down when it has nothing to do. */
+    sits = true
     /** Looks away for a moment, even from what it was told to look at. */
     glancing = false
     private readonly rng: Rng
@@ -136,7 +138,7 @@ export class Idle {
         }
         this.fidgetIn = lerp(5.6, 1.5, lively) * rng.range(0.65, 1.4)
         const lazy = clamp01(-temper.busy) + tired
-        if (this.sitS <= 0 && this.sinceS > 5 && rng.chance(0.12 + lazy * 0.5 + sad * 0.3)) {
+        if (this.sits && this.sitS <= 0 && this.sinceS > 5 && rng.chance(0.12 + lazy * 0.5 + sad * 0.3)) {
             this.sitS = rng.range(7, 16) * (1 + lazy * 0.6)
             return
         }
