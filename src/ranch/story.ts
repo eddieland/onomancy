@@ -1488,7 +1488,7 @@ export class Story {
         }
         hero.creature.lookAt(place.stage.camera.position)
         if (habit.toy) {
-            place.toy(hero, habit.toy)
+            place.toy(hero, habit.toy, true)
         }
         const lesson = this.lesson('moment', this.facts(session))
         if (lesson.id !== null) {

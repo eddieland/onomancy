@@ -570,20 +570,21 @@ export class Place {
         return [...this.hollow.blocked, MARKER, CART]
     }
 
-    /** What it plays or thinks with, on the ground before it. */
-    toy(resident: Resident, id: TrinketId | null): void {
+    /** What it plays or thinks with, on the ground before it, or between it and you when it is about to turn to you. */
+    toy(resident: Resident, id: TrinketId | null, toUs = false): void {
         for (const old of TOYS) {
             this.things.hide(old)
         }
         if (id !== null) {
             const { root, radiusM } = resident.creature
-            const turn = root.rotation.y + 0.25
+            const turn = toUs ? this.angle + 0.12 : root.rotation.y + 0.25
             const far = radiusM + 0.45
             this.things.put(
                 id,
                 root.position.x + Math.sin(turn) * far,
                 root.position.z + Math.cos(turn) * far,
-                0.9,
+                // A hole does not fall down.
+                id === 'hole' ? 0 : 0.9,
                 turn,
             )
         }
