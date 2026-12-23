@@ -62,9 +62,9 @@ export const RING_TURN = 0.52
 const MARKER = { x: 9.05, z: 4.35, radius: 0.1 }
 /** The cart at the stones has long handles, and nobody walks through it. */
 const CART = { x: SITE.haul.x, z: SITE.haul.z, radius: 1.3 }
-/** Sides to look from, away from straight ahead. */
 /** The name and the ticks, at the top of a phone. */
 const TOP_PX = 90
+/** Sides to look from, away from straight ahead. */
 const ANGLES = [0.45, -0.45, 0.8, -0.8, 0.15, 1.2, -1.2, 1.6, -1.6, 2, -2] as const
 const TOYS = ['ball', 'box', 'stone', 'hole'] as const
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const
@@ -331,6 +331,9 @@ export class Place {
         this.joined = true
         // It stays for this. A walk would take it out of the picture.
         this.habits.leave(hero)
+        hero.path = []
+        hero.trip++
+        hero.creature.stop()
         hero.boredS = Math.max(hero.boredS, 12)
         if (cut) {
             this.put(lead, x, z, turn)
@@ -570,11 +573,16 @@ export class Place {
         return [...this.hollow.blocked, MARKER, CART]
     }
 
-    /** What it plays or thinks with, on the ground before it, or between it and you when it is about to turn to you. */
-    toy(resident: Resident, id: TrinketId | null, toUs = false): void {
+    /** Nothing that it played with stays on the ground. */
+    tidy(): void {
         for (const old of TOYS) {
             this.things.hide(old)
         }
+    }
+
+    /** What it plays or thinks with, on the ground before it, or between it and you when it is about to turn to you. */
+    toy(resident: Resident, id: TrinketId | null, toUs = false): void {
+        this.tidy()
         if (id !== null) {
             const { root, radiusM } = resident.creature
             const turn = toUs ? this.angle + 0.12 : root.rotation.y + 0.25
@@ -835,7 +843,10 @@ export class Place {
         const z = root.position.z - this.eye.z
         const along = (x * dx + z * dz) / far
         const aside = Math.abs(x * dz - z * dx) / far
-        const blocks = this.view !== 'gate' && this.view !== 'jar' && along < far + 0.2 && aside < 0.3 + along * 0.2
+        // Beside the creature, with something to say, she belongs in the picture.
+        const speaks = this.joined && Math.hypot(root.position.x - at.x, root.position.z - at.z) < 3
+        const blocks =
+            !speaks && this.view !== 'gate' && this.view !== 'jar' && along < far + 0.2 && aside < 0.3 + along * 0.2
         root.visible = this.rival === null && !(blocks && along > -1)
     }
 

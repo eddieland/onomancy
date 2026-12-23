@@ -1237,7 +1237,7 @@ export class Story {
         }
         if (this.treat !== null) {
             this.treat = page
-            shows('Here!')
+            shows(pocket.has(when) ? 'Here!' : 'All gone')
         }
         button.addEventListener('click', () => {
             void give()
@@ -1466,7 +1466,7 @@ export class Story {
         const worn = character.praiseWorth * 2 < content.tuning.scale
         hero.boredS = Infinity
         place.setSky({ hour: 16.5 }, 2)
-        place.toy(hero, null)
+        place.tidy()
         const seen = this.unlikeLast(habit.seen, `${String(session.seed)}/seen/${String(month.month)}`)
         if (habit.place === 'lens') {
             // As close as it can get.
@@ -1510,7 +1510,7 @@ export class Story {
                     { class: 'note', style: 'margin-bottom:.8rem' },
                     h('strong', {}, moment.name),
                     view && view.strength >= view.cap
-                        ? `. ${name} has this one for good, so it ${trade(moment.habit, content)}.`
+                        ? `. ${name} has all of this one, so it ${trade(moment.habit, content)}.`
                         : `. Praise it often enough, and ${name} ${trade(moment.habit, content)}.`,
                     view ? bar(view.strength / view.cap) : '',
                 ),
@@ -1731,7 +1731,7 @@ export class Story {
         await place.wait(taken > 0 ? 3.2 : 0.55)
         this.seat(next)
         place.hollow.setMeal(null)
-        place.toy(hero, null)
+        place.tidy()
         const yard = place.hollow.places.meadow
         place.put(hero, yard.x + place.rng.range(-2, 2), yard.z + place.rng.range(0, 3), place.rng.range(-0.6, 0.6))
         hero.creature.act('wake')
@@ -1753,6 +1753,7 @@ export class Story {
         const name = this.name(session)
         const month = monthView(session.state, content)
         const character = characterView(session.state, content)
+        place.tidy()
         if (hero) {
             hero.boredS = Infinity
             const spot = place.hollow.places.orchard
@@ -1969,6 +1970,7 @@ export class Story {
         this.silentIn = -1
         this.hungryIn = -1
         this.aside = null
+        place.tidy()
         if (picked === 'undo') {
             // Back to the last thing that was a choice. The end of a month is not one.
             let earlier = undo(session)
