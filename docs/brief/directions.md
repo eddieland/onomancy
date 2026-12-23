@@ -46,8 +46,8 @@ It does not prove that direction. No person has played it yet, and no person has
 
 1. **Who is the memorable element: the creature or the chart?** `docs/design.md` says the chart. The two do not share
    a first screen. Play one life in the prototype, then read the Waterline brief again.
-2. **How long is one life, in minutes?** The first direction wants 15 to 25. The second wants 10. A month in the
-   prototype takes 35 to 75 seconds, so a life of 70 months takes about an hour. Fewer months or shorter scenes fix
-   that, and the choice between them is a rule.
+2. **How long is one life, in minutes?** The first direction wants 15 to 25. The second wants 10. At normal speed, a
+   quiet month in the ranch takes 40 to 80 seconds, and a month with a meet takes up to three minutes. A life of 70
+   months is therefore well over an hour. Fewer months or shorter scenes fix that, and the choice is a rule.
 3. **May a word mean something?** In the prototype, "thunder" looks like a storm. The hash does not know that, so the
    stats do not follow. Either that is a joke the game keeps, or it is a promise the rules must hold.

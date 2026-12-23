@@ -162,11 +162,12 @@ and techniques are all in. That means:
 - three scripted raising policies and four dispositions
 - the balance harness in four modes, and the headless CLI
 
-There is no targeting and no graphical UI. The game is still playable by hand.
+There is no targeting. The game is playable by hand in three places.
+`/ranch.html` shows a creature, its ranch, and its battles in 3D (`src/ranch`).
 `pnpm sim --play` reads commands from stdin. It prints the portal's text
 render of the whole state after each one. `src/web` holds a plain page that
 shows the same render in a browser, with one button per move. It has no style.
-Vercel serves it at `onomancy.eddie.land`, and `ono.eddie.land` redirects there.
+Vercel serves both pages at `onomancy.eddie.land`, and `ono.eddie.land` redirects there.
 
 **The React client waits on a design brief, deliberately.** The portal half of
 roadmap item 9 is done and stands on its own. The client half needs the feel
