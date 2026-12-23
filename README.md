@@ -568,8 +568,9 @@ now handles it. It is no longer a reason to build a taller ladder.
 ## Working on it
 
 - [`AGENTS.md`](AGENTS.md) is the constraint sheet for agents and humans
-  alike. Read it first. It holds the invariants, the boundary rules, the
-  documentation style, and the balance targets.
+  alike. Read it first. It holds the invariants, the boundary rules, and the
+  documentation style.
+- [`docs/balance.md`](docs/balance.md) holds the balance targets.
 - [`docs/design.md`](docs/design.md) is the vision doc. An agent edits it only
   when the owner asks.
 - Feature-shaped work goes through OpenSpec (`/opsx:propose`). See
