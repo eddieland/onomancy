@@ -12,7 +12,7 @@ import type { LimbPlan } from './frame.ts'
 import { Build, lifeOf } from './frame.ts'
 import { buildHead } from './head.ts'
 import type { EyeUniforms, SkinUniforms } from './materials.ts'
-import { eyeMaterial, furMaterial, hardMaterial, skinMaterial, tuftMaterial } from './materials.ts'
+import { beadMaterial, eyeMaterial, furMaterial, hardMaterial, skinMaterial, tuftMaterial } from './materials.ts'
 import { MeshBuffer } from './mesh-buffer.ts'
 import type { Skin } from './mesher.ts'
 import { skinOver } from './mesher.ts'
@@ -166,8 +166,8 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
         const furry = FUR_M[looks.coat] > 0 ? Math.min(1, painter.furAt(p, hold.region)) : 0
         for (const inside of [1, 0]) {
             painter.at(p, n, hold.region, color, inside)
-            // A deep crease over a lip reads as a moustache.
-            shade(kit, p, n, color, looks.dress && hold.region.head > 0.5 ? 0.3 : 1)
+            // A crease over a lip reads as a moustache.
+            shade(kit, p, n, color, looks.dress && hold.region.head > 0.5 ? 0 : 1)
             color.multiplyScalar(1 - furry * 0.3)
             if (inside === 1) {
                 skinBuffer.mark.push(color.r, color.g, color.b, painter.lastField)
@@ -258,7 +258,7 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
     const skinned = kit.skin
     merge(skinBuffer, skinned)
     mesh('skin', skinBuffer.build(scale), skinMaterial(looks.coat, skinUniforms, looks.dress !== undefined), true)
-    mesh('eyes', addEyes(kit, scale), eyeMaterial(looks.eyes.pupil, eyeUniforms), false)
+    mesh('eyes', addEyes(kit, scale), looks.dress ? beadMaterial() : eyeMaterial(looks.eyes.pupil, eyeUniforms), false)
     if (hard.count > 0) {
         mesh('hard', hard.build(scale), hardMaterial(skinUniforms), true)
     }
@@ -378,7 +378,8 @@ function gridAround(kit: Kit, headCellM: number, wider = 1): Parameters<typeof s
         min,
         max,
         fineM,
-        coarseM: Math.min(headCellM * 1.9, 0.052) * wider,
+        // The edges of clothes need a finer mesh than fur does.
+        coarseM: Math.min(headCellM * (kit.looks.dress ? 1.25 : 1.9), 0.052) * wider,
         fineMin: new Vector3(center.x - R * 1.1, center.y - R * 0.85, center.z),
         fineMax: new Vector3(center.x + R * 1.1, center.y + R * 0.8, front + R * 0.1),
     }
@@ -464,7 +465,9 @@ function faceOf(
     const axisX = new Vector3(1, 0, 0)
     const axisZ = new Vector3(0, 0, 1)
     const turn = new Quaternion()
-    const wide = looks.plan === 'gawp' ? 0.62 : 0.52
+    const wide = looks.plan === 'gawp' ? 0.62 : looks.dress ? 0.27 : 0.52
+    // Two buttons laugh when the lower lids come up over them.
+    const lowShut = looks.dress ? 0.7 : -0.2
     const jaw = bones[head.mouth.jaw]
     /** How far its mouth curls up by itself: a frown has to undo that first. */
     const grin = Math.max(0, head.mouth.sheet(head.mouth.reach) - head.mouth.sheet(0)) / head.radius
@@ -484,7 +487,7 @@ function faceOf(
             for (const eye of head.eyes) {
                 // The lids meet a little below the middle.
                 const up = lerp(open.up, -0.2, clamp(pair(face.lidUpper, eye.side), -0.5, 1.03))
-                const low = lerp(open.low, -0.2, clamp(pair(face.lidLower, eye.side), -0.4, 1.03))
+                const low = lerp(open.low, lowShut, clamp(pair(face.lidLower, eye.side), -0.4, 1.03))
                 bones[eye.lidUp].quaternion.copy(eye.turn).multiply(turn.setFromAxisAngle(axisX, -up))
                 bones[eye.lidLow].quaternion.copy(eye.turn).multiply(turn.setFromAxisAngle(axisX, -low))
                 const brow = bones[eye.brow]

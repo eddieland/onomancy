@@ -45,7 +45,9 @@ interface Wear {
     waistY: number
     bootY: number
     cuffY: number
+    /** How far from the middle an arm is, above the belt and below it. */
     armX: number
+    handX: number
     vest: (p: Vector3) => number
 }
 
@@ -53,7 +55,7 @@ interface Wear {
 export function edgesOf(dress: Dress, frame: Frame): { top: number; cuffY: number; bootY: number } {
     const [hips, , chest] = frame.path
     const top = chest.y + (chest.y - hips.y) * 0.43
-    return { top, cuffY: top - lerp(0.4, 0.2, dress.rolled), bootY: 0.19 }
+    return { top, cuffY: top - lerp(0.3, 0.17, dress.rolled), bootY: 0.155 }
 }
 
 function wearOf(dress: Dress, frame: Frame): Wear {
@@ -69,12 +71,15 @@ function wearOf(dress: Dress, frame: Frame): Wear {
         waistY: hips.y + 0.03,
         bootY,
         cuffY,
-        armX: B * 1.12,
+        armX: B * 0.7,
+        handX: B * 0.95 + 0.07,
         vest: (p) => {
             // Open in front, and wider toward the neck.
             const open = 0.022 + 0.11 * smoothstep(hips.y + 0.12, top, p.y)
             const gap = p.z > 0 ? (Math.abs(p.x) - open) / 0.06 : 1
-            return ramp(gap, 1)
+            // It ends before the sleeve starts, so that the armhole has a clear edge.
+            const side = B * (0.84 + 0.6 * smoothstep(hips.y + 0.16, hips.y + 0.08, p.y))
+            return Math.min(ramp(gap, 1), ramp((side - Math.abs(p.x)) / 0.03, 1))
         },
     }
 }
@@ -289,27 +294,26 @@ export class Painter {
         field?: number,
     ): Color {
         const { head, paints, mix } = this
-        const { center, radius } = head
+        const { radius } = head
         const soft = noise3(p.x * 9, p.y * 9 + 3, p.z * 9) - 0.5
         const onLimb = region.limb + region.foot
         let mark = 0
         const other = mix
         if (region.head > 0.5 || (onLimb < 0.5 && p.y > wear.collarY)) {
             out.copy(paints.belly)
-            // The sun gets to a nose, two cheeks, and two ears.
-            const ruddy =
-                smoothstep(0.62, 1.05, (p.z - center.z) / radius) * smoothstep(-0.45, -0.1, (p.y - center.y) / radius)
+            // The sun gets to a nose and two ears.
+            const ruddy = 1 - smoothstep(0.16, 0.24, head.nose.at.distanceTo(p) / radius)
             out.lerp(
                 paints.flesh,
-                0.03 + ruddy * 0.17 + soft * 0.06 + 0.14 * smoothstep(0.86, 1, Math.abs(p.x) / radius),
+                0.03 + ruddy * 0.3 + soft * 0.03 + 0.14 * smoothstep(0.86, 1, Math.abs(p.x) / radius),
             )
             out.multiplyScalar(1 - 0.16 * smoothstep(-0.2, -0.95, n.y))
             for (const eye of head.eyes) {
                 const d = Math.hypot(p.x - eye.at.x, p.y - eye.at.y, p.z - eye.at.z) / eye.radius
-                out.lerp(paints.dark, 0.36 * (1 - smoothstep(1.02, 1.3, d)))
+                out.lerp(paints.dark, 0.2 * (1 - smoothstep(1.02, 1.2, d)))
             }
             other.copy(out)
-        } else if (onLimb > 0.5 && Math.abs(p.x) > wear.armX + (p.y < wear.waistY ? 0.07 : 0)) {
+        } else if (onLimb > 0.5 && Math.abs(p.x) > (p.y < wear.waistY ? wear.handX : wear.armX)) {
             out.copy(wear.shirt)
             other.copy(paints.belly).lerp(paints.flesh, 0.06 + 0.12 * region.foot)
             mark = ramp((wear.cuffY - p.y) / 0.02, 1)

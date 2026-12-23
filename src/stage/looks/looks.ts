@@ -78,8 +78,6 @@ export interface Dress {
     trim: string
     /** 0 to 1: how far up the sleeves are rolled. */
     rolled: number
-    /** 0 to 1: lines round the eyes. */
-    lines: number
 }
 
 export interface Shape {

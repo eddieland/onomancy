@@ -5,7 +5,7 @@ Status: proposal, 2026-12-23. An agent wrote it. The owner decides.
 A new player needs a person who knows the place. The owner asked for a strong female lead who shows the player the
 ranch. This file says who she is.
 
-![Etta at rest, with four of her faces, and with four of her gestures](reference/lead-etta.jpg)
+![Etta at rest, and with five of her faces](reference/lead-etta.jpg)
 
 ## Who she is
 
@@ -20,7 +20,7 @@ ranch. This file says who she is.
 - **How she talks.** Short, dry, and plain. She states the fact, then she says one thing of her own. She does not
   praise the player. She admits it when she should have said something sooner.
 - **How she looks.** A felt hat, a red neckerchief, a waistcoat, and rolled sleeves. A long braid that turns grey. Big
-  hands. The book hangs on her belt. She is made of the same parts as the creatures and the house.
+  mittens for hands. The book hangs on her belt. She is a doll, and she looks like the crowd at a meet and like the jar.
 
 ## Rules for her lines
 
@@ -29,6 +29,22 @@ ranch. This file says who she is.
 - A joke comes once in a life. An instruction never contains one that changes its meaning.
 - She never names another game, and she never tells the player what to feel.
 - She is silent in the ring after the second call.
+
+## Why she is a doll
+
+The owner saw the version before this one and said: "She's too uncanny valley". It had the body of a doll and the face
+of a person. The face had wet eyes with an iris, red lips, teeth, wrinkles, and a chin.
+
+![The version that was too close to a real person](reference/lead-second.jpg)
+
+These rules keep her a doll:
+
+- Her eyes are black buttons with one light in each. They have no white and no iris.
+- Her nose is a potato. Her mouth is one dark line, and it is dark inside. She has no teeth and no lips.
+- Her skin has no wrinkles. The grey hair says that she is 51.
+- Her head is about two fifths of her height without the hat. It sits on the neckerchief, and she has no chin and no
+  neck.
+- Her brows, her lids, and the corners of her mouth do the acting. When she laughs, the lower lids cover her eyes.
 
 ## The two others
 

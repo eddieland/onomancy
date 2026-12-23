@@ -621,37 +621,36 @@ function drift({ looks, life, b, root, fat, paunch, lean }: Made): Frame {
     }
 }
 
-/** A person: long enough in the leg to climb a fence, and a head a little too big, like everybody in the valley. */
+/** A person as a doll: a big head right on the shoulders, a body like a pear, short legs, and hands like mittens. */
 function folk({ looks, b, root, fat, paunch, lean, bigHead }: Made): Frame {
     const { shape } = looks
     const { clay } = b
-    const B = 0.19 * vary(shape.bulk, 0.9) * fat
-    const leg = 0.5 * vary(shape.legs, 0.5)
-    const tall = 0.4 * vary(shape.length, 0.4)
-    const R = 0.2 * bigHead
-    const hips = leg + 0.05
+    const B = 0.2 * vary(shape.bulk, 0.9) * fat
+    const leg = 0.3 * vary(shape.legs, 0.5)
+    const tall = 0.38 * vary(shape.length, 0.4)
+    const R = 0.27 * bigHead
+    const hips = leg + 0.06
     const top = hips + tall
     const pelvis = b.joint('pelvis', root, v3(0, hips, 0))
     const spine = b.joint('spine-1', pelvis, v3(0, hips + tall * 0.34, 0.005))
     const chest = b.joint('chest', spine, v3(0, hips + tall * 0.7, -0.005))
-    const skull = v3(0, top + 0.05 + 0.08 * shape.neck + R * 0.92, 0.03)
+    const skull = v3(0, top + 0.08 * shape.neck + R * 0.7, 0.03)
     const n1 = b.joint('neck-1', chest, v3(0, top - 0.01, -0.005))
     const head = b.joint('head', n1, v3(0, skull.y - R * 0.75, 0.01))
     const at = b.joints.map((j) => j.at)
-    clay.ball(v3(0, hips, 0), B * 1.02, 0.13, B * 0.86, { bone: pelvis })
-    clay.cone(at[pelvis], at[spine], B * 0.86, B * 0.84, { bone: [pelvis, spine], k: 0.08, stretch: [1.08, 1, 0.92] })
-    clay.cone(at[spine], at[chest], B * 0.84, B * 0.86, { bone: [spine, chest], k: 0.08, stretch: [1.1, 1, 0.88] })
-    clay.ball(v3(0, hips + tall * 0.24, B * 0.22), B * 0.9 * paunch, tall * 0.36, B * 0.78 * paunch, {
+    clay.ball(v3(0, hips + 0.02, 0), B * 1.12, 0.15, B * 0.98, { bone: pelvis })
+    clay.cone(at[pelvis], at[spine], B, B * 0.92, { bone: [pelvis, spine], k: 0.08, stretch: [1.06, 1, 0.94] })
+    clay.cone(at[spine], at[chest], B * 0.92, B * 0.72, { bone: [spine, chest], k: 0.08, stretch: [1.06, 1, 0.94] })
+    clay.ball(v3(0, hips + tall * 0.24, B * 0.2), B * 0.98 * paunch, tall * 0.4, B * 0.9 * paunch, {
         bone: [pelvis, spine],
         region: 'belly',
         k: 0.08,
     })
-    clay.ball(v3(0, hips + tall * 0.7, B * 0.26), B * 0.86, B * 0.62, B * 0.72, { bone: chest, k: 0.07 })
-    clay.cone(v3(-B * 0.78, top - 0.07, -0.005), v3(B * 0.78, top - 0.07, -0.005), 0.066, 0.066, {
+    clay.cone(v3(-B * 0.5, top - 0.07, -0.005), v3(B * 0.5, top - 0.07, -0.005), 0.075, 0.075, {
         bone: chest,
         k: 0.07,
     })
-    clay.cone(v3(0, top - 0.04, -0.005), v3(0, skull.y - R * 0.5, 0.01), 0.074, 0.066, { bone: [chest, n1], k: 0.035 })
+    clay.cone(v3(0, top - 0.04, -0.005), v3(0, skull.y - R * 0.5, 0.01), 0.09, 0.09, { bone: [chest, n1], k: 0.035 })
     const r = 0.066 * lean * vary(shape.bulk, 0.5)
     for (const side of SIDES) {
         b.limb(
@@ -664,11 +663,11 @@ function folk({ looks, b, root, fat, paunch, lean, bigHead }: Made): Frame {
                 parent: pelvis,
                 style: 'pad',
             },
-            v3(B * 0.5 * side, hips - 0.03, 0),
-            v3(B * 0.58 * side, leg * 0.52, 0.03),
-            v3(B * 0.62 * side, 0.09, 0),
-            [r * 1.5, r * 1.22, r * 1.12],
-            { wide: r * 1.12, long: r * 1.85, high: r, toes: 0, out: 0.2 },
+            v3(B * 0.5 * side, hips - 0.02, 0),
+            v3(B * 0.54 * side, leg * 0.6, 0.02),
+            v3(B * 0.56 * side, 0.085, 0),
+            [r * 1.45, r * 1.25, r * 1.2],
+            { wide: r * 1.3, long: r * 1.85, high: r * 1.1, toes: 0, out: 0.2 },
         )
         const arm = b.limb(
             {
@@ -680,15 +679,15 @@ function folk({ looks, b, root, fat, paunch, lean, bigHead }: Made): Frame {
                 parent: chest,
                 style: 'hand',
             },
-            v3(B * 1.06 * side, top - 0.075, -0.005),
-            v3((B * 1.06 + 0.135) * side, top - 0.25, -0.03),
-            v3((B * 1.06 + 0.19) * side, top - 0.41, 0.06),
-            [r * 1.02, r * 0.9, r * 0.8],
-            { wide: r * 1.02, long: r * 1.2, high: r * 1.12, toes: 3 },
+            v3(B * 0.78 * side, top - 0.085, -0.005),
+            v3((B * 0.78 + 0.16) * side, top - 0.185, -0.015),
+            v3((B * 0.78 + 0.24) * side, top - 0.295, 0.05),
+            [r * 0.98, r * 0.92, r * 0.86],
+            { wide: r * 1.1, long: r * 1.15, high: r * 1.15, toes: 0 },
         )
         // A thumb, so that a hand can hold things and point at others.
-        const palm = v3((B * 1.06 + 0.19) * side, top - 0.43, 0.075)
-        clay.cone(palm, palm.clone().add(v3(-0.052 * side, -0.012, 0.05)), r * 0.42, r * 0.34, {
+        const palm = v3((B * 0.78 + 0.24) * side, top - 0.31, 0.065)
+        clay.cone(palm, palm.clone().add(v3(-0.05 * side, -0.006, 0.05)), r * 0.42, r * 0.36, {
             bone: arm.foot,
             region: 'foot',
             k: 0.02,

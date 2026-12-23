@@ -156,7 +156,10 @@ export function addLids(kit: Kit): void {
                 const side = (j / columns - 0.5) * Math.PI * sign
                 const lid = color.clone().lerp(paints.dark, rim * 0.85)
                 // Bags under old eyes, and a wash of the marking color over the upper lid.
-                lid.lerp(paints.mark, upper ? (1 - rim) * 0.22 * smoothstep(1.4, 0.3, turn) : life.old * 0.2)
+                lid.lerp(
+                    paints.mark,
+                    looks.dress ? 0 : upper ? (1 - rim) * 0.22 * smoothstep(1.4, 0.3, turn) : life.old * 0.2,
+                )
                 return { at: onEye(eye, r * out, turn * sign, side), color: lid, hold }
             })
         }
@@ -189,7 +192,7 @@ export function addBrows(kit: Kit): void {
     const light = seen.r * 0.3 + seen.g * 0.6 + seen.b * 0.1
     const own = light < 0.12 ? blend(paints.belly, paints.base, 0.35) : blend(paints.mark, paints.dark, 0.4)
     const color = (looks.dress ? new Color(looks.dress.hairColor) : own).lerp(paints.grey, life.old * 0.8)
-    const thick = rng.range(0.75, 1.35) * (looks.dress ? 1.7 : 1) * (1 - life.baby * 0.35) * (1 + life.old * 0.5)
+    const thick = rng.range(0.75, 1.35) * (looks.dress ? 2.5 : 1) * (1 - life.baby * 0.35) * (1 + life.old * 0.5)
     const arch = rng.range(0.6, 1.25)
     for (const [i, eye] of kit.head.eyes.entries()) {
         if (i >= 2) {
@@ -389,11 +392,12 @@ export function addMouth(kit: Kit): void {
 
     // Two dark lips. Shut, they are one line; open, they rim the mouth.
     const lipColor = looks.dress
-        ? blend(paints.flesh, paints.dark, 0.45)
+        ? tone(paints.dark, 0.8)
         : beak
           ? blend(paints.accent, paints.dark, 0.72)
           : blend(paints.dark, paints.flesh, 0.08)
-    const lipR = R * (beak ? 0.012 : 0.022) * (looks.mouth === 'wide' ? 1.2 : 1)
+    const thin = beak || looks.dress !== undefined
+    const lipR = R * (thin ? 0.016 : 0.022) * (looks.mouth === 'wide' ? 1.2 : 1)
     for (const cut of [1, -1]) {
         const path = mouth.lips.map((p) => p.clone().addScaledVector(outward(p), -lipR * 0.35))
         path.forEach((p, i) => {
@@ -413,13 +417,15 @@ export function addMouth(kit: Kit): void {
     }
 
     // The inside: a warm dark bag from lip to lip, domed above and hollow below, folded shut when the mouth is.
-    const gum = blend(paints.flesh, new Color('#7a1f33'), 0.55)
+    // A pale gum in a drawn mouth reads as teeth.
+    const gum = looks.dress ? new Color('#4a1620') : blend(paints.flesh, new Color('#7a1f33'), 0.55)
     const deep = new Color('#240a14')
     const backY = mouth.sheet(0)
     const holdsUp = mouth.lips.map((p) => holdAt(kit, p, 1))
     const holdsLow = mouth.lips.map((p) => holdAt(kit, p, -1))
     const back = holdTwo(kit.frame.head, mouth.jaw, 0.5)
     const depth = 5
+    const firstInside = skin.count
     sheet(skin, depth * 2, steps, false, (i, j) => {
         const upper = i <= depth
         const k = upper ? i / depth : 2 - i / depth
@@ -432,6 +438,12 @@ export function addMouth(kit: Kit): void {
         const color = blend(gum, deep, smoothstep(0.1, 0.85, k))
         return { at: p, color, hold: i === depth ? back : (upper ? holdsUp : holdsLow)[steps - j] }
     })
+    if (looks.dress) {
+        // It faces out of the mouth, so that the light on edges leaves it dark.
+        for (let i = firstInside; i < skin.count; i++) {
+            skin.normal.splice(i * 3, 3, 0, 0, 1)
+        }
+    }
 
     // Tongue: broad, with a groove, tip resting behind the lower lip.
     const front = mouth.lips[steps / 2]
@@ -497,9 +509,7 @@ export function addMouth(kit: Kit): void {
     }
     const milk = 1 - life.baby * 0.55
     if (looks.mouth === 'lips') {
-        for (const s of [-0.5, -0.17, 0.17, 0.5]) {
-            tooth(s, true, R * 0.04, R * 0.06, false)
-        }
+        // Teeth in a face this simple look like somebody else's.
         return
     }
     if (looks.mouth === 'tusks') {

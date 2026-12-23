@@ -25,7 +25,6 @@ export function addDress(kit: Kit, dress: Dress): void {
     addHair(kit, dress)
     addHat(kit, dress)
     addClothes(kit, dress)
-    addLines(kit, dress)
 }
 
 /** A layer over the skull from the crown down to an edge. `edge` is how far down it comes at each turn. */
@@ -117,7 +116,7 @@ function addHair(kit: Kit, dress: Dress): void {
             [[0.5, 0.46], 0.12],
             [[0.66, 0.34], 0.07],
         ],
-        0.055,
+        0.085,
         blend(hair, grey, 0.35),
     )
     for (const side of [1, -1]) {
@@ -125,10 +124,10 @@ function addHair(kit: Kit, dress: Dress): void {
             [
                 [[side * 0.75, 0.72], 0.1],
                 [[side * 1.12, 0.3], 0.14],
-                [[side * 1.3, -0.1], 0.1],
-                [[side * 1.22, -0.36], 0.08],
+                [[side * 1.34, 0.02], 0.12],
+                [[side * 1.36, -0.2], 0.08],
             ],
-            0.09,
+            0.14,
             blend(hair, grey, 0.48),
         )
     }
@@ -218,9 +217,11 @@ function addHat(kit: Kit, dress: Dress): void {
         [0.36, 0.75],
         [0.64, 0.82],
         [0.8, 0.72],
-        [0.9, 0.42],
-        [0.98, 0.2],
+        [0.88, 0.42],
+        [0.925, 0.31],
+        [0.94, 0.29],
         [1.02, 0.03],
+        [1.06, 0],
         [1.18, -0.02],
         [1.36, 0.02],
         [1.46, 0.08],
@@ -323,8 +324,8 @@ function addClothes(kit: Kit, dress: Dress): void {
         const middle = from.clone().lerp(to, t)
         const dir = to.clone().sub(from).normalize()
         const [r0, r1, r2] = limb.radii
-        const r = (cuffY > limb.knee.y ? lerp(r0, r1, t) : lerp(r1, r2, t)) + (isArm ? 0.007 : 0.012)
-        const half = isArm ? 0.022 : 0.02
+        const r = (cuffY > limb.knee.y ? lerp(r0, r1, t) : lerp(r1, r2, t)) + (isArm ? 0.014 : 0.02)
+        const half = isArm ? 0.03 : 0.02
         const color = isArm ? tone(new Color(dress.shirt), 1.12) : tone(new Color(dress.boots), 1.25)
         const bone = cuffY > limb.knee.y ? limb.upper : limb.lower
         const steps = [-1, -0.8, 0, 0.8, 1]
@@ -384,11 +385,11 @@ function neckerchief(
         const a = (j / columns) * TAU
         const [out, up] = nth(
             [
-                [0, -0.01],
-                [0.016, -0.004],
-                [0.024, 0.018],
-                [0.018, 0.04],
-                [0.004, 0.046],
+                [0, -0.05],
+                [0.02, -0.044],
+                [0.036, -0.016],
+                [0.036, 0.02],
+                [0.014, 0.046],
                 [-0.008, 0.03],
             ] as [number, number][],
             i,
@@ -396,12 +397,12 @@ function neckerchief(
         const at = around(neckline + up - Math.max(0, Math.cos(a)) * 0.022 + 0.004 * Math.sin(a * 7), a, out)
         return { at, color: tone(cloth, 0.84 + 0.06 * i + 0.06 * Math.sin(a * 9)), hold }
     })
-    const knot = around(neckline - 0.012, 0.12, 0.03)
+    const knot = around(neckline - 0.034, 0.12, 0.045)
     for (const [side, long] of [
-        [1, 0.1],
-        [-1, 0.075],
+        [1, 0.15],
+        [-1, 0.125],
     ] as const) {
-        const end = around(neckline - long, 0.12 + side * 0.24, 0.03)
+        const end = around(neckline - long, 0.12 + side * 0.3, 0.035)
         tube(
             skin,
             curve(
@@ -416,7 +417,7 @@ function neckerchief(
                 6,
             ),
             7,
-            (t) => [0.012 + 0.024 * Math.sin(clamp01(t + 0.08) * 2.3), 0.009],
+            (t) => [0.014 + 0.032 * Math.sin(clamp01(t + 0.08) * 2.3), 0.012],
             (t) => ({ color: tone(cloth, 0.9 + 0.2 * t), hold }),
         )
     }
@@ -424,7 +425,7 @@ function neckerchief(
         skin,
         [knot.clone().add(v3(-0.016, 0, 0)), knot, knot.clone().add(v3(0.016, 0, 0))],
         8,
-        () => [0.02, 0.018],
+        () => [0.03, 0.026],
         () => ({ color: tone(cloth, 1.12), hold }),
     )
 }
@@ -464,57 +465,4 @@ function book(kit: Kit, dress: Dress, at: Vector3, hold: Hold): void {
         () => ({ color: new Color(dress.boots), hold }),
         out,
     )
-}
-
-/** Weather and laughing leave lines. */
-function addLines(kit: Kit, dress: Dress): void {
-    const { head, frame, skin, painter } = kit
-    const { paints } = painter
-    const R = head.radius
-    const hold = holdOne(frame.head)
-    const dark = blend(paints.belly, paints.dark, 0.42)
-    if (dress.lines > 0) {
-        for (const eye of head.eyes) {
-            for (let k = 0; k < 2; k++) {
-                const side = eye.side
-                const ways: Way[] = [0, 0.5, 1].map((t): Way => [
-                    side * (0.8 + t * 0.16),
-                    0.08 - k * 0.12 + (0.5 - k) * 0.1 * t,
-                ])
-                const path = curve(
-                    ways
-                        .map(([turn, up]) => head.anchor(turn, up))
-                        .map(({ at, normal }) => at.addScaledVector(normal, 0.0006)),
-                    4,
-                )
-                tube(
-                    skin,
-                    path,
-                    4,
-                    (t) => [R * 0.014 * dress.lines * (1 - t * 0.8), R * 0.006],
-                    () => ({ color: dark, hold }),
-                )
-            }
-        }
-    }
-    // From the nose round the mouth.
-    const fold = blend(paints.belly, paints.dark, 0.2)
-    for (const side of [1, -1]) {
-        const ways: Way[] = [
-            [side * 0.27, -0.2],
-            [side * 0.44, -0.33],
-            [side * 0.52, -0.5],
-        ]
-        const path = curve(
-            ways.map(([turn, up]) => head.anchor(turn, up)).map(({ at, normal }) => at.addScaledVector(normal, 0.0004)),
-            6,
-        )
-        tube(
-            skin,
-            path,
-            4,
-            (t) => [R * 0.016 * Math.sin(clamp01(0.15 + t * 0.8) * Math.PI), R * 0.007],
-            () => ({ color: fold, hold }),
-        )
-    }
 }

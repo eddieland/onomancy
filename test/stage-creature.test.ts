@@ -104,7 +104,6 @@ const DRESS = {
     boots: '#3f2a20',
     trim: '#e2a93f',
     rolled: 0.8,
-    lines: 1,
 }
 
 describe('a creature body', () => {
