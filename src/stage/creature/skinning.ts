@@ -1,5 +1,5 @@
-import { smoothstep } from '../core/rng.ts'
-import type { Frame, Joint } from './frame.ts'
+import { lerp, smoothstep } from '../core/rng.ts'
+import type { Frame, Joint, LimbPlan } from './frame.ts'
 import type { HeadPlan } from './head.ts'
 import type { Lump, Region, Sculpt } from './sdf.ts'
 import { along, rawDistance } from './sdf.ts'
@@ -17,6 +17,9 @@ export const newHold = (): Hold => ({
     region: { body: 0, belly: 0, head: 0, muzzle: 0, beak: 0, limb: 0, foot: 0 },
 })
 
+/** How quickly a hand forgets the belly it hangs beside. */
+const APART_M = 0.008
+
 /** Works out which bones move a point, from how close each lump of clay is and which bones that lump rides on. */
 export class Skinner {
     private readonly total: Float64Array
@@ -24,23 +27,37 @@ export class Skinner {
     private readonly lumps: Lump[]
     private readonly head: HeadPlan
     private readonly headBone: number
+    /** For each lump, the limb it is part of (-1 the trunk), and whether it is past the knee or elbow. */
+    private readonly limbOf: Int8Array
+    private readonly past: Uint8Array
 
-    constructor(clay: Sculpt, joints: Joint[], frame: Frame, head: HeadPlan) {
+    constructor(clay: Sculpt, joints: Joint[], frame: Frame, head: HeadPlan, limbs: LimbPlan[]) {
         this.lumps = clay.lumps.filter((l) => !l.carve)
         this.total = new Float64Array(joints.length)
         this.near = new Float64Array(this.lumps.length)
         this.head = head
         this.headBone = frame.head
+        const owner = (l: Lump): number => limbs.findIndex((o) => [o.upper, o.lower, o.foot].includes(l.boneA))
+        this.limbOf = Int8Array.from(this.lumps, owner)
+        this.past = Uint8Array.from(this.lumps, (l) =>
+            limbs.some((o) => l.boneA === o.lower || l.boneA === o.foot) ? 1 : 0,
+        )
     }
 
     /** `cut` is 1 above the mouth, -1 below it, or 0 to tell from where the point is. */
     at(x: number, y: number, z: number, cut: number, out: Hold): Hold {
         const { lumps, near, total } = this
         let least = 10
+        let first = 0
         for (let i = 0; i < lumps.length; i++) {
             near[i] = rawDistance(lumps[i], x, y, z)
-            least = Math.min(least, near[i])
+            if (near[i] < least) {
+                least = near[i]
+                first = i
+            }
         }
+        // The trunk lets go of a limb on the way to its knee or elbow.
+        const down = this.limbOf[first] < 0 ? 0 : smoothstep(0.05, 0.6, along(lumps[first], x, y, z))
         total.fill(0)
         const region = out.region
         region.body = 0
@@ -53,7 +70,9 @@ export class Skinner {
         let sum = 0
         for (let i = 0; i < lumps.length; i++) {
             const l = lumps[i]
-            const pull = Math.exp(-(near[i] - least) / (0.012 + 0.16 * l.girth))
+            const soft = 0.012 + 0.16 * l.girth
+            const reach = this.kin(first, i) ? lerp(soft, this.limbOf[i] < 0 ? APART_M : soft, down) : APART_M
+            const pull = Math.exp(-(near[i] - least) / reach)
             if (pull < 0.01) {
                 continue
             }
@@ -69,6 +88,12 @@ export class Skinner {
         this.face(x, y, z, cut)
         this.keepFour(out)
         return out
+    }
+
+    /** Whether two lumps share skin: the same limb, two of the trunk, or the trunk and the top of a limb. */
+    private kin(a: number, b: number): boolean {
+        const { limbOf, past } = this
+        return limbOf[a] === limbOf[b] || (Math.min(limbOf[a], limbOf[b]) < 0 && past[a] + past[b] === 0)
     }
 
     /** Hands part of the head's share to the jaw and to the corners of the mouth. */
@@ -91,7 +116,9 @@ export class Skinner {
         }
         for (let i = 0; i < 2; i++) {
             const c = mouth.corners[i]
-            const d2 = ((x - c.x) ** 2 + (y - c.y) ** 2 + (z - c.z) ** 2) / (radius * 0.3) ** 2
+            const d2 =
+                ((x - c.x) ** 2 + (y - c.y) ** 2 + (z - c.z) ** 2) /
+                Math.max(radius * 0.3, Math.abs(c.x - center.x) * 0.44) ** 2
             const pull = d2 < 6 ? Math.exp(-d2) * 0.85 : 0
             total[mouth.cornerJoints[i]] += left * pull
             left *= 1 - pull

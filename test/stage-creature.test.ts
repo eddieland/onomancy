@@ -1,4 +1,4 @@
-import type { BufferGeometry, Mesh } from 'three'
+import type { BufferGeometry } from 'three'
 import { SkinnedMesh, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 
@@ -26,11 +26,11 @@ const pick = <T>(list: readonly T[], n: number): T => {
     return item
 }
 
-const meshes = (body: Body): Mesh[] => {
-    const out: Mesh[] = []
+const meshes = (body: Body): SkinnedMesh[] => {
+    const out: SkinnedMesh[] = []
     body.group.traverse((o) => {
         if (o instanceof SkinnedMesh) {
-            out.push(o)
+            out.push(o as SkinnedMesh)
         }
     })
     return out
@@ -139,6 +139,32 @@ describe('a creature body', () => {
             for (const limb of body.limbs) {
                 expect(limb.upperM + limb.lowerM).toBeGreaterThan(0.05)
             }
+        }
+    })
+
+    it('keeps the hands of a lump clear of its hips and belly', () => {
+        for (const [seed, girth] of [
+            [5, 0],
+            [11, 1],
+            [23, -1],
+        ] as const) {
+            const body = buildBody(completeLooks({ seed, plan: 'lump' }), { age: 0.6, girth }, { detail: 0.5 })
+            const skin = pick(meshes(body), 0)
+            const names = skin.skeleton.bones.map((bone) => bone.name)
+            const bone = skin.geometry.getAttribute('skinIndex')
+            const share = skin.geometry.getAttribute('skinWeight')
+            const total = (i: number, of: RegExp): number =>
+                [0, 1, 2, 3].reduce(
+                    (sum, k) => sum + (of.test(names[bone.getComponent(i, k)] ?? '') ? share.getComponent(i, k) : 0),
+                    0,
+                )
+            let shared = 0
+            for (let i = 0; i < bone.count; i++) {
+                const both = Math.min(total(i, /^arm-.*-(lower|foot)$/u), total(i, /^(leg-|pelvis)/u))
+                shared = Math.max(shared, both)
+            }
+            // Above the elbow a trace of both is right. A hand that is stuck to a hip shares about half.
+            expect(shared).toBeLessThan(0.1)
         }
     })
 
