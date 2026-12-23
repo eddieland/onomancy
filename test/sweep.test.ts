@@ -169,7 +169,12 @@ describe('the centre reading', () => {
             ...content,
             tuning: {
                 ...content.tuning,
-                shrine: { base: { spread: 5 }, affinity: { spread: 150 }, lifespan: { spread: 7 } },
+                shrine: {
+                    base: { spread: 5 },
+                    affinity: { spread: 150 },
+                    lifespan: { spread: 7 },
+                    temper: { spread: 40 },
+                },
             },
         }
         for (const [index, breed] of content.breeds.entries()) {

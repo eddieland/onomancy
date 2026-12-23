@@ -9,7 +9,7 @@ import type { Content } from '@content/schema/index'
 import { INTENSITIES, TECHNIQUE_CLASSES } from '@content/schema/index'
 import { balanced } from '@policies/index'
 import type { Action, State, SucceedAction } from '@sim/index'
-import { initialState, reduce } from '@sim/index'
+import { ANSWERS, initialState, reduce } from '@sim/index'
 
 /**
  * Any string is a keyword: the sim hashes exactly the code points it is
@@ -51,6 +51,7 @@ function succeedArbitrary(content: Content): fc.Arbitrary<SucceedAction> {
 export function actionArbitrary(content: Content): fc.Arbitrary<Action> {
     const drillIds = content.drills.map((drill) => drill.id)
     const foodIds = content.foods.map((food) => food.id)
+    const pastimeIds = content.pastimes.map((pastime) => pastime.id)
     const tournamentIds = content.tournaments.map((tournament) => tournament.id)
 
     return fc.oneof(
@@ -60,6 +61,8 @@ export function actionArbitrary(content: Content): fc.Arbitrary<Action> {
             intensity: fc.constantFrom(...INTENSITIES),
         }),
         fc.constant({ type: 'rest' as const }),
+        fc.record({ type: fc.constant('play' as const), pastime: fc.constantFrom(...pastimeIds) }),
+        fc.record({ type: fc.constant('respond' as const), answer: fc.constantFrom(...ANSWERS) }),
         fc.record({ type: fc.constant('feed' as const), food: fc.constantFrom(...foodIds) }),
         fc.record({
             type: fc.constant('enter_tournament' as const),

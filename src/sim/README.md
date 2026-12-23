@@ -36,8 +36,14 @@ else from here.
 | `state.ts` | The `State` type, `Coach`, and the re-exported `Origin`. Serializable, versioned, plain data. `newborn` builds an arriving creature from its origin, and both `initialState` and every succession use it. |
 | `actions.ts` | The `Action` union, and `applicability`: whether `reduce` would do anything, plus the clause that refused. |
 | `reduce.ts` | `reduce(state, action, content)`. Total: an inapplicable action returns the input state by reference. Dispatches to `systems/`. |
-| `replay.ts` | `replay(seed, keyword, actions)`. Folds `reduce` over an action log. |
+| `replay.ts` | `replay(seed, keyword, actions)`. Folds `reduce` over an action log. `generations` does the same and keeps the state each creature ended in. |
 | `systems/` | One module per mechanic. Pure functions on state slices. |
+
+Four modules hold the creature's character. `temper.ts` moves spirits and
+bond. `habits.ts` says what a habit is worth. `moments.ts` opens a moment after
+a regimen action and applies the answer. `pastimes.ts` spends a month on
+neither work nor rest. The open moment is in the ledger, so it ends with the
+month.
 
 Inside `systems/`, four modules carry most of the game. `techniques.ts` says
 what a breed arrives knowing, what a month of training taught, and which
@@ -58,7 +64,7 @@ value anywhere in the sim encodes timing, frames, or position. `resolveBattle`
 and `narrateBattle` are one loop with a sink parameter, so the outcome and the
 telling cannot disagree.
 
-**Derived values are functions, never fields.** Five of them sit on the public
+**Derived values are functions, never fields.** These sit on the public
 surface. Something above the sim needs each one, and nothing else may compute
 it a second time:
 
@@ -69,13 +75,20 @@ it a second time:
 - `techniqueProspects`: what this creature's breed may still learn, on which
   drill, and how far off each threshold is.
 - `calendar`: every meet, with the months until it next falls.
+- `knownTastes`: the loved and the hated food, each `null` until it is eaten.
+- `restingSpirits`, `spiritsBonus`, `praiseWorth`, and `scoldingCost`: what the
+  creature's feelings are worth now.
+- `effectAt`, `heldHabits`, `innateHabits`, `inheritedHabits`, and `ringStats`:
+  what a habit is worth, who has it, and who will have it.
+- `generations`: the state each creature of a log ended in, then the current
+  state.
 
 Each one is a pure function of its arguments. Each one is tested against the
 mechanic it must agree with. Prospects are tested against `learnTechniques`,
 the calendar against the entry check, and applicability against `reduce`'s own
 identity. None of them is a field of `State`.
 
-The last three exist because a screen asked for them, which is the rule ADR
+Most of them exist because a screen asked for them, which is the rule ADR
 0014 sets. A thing that is true of a state under content is a game fact. It
 belongs here even when only a client wants it. A client that derived it
 instead would be the second copy of a rule nobody is measuring. Arranging

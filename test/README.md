@@ -40,8 +40,8 @@ test is never a test to fix.
 
 ## The scenes
 
-`src/portal/scenes.json` holds six committed action logs. They are the first
-month, a full kit, a meet month, an empty purse, a death, and the month after
+`src/portal/scenes.json` holds seven committed action logs. They are the first
+month, an open moment, a full kit, a meet month, an empty purse, a death, and the month after
 a succession. Each one is a `(seed, keyword, actions)` triple. Each comes from
 the reference keyword and one fixed seed, so each replays bit for bit. The
 file lives under `src/portal` rather than here. A client loads a scene by id,
@@ -54,7 +54,8 @@ and `src` must not import `test`.
   still alive. A sim or content change that breaks a scene's premise is then a
   red test that names the scene.
 - It asserts that every leaf of every view is on the rendered page.
-- It pins the render itself as a golden under `fixtures/scenes/`.
+- It pins the render itself as a golden under `fixtures/scenes/`, and the
+  lineage beside it as `<id>.lineage.txt`.
 
 Regenerate the logs with `pnpm tsx tools/scenes.ts`, and the goldens with
 `pnpm test -u`, in that order. Read both diffs. Neither is a test to fix. A

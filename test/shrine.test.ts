@@ -102,8 +102,8 @@ describe('the reading', () => {
         )
     })
 
-    it('consumes one lane for the breed, two per stat, and one for lifespan', () => {
-        expect(laneCount(content)).toBe(2 + 2 * 6)
+    it('consumes one lane for the breed, two per stat, one for lifespan, and six for character', () => {
+        expect(laneCount(content)).toBe(2 + 2 * 6 + 4 + 2)
         expect(lanes(keywordDigest('reference'), 4)).toHaveLength(4)
     })
 
@@ -122,6 +122,7 @@ describe('the reading', () => {
                 expect(origin.base).toEqual({ ...breed.baseStats })
                 expect(origin.affinity).toEqual({ ...breed.affinity })
                 expect(origin.lifespanMonths).toBe(breed.lifespanMonths)
+                expect(origin.temper).toEqual({ bold: 0, warm: 0, lively: 0, stubborn: 0 })
             }),
             { numRuns: 500 },
         )

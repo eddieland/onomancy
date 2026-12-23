@@ -29,3 +29,23 @@ export function replayFrom(start: State, actions: readonly Action[], content: Co
     }
     return state
 }
+
+/**
+ * The state each creature of a farm ended in, oldest first, and then the state
+ * the log stops at. One entry for each generation the log reached.
+ *
+ * A dead creature is replaced and leaves no field behind but a coach, so its
+ * life can only be read off the log. This is the one fold that does it.
+ */
+export function generations(start: State, actions: readonly Action[], content: Content): readonly State[] {
+    const ended: State[] = []
+    let state = start
+    for (const action of actions) {
+        const next = reduce(state, action, content)
+        if (next.generation !== state.generation) {
+            ended.push(state)
+        }
+        state = next
+    }
+    return [...ended, state]
+}

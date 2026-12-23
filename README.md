@@ -145,8 +145,11 @@ summaries and writes nothing.
 The raising loop, the tournament ladder, the generational ratchet, the shrine,
 and techniques are all in. That means:
 
-- one farm and six actions: `train`, `rest`, `feed`, `enter_tournament`,
-  `succeed`, `advance_month`
+- one farm and eight actions: `train`, `rest`, `play`, `respond`, `feed`,
+  `enter_tournament`, `succeed`, `advance_month`
+- a creature with a temper, tastes, spirits, a bond, and habits. It does
+  something about two months in three, and praise or a scolding shapes it
+- six pastimes, three of which open at a later generation of the farm
 - training, fatigue, and aging systems
 - a technique-driven battle resolver with an emitted battle log
 - a fixed calendar of ranked meets, with entry fees and prizes
@@ -528,7 +531,7 @@ now handles it. It is no longer a reason to build a taller ladder.
 9. Ugly text and web UI over the CLI API. **Half done.** The portal half is
    in. It covers `src/portal` (the session, the save, the frozen canonical
    keyword, the move enumeration, the views, and the text renderer). It also
-   covers six curated scenes with a committed text golden each, and
+   covers seven curated scenes with a committed text golden each, and
    `pnpm sim --play`. That is a playable game, on stdin, that an agent can
    read. The React half follows the brief in `docs/brief/web-client.md`. See "Current status" above.
 10. Content scale-up.

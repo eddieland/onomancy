@@ -77,11 +77,14 @@ script produces the same bytes, which is what makes
 | --- | --- |
 | `train <drill> [<intensity>]` | Spend the month in the gym. Intensity defaults to the middle of the three. |
 | `rest` | Spend the month recovering. |
+| `play <pastime>` | Spend the month on something else. |
+| `praise` / `scold` | Answer what the creature just did. Once for each moment. |
 | `feed <food>` | The month's one meal. Free, and it does not spend the regimen. |
 | `enter <meet> [<stance>]` | Fight this month's bracket. Stance defaults to the first class in canonical order. |
 | `next` | End the month. |
 | `succeed <legacy> <keyword...>` | Seat the successor. `--replace <slot>` names a roster seat, and belongs only to the coach legacy. |
 | `undo` | Take back the last action, by replaying a shorter log. |
+| `lineage` | List the creatures this farm has buried. |
 | `moves` | List what would apply right now, in the words that would produce it. |
 | `save <path>` / `load <path>` | The action log, on disk. |
 | `quit` | Stop. |

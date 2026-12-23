@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
 import { STAT_IDS } from '@content/schema/index'
-import { consultShrine, initialState, innateTechniques, isAlive, reduce, STATE_VERSION, statTotal } from '@sim/index'
+import {
+    consultShrine,
+    EMPTY_LEDGER,
+    initialState,
+    innateTechniques,
+    isAlive,
+    reduce,
+    STATE_VERSION,
+    statTotal,
+} from '@sim/index'
 import { seedRng } from '@sim/rng'
 
 import { content, fixtureOrigin, FIXTURE_KEYWORD, freshState, tuning, zeroBandContent } from './helpers.ts'
@@ -26,7 +35,7 @@ describe('initial state', () => {
         expect(state.arrival).toBe(0)
         expect(state.generation).toBe(0)
         expect(state.coaches).toEqual([])
-        expect(state.ledger).toEqual({ regimen: 'none', fed: false, tournament: null })
+        expect(state.ledger).toEqual(EMPTY_LEDGER)
         expect(state.rng).toEqual(seedRng(4))
         expect(isAlive(state)).toBe(true)
     })

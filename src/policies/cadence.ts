@@ -26,13 +26,19 @@
 import type { Content, Intensity, TechniqueClass, Tournament } from '@content/schema/index.ts'
 import { rankIndex } from '@content/schema/index.ts'
 import type { Action, State } from '@sim/index.ts'
-import { creatureAge, isApplicable } from '@sim/index.ts'
+import { creatureAge, isApplicable, knownTastes, openPastimes } from '@sim/index.ts'
 
 export interface Cadence {
     /** Length of the repeating pattern, in months. */
     readonly period: number
     /** Phases within the period spent resting. Everything else is training. */
     readonly restPhases: readonly number[]
+    /**
+     * Phases within the period spent on a pastime: every open one in turn.
+     * Absent means none, which is what the reference policies do. Disjoint from
+     * `restPhases`.
+     */
+    readonly playPhases?: readonly number[]
     /**
      * Index in content order of the one drill to train. Absent means the
      * rotation: every drill in turn, which is what the three cadence policies
@@ -163,21 +169,42 @@ function meetsBefore(state: State, content: Content): number {
     return wholeYears * months.size + tail
 }
 
-function isRestMonth(cadence: Cadence, phase: number): boolean {
-    return cadence.restPhases.includes(phase % cadence.period)
+/** What a cadence does with one of its months. */
+type MonthKind = 'train' | 'rest' | 'play'
+
+function kindOf(cadence: Cadence, phase: number): MonthKind {
+    const step = phase % cadence.period
+    if (cadence.restPhases.includes(step)) {
+        return 'rest'
+    }
+    return cadence.playPhases?.includes(step) === true ? 'play' : 'train'
 }
 
-/** How many training months happened strictly before cadence position `phase`. */
-function trainingsBefore(cadence: Cadence, phase: number): number {
-    const perPeriod = cadence.period - cadence.restPhases.length
+/** How many months of one kind happened strictly before cadence position `phase`. */
+function countBefore(cadence: Cadence, kind: MonthKind, phase: number): number {
     const completed = Math.floor(phase / cadence.period)
+    let perPeriod = 0
     let withinCurrent = 0
-    for (let step = 0; step < phase % cadence.period; step += 1) {
-        if (!cadence.restPhases.includes(step)) {
+    for (let step = 0; step < cadence.period; step += 1) {
+        if (kindOf(cadence, step) !== kind) {
+            continue
+        }
+        perPeriod += 1
+        if (step < phase % cadence.period) {
             withinCurrent += 1
         }
     }
     return completed * perPeriod + withinCurrent
+}
+
+/**
+ * The month's meal: the first food in content order that the creature is not
+ * known to hate. Every policy feeds a hated food at most once, because the
+ * first bite is how it finds out.
+ */
+function meal(state: State, content: Content) {
+    const { hates } = knownTastes(state.creature)
+    return content.foods.find((food) => food.id !== hates)
 }
 
 /**
@@ -195,10 +222,18 @@ export function cadencePolicy(cadence: Cadence) {
             }
 
             const phase = creatureAge(state) - meetsBefore(state, content)
-            if (isRestMonth(cadence, phase)) {
+            const kind = kindOf(cadence, phase)
+            if (kind === 'play') {
+                const open = openPastimes(state, content)
+                const pastime = open[countBefore(cadence, 'play', phase) % open.length]
+                if (pastime !== undefined) {
+                    return { type: 'play', pastime: pastime.id }
+                }
+            }
+            if (kind === 'rest') {
                 return { type: 'rest' }
             }
-            const index = cadence.drill ?? trainingsBefore(cadence, phase) % content.drills.length
+            const index = cadence.drill ?? countBefore(cadence, 'train', phase) % content.drills.length
             const drill = content.drills[index]
             // Content guarantees at least one drill; resting is the honest fallback.
             if (drill === undefined) {
@@ -208,7 +243,7 @@ export function cadencePolicy(cadence: Cadence) {
         }
 
         if (!state.ledger.fed) {
-            const food = content.foods[0]
+            const food = meal(state, content)
             if (food !== undefined) {
                 return { type: 'feed', food: food.id }
             }

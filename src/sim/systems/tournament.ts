@@ -6,8 +6,9 @@
  * ladder inside a ladder: rounds won is how close it got.
  *
  * Three rules keep the invariants honest. The creature's stat block and its
- * technique list are snapshotted before the first round, so the fatigue it
- * earns in the ring cannot weaken it mid-bracket -- a battle is a pure
+ * technique list are snapshotted before the first round, with its habits
+ * already in the block, so the fatigue it earns in the ring cannot weaken it
+ * mid-bracket -- a battle is a pure
  * function of the combatant it started from. A tournament writes money, rank,
  * and two meters; it never writes stats, techniques, fullness, weight,
  * lifespan, or the month. And the log a meet produces is derived here on
@@ -25,6 +26,7 @@ import type { State } from '../state.ts'
 import { findTechnique, findTournament } from '../state.ts'
 import type { BattleLog, Combatant } from './battle.ts'
 import { narrateBattle, resolveBattle } from './battle.ts'
+import { ringStats } from './habits.ts'
 
 interface Bracket {
     readonly roundsWon: number
@@ -44,10 +46,10 @@ function resolveTechniques(ids: readonly string[], content: Content) {
     })
 }
 
-/** The challenger as the ring sees it: its block, its list, and the stance it named. */
+/** The challenger as the ring sees it: its block under its habits, its list, and its stance. */
 function challengerFor(state: State, stance: TechniqueClass, content: Content): Combatant {
     return {
-        stats: state.creature.stats,
+        stats: ringStats(state.creature, content),
         fatigue: state.creature.fatigue,
         techniques: resolveTechniques(state.creature.techniques, content),
         stance,

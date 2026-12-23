@@ -27,7 +27,15 @@
           "grit": 1062,
           "poise": 576
         },
-        "lifespanMonths": 68
+        "lifespanMonths": 68,
+        "temper": {
+          "bold": 7,
+          "warm": 91,
+          "lively": -55,
+          "stubborn": 91
+        },
+        "loves": "field-mash",
+        "hates": "river-catch"
       }
     },
     {
@@ -56,7 +64,15 @@
           "grit": 871,
           "poise": 1258
         },
-        "lifespanMonths": 81
+        "lifespanMonths": 81,
+        "temper": {
+          "bold": 0,
+          "warm": 80,
+          "lively": -98,
+          "stubborn": 98
+        },
+        "loves": "river-catch",
+        "hates": "honeycake"
       }
     },
     {
@@ -85,7 +101,15 @@
           "grit": 981,
           "poise": 1149
         },
-        "lifespanMonths": 64
+        "lifespanMonths": 64,
+        "temper": {
+          "bold": 23,
+          "warm": 25,
+          "lively": -61,
+          "stubborn": -68
+        },
+        "loves": "river-catch",
+        "hates": "field-mash"
       }
     },
     {
@@ -114,7 +138,15 @@
           "grit": 878,
           "poise": 1053
         },
-        "lifespanMonths": 71
+        "lifespanMonths": 71,
+        "temper": {
+          "bold": 18,
+          "warm": -18,
+          "lively": -3,
+          "stubborn": -72
+        },
+        "loves": "field-mash",
+        "hates": "river-catch"
       }
     },
     {
@@ -143,7 +175,15 @@
           "grit": 1361,
           "poise": 729
         },
-        "lifespanMonths": 55
+        "lifespanMonths": 55,
+        "temper": {
+          "bold": 57,
+          "warm": -6,
+          "lively": -66,
+          "stubborn": -31
+        },
+        "loves": "honeycake",
+        "hates": "field-mash"
       }
     },
     {
@@ -172,7 +212,15 @@
           "grit": 914,
           "poise": 999
         },
-        "lifespanMonths": 93
+        "lifespanMonths": 93,
+        "temper": {
+          "bold": 15,
+          "warm": 22,
+          "lively": -56,
+          "stubborn": -66
+        },
+        "loves": "field-mash",
+        "hates": "honeycake"
       }
     },
     {
@@ -201,7 +249,15 @@
           "grit": 1048,
           "poise": 1053
         },
-        "lifespanMonths": 82
+        "lifespanMonths": 82,
+        "temper": {
+          "bold": 77,
+          "warm": -7,
+          "lively": 7,
+          "stubborn": -74
+        },
+        "loves": "honeycake",
+        "hates": "field-mash"
       }
     },
     {
@@ -230,7 +286,15 @@
           "grit": 1005,
           "poise": 920
         },
-        "lifespanMonths": 75
+        "lifespanMonths": 75,
+        "temper": {
+          "bold": -1,
+          "warm": -62,
+          "lively": -29,
+          "stubborn": 58
+        },
+        "loves": "river-catch",
+        "hates": "field-mash"
       }
     },
     {
@@ -259,7 +323,15 @@
           "grit": 1099,
           "poise": 537
         },
-        "lifespanMonths": 60
+        "lifespanMonths": 60,
+        "temper": {
+          "bold": -100,
+          "warm": 87,
+          "lively": 79,
+          "stubborn": 89
+        },
+        "loves": "honeycake",
+        "hates": "river-catch"
       }
     },
     {
@@ -288,7 +360,15 @@
           "grit": 715,
           "poise": 1140
         },
-        "lifespanMonths": 92
+        "lifespanMonths": 92,
+        "temper": {
+          "bold": 2,
+          "warm": -45,
+          "lively": -10,
+          "stubborn": -78
+        },
+        "loves": "river-catch",
+        "hates": "field-mash"
       }
     },
     {
@@ -317,7 +397,15 @@
           "grit": 1338,
           "poise": 652
         },
-        "lifespanMonths": 53
+        "lifespanMonths": 53,
+        "temper": {
+          "bold": 62,
+          "warm": -10,
+          "lively": 30,
+          "stubborn": 41
+        },
+        "loves": "river-catch",
+        "hates": "field-mash"
       }
     },
     {
@@ -346,7 +434,15 @@
           "grit": 675,
           "poise": 1130
         },
-        "lifespanMonths": 93
+        "lifespanMonths": 93,
+        "temper": {
+          "bold": 42,
+          "warm": -22,
+          "lively": -89,
+          "stubborn": 52
+        },
+        "loves": "river-catch",
+        "hates": "field-mash"
       }
     }
   ]

@@ -13,12 +13,30 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import type { Session } from '@portal/index.ts'
-import { facts, factLine, renderMeet, renderText, SCENES, SCENE_IDS, sceneById, sceneSession } from '@portal/index.ts'
-import { applicability, rankIndex, techniqueProspects } from '@sim/index'
+import {
+    facts,
+    factLine,
+    renderLineage,
+    renderMeet,
+    renderText,
+    SCENES,
+    SCENE_IDS,
+    sceneById,
+    sceneSession,
+} from '@portal/index.ts'
+import { ANSWERS, applicability, EMPTY_LEDGER, rankIndex, techniqueProspects } from '@sim/index'
 
 import { content, tuning } from './helpers.ts'
 
-const EXPECTED_IDS = ['first-month', 'full-kit', 'meet-month', 'purse-empty', 'death', 'succession'] as const
+const EXPECTED_IDS = [
+    'first-month',
+    'open-moment',
+    'full-kit',
+    'meet-month',
+    'purse-empty',
+    'death',
+    'succession',
+] as const
 
 /** The scene's session, or a failure that names the scene. */
 function sessionOf(id: string): Session {
@@ -30,7 +48,7 @@ function sessionOf(id: string): Session {
 }
 
 describe('the committed scenes', () => {
-    it('are the six the design names, in order', () => {
+    it('are the ones named here, in order', () => {
         expect(SCENE_IDS).toEqual([...EXPECTED_IDS])
     })
 
@@ -60,7 +78,15 @@ describe('each scene meets its condition', () => {
         const { state, actions } = sessionOf('first-month')
         expect(state.month).toBe(0)
         expect(actions).toEqual([])
-        expect(state.ledger).toEqual({ regimen: 'none', fed: false, tournament: null })
+        expect(state.ledger).toEqual(EMPTY_LEDGER)
+    })
+
+    it('open-moment waits for an answer, and both answers apply', () => {
+        const { state } = sessionOf('open-moment')
+        expect(state.ledger.moment?.answer).toBe('none')
+        for (const answer of ANSWERS) {
+            expect(applicability(state, { type: 'respond', answer }, content)).toEqual({ ok: true })
+        }
     })
 
     it('full-kit has nothing left to learn, and is alive', () => {
@@ -145,6 +171,12 @@ describe('the scene goldens', () => {
     for (const id of EXPECTED_IDS) {
         it(`renders ${id} as its committed golden`, async () => {
             await expect(renderText(sessionOf(id).state, content)).toMatchFileSnapshot(join(goldens, `${id}.txt`))
+        })
+    }
+
+    for (const id of EXPECTED_IDS) {
+        it(`renders the lineage of ${id} as its committed golden`, async () => {
+            await expect(renderLineage(sessionOf(id))).toMatchFileSnapshot(join(goldens, `${id}.lineage.txt`))
         })
     }
 

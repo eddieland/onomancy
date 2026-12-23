@@ -6,7 +6,7 @@ import { reduce } from '@sim/index'
 import { idiv } from '@sim/math'
 import { nextInt } from '@sim/rng'
 
-import { content, firstDrill, firstFood, freshState, tuning, withCreature } from './helpers.ts'
+import { afterMoment, content, evenState, firstDrill, firstFood, freshState, tuning, withCreature } from './helpers.ts'
 
 const train: Action = { type: 'train', drill: firstDrill.id, intensity: 'normal' }
 
@@ -26,7 +26,7 @@ describe('training raises stats', () => {
     })
 
     it('charges the drill cost scaled by intensity', () => {
-        const before = freshState(3)
+        const before = evenState(3)
         const normal = tuning.intensity.normal
         const after = reduce(before, train, content)
 
@@ -35,7 +35,7 @@ describe('training raises stats', () => {
     })
 
     it('matches the fixed-point formula exactly', () => {
-        const before = freshState(3)
+        const before = evenState(3)
         const [jitter] = nextInt(
             before.rng,
             tuning.scale - tuning.training.jitter,
@@ -90,21 +90,17 @@ describe('training raises stats', () => {
         expect(tuning.fatigue.trainingPenaltyMultiplier).toBeLessThan(tuning.scale)
     })
 
-    it('draws exactly once, and only for train', () => {
+    it('draws the jitter once and the moment twice, and nothing else', () => {
         const before = freshState(3)
-        const expected = nextInt(
+        const jittered = nextInt(
             before.rng,
             tuning.scale - tuning.training.jitter,
             tuning.scale + tuning.training.jitter,
         )[1]
 
-        expect(reduce(before, train, content).rng).toEqual(expected)
+        expect(reduce(before, train, content).rng).toEqual(afterMoment(jittered))
 
-        for (const action of [
-            { type: 'rest' },
-            { type: 'feed', food: firstFood.id },
-            { type: 'advance_month' },
-        ] satisfies Action[]) {
+        for (const action of [{ type: 'feed', food: firstFood.id }, { type: 'advance_month' }] satisfies Action[]) {
             expect(reduce(before, action, content).rng).toEqual(before.rng)
         }
     })

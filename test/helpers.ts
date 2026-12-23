@@ -5,6 +5,8 @@ import { loadContent } from '@content/validate'
 import { balanced } from '@policies/index'
 import type { Coach, Combatant, Creature, Origin, Stats, State } from '@sim/index'
 import { consultShrine, initialState, reduce, SHRINE_VERSION } from '@sim/index'
+import type { RngState } from '@sim/rng'
+import { nextInt } from '@sim/rng'
 
 export const content = loadContent()
 export const { tuning } = content
@@ -37,9 +39,29 @@ export function freshState(seed = 1, keyword = FIXTURE_KEYWORD): State {
     return initialState(seed, keyword, content)
 }
 
+/** The stream after the two draws every regimen action ends with. */
+export function afterMoment(rng: RngState): RngState {
+    return nextInt(nextInt(rng, 0, tuning.scale - 1)[1], 0, tuning.scale - 1)[1]
+}
+
 /** A state with some creature fields overridden. Handy for edge conditions. */
 export function withCreature(state: State, patch: Partial<Creature>): State {
     return { ...state, creature: { ...state.creature, ...patch } }
+}
+
+/**
+ * The same farm with a creature that brings nothing of its own: no temper, no
+ * taste, neutral spirits, no habit. A test of one system's formula starts
+ * here, so that what it measures is the formula.
+ */
+export function evenState(seed = 1, keyword = FIXTURE_KEYWORD): State {
+    const state = freshState(seed, keyword)
+    const temper = { bold: 0, warm: 0, lively: 0, stubborn: 0 }
+    return withCreature(state, {
+        origin: { ...state.creature.origin, temper, loves: '', hates: '' },
+        spirits: tuning.spirits.neutral,
+        habits: {},
+    })
 }
 
 /** A state with the farm-level fields overridden: roster, generation, purse. */
@@ -61,6 +83,9 @@ export function centreOrigin(breed: Breed, keyword = breed.id): Origin {
         base: { ...breed.baseStats },
         affinity: { ...breed.affinity },
         lifespanMonths: breed.lifespanMonths,
+        temper: { bold: 0, warm: 0, lively: 0, stubborn: 0 },
+        loves: '',
+        hates: '',
     }
 }
 
@@ -69,7 +94,7 @@ export const zeroBandContent = {
     ...content,
     tuning: {
         ...tuning,
-        shrine: { base: { spread: 0 }, affinity: { spread: 0 }, lifespan: { spread: 0 } },
+        shrine: { base: { spread: 0 }, affinity: { spread: 0 }, lifespan: { spread: 0 }, temper: { spread: 0 } },
     },
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Action } from '@sim/index'
-import { isApplicable, reduce } from '@sim/index'
+import { EMPTY_LEDGER, isApplicable, reduce } from '@sim/index'
 
 import { content, firstDrill, firstFood, FIXTURE_KEYWORD, freshState, withCreature } from './helpers.ts'
 
@@ -93,10 +93,10 @@ describe('the month ledger', () => {
     it('resets when the month advances', () => {
         let state = reduce(freshState(), train, content)
         state = reduce(state, feed, content)
-        expect(state.ledger).toEqual({ regimen: 'train', fed: true, tournament: null })
+        expect(state.ledger).toMatchObject({ regimen: 'train', fed: true, tournament: null })
 
         const next = reduce(state, advance, content)
-        expect(next.ledger).toEqual({ regimen: 'none', fed: false, tournament: null })
+        expect(next.ledger).toEqual(EMPTY_LEDGER)
         expect(next.month).toBe(state.month + 1)
     })
 

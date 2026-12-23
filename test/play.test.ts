@@ -35,7 +35,19 @@ function play(args: readonly string[], script: string): string {
 }
 
 /** The commands the golden is taken on. Short, and every branch once. */
-const SCRIPT = ['moves', 'train stone h', 'train stone h', 'feed field', 'fly', 'next', 'undo', 'quit', ''].join('\n')
+const SCRIPT = [
+    'moves',
+    'train stone h',
+    'praise',
+    'train stone h',
+    'feed field',
+    'lineage',
+    'fly',
+    'next',
+    'undo',
+    'quit',
+    '',
+].join('\n')
 
 describe('a scripted game is a golden', () => {
     it('prints byte-identical output for the same script twice', () => {
@@ -47,11 +59,12 @@ describe('a scripted game is a golden', () => {
     })
 
     it('ends on the portal`s replay of the script`s applicable actions', () => {
-        // `train` twice, then `feed`, then `next`, then `undo`: the second train
+        // `train`, `praise`, `train`, `feed`, `next`, `undo`: the second train
         // is refused, the unknown command does nothing, and the undo takes the
         // month back.
         const applied: readonly Action[] = [
             { type: 'train', drill: firstDrill.id, intensity: 'hard' },
+            { type: 'respond', answer: 'praise' },
             { type: 'feed', food: firstFood.id },
         ]
         const expected = renderText(

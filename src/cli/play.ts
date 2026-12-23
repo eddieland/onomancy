@@ -26,6 +26,7 @@ import {
     moves,
     parseSave,
     refused,
+    renderLineage,
     renderText,
     startSession,
     successions,
@@ -51,12 +52,15 @@ const DEFAULT_STANCE: TechniqueClass = TECHNIQUE_CLASSES[0]
 const COMMANDS = [
     'train <drill> [<intensity>]   spend the month in the gym',
     'rest                          spend the month recovering',
+    'play <pastime>                spend the month on something else',
+    'praise | scold                answer what the creature just did',
     "feed <food>                   the month's one meal",
     "enter <meet> [<stance>]       fight this month's bracket",
     'next                          end the month',
     'succeed <legacy> <keyword>    seat the successor  [--replace <slot>]',
     'undo                          take back the last action',
     'moves                         list what would apply right now',
+    'lineage                       the creatures this farm has buried',
     'save <path> | load <path>     the action log, on disk',
     'quit                          stop',
 ]
@@ -67,6 +71,7 @@ type Command =
     | { readonly kind: 'action'; readonly action: Action }
     | { readonly kind: 'undo' }
     | { readonly kind: 'moves' }
+    | { readonly kind: 'lineage' }
     | { readonly kind: 'save'; readonly path: string }
     | { readonly kind: 'load'; readonly path: string }
     | { readonly kind: 'quit' }
@@ -146,6 +151,25 @@ export function parseCommand(line: string, session: Session): Command {
         case 'rest': {
             return { kind: 'action', action: { type: 'rest' } }
         }
+        case 'play': {
+            const [named] = rest
+            if (named === undefined) {
+                return unknown('play needs a pastime')
+            }
+            const pastime = resolve(
+                named,
+                content.pastimes.map((entry) => entry.id),
+                'pastime',
+            )
+            if (isError(pastime)) {
+                return unknown(pastime.error)
+            }
+            return { kind: 'action', action: { type: 'play', pastime } }
+        }
+        case 'praise':
+        case 'scold': {
+            return { kind: 'action', action: { type: 'respond', answer: verb } }
+        }
         case 'feed': {
             const [named] = rest
             if (named === undefined) {
@@ -194,6 +218,9 @@ export function parseCommand(line: string, session: Session): Command {
         }
         case 'moves': {
             return { kind: 'moves' }
+        }
+        case 'lineage': {
+            return { kind: 'lineage' }
         }
         case 'save':
         case 'load': {
@@ -285,6 +312,12 @@ function moveWords(action: Action): string {
         case 'rest': {
             return 'rest'
         }
+        case 'play': {
+            return `play ${action.pastime}`
+        }
+        case 'respond': {
+            return action.answer
+        }
         case 'feed': {
             return `feed ${action.food}`
         }
@@ -334,6 +367,10 @@ export function step(
                 .filter((move) => move.applicability.ok)
                 .map((move) => `  ${moveWords(move.action)}`)
             io.write(open.length === 0 ? 'nothing applies\n' : `${open.join('\n')}\n`)
+            return stay()
+        }
+        case 'lineage': {
+            io.write(renderLineage(session))
             return stay()
         }
         case 'action': {

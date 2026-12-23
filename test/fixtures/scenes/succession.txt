@@ -1,6 +1,6 @@
 month
-  month.month  63
-  month.monthOfYear  3
+  month.month  64
+  month.monthOfYear  4
   month.age  1
   month.generation  1
   month.keyword  "reference"
@@ -11,30 +11,30 @@ month
   month.money  100
   month.alive  true
   month.stats.0.id  "might"
-  month.stats.0.value  37
+  month.stats.0.value  34
   month.stats.0.cap  999
-  month.stats.0.bonus  888
+  month.stats.0.bonus  912
   month.stats.1.id  "guard"
   month.stats.1.value  30
   month.stats.1.cap  999
-  month.stats.1.bonus  624
+  month.stats.1.bonus  660
   month.stats.2.id  "pace"
   month.stats.2.value  29
   month.stats.2.cap  999
-  month.stats.2.bonus  732
+  month.stats.2.bonus  756
   month.stats.3.id  "wit"
   month.stats.3.value  30
   month.stats.3.cap  999
-  month.stats.3.bonus  624
+  month.stats.3.bonus  660
   month.stats.4.id  "grit"
-  month.stats.4.value  36
+  month.stats.4.value  35
   month.stats.4.cap  999
-  month.stats.4.bonus  804
+  month.stats.4.bonus  828
   month.stats.5.id  "poise"
   month.stats.5.value  20
   month.stats.5.cap  999
-  month.stats.5.bonus  696
-  month.fatigue.value  23
+  month.stats.5.bonus  792
+  month.fatigue.value  21
   month.fatigue.cap  100
   month.stress.value  13
   month.stress.cap  100
@@ -42,148 +42,406 @@ month
   month.fullness.cap  100
   month.weight.value  42
   month.weight.cap  999
+  month.spirits.value  39
+  month.spirits.cap  100
+  month.bond.value  18
+  month.bond.cap  100
   month.ledger.regimen  "none"
   month.ledger.fed  false
   month.ledger.result  null
+  month.ledger.moment  null
+character
+  character.temper.0.id  "bold"
+  character.temper.0.value  23
+  character.temper.0.limit  100
+  character.temper.1.id  "warm"
+  character.temper.1.value  25
+  character.temper.1.limit  100
+  character.temper.2.id  "lively"
+  character.temper.2.value  -61
+  character.temper.2.limit  100
+  character.temper.3.id  "stubborn"
+  character.temper.3.value  -68
+  character.temper.3.limit  100
+  character.spirits.value  39
+  character.spirits.cap  100
+  character.spirits.resting  47
+  character.spirits.training  -88
+  character.bond.value  18
+  character.bond.cap  100
+  character.loves  null
+  character.hates.food  "field-mash"
+  character.hates.name  "Field Mash"
+  character.praiseWorth  1000
+  character.scoldingCost  7
+  character.habits.0.habit  "digging"
+  character.habits.0.name  "Digging"
+  character.habits.0.strength  0
+  character.habits.0.cap  100
+  character.habits.0.effects.0.kind  "coins"
+  character.habits.0.effects.0.stat  null
+  character.habits.0.effects.0.full  2
+  character.habits.0.effects.0.now  0
+  character.habits.0.effects.1.kind  "training"
+  character.habits.0.effects.1.stat  "grit"
+  character.habits.0.effects.1.full  300
+  character.habits.0.effects.1.now  0
+  character.habits.0.effects.2.kind  "ring"
+  character.habits.0.effects.2.stat  "guard"
+  character.habits.0.effects.2.full  150
+  character.habits.0.effects.2.now  0
+  character.habits.0.effects.3.kind  "fatigue_cost"
+  character.habits.0.effects.3.stat  null
+  character.habits.0.effects.3.full  350
+  character.habits.0.effects.3.now  0
+  character.habits.1.habit  "napping"
+  character.habits.1.name  "Napping"
+  character.habits.1.strength  28
+  character.habits.1.cap  100
+  character.habits.1.effects.0.kind  "rest"
+  character.habits.1.effects.0.stat  null
+  character.habits.1.effects.0.full  400
+  character.habits.1.effects.0.now  112
+  character.habits.1.effects.1.kind  "fatigue_cost"
+  character.habits.1.effects.1.stat  null
+  character.habits.1.effects.1.full  -250
+  character.habits.1.effects.1.now  -70
+  character.habits.1.effects.2.kind  "training"
+  character.habits.1.effects.2.stat  "pace"
+  character.habits.1.effects.2.full  -250
+  character.habits.1.effects.2.now  -70
+  character.habits.1.effects.3.kind  "training"
+  character.habits.1.effects.3.stat  "wit"
+  character.habits.1.effects.3.full  -200
+  character.habits.1.effects.3.now  -56
+  character.habits.2.habit  "showing-off"
+  character.habits.2.name  "Showing Off"
+  character.habits.2.strength  0
+  character.habits.2.cap  100
+  character.habits.2.effects.0.kind  "ring"
+  character.habits.2.effects.0.stat  "might"
+  character.habits.2.effects.0.full  120
+  character.habits.2.effects.0.now  0
+  character.habits.2.effects.1.kind  "ring"
+  character.habits.2.effects.1.stat  "wit"
+  character.habits.2.effects.1.full  100
+  character.habits.2.effects.1.now  0
+  character.habits.2.effects.2.kind  "training"
+  character.habits.2.effects.2.stat  "grit"
+  character.habits.2.effects.2.full  -250
+  character.habits.2.effects.2.now  0
+  character.habits.2.effects.3.kind  "training"
+  character.habits.2.effects.3.stat  "guard"
+  character.habits.2.effects.3.full  -300
+  character.habits.2.effects.3.now  0
+  character.habits.3.habit  "roughhousing"
+  character.habits.3.name  "Roughhousing"
+  character.habits.3.strength  0
+  character.habits.3.cap  100
+  character.habits.3.effects.0.kind  "training"
+  character.habits.3.effects.0.stat  "might"
+  character.habits.3.effects.0.full  300
+  character.habits.3.effects.0.now  0
+  character.habits.3.effects.1.kind  "ring"
+  character.habits.3.effects.1.stat  "guard"
+  character.habits.3.effects.1.full  -250
+  character.habits.3.effects.1.now  0
+  character.habits.3.effects.2.kind  "stress_cost"
+  character.habits.3.effects.2.stat  null
+  character.habits.3.effects.2.full  250
+  character.habits.3.effects.2.now  0
+  character.habits.4.habit  "gorging"
+  character.habits.4.name  "Gorging"
+  character.habits.4.strength  0
+  character.habits.4.cap  100
+  character.habits.4.effects.0.kind  "ring"
+  character.habits.4.effects.0.stat  "grit"
+  character.habits.4.effects.0.full  350
+  character.habits.4.effects.0.now  0
+  character.habits.4.effects.1.kind  "training"
+  character.habits.4.effects.1.stat  "guard"
+  character.habits.4.effects.1.full  300
+  character.habits.4.effects.1.now  0
+  character.habits.4.effects.2.kind  "ring"
+  character.habits.4.effects.2.stat  "pace"
+  character.habits.4.effects.2.full  -120
+  character.habits.4.effects.2.now  0
+  character.habits.4.effects.3.kind  "appetite"
+  character.habits.4.effects.3.stat  null
+  character.habits.4.effects.3.full  250
+  character.habits.4.effects.3.now  0
+  character.habits.5.habit  "wandering"
+  character.habits.5.name  "Wandering"
+  character.habits.5.strength  0
+  character.habits.5.cap  100
+  character.habits.5.effects.0.kind  "training"
+  character.habits.5.effects.0.stat  "pace"
+  character.habits.5.effects.0.full  300
+  character.habits.5.effects.0.now  0
+  character.habits.5.effects.1.kind  "coins"
+  character.habits.5.effects.1.stat  null
+  character.habits.5.effects.1.full  -2
+  character.habits.5.effects.1.now  0
+  character.habits.5.effects.2.kind  "training"
+  character.habits.5.effects.2.stat  "guard"
+  character.habits.5.effects.2.full  -250
+  character.habits.5.effects.2.now  0
+  character.habits.6.habit  "clinging"
+  character.habits.6.name  "Clinging"
+  character.habits.6.strength  0
+  character.habits.6.cap  100
+  character.habits.6.effects.0.kind  "stress_cost"
+  character.habits.6.effects.0.stat  null
+  character.habits.6.effects.0.full  -400
+  character.habits.6.effects.0.now  0
+  character.habits.6.effects.1.kind  "training"
+  character.habits.6.effects.1.stat  "poise"
+  character.habits.6.effects.1.full  300
+  character.habits.6.effects.1.now  0
+  character.habits.6.effects.2.kind  "training"
+  character.habits.6.effects.2.stat  "guard"
+  character.habits.6.effects.2.full  150
+  character.habits.6.effects.2.now  0
+  character.habits.6.effects.3.kind  "ring"
+  character.habits.6.effects.3.stat  "might"
+  character.habits.6.effects.3.full  -100
+  character.habits.6.effects.3.now  0
+  character.habits.7.habit  "watching"
+  character.habits.7.name  "Watching"
+  character.habits.7.strength  0
+  character.habits.7.cap  100
+  character.habits.7.effects.0.kind  "training"
+  character.habits.7.effects.0.stat  "wit"
+  character.habits.7.effects.0.full  350
+  character.habits.7.effects.0.now  0
+  character.habits.7.effects.1.kind  "ring"
+  character.habits.7.effects.1.stat  "wit"
+  character.habits.7.effects.1.full  350
+  character.habits.7.effects.1.now  0
+  character.habits.7.effects.2.kind  "ring"
+  character.habits.7.effects.2.stat  "poise"
+  character.habits.7.effects.2.full  200
+  character.habits.7.effects.2.now  0
+  character.habits.7.effects.3.kind  "training"
+  character.habits.7.effects.3.stat  "might"
+  character.habits.7.effects.3.full  -250
+  character.habits.7.effects.3.now  0
+pastimes
+  pastimes.pastimes.0.pastime  "hedge-walk"
+  pastimes.pastimes.0.name  "A Walk Past the Hedge"
+  pastimes.pastimes.0.opensAt  0
+  pastimes.pastimes.0.open  true
+  pastimes.pastimes.0.fatigue  -14
+  pastimes.pastimes.0.stress  -24
+  pastimes.pastimes.0.spirits  16
+  pastimes.pastimes.0.bond  3
+  pastimes.pastimes.0.weight  -1
+  pastimes.pastimes.0.gain  null
+  pastimes.pastimes.1.pastime  "pond-swim"
+  pastimes.pastimes.1.name  "A Swim in the Pond"
+  pastimes.pastimes.1.opensAt  0
+  pastimes.pastimes.1.open  true
+  pastimes.pastimes.1.fatigue  -22
+  pastimes.pastimes.1.stress  -30
+  pastimes.pastimes.1.spirits  10
+  pastimes.pastimes.1.bond  2
+  pastimes.pastimes.1.weight  -2
+  pastimes.pastimes.1.gain  null
+  pastimes.pastimes.2.pastime  "long-brushing"
+  pastimes.pastimes.2.name  "A Long Brushing"
+  pastimes.pastimes.2.opensAt  0
+  pastimes.pastimes.2.open  true
+  pastimes.pastimes.2.fatigue  -34
+  pastimes.pastimes.2.stress  -18
+  pastimes.pastimes.2.spirits  6
+  pastimes.pastimes.2.bond  6
+  pastimes.pastimes.2.weight  0
+  pastimes.pastimes.2.gain  null
+  pastimes.pastimes.3.pastime  "ball-game"
+  pastimes.pastimes.3.name  "A Game with a Ball"
+  pastimes.pastimes.3.opensAt  1
+  pastimes.pastimes.3.open  true
+  pastimes.pastimes.3.fatigue  6
+  pastimes.pastimes.3.stress  -28
+  pastimes.pastimes.3.spirits  26
+  pastimes.pastimes.3.bond  4
+  pastimes.pastimes.3.weight  -2
+  pastimes.pastimes.3.gain.id  "pace"
+  pastimes.pastimes.3.gain.value  2
+  pastimes.pastimes.4.pastime  "open-sky-night"
+  pastimes.pastimes.4.name  "A Night Under the Stars"
+  pastimes.pastimes.4.opensAt  2
+  pastimes.pastimes.4.open  false
+  pastimes.pastimes.4.fatigue  -28
+  pastimes.pastimes.4.stress  -36
+  pastimes.pastimes.4.spirits  14
+  pastimes.pastimes.4.bond  4
+  pastimes.pastimes.4.weight  0
+  pastimes.pastimes.4.gain.id  "wit"
+  pastimes.pastimes.4.gain.value  2
+  pastimes.pastimes.5.pastime  "market-day"
+  pastimes.pastimes.5.name  "A Day at the Market"
+  pastimes.pastimes.5.opensAt  3
+  pastimes.pastimes.5.open  false
+  pastimes.pastimes.5.fatigue  0
+  pastimes.pastimes.5.stress  -12
+  pastimes.pastimes.5.spirits  30
+  pastimes.pastimes.5.bond  3
+  pastimes.pastimes.5.weight  3
+  pastimes.pastimes.5.gain.id  "poise"
+  pastimes.pastimes.5.gain.value  3
 kit
   kit.known.0.technique  "plain-blow"
   kit.known.0.name  "Plain Blow"
   kit.known.0.class  "strike"
   kit.known.0.innate  true
-  kit.known.1.technique  "ram"
-  kit.known.1.name  "Ram"
-  kit.known.1.class  "strike"
-  kit.known.1.innate  false
-  kit.prospects.0.technique  "flicker"
-  kit.prospects.0.name  "Flicker"
-  kit.prospects.0.class  "feint"
-  kit.prospects.0.drill  "ridge-circuit"
-  kit.prospects.0.drillName  "Ridge Circuit"
+  kit.prospects.0.technique  "ram"
+  kit.prospects.0.name  "Ram"
+  kit.prospects.0.class  "strike"
+  kit.prospects.0.drill  "stone-haul"
+  kit.prospects.0.drillName  "Stone Haul"
   kit.prospects.0.shortfall.0.id  "might"
-  kit.prospects.0.shortfall.0.value  0
+  kit.prospects.0.shortfall.0.value  1
   kit.prospects.0.shortfall.1.id  "guard"
   kit.prospects.0.shortfall.1.value  0
   kit.prospects.0.shortfall.2.id  "pace"
-  kit.prospects.0.shortfall.2.value  1
+  kit.prospects.0.shortfall.2.value  0
   kit.prospects.0.shortfall.3.id  "wit"
   kit.prospects.0.shortfall.3.value  0
   kit.prospects.0.shortfall.4.id  "grit"
   kit.prospects.0.shortfall.4.value  0
   kit.prospects.0.shortfall.5.id  "poise"
   kit.prospects.0.shortfall.5.value  0
-  kit.prospects.1.technique  "stone-wall"
-  kit.prospects.1.name  "Stone Wall"
-  kit.prospects.1.class  "ward"
-  kit.prospects.1.drill  "set-forms"
-  kit.prospects.1.drillName  "Set Forms"
+  kit.prospects.1.technique  "flicker"
+  kit.prospects.1.name  "Flicker"
+  kit.prospects.1.class  "feint"
+  kit.prospects.1.drill  "ridge-circuit"
+  kit.prospects.1.drillName  "Ridge Circuit"
   kit.prospects.1.shortfall.0.id  "might"
   kit.prospects.1.shortfall.0.value  0
   kit.prospects.1.shortfall.1.id  "guard"
-  kit.prospects.1.shortfall.1.value  5
+  kit.prospects.1.shortfall.1.value  0
   kit.prospects.1.shortfall.2.id  "pace"
-  kit.prospects.1.shortfall.2.value  0
+  kit.prospects.1.shortfall.2.value  1
   kit.prospects.1.shortfall.3.id  "wit"
   kit.prospects.1.shortfall.3.value  0
   kit.prospects.1.shortfall.4.id  "grit"
   kit.prospects.1.shortfall.4.value  0
   kit.prospects.1.shortfall.5.id  "poise"
   kit.prospects.1.shortfall.5.value  0
+  kit.prospects.2.technique  "stone-wall"
+  kit.prospects.2.name  "Stone Wall"
+  kit.prospects.2.class  "ward"
+  kit.prospects.2.drill  "set-forms"
+  kit.prospects.2.drillName  "Set Forms"
+  kit.prospects.2.shortfall.0.id  "might"
+  kit.prospects.2.shortfall.0.value  0
+  kit.prospects.2.shortfall.1.id  "guard"
+  kit.prospects.2.shortfall.1.value  5
+  kit.prospects.2.shortfall.2.id  "pace"
+  kit.prospects.2.shortfall.2.value  0
+  kit.prospects.2.shortfall.3.id  "wit"
+  kit.prospects.2.shortfall.3.value  0
+  kit.prospects.2.shortfall.4.id  "grit"
+  kit.prospects.2.shortfall.4.value  0
+  kit.prospects.2.shortfall.5.id  "poise"
+  kit.prospects.2.shortfall.5.value  0
 calendar
-  calendar.meets.0.tournament  "kilnyard-open"
-  calendar.meets.0.name  "Kilnyard Open"
-  calendar.meets.0.rank  "C"
+  calendar.meets.0.tournament  "greyfell-invitational"
+  calendar.meets.0.name  "Greyfell Invitational"
+  calendar.meets.0.rank  "B"
   calendar.meets.0.monthsUntil  0
-  calendar.meets.0.fee  50
-  calendar.meets.0.prize  200
+  calendar.meets.0.fee  100
+  calendar.meets.0.prize  400
   calendar.meets.0.rounds  3
   calendar.meets.0.ranked  false
-  calendar.meets.1.tournament  "greyfell-invitational"
-  calendar.meets.1.name  "Greyfell Invitational"
-  calendar.meets.1.rank  "B"
+  calendar.meets.1.tournament  "hedgerow-trials"
+  calendar.meets.1.name  "Hedgerow Trials"
+  calendar.meets.1.rank  "E"
   calendar.meets.1.monthsUntil  1
-  calendar.meets.1.fee  100
-  calendar.meets.1.prize  400
-  calendar.meets.1.rounds  3
-  calendar.meets.1.ranked  false
-  calendar.meets.2.tournament  "hedgerow-trials"
-  calendar.meets.2.name  "Hedgerow Trials"
-  calendar.meets.2.rank  "E"
+  calendar.meets.1.fee  0
+  calendar.meets.1.prize  40
+  calendar.meets.1.rounds  2
+  calendar.meets.1.ranked  true
+  calendar.meets.2.tournament  "fenmarket-circuit"
+  calendar.meets.2.name  "Fenmarket Circuit"
+  calendar.meets.2.rank  "D"
   calendar.meets.2.monthsUntil  2
-  calendar.meets.2.fee  0
-  calendar.meets.2.prize  40
+  calendar.meets.2.fee  20
+  calendar.meets.2.prize  100
   calendar.meets.2.rounds  2
-  calendar.meets.2.ranked  true
-  calendar.meets.3.tournament  "fenmarket-circuit"
-  calendar.meets.3.name  "Fenmarket Circuit"
-  calendar.meets.3.rank  "D"
+  calendar.meets.2.ranked  false
+  calendar.meets.3.tournament  "saltgate-open"
+  calendar.meets.3.name  "Saltgate Open"
+  calendar.meets.3.rank  "C"
   calendar.meets.3.monthsUntil  3
-  calendar.meets.3.fee  20
-  calendar.meets.3.prize  100
-  calendar.meets.3.rounds  2
+  calendar.meets.3.fee  50
+  calendar.meets.3.prize  200
+  calendar.meets.3.rounds  3
   calendar.meets.3.ranked  false
-  calendar.meets.4.tournament  "saltgate-open"
-  calendar.meets.4.name  "Saltgate Open"
-  calendar.meets.4.rank  "C"
+  calendar.meets.4.tournament  "ambervale-invitational"
+  calendar.meets.4.name  "Ambervale Invitational"
+  calendar.meets.4.rank  "B"
   calendar.meets.4.monthsUntil  4
-  calendar.meets.4.fee  50
-  calendar.meets.4.prize  200
+  calendar.meets.4.fee  100
+  calendar.meets.4.prize  400
   calendar.meets.4.rounds  3
   calendar.meets.4.ranked  false
-  calendar.meets.5.tournament  "ambervale-invitational"
-  calendar.meets.5.name  "Ambervale Invitational"
-  calendar.meets.5.rank  "B"
+  calendar.meets.5.tournament  "millpond-trials"
+  calendar.meets.5.name  "Millpond Trials"
+  calendar.meets.5.rank  "E"
   calendar.meets.5.monthsUntil  5
-  calendar.meets.5.fee  100
-  calendar.meets.5.prize  400
-  calendar.meets.5.rounds  3
-  calendar.meets.5.ranked  false
-  calendar.meets.6.tournament  "millpond-trials"
-  calendar.meets.6.name  "Millpond Trials"
-  calendar.meets.6.rank  "E"
+  calendar.meets.5.fee  0
+  calendar.meets.5.prize  40
+  calendar.meets.5.rounds  2
+  calendar.meets.5.ranked  true
+  calendar.meets.6.tournament  "drovers-circuit"
+  calendar.meets.6.name  "Drovers Circuit"
+  calendar.meets.6.rank  "D"
   calendar.meets.6.monthsUntil  6
-  calendar.meets.6.fee  0
-  calendar.meets.6.prize  40
+  calendar.meets.6.fee  20
+  calendar.meets.6.prize  100
   calendar.meets.6.rounds  2
-  calendar.meets.6.ranked  true
-  calendar.meets.7.tournament  "drovers-circuit"
-  calendar.meets.7.name  "Drovers Circuit"
-  calendar.meets.7.rank  "D"
+  calendar.meets.6.ranked  false
+  calendar.meets.7.tournament  "thornwick-open"
+  calendar.meets.7.name  "Thornwick Open"
+  calendar.meets.7.rank  "C"
   calendar.meets.7.monthsUntil  7
-  calendar.meets.7.fee  20
-  calendar.meets.7.prize  100
-  calendar.meets.7.rounds  2
+  calendar.meets.7.fee  50
+  calendar.meets.7.prize  200
+  calendar.meets.7.rounds  3
   calendar.meets.7.ranked  false
-  calendar.meets.8.tournament  "thornwick-open"
-  calendar.meets.8.name  "Thornwick Open"
-  calendar.meets.8.rank  "C"
+  calendar.meets.8.tournament  "crown-meet"
+  calendar.meets.8.name  "Crown Meet"
+  calendar.meets.8.rank  "A"
   calendar.meets.8.monthsUntil  8
-  calendar.meets.8.fee  50
-  calendar.meets.8.prize  200
+  calendar.meets.8.fee  200
+  calendar.meets.8.prize  800
   calendar.meets.8.rounds  3
   calendar.meets.8.ranked  false
-  calendar.meets.9.tournament  "crown-meet"
-  calendar.meets.9.name  "Crown Meet"
-  calendar.meets.9.rank  "A"
+  calendar.meets.9.tournament  "paddock-trials"
+  calendar.meets.9.name  "Paddock Trials"
+  calendar.meets.9.rank  "E"
   calendar.meets.9.monthsUntil  9
-  calendar.meets.9.fee  200
-  calendar.meets.9.prize  800
-  calendar.meets.9.rounds  3
-  calendar.meets.9.ranked  false
-  calendar.meets.10.tournament  "paddock-trials"
-  calendar.meets.10.name  "Paddock Trials"
-  calendar.meets.10.rank  "E"
+  calendar.meets.9.fee  0
+  calendar.meets.9.prize  40
+  calendar.meets.9.rounds  2
+  calendar.meets.9.ranked  true
+  calendar.meets.10.tournament  "coppice-circuit"
+  calendar.meets.10.name  "Coppice Circuit"
+  calendar.meets.10.rank  "D"
   calendar.meets.10.monthsUntil  10
-  calendar.meets.10.fee  0
-  calendar.meets.10.prize  40
+  calendar.meets.10.fee  20
+  calendar.meets.10.prize  100
   calendar.meets.10.rounds  2
-  calendar.meets.10.ranked  true
-  calendar.meets.11.tournament  "coppice-circuit"
-  calendar.meets.11.name  "Coppice Circuit"
-  calendar.meets.11.rank  "D"
+  calendar.meets.10.ranked  false
+  calendar.meets.11.tournament  "kilnyard-open"
+  calendar.meets.11.name  "Kilnyard Open"
+  calendar.meets.11.rank  "C"
   calendar.meets.11.monthsUntil  11
-  calendar.meets.11.fee  20
-  calendar.meets.11.prize  100
-  calendar.meets.11.rounds  2
+  calendar.meets.11.fee  50
+  calendar.meets.11.prize  200
+  calendar.meets.11.rounds  3
   calendar.meets.11.ranked  false
 roster
   roster.slots  2
@@ -192,29 +450,29 @@ roster
   roster.coaches.0.breed  "loam-strider"
   roster.coaches.0.breedName  "Loam Strider"
   roster.coaches.0.stats.0.id  "might"
-  roster.coaches.0.stats.0.value  74
+  roster.coaches.0.stats.0.value  76
   roster.coaches.0.stats.1.id  "guard"
-  roster.coaches.0.stats.1.value  52
+  roster.coaches.0.stats.1.value  55
   roster.coaches.0.stats.2.id  "pace"
-  roster.coaches.0.stats.2.value  61
+  roster.coaches.0.stats.2.value  63
   roster.coaches.0.stats.3.id  "wit"
-  roster.coaches.0.stats.3.value  52
+  roster.coaches.0.stats.3.value  55
   roster.coaches.0.stats.4.id  "grit"
-  roster.coaches.0.stats.4.value  67
+  roster.coaches.0.stats.4.value  69
   roster.coaches.0.stats.5.id  "poise"
-  roster.coaches.0.stats.5.value  58
+  roster.coaches.0.stats.5.value  66
   roster.coaches.0.contribution.0.id  "might"
-  roster.coaches.0.contribution.0.value  888
+  roster.coaches.0.contribution.0.value  912
   roster.coaches.0.contribution.1.id  "guard"
-  roster.coaches.0.contribution.1.value  624
+  roster.coaches.0.contribution.1.value  660
   roster.coaches.0.contribution.2.id  "pace"
-  roster.coaches.0.contribution.2.value  732
+  roster.coaches.0.contribution.2.value  756
   roster.coaches.0.contribution.3.id  "wit"
-  roster.coaches.0.contribution.3.value  624
+  roster.coaches.0.contribution.3.value  660
   roster.coaches.0.contribution.4.id  "grit"
-  roster.coaches.0.contribution.4.value  804
+  roster.coaches.0.contribution.4.value  828
   roster.coaches.0.contribution.5.id  "poise"
-  roster.coaches.0.contribution.5.value  696
+  roster.coaches.0.contribution.5.value  792
 succession
   succession.keyword  "reference"
   succession.origin.shrine  1
@@ -245,8 +503,26 @@ succession
   succession.origin.affinity.4.value  981
   succession.origin.affinity.5.id  "poise"
   succession.origin.affinity.5.value  1149
+  succession.temper.0.id  "bold"
+  succession.temper.0.value  23
+  succession.temper.0.limit  100
+  succession.temper.1.id  "warm"
+  succession.temper.1.value  25
+  succession.temper.1.limit  100
+  succession.temper.2.id  "lively"
+  succession.temper.2.value  -61
+  succession.temper.2.limit  100
+  succession.temper.3.id  "stubborn"
+  succession.temper.3.value  -68
+  succession.temper.3.limit  100
+  succession.habits.0.habit  "napping"
+  succession.habits.0.name  "Napping"
+  succession.habits.0.strength  28
+  succession.inherited.0.habit  "napping"
+  succession.inherited.0.name  "Napping"
+  succession.inherited.0.strength  28
   succession.asCoach.0.id  "might"
-  succession.asCoach.0.value  444
+  succession.asCoach.0.value  408
   succession.asCoach.1.id  "guard"
   succession.asCoach.1.value  360
   succession.asCoach.2.id  "pace"
@@ -254,11 +530,11 @@ succession
   succession.asCoach.3.id  "wit"
   succession.asCoach.3.value  360
   succession.asCoach.4.id  "grit"
-  succession.asCoach.4.value  432
+  succession.asCoach.4.value  420
   succession.asCoach.5.id  "poise"
   succession.asCoach.5.value  240
   succession.offspring.0.id  "might"
-  succession.offspring.0.value  31
+  succession.offspring.0.value  29
   succession.offspring.1.id  "guard"
   succession.offspring.1.value  29
   succession.offspring.2.id  "pace"
@@ -283,6 +559,14 @@ moves
   train drill=puzzle-box intensity=normal  ok
   train drill=puzzle-box intensity=hard  ok
   rest  ok
+  play pastime=hedge-walk  ok
+  play pastime=pond-swim  ok
+  play pastime=long-brushing  ok
+  play pastime=ball-game  ok
+  play pastime=open-sky-night  refused not_open_yet
+  play pastime=market-day  refused not_open_yet
+  respond answer=praise  refused no_moment
+  respond answer=scold  refused no_moment
   feed food=field-mash  ok
   feed food=river-catch  ok
   feed food=honeycake  ok
@@ -295,12 +579,12 @@ moves
   enter_tournament tournament=coppice-circuit stance=strike  refused wrong_month
   enter_tournament tournament=coppice-circuit stance=feint  refused wrong_month
   enter_tournament tournament=coppice-circuit stance=ward  refused wrong_month
-  enter_tournament tournament=kilnyard-open stance=strike  refused rank_too_low
-  enter_tournament tournament=kilnyard-open stance=feint  refused rank_too_low
-  enter_tournament tournament=kilnyard-open stance=ward  refused rank_too_low
-  enter_tournament tournament=greyfell-invitational stance=strike  refused wrong_month
-  enter_tournament tournament=greyfell-invitational stance=feint  refused wrong_month
-  enter_tournament tournament=greyfell-invitational stance=ward  refused wrong_month
+  enter_tournament tournament=kilnyard-open stance=strike  refused wrong_month
+  enter_tournament tournament=kilnyard-open stance=feint  refused wrong_month
+  enter_tournament tournament=kilnyard-open stance=ward  refused wrong_month
+  enter_tournament tournament=greyfell-invitational stance=strike  refused rank_too_low
+  enter_tournament tournament=greyfell-invitational stance=feint  refused rank_too_low
+  enter_tournament tournament=greyfell-invitational stance=ward  refused rank_too_low
   enter_tournament tournament=hedgerow-trials stance=strike  refused wrong_month
   enter_tournament tournament=hedgerow-trials stance=feint  refused wrong_month
   enter_tournament tournament=hedgerow-trials stance=ward  refused wrong_month

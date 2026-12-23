@@ -17,7 +17,18 @@ import type { EnterTournamentAction, State } from '@sim/index.ts'
 
 import type { Move } from './moves.ts'
 import { moves, successions } from './moves.ts'
-import { calendarView, kitView, meetView, monthView, rosterView, successionView } from './views.ts'
+import type { Session } from './session.ts'
+import {
+    calendarView,
+    characterView,
+    kitView,
+    lineageView,
+    meetView,
+    monthView,
+    pastimesView,
+    rosterView,
+    successionView,
+} from './views.ts'
 
 /** What a walk bottoms out at. Everything a view holds is one of these. */
 export type Leaf = string | number | boolean | null
@@ -102,6 +113,8 @@ export function renderText(state: State, content: Content): string {
 
     return [
         ...section('month', monthView(state, content)),
+        ...section('character', characterView(state, content)),
+        ...section('pastimes', pastimesView(state, content)),
         ...section('kit', kitView(state, content)),
         ...section('calendar', calendarView(state, content)),
         ...section('roster', rosterView(state, content)),
@@ -118,6 +131,11 @@ export function renderMeet(state: State, action: EnterTournamentAction, content:
     return [...section('meet', meetView(state, action, content)), ''].join('\n')
 }
 
+/** The farm's past creatures: the same walk over the lineage of a session. */
+export function renderLineage(session: Session): string {
+    return [...section('lineage', lineageView(session)), ''].join('\n')
+}
+
 /**
  * Every fact the renderer would print for this state, as data.
  *
@@ -129,6 +147,8 @@ export function facts(state: State, content: Content): readonly Fact[] {
     const keyword = state.creature.origin.keyword
     return [
         ...leaves(monthView(state, content), 'month'),
+        ...leaves(characterView(state, content), 'character'),
+        ...leaves(pastimesView(state, content), 'pastimes'),
         ...leaves(kitView(state, content), 'kit'),
         ...leaves(calendarView(state, content), 'calendar'),
         ...leaves(rosterView(state, content), 'roster'),

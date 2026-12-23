@@ -13,6 +13,10 @@ slice, the tuning, and where needed the RNG. They return a new slice.
 | `battle.ts` | The deterministic battle resolver, over combatants that carry techniques and a stance. The one emitter of `BattleEvent` and `BattleLog`. |
 | `tournament.ts` | Brackets, entry, payouts, rank, and `narrateTournament`. |
 | `coaching.ts` | The coach roster: what one retiree is worth per stat, the roster's capped bonus, and seating or replacing an entry. |
+| `temper.ts` | Spirits, bond, and tastes: the resting point, what a meal does, what spirits add to training, and the month's end for both meters. Draws no RNG. |
+| `habits.ts` | What each habit is worth. `habitBonus` is the one reader of a habit's effects. Also innate and inherited habits, and the stats a creature brings into the ring. Draws no RNG. |
+| `moments.ts` | Which habit shows after a regimen action, and what an answer or silence does. Draws exactly twice for each regimen action. |
+| `pastimes.ts` | A month spent on neither work nor rest, and which pastimes this farm has opened. Draws no RNG. |
 | `combine.ts` | Offspring stats. A newborn of the child's own reading, plus the inherited share of its parent's surplus over the parent's own base. |
 
 Every module here is implemented.
@@ -22,6 +26,14 @@ newborn's innate list from it. `Learner` is the structural shape that learning
 reads. `shrine.ts` does the same thing: it declares its own `Block` rather
 than importing `Stats`. A cycle between the two would make the boundaries
 meaningless, and `pnpm boundaries` fails on one.
+
+A regimen action has a fixed number of draws. `train` is 3: one jitter and two
+for the moment. `rest` and `play` are 2. `enter_tournament` is its battles
+plus 2. `openMoment` draws from the same fixed range both times, even when no
+moment opens. Every other action draws nothing.
+
+`battle.ts` does not know that habits exist. `tournament.ts` passes the
+resolver the stats from `ringStats`, which already hold the ring effects.
 
 `battle.ts` is both the resolver and the log's only emitter. That is
 deliberate. It is one loop with a sink parameter. `resolveBattle` and
