@@ -46,10 +46,11 @@ src/web  ->  src/cli  ->  src/harness  ->  src/policies  ->  src/sim  ->  src/co
                      \->  src/portal   ->  src/sim
 ```
 
-`src/portal` is the layer both clients go through. It holds six things:
+`src/portal` is the layer both clients go through. It holds seven things:
 
 - the session, which is the action log
 - the save
+- the link that sends a farm to a friend
 - the canonical keyword
 - every move, with the sim's reason for refusing it
 - the views a screen needs

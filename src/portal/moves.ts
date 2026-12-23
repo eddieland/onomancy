@@ -28,7 +28,7 @@ export interface Move {
 }
 
 /** The three legacies, in the order a screen offers them. */
-const LEGACIES = ['coach', 'offspring', 'none'] as const
+export const LEGACIES = ['coach', 'offspring', 'none'] as const
 
 /**
  * Every candidate action but a succession, in content order: each drill at
