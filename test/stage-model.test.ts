@@ -3,6 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { createHollow } from '@stage/world/hollow.ts'
 import { place, readModel } from '@stage/world/model.ts'
 import { ink, Mold } from '@stage/world/mold.ts'
+import { PLACES, SITE } from '@stage/world/terrain.ts'
+
+/** Where the hammock and the washing are. The trees and the bathhouse decide it. */
+const HAMMOCK = { x: 9.17, z: 10.13 }
+const WASHING = { x: 9.91, z: -7.32 }
 
 const files = import.meta.glob<string>('/src/stage/world/models/*.glb', {
     query: '?url&inline',
@@ -117,10 +122,23 @@ describe('a model file', () => {
     })
 
     it('stands on the ranch, and keeps its spot', () => {
-        const hollow = createHollow({ quality: 'phone' })
-        expect(hollow.blocked.some(({ x, z, radius }) => Math.hypot(x + 4.75, z + 8.5) < 0.01 && radius > 0.5)).toBe(
-            true,
-        )
+        const hollow = createHollow({ quality: 'phone', upgrades: { orchard: 1, bathhouse: 0 } })
+        const keeps = (at: { x: number; z: number }) =>
+            hollow.blocked.some(({ x, z, radius }) => Math.hypot(x - at.x, z - at.z) < 0.1 && radius > 0.4)
+        expect(keeps(SITE.armchair)).toBe(true)
+        expect(keeps(SITE.sacks)).toBe(true)
+        // The hammock comes with its second tree, and the washing comes with the bathhouse.
+        expect([keeps(HAMMOCK), keeps(WASHING)]).toEqual([false, false])
+        hollow.setUpgrade('orchard', 2)
+        hollow.setUpgrade('bathhouse', 1)
+        expect([keeps(HAMMOCK), keeps(WASHING)]).toEqual([true, true])
         hollow.dispose()
+    })
+
+    it('leaves room for an animal at every place', () => {
+        for (const model of [SITE.armchair, SITE.sacks, HAMMOCK, WASHING]) {
+            const apart = Object.values(PLACES).map(({ x, z }) => Math.hypot(x - model.x, z - model.z))
+            expect(Math.min(...apart)).toBeGreaterThan(1.5)
+        }
     })
 })

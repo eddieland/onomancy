@@ -37,6 +37,7 @@ export const SITE = {
     garden: { x: 1.75, z: -12, turn: 0.02 },
     barn: { x: -11.2, z: -3.2, turn: 1.2 },
     trough: { x: -8.6, z: 2.7, turn: 1.75 },
+    sacks: { x: -9.1, z: 4.55, turn: 1.2 },
     pond: { x: 9.9, z: -2.7, turn: -1.3 },
     bathhouse: { x: 12, z: -7.4, turn: -0.95 },
     ponder: { x: 7.1, z: -9.4, turn: -0.55 },

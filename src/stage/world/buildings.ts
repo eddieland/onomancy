@@ -1,6 +1,7 @@
 import { Color, Vector3 } from 'three'
 
 import { clamp01, lerp, smoothstep } from '../core/rng.ts'
+import { buildWashing } from './cloth.ts'
 import type { Site } from './kit.ts'
 import {
     FLAGS,
@@ -1484,5 +1485,6 @@ export function buildBathhouse(site: Site, level: number): void {
             tub(1.95, 1.15, 0.42)
             bench(site, -1.95, 0, 0.4, 1.57, 1.3)
         }
+        buildWashing(site)
     })
 }

@@ -10,8 +10,10 @@ and they are not part of the game.
 | `battle-log-golden.ts` | `test/fixtures/battle-log-golden.json`, one fixed battle's narrated log. |
 | `scenes.ts` | `src/portal/scenes.json`, the six committed action logs the portal goldens replay. |
 
-`models/` holds one Python script for each model on the ranch. It makes the
-model in Blender and writes `src/stage/world/models/<name>.glb` (ADR 0022):
+`models/` holds one Python script for each model on the ranch: `armchair.py`,
+`hammock.py`, `sacks.py`, and `washing.py`. A script makes its model in Blender
+and writes `src/stage/world/models/<name>.glb` (ADR 0022). `kit.py` holds what
+the scripts share, so run all of them after you change it:
 
 ```sh
 uv run --frozen --script tools/models/armchair.py
@@ -22,6 +24,7 @@ downloads Blender as a Python package, about 400 MB. CI does not run the scripts
 Run the script after you change it, take a picture with `pnpm shot`, and commit
 the script and the model together. The page
 `lab.html?view=hollow&cam=armchair&star=none` shows the chair.
+The `cam` for each of the others has the name of its script.
 
 Two more files make the words on the ranch's notice board. `changelog.ts` reads
 the titles of merged pull requests from git when the site is built.

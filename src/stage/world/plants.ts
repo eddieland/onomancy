@@ -200,6 +200,9 @@ export interface TreeSpec {
     hue?: number
 }
 
+/** The middle of a trunk and its radius, `up` meters above its foot. */
+export type TrunkAt = (up: number) => { at: P3; radius: number }
+
 const BARK: Record<TreeKind, [string, string]> = {
     oak: ['#6f4a33', '#8c6847'],
     fruit: ['#6a4238', '#8e6350'],
@@ -208,8 +211,11 @@ const BARK: Record<TreeKind, [string, string]> = {
     birch: ['#e9dcc4', '#c9b597'],
 }
 
-/** A tree with a past: roots that grip, a trunk that changed its mind, and a crown in lobes on real branches. */
-export function growTree(mold: Mold, foliage: Foliage, spec: TreeSpec): void {
+/**
+ * A tree with a past: roots that grip, a trunk that changed its mind, and a crown in lobes on real branches.
+ * Returns where its trunk is, for whoever has a rope to tie.
+ */
+export function growTree(mold: Mold, foliage: Foliage, spec: TreeSpec): TrunkAt {
     const { rng } = mold
     const { x, z, kind, heightM } = spec
     const y = heightAt(x, z) - 0.06
@@ -228,6 +234,13 @@ export function growTree(mold: Mold, foliage: Foliage, spec: TreeSpec): void {
     const flare = (t: number): number => girth * (lerp(1, kind === 'pine' ? 0.2 : 0.52, t) + 1.1 * (1 - t) ** 9)
     const barkInk = (t: number) => ink(noise2(t * 9 + x, z) > 0.5 ? dark : light)
     mold.tube(trunk, flare, barkInk, { sides: 8, steps: 7, knob: 0.24 })
+    const trunkAt: TrunkAt = (up) => {
+        const t = Math.min(0.99, up / top)
+        const i = Math.floor(t * 4)
+        const [a, b] = [trunk[i], trunk[i + 1]]
+        const part = t * 4 - i
+        return { at: [lerp(a[0], b[0], part), lerp(a[1], b[1], part), lerp(a[2], b[2], part)], radius: flare(t) }
+    }
     // Roots.
     if (kind !== 'pine') {
         const roots = 4
@@ -281,7 +294,7 @@ export function growTree(mold: Mold, foliage: Foliage, spec: TreeSpec): void {
         p.set(x + leanX, y + heightM * 0.97, z + leanZ)
         d.set(0, 1, 0)
         foliage.tuft(p, d, 0.24, hue, 0.95, LEAF.evergreen)
-        return
+        return trunkAt
     }
     const spread = heightM * (kind === 'birch' ? 0.2 : kind === 'willow' ? 0.36 : 0.33)
     const count = kind === 'birch' ? 4 : kind === 'fruit' || mold.detail < 1 ? 5 : 7
@@ -373,6 +386,7 @@ export function growTree(mold: Mold, foliage: Foliage, spec: TreeSpec): void {
             }
         }
     }
+    return trunkAt
 }
 
 /** A bush: one to three heaps on the ground. */

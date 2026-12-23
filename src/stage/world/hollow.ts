@@ -7,6 +7,7 @@ import { createAir } from './air.ts'
 import { buildArmchair } from './armchair.ts'
 import { bake } from './bake.ts'
 import { buildBarn, buildBathhouse, buildHouse, buildJar } from './buildings.ts'
+import { buildSacks } from './cloth.ts'
 import type { CrowdParts } from './crowd.ts'
 import { buildCrowd, dressCrowd } from './crowd.ts'
 import type { Lamp, Site } from './kit.ts'
@@ -161,6 +162,7 @@ export function createHollow(options: HollowOptions = {}): Hollow {
             plantRim(site)
             // Last, so that nothing before it draws other random numbers.
             buildArmchair(site)
+            buildSacks(site)
         },
         barn: (site) => buildBarn(site, levels.barn),
         pond: (site) => buildPond(site, levels.pond),
