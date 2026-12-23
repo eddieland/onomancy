@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, Vector3 } from 'three'
 
 import { clamp01, lerp, smoothstep } from '../core/rng.ts'
+import { buildHammock } from './cloth.ts'
 import type { Site } from './kit.ts'
 import {
     FLAGS,
@@ -1148,10 +1149,10 @@ export function buildOrchard(site: Site, level: number): void {
             { kind: 'fruit', x: x + 3.4, z: z - 1.6, heightM: 2.7, lean: [-0.3, 0.1], hue: 0.55 },
         )
     }
-    for (const tree of trees) {
-        growTree(mold, foliage, tree)
+    const trunks = trees.map((tree) => {
         site.blocked.push({ x: tree.x, z: tree.z, radius: 0.45 })
-    }
+        return growTree(mold, foliage, tree)
+    })
     if (level <= 0) {
         // Stumps where the others were.
         for (const [px, pz, r] of [
@@ -1342,6 +1343,10 @@ export function buildOrchard(site: Site, level: number): void {
             }
             lamp(site, (a[0] + b[0]) / 2, 1.75, (a[2] + b[2]) / 2, 3.4, 0.7, 0.01)
         }
+    }
+    if (level >= 2) {
+        // Behind the bench, from the big tree to the one at the back.
+        buildHammock(site, [trunks[0], trunks[3]])
     }
 }
 
