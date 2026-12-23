@@ -396,8 +396,8 @@ export function addMouth(kit: Kit): void {
         : beak
           ? blend(paints.accent, paints.dark, 0.72)
           : blend(paints.dark, paints.flesh, 0.08)
-    const thin = beak || looks.dress !== undefined
-    const lipR = R * (thin ? 0.016 : 0.022) * (looks.mouth === 'wide' ? 1.2 : 1)
+    const drawn = looks.dress ? 0.016 : 0.022
+    const lipR = R * (beak ? 0.012 : drawn) * (looks.mouth === 'wide' ? 1.2 : 1)
     for (const cut of [1, -1]) {
         const path = mouth.lips.map((p) => p.clone().addScaledVector(outward(p), -lipR * 0.35))
         path.forEach((p, i) => {

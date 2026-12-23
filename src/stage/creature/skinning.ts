@@ -31,7 +31,11 @@ export class Skinner {
     private readonly limbOf: Int8Array
     private readonly past: Uint8Array
 
-    constructor(clay: Sculpt, joints: Joint[], frame: Frame, head: HeadPlan, limbs: LimbPlan[]) {
+    /** How far along a limb the trunk has let go of it. Cloth lets go sooner than fur, or a sleeve becomes a wing. */
+    private readonly letGo: number
+
+    constructor(clay: Sculpt, joints: Joint[], frame: Frame, head: HeadPlan, limbs: LimbPlan[], letGo = 0.6) {
+        this.letGo = letGo
         this.lumps = clay.lumps.filter((l) => !l.carve)
         this.total = new Float64Array(joints.length)
         this.near = new Float64Array(this.lumps.length)
@@ -57,7 +61,7 @@ export class Skinner {
             }
         }
         // The trunk lets go of a limb on the way to its knee or elbow.
-        const down = this.limbOf[first] < 0 ? 0 : smoothstep(0.05, 0.6, along(lumps[first], x, y, z))
+        const down = this.limbOf[first] < 0 ? 0 : smoothstep(0.05, this.letGo, along(lumps[first], x, y, z))
         total.fill(0)
         const region = out.region
         region.body = 0

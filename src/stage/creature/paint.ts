@@ -77,9 +77,7 @@ function wearOf(dress: Dress, frame: Frame): Wear {
             // Open in front, and wider toward the neck.
             const open = 0.022 + 0.11 * smoothstep(hips.y + 0.12, top, p.y)
             const gap = p.z > 0 ? (Math.abs(p.x) - open) / 0.06 : 1
-            // It ends before the sleeve starts, so that the armhole has a clear edge.
-            const side = B * (0.84 + 0.6 * smoothstep(hips.y + 0.16, hips.y + 0.08, p.y))
-            return Math.min(ramp(gap, 1), ramp((side - Math.abs(p.x)) / 0.03, 1))
+            return ramp(gap, 1)
         },
     }
 }
@@ -305,7 +303,7 @@ export class Painter {
             const ruddy = 1 - smoothstep(0.16, 0.24, head.nose.at.distanceTo(p) / radius)
             out.lerp(
                 paints.flesh,
-                0.03 + ruddy * 0.3 + soft * 0.03 + 0.14 * smoothstep(0.86, 1, Math.abs(p.x) / radius),
+                0.03 + ruddy * 0.17 + soft * 0.03 + 0.14 * smoothstep(0.86, 1, Math.abs(p.x) / radius),
             )
             out.multiplyScalar(1 - 0.16 * smoothstep(-0.2, -0.95, n.y))
             for (const eye of head.eyes) {
@@ -316,15 +314,16 @@ export class Painter {
         } else if (onLimb > 0.5 && Math.abs(p.x) > (p.y < wear.waistY ? wear.handX : wear.armX)) {
             out.copy(wear.shirt)
             other.copy(paints.belly).lerp(paints.flesh, 0.06 + 0.12 * region.foot)
-            mark = ramp((wear.cuffY - p.y) / 0.02, 1)
+            mark = ramp((wear.cuffY - p.y) / 0.06, 1)
         } else if (p.y < wear.waistY) {
             out.copy(wear.legs)
             other.copy(wear.boots)
-            mark = ramp((wear.bootY - p.y + soft * 0.01) / 0.02, 1)
+            mark = ramp((wear.bootY - p.y) / 0.06, 1)
         } else {
             out.copy(wear.shirt)
             other.copy(wear.over)
-            mark = wear.vest(p)
+            // The armhole follows the arm.
+            mark = Math.min(wear.vest(p), ramp((0.3 - onLimb) / 0.3, 1))
         }
         out.lerp(other, field ?? smoothstep(0.36, 0.64, mark))
         this.lastField = mark

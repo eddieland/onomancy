@@ -133,7 +133,7 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
     const frame = buildFrame(looks, life, b)
     const head = buildHead(looks, life, frame, b)
     const painter = new Painter(looks, frame, head, life)
-    const skinner = new Skinner(b.clay, b.joints, frame, head, b.limbs)
+    const skinner = new Skinner(b.clay, b.joints, frame, head, b.limbs, looks.dress ? 0.25 : 0.6)
     const skinBuffer = new MeshBuffer()
     const hard = new MeshBuffer()
     const tufts = new MeshBuffer(true)
@@ -467,7 +467,7 @@ function faceOf(
     const turn = new Quaternion()
     const wide = looks.plan === 'gawp' ? 0.62 : looks.dress ? 0.27 : 0.52
     // Two buttons laugh when the lower lids come up over them.
-    const lowShut = looks.dress ? 0.7 : -0.2
+    const lowShut = looks.dress ? 0.95 : -0.2
     const jaw = bones[head.mouth.jaw]
     /** How far its mouth curls up by itself: a frown has to undo that first. */
     const grin = Math.max(0, head.mouth.sheet(head.mouth.reach) - head.mouth.sheet(0)) / head.radius
