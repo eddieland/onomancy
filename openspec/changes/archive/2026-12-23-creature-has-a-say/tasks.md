@@ -20,4 +20,4 @@
 ## 4. Records
 
 - [x] 4.1 Write ADR 0017 as proposed, and update the READMEs
-- [ ] 4.2 The owner accepts or changes ADR 0017
+- [x] 4.2 The owner accepts or changes ADR 0017

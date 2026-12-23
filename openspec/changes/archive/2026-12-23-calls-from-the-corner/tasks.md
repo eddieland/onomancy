@@ -15,4 +15,4 @@
 ## 4. Records
 
 - [x] 4.1 Write ADR 0018 as proposed
-- [ ] 4.2 The owner accepts or changes ADR 0018
+- [x] 4.2 The owner accepts or changes ADR 0018
