@@ -15,7 +15,14 @@ const newest = all[0]?.at ?? ''
 
 /** The last look. A first visit has seen it all, so nothing is called new. */
 let last = newsSeen() ?? newest
-setNewsSeen(last)
+keep(last)
+
+/** An older build in another tab does not take the time back. */
+function keep(at: string): void {
+    if (at > (newsSeen() ?? '')) {
+        setNewsSeen(at)
+    }
+}
 
 export function hasNews(): boolean {
     return newest > last
@@ -24,7 +31,7 @@ export function hasNews(): boolean {
 /** After the board was on the page. */
 export function readNews(): void {
     last = newest
-    setNewsSeen(newest)
+    keep(newest)
 }
 
 const BOARD =

@@ -440,6 +440,8 @@ export class Story {
                     `Back to ${this.name(left)}`,
                 ),
             newsDoor('quiet', () => {
+                // The word waits in the jar until the player is back.
+                this.heard = document.querySelector<HTMLInputElement>('#sheet input')?.value ?? ''
                 pick(false)
             }),
         ])
@@ -1558,6 +1560,9 @@ function aboutPage(
         sure = true
         leave.textContent = `Leave ${name}?`
     })
+    const door = newsDoor('quiet', () => {
+        pick('news')
+    })
     return [
         h(
             'div',
@@ -1574,6 +1579,8 @@ function aboutPage(
                 'Back',
             ),
         ),
+        // The dot on About led here, so the way on is in sight. With nothing new it stands at the end.
+        hasNews() && door,
         ...factsOf(session, content),
         ...(canSend()
             ? [
@@ -1605,9 +1612,7 @@ function aboutPage(
             ),
             leave,
         ),
-        newsDoor('quiet block', () => {
-            pick('news')
-        }),
+        !hasNews() && door,
     ]
 }
 

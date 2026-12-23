@@ -80,7 +80,7 @@ export function setNewsSeen(at: string): void {
     write(NEWS, at)
 }
 
-/** The one clock read. The session records the seed, so every later state is a replay. */
+/** The one clock read that the game depends on. The session records the seed, so every later state is a replay. */
 export function drawSeed(): number {
     const query = new URLSearchParams(location.search)
     const named = query.get('seed')

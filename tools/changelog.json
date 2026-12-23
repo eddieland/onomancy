@@ -2,7 +2,7 @@
   "41": { "at": "2026-12-23T17:20:19.000Z", "say": null },
   "40": {
     "at": "2026-12-23T16:56:57.000Z",
-    "say": "The ranch is the front page. Your farm and your older links still open."
+    "say": "The ranch is the front page. Older links still open."
   },
   "39": { "at": "2026-12-23T16:34:27.000Z", "say": "Send a creature to a friend as a link" },
   "38": { "at": "2026-12-23T16:28:19.000Z", "say": null },
@@ -13,7 +13,7 @@
   },
   "35": {
     "at": "2026-12-23T05:57:47.000Z",
-    "say": "The creature has a temper, tastes, and habits of its own. You can call to it from the corner in a battle."
+    "say": "The creature has a temper, tastes, and habits of its own. You can call to it from the corner in a battle. A farm from before this day does not open."
   },
   "34": { "at": "2026-12-23T05:46:10.000Z", "say": null },
   "33": { "at": "2026-12-19T16:59:29.000Z", "say": null },

@@ -115,13 +115,15 @@ public.
 - **Title a pull request in words that a player can read.** The page shows the
   title as it is, without its number. Start a title that is not for a player
   with `chore:`, `ci:`, `docs:`, `refactor:`, `test:`, `build:`, or `web:`.
-  That prefix keeps it off the page. A title that starts with `Propose`,
+  Any prefix keeps it off the page, except `feat:`, `fix:`, `perf:`, and
+  `ui:`, which the page removes. A title that starts with `Propose`,
   `Implement`, or `Archive` also stays off.
 - `tools/changelog.json` replaces a title that does not speak to a player. Its
   key is the number of the pull request. `null` leaves the title out. An entry
   can exist before its pull request merges.
 - The page shows a day and a line of text. Never put a link, a name of a real
-  person, or a commit hash there. `pnpm changelog check` refuses them.
+  person, or a commit hash there. The code catches the common ones only, so
+  read your title as a stranger does before you merge.
 - A build on Vercel sees ten commits and cannot fetch more. When the check says
   that the file is too far behind, run `pnpm changelog`. Read each line that it
   adds before you commit it.

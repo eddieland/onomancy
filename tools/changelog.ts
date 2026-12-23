@@ -31,14 +31,15 @@ export interface Merged {
 
 export const RECORD = join(import.meta.dirname, 'changelog.json')
 
-/** Work that a player never sees, by the prefix or the first words of its title. */
+/** Work that a player never sees, by the first words of its title. */
 const UNSEEN =
-    /^(?:(?:build|chore|ci|deps?|docs?|lint|refactor|style|tests?|web|wip)(?:\([^)]*\))?!?:|(?:bump \S+ (?:from|to)|merge (?:branch|pull)|revert "|initial commit|add openspec|propose|sync and archive|archive|implement)\b)/iu
-/** A prefix that names the kind of a change. The words after it say it better. */
+    /^(?:bump (?:\S+ (?:from|to)|the \S+ group)|merge (?:branch|pull)|revert "|initial commit|add (?:an )?(?:adr|openspec)|propose|sync and archive|archive|implement|refactor)\b/iu
+/** A prefix that names the kind of a change. The words after it say it better. Any other prefix keeps a title off the page. */
 const KIND = /^(?:feat|feature|fix|perf|ui)(?:\([^)]*\))?!?:\s*/iu
-/** What a public page must not hold: a real name, an address, a link, a number of a pull request, or a hash. */
+const PREFIX = /^[\w-]+(?:\([^)]*\))?!?:/u
+/** What a public page must not hold. It is a net and not a promise, because no pattern knows every name. A real name, an address, a link, a number of a pull request, or a hash. */
 const PRIVATE =
-    /\b(?:eddie|eddieland|edward|jones|claude|github)\b|@|:\/\/|#\d|\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/iu
+    /\b(?:eddie\w*|edward|jones|dani|claude|github|gh-\d+)\b|@|:\/\/|\w\.(?:app|com|dev|io|land|net|org)\b|#\d|\b[0-9a-f]{7,40}\b/iu
 
 export function isPublic(text: string): boolean {
     return !PRIVATE.test(text)
@@ -48,7 +49,9 @@ export function isPublic(text: string): boolean {
 export function wordsOf(title: string): string | null {
     const bare = title.replace(/(?:\s*\(#\d+\))+$/u, '').trim()
     const words = bare.replace(KIND, '').trim()
-    return UNSEEN.test(bare) || words === '' || !isPublic(words) ? null : words.charAt(0).toUpperCase() + words.slice(1)
+    return UNSEEN.test(bare) || PREFIX.test(words) || words === '' || !isPublic(words)
+        ? null
+        : words.charAt(0).toUpperCase() + words.slice(1)
 }
 
 /** The pull requests in `git log --format=%cI%x1f%s`. The title of a squash merge ends in its number. */
