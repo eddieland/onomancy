@@ -5,6 +5,8 @@ import type { ActionId } from '@stage/creature/types.ts'
  */
 import type { CoatId, PlanId, Temperament } from '@stage/looks/looks.ts'
 import type { PlaceId } from '@stage/world/hollow.ts'
+import type { DishId } from '@stage/world/meal.ts'
+import type { TrinketId } from '@stage/world/trinkets.ts'
 
 import raw from './cast.json' with { type: 'json' }
 
@@ -21,16 +23,22 @@ export interface Doing {
     lines: string[]
     /** The time of day it happens at, when that matters. */
     hour?: number
+    /** What lies in front of it there. */
+    toy?: TrinketId
+    /** What it does there when the pond has ice on it. */
+    ice?: { place: PlaceId; lines: string[] }
 }
 export interface HabitPart {
     act: ActionId
     /** Where you find it at it. `lens` is as close to you as it can get. */
     place: PlaceId | 'lens'
+    /** What is there afterwards. */
+    toy?: TrinketId
     /** What it does when it is praised for it. */
     thanks: ActionId
     seen: string[]
-    praise: string
-    scold: string
+    praise: string[]
+    scold: string[]
     known: string
 }
 export interface ClassPart {
@@ -56,7 +64,7 @@ export interface Cast {
     drills: Book<Doing>
     pastimes: Book<Doing>
     habits: Book<HabitPart>
-    foods: Book<{ color: string; lines: string[] }>
+    foods: Book<{ color: string; shape: DishId; lines: string[] }>
     /** What it does with a food it loves or hates: the first time, and later. */
     tastes: Record<'loves' | 'hates', { first: string; again: string[] }>
     tempers: Book<TemperPart>
@@ -71,7 +79,11 @@ export interface Cast {
     going: string[]
     /** Praise that has lost its worth. */
     worn: string[]
+    /** The treat is gone. */
+    treated: string[]
     stats: Book<string>
+    /** What each stat is good for, after its name. */
+    uses: Book<string>
     intensities: Book<string>
     effects: Book<string>
     /** Each kind of effect as a gain and as a price. */

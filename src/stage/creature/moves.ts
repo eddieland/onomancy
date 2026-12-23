@@ -1188,6 +1188,188 @@ export const MOVES: Record<Exclude<MoveId, FolkActionId>, Move> = {
             p.smile += on * 0.5
         },
     },
+
+    // A poke, and what comes after it.
+    notice: {
+        lengthS: 1.6,
+        beat: 0.2,
+        play: (m) => {
+            const { pose: p, u, side } = m
+            const jolt = hold(0, 0.06, 0.1, 0.3, u)
+            const on = hold(0.05, 0.16, 0.8, 1, u)
+            // It looks at whoever did that. Where that is, the eyes know by themselves.
+            p.squash += jolt * 0.12
+            p.crouch += jolt * 0.15
+            p.headR += on * side * 0.2
+            p.headP -= on * 0.06
+            brows(p, on * 0.75, -on * 0.1)
+            ears(p, on * 0.9)
+            lids(p, -0.22 * on, -0.12 * on)
+            p.pupil += on * 0.15
+            p.tailUp += on * 0.3
+            m.voice(0.14, 'ask', 0.45)
+        },
+    },
+    giggle: {
+        lengthS: 2,
+        beat: 0.3,
+        play: (m) => {
+            const { pose: p, u, side, big, t } = m
+            const on = hold(0.03, 0.12, 0.72, 0.92, u)
+            const w = Math.sin(t * 25) * on
+            // The place where it was poked folds away from the finger.
+            p.side += on * side * 0.4
+            p.roll += w * 0.09 * big + on * side * 0.07
+            p.shiftX -= on * side * 0.05
+            p.crouch += on * 0.34
+            p.squash += on * 0.06 + w * 0.03
+            p.twist += w * 0.14
+            p.headR += on * side * 0.3 + w * 0.1
+            p.headP -= on * 0.1
+            heel(p, side, on * 0.1, on * (0.22 + Math.max(0, w) * 0.25), on * 0.1)
+            lids(p, on * 0.85, on * 0.9)
+            brows(p, on * 0.5, -on * 0.4)
+            p.smile += on
+            p.jaw += on * (0.3 + Math.max(0, w) * 0.3)
+            p.blush += on * 0.7
+            p.wag += on
+            ears(p, -on * 0.3 + w * 0.3)
+            m.voice(0.06, 'happy', 0.55)
+        },
+    },
+    miffed: {
+        lengthS: 2.4,
+        beat: 0.3,
+        play: (m) => {
+            const { pose: p, u, side } = m
+            const back = hold(0.03, 0.14, 0.86, 1, u)
+            const stare = hold(0.36, 0.46, 0.84, 0.96, u)
+            // The finger first, and then the one it belongs to.
+            p.shiftZ -= back * 0.06
+            p.reach -= back * 0.12
+            p.headP += back * 0.16 - stare * 0.24
+            p.headY += (back - stare) * side * 0.35
+            p.gazeX += (back - stare) * side * 0.4
+            p.gazeY -= (back - stare) * 0.36
+            p.gazeOn += back - stare
+            lids(p, back * 0.2 + stare * 0.3, stare * 0.3)
+            p.browL += back * (side > 0 ? 0.7 : -0.35)
+            p.browR += back * (side > 0 ? -0.35 : 0.7)
+            p.angle += stare * 0.35
+            p.smile -= back * 0.7
+            p.smirk += stare * side * 0.4
+            ears(p, -back * 0.6)
+            p.puff += stare * 0.5
+            m.voice(0.4, 'grumble', 0.45)
+        },
+    },
+    plonk: {
+        lengthS: 2.6,
+        beat: 0.24,
+        staysS: 4,
+        play: (m) => {
+            const { pose: p, u, side } = m
+            const down = rise(0.08, 0.22, u)
+            const land = hold(0.2, 0.25, 0.28, 0.42, u)
+            const settle = arc(0.44, 0.62, u)
+            // On purpose, and it wants you to know that.
+            p.sit += down
+            p.squash += land * 0.2
+            p.crouch += land * 0.15 + down * 0.4
+            p.roll += settle * side * 0.1
+            p.puff += down * 0.4 + land * 0.4
+            p.headP -= down * 0.1 - land * 0.25
+            lids(p, down * 0.45, down * 0.3)
+            brows(p, -down * 0.2, down * 0.25)
+            p.smile -= down * 0.55
+            p.smirk += down * side * 0.3
+            ears(p, -down * 0.35 - land * 0.6)
+            p.flare += land
+            p.tailSide += down * side * 0.5
+            m.thud(0.23, -1, 0.75)
+            m.voice(0.46, 'sigh', 0.5)
+        },
+    },
+    more: {
+        lengthS: 2.2,
+        beat: 0.35,
+        play: (m) => {
+            const { pose: p, u, side } = m
+            const on = hold(0.08, 0.24, 0.82, 1, u)
+            const look = hold(0.02, 0.1, 0.16, 0.26, u)
+            const nudge = arc(0.36, 0.52, u) + arc(0.54, 0.7, u)
+            // Where did it go?
+            p.headY += look * side * 0.4
+            p.reach += on * 0.12 + nudge * 0.16
+            p.headP -= on * 0.08 + nudge * 0.1
+            p.headR += on * side * 0.3
+            p.shiftZ += on * 0.04
+            brows(p, on * 0.8, -on * 0.5)
+            lids(p, -on * 0.1, 0)
+            ears(p, on * 0.2)
+            p.earDroop += on * 0.3
+            p.smile -= on * 0.25
+            p.pupil += on * 0.25
+            paw(p, side, 0, on * (m.upright ? 0.7 : 0.4) + nudge * 0.15, on * 0.45)
+            m.voice(0.3, 'ask', 0.5)
+        },
+    },
+    stumble: {
+        lengthS: 2.7,
+        beat: 0.2,
+        play: (m) => {
+            const { pose: p, u, side } = m
+            const trip = rise(0.04, 0.16, u) * (1 - rise(0.34, 0.5, u))
+            const flat = hold(0.15, 0.19, 0.24, 0.4, u)
+            p.pitch += trip * (m.upright ? 0.5 : 0.3)
+            p.bow += trip * 0.5
+            p.crouch += trip * 0.5
+            p.squash += flat * 0.16
+            p.shiftZ += trip * 0.1
+            p.roll += trip * side * 0.16
+            both(p, trip * 0.35, 0, -trip * 0.25)
+            heel(p, side, trip * 0.1, trip * 0.4, -trip * 0.35)
+            ears(p, trip * 1.1 - flat * 0.4)
+            p.tailUp += trip * 1.1
+            lids(p, flat * 0.9 - trip * 0.1, flat * 0.5)
+            p.smile -= trip * 0.5
+            p.jaw += trip * 0.2
+            // It meant to do that. It looks to see who believes it.
+            const sly = hold(0.52, 0.6, 0.92, 1, u)
+            const left = hold(0.54, 0.6, 0.68, 0.74, u) - hold(0.72, 0.78, 0.86, 0.92, u)
+            p.headY += left * side * 0.6
+            p.gazeX += left * side * 0.4
+            p.gazeOn += sly
+            p.crouch -= sly * 0.12
+            p.puff += sly * 0.4
+            p.blush += sly * 0.8
+            p.smirk += sly * side * 0.6
+            brows(p, sly * 0.5, 0)
+            lids(p, sly * 0.2, sly * 0.1)
+            m.voice(0.08, 'yelp', 0.3)
+            m.thud(0.17, -1, 0.6)
+        },
+    },
+    squint: {
+        lengthS: 2.8,
+        beat: 0.5,
+        play: (m) => {
+            const { pose: p, u, side } = m
+            const on = hold(0.04, 0.14, 0.9, 1, u)
+            const other = hold(0.44, 0.54, 0.88, 1, u)
+            // Something is up there. It cannot see it, and it does not stop trying.
+            p.gazeY += on * 0.45
+            p.gazeOn += on
+            p.headP -= on * 0.1
+            p.headR += side * (on * 0.24 - other * 0.48)
+            brows(p, on * 0.9, 0)
+            lids(p, -on * 0.15, on * 0.15)
+            p.smirk += side * (on * 0.6 - other * 1.1)
+            p.crouch += on * 0.08
+            ears(p, side * 0.2 * on)
+            m.voice(0.4, 'ask', 0.3)
+        },
+    },
 }
 
 /** Front down, rump up, everything as long as it goes. */

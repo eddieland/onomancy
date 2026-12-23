@@ -388,7 +388,7 @@ export function buildPond(site: Site, level: number): void {
             }
         })
     }
-    site.blocked.push({ x, z, radius: 2.7 })
+    site.blocked.push({ x, z, radius: 2.7, low: true })
     if (level <= 0) {
         // A boot, and a bucket nobody came back for.
         mold.at(

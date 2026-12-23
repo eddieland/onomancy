@@ -5,7 +5,7 @@ Status: proposal, 2026-12-23. An agent wrote it. The owner decides.
 A new player needs a person who knows the place. The owner asked for a strong female lead who shows the player the
 ranch. This file says who she is.
 
-![Etta at rest, from the side, and with her gestures](reference/lead-etta.jpg)
+![Etta at rest, with four of her faces, and with four of her gestures](reference/lead-etta.jpg)
 
 ## Who she is
 
@@ -28,7 +28,7 @@ ranch. This file says who she is.
 - One idea in a line, at the first moment when the player can use it.
 - A joke comes once in a life. An instruction never contains one that changes its meaning.
 - She never names another game, and she never tells the player what to feel.
-- She is silent in the ring after the first call.
+- She is silent in the ring after the second call.
 
 ## The two others
 
@@ -51,6 +51,33 @@ choice of four. She reads as bossy. Two well-known games have a Juno.
 **Wilmot Sayer, 68, who piloted a ferry.** She is bad at singing. She wants somebody to give the ranch to. The argument
 against her: her hat and glasses hide her eyes and are louder than the creatures. A wise elder tells the player how to
 feel about a death. Another game has a Wilmot.
+
+## What nine fresh players said
+
+Nine agents who knew nothing played ten months from pictures, three in each round. After the third month, each said
+that you raise a pet, choose one thing a month, and enter fights. They liked the lines and the faces most. Each
+round had its own problems, and the next version answers them.
+
+1. **Round one.** Etta stood in front of the creature or seemed to hang in the air. The things of an activity were not
+   in the picture. Her remarks came a month late.
+2. **Round two.** A blank showed the word WHY. The page warned too late about a tired creature. The Compete button was
+   bright for a meet that nobody could win. A treat had no answer.
+3. **Round three.** The bowl stayed full after supper. A hole and a stone were in the text and not in the picture.
+   Things near the camera turned to dots. The Rest button was bright for a creature that was not tired.
+
+In all three rounds, the row of ticks and the word "rank" had no explanation in the first month. Etta now explains the
+ticks in the second month. No player saw the version after round three.
+
+These complaints came back in the last round, and the page cannot answer them alone. Each needs a rule, so the answer is not here:
+
+- **Supper stops being a choice.** The favorite is always the best answer once the player knows it.
+- **A right call can lose.** At rank C the other one is so much stronger that good calls change little.
+- **A fight is long to watch.** The player calls twice and reads the rest.
+- **The far goal is unclear.** Players want the next rank, and do not know what comes after it.
+- **Two rules live twice.** The words for a hungry, tired, or strained month repeat the thresholds of
+  `src/sim/systems/aging.ts`. A query in the sim is the right place for them.
+
+Two players find her body stiff next to the creatures, and like her portrait more. She has no coat for the winter.
 
 ## A text for the vision section
 

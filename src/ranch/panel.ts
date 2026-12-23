@@ -83,6 +83,9 @@ function required(selector: string): HTMLElement {
     return node
 }
 
+/** As long as the `print` animation in `ranch.css`. */
+const PRINT_MS = 2300
+
 export class Panel {
     private readonly top = required('#top')
     private readonly sheet = required('#sheet')
@@ -200,7 +203,7 @@ export class Panel {
         this.onHurry?.(this.hurryButton.getAttribute('aria-pressed') === 'true')
         this.sheet.className = 'slim'
         this.sheet.replaceChildren(
-            h('p', { class: 'said' }, text),
+            ...(text === '' ? [] : [h('p', { class: 'said' }, text)]),
             ...more.filter((node) => node !== null && node !== false),
         )
         this.showFace()
@@ -240,6 +243,16 @@ export class Panel {
                 this.sheet.querySelector<HTMLElement>('input, button.main, button')?.focus()
             }
         })
+    }
+
+    /** A print slides into the picture, and then into the book. */
+    showPrint(url: string): void {
+        const print = h('img', { class: 'print', src: url, alt: 'A picture for the book' })
+        document.body.append(print)
+        // The clock and not the end of the animation: with less motion there is no animation.
+        setTimeout(() => {
+            print.remove()
+        }, PRINT_MS)
     }
 
     /** Shows the face of a spoken line on the page, or none. */

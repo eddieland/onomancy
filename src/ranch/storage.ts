@@ -14,6 +14,7 @@ const KNOWN = 'onomancy.ranch.known'
 const TITLE = 'onomancy.ranch.book'
 /** When the newest change on the notice board was made, at the last look (`news.ts`). */
 const NEWS = 'onomancy.ranch.news'
+const ALBUM = 'onomancy.ranch.album'
 
 function write(key: string, value: string): boolean {
     try {
@@ -32,9 +33,16 @@ function read(key: string): string | null {
     }
 }
 
-/** False when the browser keeps nothing. The farm then continues in memory. */
+/** False when the browser keeps nothing. The farm then continues in memory. The oldest prints go before the farm does. */
 export function store(session: Session): boolean {
-    return write(KEY, JSON.stringify(toSave(session)))
+    const save = JSON.stringify(toSave(session))
+    while (!write(KEY, save)) {
+        const list = readAlbum()
+        if (!Array.isArray(list) || list.length === 0 || !writeAlbum(list.slice(0, -1))) {
+            return false
+        }
+    }
+    return true
 }
 
 /** The farm, or nothing, or word that there was a farm here that cannot be read. */
@@ -108,6 +116,20 @@ export function newsSeen(): string | null {
 
 export function setNewsSeen(at: string): void {
     write(NEWS, at)
+}
+
+/** Whatever is there. `album.ts` checks it. */
+export function readAlbum(): unknown {
+    try {
+        return JSON.parse(read(ALBUM) ?? '[]')
+    } catch {
+        return []
+    }
+}
+
+/** False when it does not fit. */
+export function writeAlbum(list: readonly unknown[]): boolean {
+    return write(ALBUM, JSON.stringify(list))
 }
 
 /** The one clock read that the game depends on. The session records the seed, so every later state is a replay. */

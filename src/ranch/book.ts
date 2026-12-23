@@ -2,10 +2,12 @@
 import type { Session } from '@portal/index.ts'
 import { lineageView } from '@portal/index.ts'
 
+import { prints } from './album.ts'
 import { cast, nameOf, part } from './cast.ts'
 import type { Guide } from './guide.ts'
 import { fill, lead } from './lead.ts'
 import { h } from './panel.ts'
+import { shareSnapshot } from './snapshot.ts'
 
 export function bookPage(
     session: Session,
@@ -16,6 +18,7 @@ export function bookPage(
     const { written, empty } = guide.pages()
     const name = nameOf(session.state.creature.origin.keyword)
     const { past } = lineageView(session)
+    const album = prints()
     return [
         h(
             'div',
@@ -33,6 +36,27 @@ export function bookPage(
             ),
         ),
         h('p', { class: 'note' }, 'by Etta Thrupp, who asked the creatures'),
+        ...(album.length === 0
+            ? []
+            : [
+                  h(
+                      'div',
+                      { class: 'prints' },
+                      ...album.map((print) =>
+                          h(
+                              'button',
+                              {
+                                  title: 'Send or save this picture',
+                                  onclick: () => {
+                                      void shareSnapshot(print, print.name)
+                                  },
+                              },
+                              h('img', { src: print.url, alt: `${print.name}, ${print.line}` }),
+                          ),
+                      ),
+                  ),
+                  h('p', { class: 'note' }, 'Tap a picture to send it or to save it.'),
+              ]),
         ...written.map((id) =>
             h(
                 'section',

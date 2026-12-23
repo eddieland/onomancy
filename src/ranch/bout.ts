@@ -220,6 +220,7 @@ class Fight {
         const listens =
             heed > 0.8 ? 'nearly always' : heed > 0.6 ? 'mostly' : heed > 0.4 ? 'half the time' : 'when it likes'
         const call = await ask((pick) => [
+            h('div', { class: 'versus' }, this.bars.self, this.bars.opponent),
             h('p', { class: 'said' }, tell),
             h('p', { class: 'note', style: 'margin-bottom:.7rem' }, `What do you shout? ${name} listens ${listens}.`),
             h(
@@ -272,7 +273,9 @@ class Fight {
         const otherSide: Side = beat.side === 'self' ? 'opponent' : 'self'
         const other = this.who(otherSide)
         if (beat.beat === 'answer') {
-            this.speak(part(cast.answers, beat.heeded ? beat.edge : `deaf-${beat.edge}`), beat.side)
+            // It may have a plan of its own, and that plan may be the word you said.
+            const same = beat.heeded || beat.lead === this.calls[this.round]?.at(-1)
+            this.speak(part(cast.answers, same ? beat.edge : `deaf-${beat.edge}`), beat.side)
             this.exchanges = 0
             this.footing.textContent = this.lesson(beat)
             place.audio.play(beat.edge === 'ahead' ? 'twinkle' : beat.edge === 'even' ? 'tap' : 'thump')

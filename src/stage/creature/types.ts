@@ -1,6 +1,7 @@
 import type { Group, Object3D, Vector3 } from 'three'
 
 import type { Looks } from '../looks/looks.ts'
+import type { Touch } from './touch.ts'
 
 /** What changes about a body over a life. Setting these may rebuild the mesh, so do it rarely. */
 export interface BodyState {
@@ -45,6 +46,14 @@ export type ActionId =
     | 'scratch'
     | 'proud'
     | 'cower'
+    // when somebody pokes it, and what it does to itself
+    | 'notice'
+    | 'giggle'
+    | 'miffed'
+    | 'plonk'
+    | 'more'
+    | 'stumble'
+    | 'squint'
     // work
     | 'haul'
     | 'leap'
@@ -89,8 +98,18 @@ export interface Creature {
     onVoice: ((kind: VoiceKind, strength: number) => void) | null
     /** Something to hold in the mouth, or null. */
     carry: (thing: Object3D | null) => void
+    /** Something on its head, or null. */
+    wear: (thing: Object3D | null) => void
+    /** A hand on it: `touch.ts`. */
+    touched: Touch
+    /** How it feels at this moment, and not how it was told to feel. */
+    readonly feeling: Readonly<Feeling>
+    /** Lies down with its eyes shut, from a `nap` until it wakes. */
+    readonly asleep: boolean
+    /** A small knock. It breaks off nothing that the animal does. */
+    nudge: () => void
     update: (dtS: number) => void
     dispose: () => void
 }
 
-export type VoiceKind = 'hello' | 'happy' | 'grumble' | 'yelp' | 'roar' | 'sigh' | 'ask' | 'snore' | 'munch'
+export type VoiceKind = 'hello' | 'happy' | 'grumble' | 'yelp' | 'roar' | 'sigh' | 'ask' | 'snore' | 'munch' | 'purr'

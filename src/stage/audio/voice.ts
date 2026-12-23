@@ -1,7 +1,7 @@
 import { Rng, clamp, clamp01, hashText, lerp } from '../core/rng.ts'
 import type { Feeling, VoiceKind } from '../creature/types.ts'
 import type { Voice } from '../looks/looks.ts'
-import { RATE, burst, finish, saturate, seconds } from './dsp.ts'
+import { RATE, burst, filter, finish, saturate, seconds } from './dsp.ts'
 import type { Wave } from './dsp.ts'
 import { sing } from './throat.ts'
 import type { Gesture, Throat } from './throat.ts'
@@ -16,6 +16,7 @@ export const VOICE_KINDS: readonly VoiceKind[] = [
     'ask',
     'snore',
     'munch',
+    'purr',
 ]
 
 export interface VoiceOptions {
@@ -37,6 +38,7 @@ const LEVEL_DB: Record<VoiceKind, number> = {
     ask: -19,
     snore: -26,
     munch: -24,
+    purr: -25,
 }
 
 /**
@@ -156,7 +158,12 @@ export function renderVoice(voice: Voice, kind: VoiceKind, options: VoiceOptions
     const m = mannerOf(voice, options)
     const rng = new Rng(hashText(`${kind}/${take}/${voiceSeed(voice)}`))
     const strength = clamp01(m.strength + (rng.next() - 0.5) * 0.1)
-    return finish(SAY[kind](m, rng, voice), LEVEL_DB[kind] + lerp(-9, 2, strength))
+    const data = SAY[kind](m, rng, voice)
+    if (m.child > 0) {
+        // A squeak goes through the head. The top of it stays in the throat.
+        filter(data, 'low', lerp(9000, 2600, m.child))
+    }
+    return finish(data, LEVEL_DB[kind] + lerp(-9, 2, strength))
 }
 
 const SAY: Record<VoiceKind, (m: Manner, rng: Rng, voice: Voice) => Wave> = {
@@ -169,6 +176,7 @@ const SAY: Record<VoiceKind, (m: Manner, rng: Rng, voice: Voice) => Wave> = {
     ask,
     snore,
     munch,
+    purr,
 }
 
 /** Puts the animal's own way of starting in front of a gesture. Returns the time it added. */
@@ -235,7 +243,7 @@ function happy(m: Manner, rng: Rng): Wave {
     const count = 4 + Math.round(m.joy + rng.next())
     let at = 0
     for (let i = 0; i < count; i++) {
-        const base = 7 + (i % 2) * 2.5 + i * 0.5 + rng.bell()
+        const base = 7 + (i % 2) * 2.5 + i * 0.5 + rng.bell() - m.child * 5
         at += begin(m.onset === 'puff' ? 'puff' : 'roll', gestures, at, base - 1, 0.6, 0.7, 0.07)
         const dur = 0.085 * m.slow * rng.range(0.85, 1.15)
         gestures.push({
@@ -421,6 +429,36 @@ function snore(m: Manner, rng: Rng): Wave {
         voiced: 0.12 + m.child * 0.4,
     }
     return sing(m.throat, m.noteHz, [inhale, exhale], rng, 0.1)
+}
+
+/** Length of one purr, in seconds. The next one follows without a gap. */
+export const PURR_S = 1.72
+
+/** A hand is in the right place. In and out, lips shut, with a motor in it. */
+function purr(m: Manner, rng: Rng): Wave {
+    const low = -12 - m.child * 3
+    const motorHz = clamp(m.noteHz * 0.12, 20, 34) * rng.range(0.96, 1.04)
+    const motor = { mouth: [0.05, 0.1, 0.05], vowel: [0.12], flutterHz: motorHz, flutter: 0.85 }
+    const breaths: Gesture[] = [
+        {
+            ...motor,
+            at: 0,
+            dur: 0.76,
+            pitch: [low + 1, low + 2, low + 2.5],
+            loud: [0, 0.55, 0.75, 0.6, 0.12],
+            breath: 0.4,
+        },
+        {
+            ...motor,
+            at: 0.8,
+            dur: 0.9,
+            pitch: [low + 1, low, low - 1.5],
+            loud: [0.12, 0.9, 1, 0.7, 0],
+            breath: 0.22,
+        },
+    ]
+    const throat = { ...m.throat, vibrato: 0, tremor: 0, purr: 0, rough: m.throat.rough * 0.4, nose: 0.2 }
+    return filter(sing(throat, m.noteHz, breaths, rng, 0.02), 'low', 1500)
 }
 
 /** Chomps, with remarks. The food's own crunch is an effect played with it. */

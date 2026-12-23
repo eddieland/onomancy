@@ -21,7 +21,7 @@ export interface Site {
     mold: Mold
     foliage: Foliage
     lamps: Lamp[]
-    blocked: { x: number; z: number; radius: number }[]
+    blocked: { x: number; z: number; radius: number; low?: true }[]
     /** Where smoke or steam comes out: x, y, z, and 0 for smoke or 1 for steam. */
     smoke: [number, number, number, number][]
 }

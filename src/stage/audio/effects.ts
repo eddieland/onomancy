@@ -28,6 +28,7 @@ export type EffectId =
     | 'burst'
     // The interface.
     | 'tap'
+    | 'boop'
     | 'open'
     | 'close'
     | 'confirm'
@@ -72,7 +73,8 @@ export const EFFECTS: Record<EffectId, Effect> = {
     slip: { db: -28, takes: 3, render: slip },
     lid: { db: -21, takes: 2, render: lid },
     burst: { db: -14, takes: 1, render: jarBurst },
-    tap: { db: -26, takes: 3, render: tap },
+    tap: { db: -27, takes: 3, render: tap },
+    boop: { db: -25, takes: 3, render: boop },
     open: { db: -29, takes: 1, render: open },
     close: { db: -30, takes: 1, render: close },
     confirm: { db: -25, takes: 1, render: confirm },
@@ -441,14 +443,40 @@ function jarBurst(rng: Rng): Wave {
     return out
 }
 
+/** A knuckle on a gourd: all of it is low, and it takes a moment to begin. */
 function tap(rng: Rng): Wave {
-    const out = seconds(0.09)
-    const hz = rng.range(840, 930)
-    strike(out, 0, [
-        { hz, gain: 0.8, decay: 0.012 },
-        { hz: hz * 2.6, gain: 0.35, decay: 0.006 },
-    ])
-    burst(out, rng, { dur: 0.012, hz: 3000, q: 0.8, decay: 0.002, gain: 0.3 })
+    const out = seconds(0.12)
+    const hz = rng.range(500, 560)
+    strike(
+        out,
+        0,
+        [
+            { hz, gain: 0.8, decay: 0.02 },
+            { hz: hz * 2.02, gain: 0.14, decay: 0.01 },
+        ],
+        1,
+        0.006,
+    )
+    burst(out, rng, { dur: 0.03, hz: 900, q: 0.8, attack: 0.006, decay: 0.008, gain: 0.12 })
+    return soft(out, 2400, 0.004)
+}
+
+/** A finger on something with a middle. The note bends down and comes back. */
+function boop(rng: Rng): Wave {
+    const out = seconds(0.24)
+    const hz = rng.range(370, 430)
+    tone(out, { dur: 0.2, hz: [hz * 1.12, hz * 0.8, hz * 1.24], attack: 0.012, decay: 0.07, gain: 1, second: 0.12 })
+    burst(out, rng, { dur: 0.05, hz: 620, q: 0.8, attack: 0.01, decay: 0.012, gain: 0.2 })
+    return soft(out, 1800, 0.004)
+}
+
+/** Takes the edge off: the highs go, and the first moment comes in and does not start. In place. */
+function soft(out: Wave, highestHz: number, attackS: number): Wave {
+    filter(filter(out, 'low', highestHz), 'low', highestHz)
+    const attack = attackS * RATE
+    for (let i = 0; i < attack; i++) {
+        out[i] *= (i / attack) ** 2
+    }
     return out
 }
 
@@ -471,30 +499,30 @@ function open(rng: Rng): Wave {
     burst(out, rng, { dur: 0.2, hz: 1500, toHz: 4200, q: 0.9, gain: 0.16 })
     tune(out, 'mallet', [
         [0.02, 74, 0.6],
-        [0.09, 81, 0.7],
+        [0.1, 81, 0.6],
     ])
-    return out
+    return soft(out, 2600, 0.012)
 }
 
 function close(rng: Rng): Wave {
     const out = seconds(0.5)
     burst(out, rng, { dur: 0.18, hz: 3800, toHz: 1300, q: 0.9, gain: 0.16 })
     tune(out, 'mallet', [
-        [0.02, 81, 0.55],
-        [0.09, 74, 0.6],
+        [0.02, 81, 0.5],
+        [0.1, 74, 0.6],
     ])
-    return out
+    return soft(out, 2600, 0.012)
 }
 
 function confirm(): Wave {
     const out = seconds(1)
     tune(out, 'mallet', [
-        [0, 74, 0.8],
-        [0.085, 78, 0.8],
-        [0.17, 86, 1],
+        [0, 69, 0.75],
+        [0.09, 74, 0.75],
+        [0.18, 81, 0.8],
     ])
-    tune(out, 'pluck', [[0.17, 74, 0.7]])
-    return out
+    tune(out, 'pluck', [[0.18, 69, 0.6]])
+    return soft(out, 2400, 0.01)
 }
 
 /** Two knocks on a dull board. */
@@ -520,8 +548,8 @@ function reward(): Wave {
         tune(out, 'mallet', [[i * 0.085, note, 0.75 + i * 0.06]])
         tune(out, 'pluck', [[i * 0.085, note - 12, 0.8]], 1.4)
     }
-    tune(out, 'whistle', [[0.36, 90, 0.35]], 0.7)
-    return out
+    tune(out, 'whistle', [[0.36, 90, 0.22]], 0.7)
+    return soft(out, 3000, 0.01)
 }
 
 /** Up through the chord, a held top, and the end of the ranch's own tune. Beat, pitch, length. */
@@ -595,7 +623,7 @@ function sad(): Wave {
 
 function twinkle(rng: Rng): Wave {
     const out = seconds(1.5)
-    const scale = [86, 88, 90, 93, 95, 98, 100, 102]
+    const scale = [78, 81, 83, 86, 88, 90, 93, 95]
     let at = 0
     let i = rng.int(1, 3)
     while (at < 0.6) {
@@ -603,13 +631,13 @@ function twinkle(rng: Rng): Wave {
         const modes = [
             { hz, gain: 0.7, decay: 0.22 },
             { hz: hz * 1.003, gain: 0.4, decay: 0.26 },
-            { hz: hz * 2.76, gain: 0.2, decay: 0.07 },
+            { hz: hz * 2.76, gain: 0.07, decay: 0.05 },
         ]
-        strike(out, at, modes, 0.5 + rng.next() * 0.5, 0.003)
+        strike(out, at, modes, 0.5 + rng.next() * 0.5, 0.012)
         i = Math.max(0, i + rng.pick([1, 1, 2, -1]))
-        at += rng.range(0.06, 0.13)
+        at += rng.range(0.07, 0.14)
     }
-    return out
+    return soft(out, 3600, 0.004)
 }
 
 /** Something in the jar that wants to be out. Two layers, so that growing changes what it is as well as how loud. */

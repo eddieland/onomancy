@@ -105,6 +105,13 @@
       "smile": [0.3, 0.3],
       "browRaise": [0.25, 0.25],
       "browAngle": [-0.5, -0.5]
+    },
+    "worry": {
+      "lidUpper": [0.3, 0.3],
+      "lidLower": [0.1, 0.1],
+      "smile": [-0.4, -0.4],
+      "browRaise": [0.45, 0.45],
+      "browAngle": [-0.75, -0.75]
     }
   },
   "gate": [
@@ -186,9 +193,30 @@
       "act": "nod",
       "says": "See how the other one stands, then shout one word. NAME may even listen."
     },
+    "listen": {
+      "title": "Whether it listens",
+      "face": "doubt",
+      "act": "shrug",
+      "bars": ["bond"],
+      "says": "It listens more when it likes you more. Praise and good days fill the Bond bar."
+    },
+    "low": {
+      "title": "Low spirits",
+      "face": "soft",
+      "act": "talk",
+      "bars": ["spirits"],
+      "says": "It is bored of all this. Rest won't help with that, but Play will."
+    },
+    "hungry": {
+      "title": "What fills it",
+      "face": "plain",
+      "act": "nod",
+      "bars": ["fullness"],
+      "says": "Every month empties it by more than a small supper. Look at what each one fills."
+    },
     "danger": {
       "title": "Red bars",
-      "face": "soft",
+      "face": "worry",
       "act": "talk",
       "bars": ["fatigue", "stress"],
       "says": "A red bar is its body asking for Rest. If nobody answers, it loses months of its life."
@@ -198,7 +226,7 @@
       "face": "plain",
       "act": "nod",
       "bars": ["fatigue", "stress"],
-      "says": "Work fills Tired and Strain, and that is fair. A month of Rest empties them again."
+      "says": "Tired is legs, Strain is nerves. Work fills both, and a month of Rest mends both."
     },
     "play": {
       "title": "Time together",
@@ -209,7 +237,7 @@
     },
     "life": {
       "title": "The row of ticks",
-      "face": "plain",
+      "face": "soft",
       "act": "point",
       "says": "The ticks up top are its life, one for each month. Spend them on purpose."
     },
@@ -217,7 +245,7 @@
       "title": "How hard",
       "face": "doubt",
       "act": "talk",
-      "says": "Easy, Steady, Hard: that is how much you ask. Hard gives more, and takes more."
+      "says": "Easy, Steady, Hard: how much you ask of it. Hard gives more, and tires it far more."
     },
     "coins": {
       "title": "Coins",
@@ -258,17 +286,17 @@
     "won": {
       "face": "laugh",
       "act": "hips",
-      "says": "MEET, won. I shouted so much that they moved me to the back."
+      "says": "You won! I shouted so much that they moved me to the back."
     },
     "lost": {
       "face": "doubt",
       "act": "shrug",
-      "says": "MEET, lost. I lost my first nine. Feed it, and go again when it is rested."
+      "says": "I lost my first nine. The right word helps, but it takes strong legs too."
     },
     "cost": {
-      "face": "soft",
+      "face": "worry",
       "act": "nod",
-      "says": "That took time off the far end of its life. I should have said sooner."
+      "says": "It was WHY, and it paid for that. I should have said sooner."
     },
     "loves": {
       "face": "laugh",
@@ -279,6 +307,11 @@
       "face": "smile",
       "act": "nod",
       "says": "So this is NAME. OTHER would have had opinions about that."
+    },
+    "treat": {
+      "face": "smile",
+      "act": "nod",
+      "says": "A treat fills nothing and teaches nothing. That is the point of it."
     }
   },
   "goodbye": {
@@ -324,5 +357,67 @@
       "act": "write",
       "says": "The book is too full to be called Book. You are better at names than I am."
     }
-  }
+  },
+  "chat": [
+    {
+      "face": "plain",
+      "act": "nod",
+      "says": "The rancher before me never wrote a thing down. That is why there is a Book."
+    },
+    {
+      "face": "smile",
+      "act": "nod",
+      "says": "I had a mule once, called Mule. The dogs were Dog, and Other Dog."
+    },
+    {
+      "face": "doubt",
+      "act": "hips",
+      "says": "NAME looked at my hat all morning. I have moved the hat."
+    },
+    {
+      "face": "smile",
+      "act": "write",
+      "says": "I wrote a page about you two. It's short, and mostly about supper."
+    },
+    {
+      "face": "plain",
+      "act": "nod",
+      "says": "Twenty years I drove stone over the pass. No stone was ever pleased to see me."
+    },
+    {
+      "face": "doubt",
+      "act": "hips",
+      "says": "Somebody ate the good soap. I am not asking who, NAME."
+    },
+    {
+      "face": "smile",
+      "act": "nod",
+      "says": "NAME knows the sound of your step now. It does not get up for mine."
+    },
+    {
+      "face": "laugh",
+      "act": "nod",
+      "says": "I tried to name the duck. It's Duck."
+    },
+    {
+      "face": "plain",
+      "act": "hips",
+      "says": "The fence is straight today. Come and look before it changes its mind."
+    },
+    {
+      "face": "soft",
+      "act": "nod",
+      "says": "People ask me which one was the best. I say the one who is here."
+    },
+    {
+      "face": "doubt",
+      "act": "nod",
+      "says": "My knee says rain. My knee is wrong about most things."
+    },
+    {
+      "face": "smile",
+      "act": "wave",
+      "says": "I brought a load of posts here once. They needed somebody to put them in."
+    }
+  ]
 }

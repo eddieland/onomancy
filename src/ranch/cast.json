@@ -39,14 +39,15 @@
         "NAME moves the big stones to where the other big stones were.",
         "One stone is new. NAME introduces itself, and then lifts it.",
         "NAME carries the largest stone past you twice, in case you were busy the first time."
-      ]
+      ],
+      "toy": "stone"
     },
     "ridge-circuit": {
       "place": "leap",
       "act": "leap",
       "lines": [
         "NAME runs the ridge, and then the ridge again, in case it had changed.",
-        "NAME jumps the last bar with room to spare and looks back at the bar.",
+        "NAME jumps far higher than it needs to, and looks back to see who saw.",
         "A crow keeps pace for a while. The crow gives up first."
       ]
     },
@@ -66,7 +67,8 @@
         "NAME studies the box. The box gives nothing away.",
         "NAME opens the box, closes it, and gives it back to you as a question.",
         "There was a nut in the box. There is now a different nut in the box."
-      ]
+      ],
+      "toy": "box"
     }
   },
   "pastimes": {
@@ -80,13 +82,20 @@
       ]
     },
     "pond-swim": {
-      "place": "pond",
+      "place": "swim",
       "act": "play",
       "hour": 14,
       "lines": [
         "NAME enters the pond with dignity and leaves it without.",
         "NAME swims one length. A duck marks it on some private scale."
-      ]
+      ],
+      "ice": {
+        "place": "pond",
+        "lines": [
+          "There is ice on the pond. NAME slides one length, mostly on its behind.",
+          "The pond is hard today. NAME knocks on it, and waits to be let in."
+        ]
+      }
     },
     "long-brushing": {
       "place": "barn",
@@ -104,7 +113,8 @@
       "lines": [
         "The rules change four times. NAME wins under all of them.",
         "You throw it. NAME watches it land and then looks at you, in case you wanted it."
-      ]
+      ],
+      "toy": "ball"
     },
     "open-sky-night": {
       "place": "orchard",
@@ -131,23 +141,39 @@
       "seen": [
         "NAME has dug a hole. There is nothing in it, and NAME is thrilled.",
         "NAME digs a second hole, so that the first has company.",
-        "The lawn is now mostly holes. NAME presents them to you."
+        "The lawn is now mostly holes. NAME presents them to you.",
+        "NAME has found something. It is more ground.",
+        "NAME is only a tail now. The rest is in the hole."
       ],
-      "praise": "NAME will be digging again. It thinks you like holes. Perhaps you do.",
-      "scold": "NAME fills in one hole, slowly, looking at you the whole time.",
+      "praise": [
+        "NAME will be digging again. It thinks you like holes. Perhaps you do.",
+        "NAME digs a small one next to your foot. That one is yours.",
+        "NAME looks from you to the lawn, and sees how much lawn there still is."
+      ],
+      "scold": [
+        "NAME fills in one hole, slowly, looking at you the whole time.",
+        "NAME stands in front of the hole, as if there were no hole."
+      ],
       "known": "for holes",
-      "place": "meadow",
-      "thanks": "dig"
+      "place": "orchard",
+      "thanks": "dig",
+      "toy": "hole"
     },
     "napping": {
       "act": "nap",
       "seen": [
         "NAME is asleep in the exact middle of everything.",
         "NAME sat down to think and thought itself unconscious.",
-        "NAME has found the one warm patch and will not be moved."
+        "NAME has found the one warm patch and will not be moved.",
+        "NAME sleeps with its whole weight. The grass will remember.",
+        "NAME snores once, wakes up, and looks round for whoever that was."
       ],
-      "praise": "NAME opens one eye, approves of you, and closes it.",
-      "scold": "NAME gets up as if the ground had let it down.",
+      "praise": [
+        "NAME opens one eye, approves of you, and closes it.",
+        "NAME moves over, so that there is room for you as well.",
+        "NAME yawns so widely that you yawn too. It counts that as a win."
+      ],
+      "scold": ["NAME gets up as if the ground had let it down.", "NAME is up. Its eyes are not."],
       "known": "for sleeping anywhere",
       "place": "meadow",
       "thanks": "yawn"
@@ -157,10 +183,16 @@
       "seen": [
         "NAME did a small jump and is waiting for you to have seen it.",
         "NAME holds a pose. It has been a while now.",
-        "NAME walks past you slowly. Then it walks past you slowly the other way."
+        "NAME walks past you slowly. Then it walks past you slowly the other way.",
+        "NAME has found its best side, and it would like you to stand over there.",
+        "NAME bows. Nobody had clapped yet, but they might have."
       ],
-      "praise": "NAME grows by about a hand. This will come back to you.",
-      "scold": "NAME finishes the pose, but quietly.",
+      "praise": [
+        "NAME grows by about a hand. This will come back to you.",
+        "NAME does it once more, for the people at the back.",
+        "NAME looks round for somebody who missed it."
+      ],
+      "scold": ["NAME finishes the pose, but quietly.", "NAME bows anyway, to somebody behind you."],
       "known": "for an audience, or without one",
       "place": "meadow",
       "thanks": "proud"
@@ -168,12 +200,18 @@
     "roughhousing": {
       "act": "slam",
       "seen": [
-        "NAME is fighting the big stones, and it is ahead on points.",
+        "NAME is fighting the woodpile, and it is ahead on points.",
         "NAME has beaten the log, two falls to one.",
-        "NAME wants you to push back. You would lose."
+        "NAME wants you to push back. You would lose.",
+        "NAME charges the woodpile. The woodpile does not see it coming.",
+        "NAME growls at a bucket until the bucket falls over."
       ],
-      "praise": "NAME knocks you over to say thank you.",
-      "scold": "NAME puts the log back, more or less.",
+      "praise": [
+        "NAME knocks you over to say thank you.",
+        "NAME leans on you with its whole head. You take one step back, and then three.",
+        "NAME brings you the log. You may have the next round."
+      ],
+      "scold": ["NAME puts the log back, more or less.", "NAME lets go of the log. The log had it coming."],
       "known": "for fighting furniture",
       "place": "haul",
       "thanks": "slam"
@@ -183,10 +221,16 @@
       "seen": [
         "The trough was full. NAME looks at it as if it had been robbed.",
         "NAME ate the lunch, and then the bag.",
-        "NAME is chewing. You had not given it anything."
+        "NAME is chewing. You had not given it anything.",
+        "Something has eaten the corner of the gate. NAME has opinions about the gate.",
+        "NAME licks the trough, the wall behind the trough, and you."
       ],
-      "praise": "NAME licks your hand, and then checks the hand for more.",
-      "scold": "NAME returns half a carrot.",
+      "praise": [
+        "NAME licks your hand, and then checks the hand for more.",
+        "NAME offers you the bag. There is nothing in the bag.",
+        "NAME stays by the trough, in case this happens again."
+      ],
+      "scold": ["NAME returns half a carrot.", "NAME swallows, and then looks sorry."],
       "known": "for second suppers",
       "place": "trough",
       "thanks": "eat"
@@ -196,10 +240,19 @@
       "seen": [
         "NAME was gone all morning. It smells of somebody else's garden.",
         "The gate is open. NAME is admiring the gate.",
-        "NAME has been seen in the next valley. People waved."
+        "NAME has been seen in the next valley. People waved.",
+        "NAME is back, with mud to the knees and no comment.",
+        "NAME went to see what is behind the hill. It was more hill."
       ],
-      "praise": "NAME looks at the hills. The hills look back.",
-      "scold": "NAME comes in, but leaves one foot outside.",
+      "praise": [
+        "NAME looks at the hills. The hills look back.",
+        "NAME shows you the way it went. It takes most of the afternoon.",
+        "NAME brings you a flower from a garden that is not yours."
+      ],
+      "scold": [
+        "NAME comes in, but leaves one foot outside.",
+        "NAME sits by the gate with its back to the gate, to make a point."
+      ],
       "known": "for being somewhere else",
       "place": "gate",
       "thanks": "greet"
@@ -209,10 +262,19 @@
       "seen": [
         "NAME is standing on your foot. It is not an accident.",
         "NAME has followed you to the well, the shed, and the well.",
-        "NAME leans on you until you are holding up most of NAME."
+        "NAME leans on you until you are holding up most of NAME.",
+        "You sat down for a moment. NAME has been in your lap since.",
+        "NAME is behind you. You turn round, and it is still behind you."
       ],
-      "praise": "NAME stays. You may as well sit down.",
-      "scold": "NAME moves one step away and watches to see if that was enough.",
+      "praise": [
+        "NAME stays. You may as well sit down.",
+        "NAME puts its chin on your knee, and the chin is heavy.",
+        "NAME sighs, and gets a little heavier."
+      ],
+      "scold": [
+        "NAME moves one step away and watches to see if that was enough.",
+        "NAME goes as far as your shadow, and sits in that."
+      ],
       "known": "for leaning on people",
       "place": "lens",
       "thanks": "nuzzle"
@@ -222,10 +284,19 @@
       "seen": [
         "NAME has watched a beetle for an hour. It seems to have learned something.",
         "NAME sits very still and knows where everybody is.",
-        "NAME looks at you for some time, and then nods."
+        "NAME looks at you for some time, and then nods.",
+        "NAME looks at the water until the water looks away.",
+        "NAME has counted the ducks. It seems to have expected one more."
       ],
-      "praise": "NAME already knew you were going to say that.",
-      "scold": "NAME turns round and watches your reflection instead.",
+      "praise": [
+        "NAME already knew you were going to say that.",
+        "NAME moves closer, and shows you the beetle.",
+        "NAME blinks once, slowly. That seems to be the whole answer."
+      ],
+      "scold": [
+        "NAME turns round and watches your reflection instead.",
+        "NAME looks away. A moment later it is looking again."
+      ],
       "known": "for noticing",
       "place": "pond",
       "thanks": "nuzzle"
@@ -234,6 +305,7 @@
   "foods": {
     "field-mash": {
       "color": "#d9b45b",
+      "shape": "heap",
       "lines": [
         "NAME eats the mash the way one fills in a form.",
         "The mash goes in at one end. NAME thinks about something else.",
@@ -244,7 +316,8 @@
       ]
     },
     "river-catch": {
-      "color": "#7fa9c0",
+      "color": "#a4d3e8",
+      "shape": "fish",
       "lines": [
         "NAME carries the fish round once, so that everyone can see it, and eats it.",
         "The fish looks at NAME. NAME looks at the fish. It is soon over.",
@@ -256,6 +329,7 @@
     },
     "honeycake": {
       "color": "#e8a13a",
+      "shape": "cake",
       "lines": [
         "There was honeycake. There are now crumbs, and soon not those.",
         "NAME eats the honeycake with its eyes shut.",
@@ -273,14 +347,19 @@
         "NAME saw what you were carrying from the other side of the ranch.",
         "NAME does the small dance, and then eats, and then does it again.",
         "The favorite. NAME eats slowly, so that it lasts.",
-        "NAME looks at the bowl, and at you, and seems to think well of both."
+        "NAME looks at the bowl, and at you, and seems to think well of both.",
+        "You have hardly put it down. NAME has hardly left any.",
+        "NAME hears the lid come off, and is there before the lid lands.",
+        "NAME eats, sits, looks at the bowl, and eats the memory of it.",
+        "For a while there is only NAME, and supper, and a small happy noise."
       ]
     },
     "hates": {
       "first": "NAME eats it one crumb at a time, looking straight at you. Never this again.",
       "again": [
         "This again. NAME remembers, and wants you to know that it remembers.",
-        "NAME moves the bowl away with one foot, and then eats a little, as a favor."
+        "NAME moves the bowl away with one foot, and then eats a little, as a favor.",
+        "NAME eats round the edge, and then turns the bowl so that the rest faces you."
       ]
     }
   },
@@ -408,6 +487,14 @@
     "grit": "Grit",
     "poise": "Poise"
   },
+  "uses": {
+    "might": "to hit",
+    "guard": "to hold",
+    "pace": "to be quick",
+    "wit": "to aim",
+    "grit": "to last",
+    "poise": "to dodge"
+  },
   "intensities": {
     "light": "Easy",
     "normal": "Steady",
@@ -462,9 +549,20 @@
   "finish": [
     "NAME lands it, and OTHER folds up like a tent.",
     "One more from NAME, and OTHER lies down to think.",
-    "NAME leans in, and that is all OTHER had."
+    "NAME leans in, and that is all OTHER had.",
+    "OTHER sits down, and decides that sitting is fine.",
+    "That was the last one. OTHER nods to NAME, from the ground."
   ],
-  "worn": ["NAME has heard that a lot lately.", "NAME nods. It hears it every day now."],
+  "treated": [
+    "Three bites, and it is gone. NAME checks your other hand.",
+    "NAME eats it with its eyes on you, so that you know who to thank.",
+    "NAME looks at the place where the treat was, and believes in it."
+  ],
+  "worn": [
+    "NAME has heard that a lot lately.",
+    "NAME nods. It hears it every day now.",
+    "NAME is kind about it. It knows that you mean well."
+  ],
   "trades": {
     "training": {
       "good": "learns STAT faster",
@@ -499,6 +597,10 @@
     "Off you go, NAME.",
     "NAME sets off, more or less in the right direction.",
     "You point. NAME considers it, and goes.",
-    "NAME goes ahead. You carry the things."
+    "NAME goes ahead. You carry the things.",
+    "NAME is already there. You are the one who is late.",
+    "You take the path. NAME takes everything beside the path.",
+    "NAME walks behind you, and then in front, and then into you.",
+    "It is not far. NAME stops for a beetle on the way."
   ]
 }

@@ -126,7 +126,8 @@ export function skinMaterial(coat: CoatId, uniforms: SkinUniforms, clothed = fal
         mottle: 0.14,
         mottleScale: 8,
         rim: 0.9,
-        snow: true,
+        // Lips and eyelids are skin too, and they are warm.
+        snow: 0.25,
         fragment: MARK_FRAGMENT + SKIN_FRAGMENT,
     })
 }
@@ -145,7 +146,7 @@ export function furMaterial(uniforms: SkinUniforms, strandsPerM: number): MeshLa
         mottle: 0.1,
         mottleScale: 8,
         rim: 1.5,
-        snow: true,
+        snow: 1,
         uniforms: { ...uniforms, uStrands: { value: strandsPerM } },
         vertexPars: `${MASK_VERTEX_PARS}${MARK_VERTEX_PARS}
             attribute vec4 aRoot;
@@ -178,7 +179,7 @@ export function tuftMaterial(uniforms: SkinUniforms): MeshLambertMaterial {
         mottle: 0.1,
         mottleScale: 14,
         rim: 1.2,
-        snow: true,
+        snow: 1,
         uniforms: { ...uniforms },
         vertexPars: `${MASK_VERTEX_PARS}
             attribute vec4 aRoot;
@@ -204,7 +205,7 @@ export function hardMaterial(uniforms: SkinUniforms): MeshLambertMaterial {
         mottle: 0.16,
         mottleScale: 16,
         rim: 1,
-        snow: true,
+        snow: 0.25,
         uniforms: { ...uniforms },
         vertexPars: MASK_VERTEX_PARS,
         vertex: MASK_VERTEX,

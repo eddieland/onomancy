@@ -1,4 +1,4 @@
-import type { MeshLambertMaterial, Material } from 'three'
+import type { BufferGeometry, MeshLambertMaterial, Material } from 'three'
 import { Group, Mesh, Vector3 } from 'three'
 
 import type { WorldUniforms } from './materials.ts'
@@ -11,7 +11,9 @@ export interface Meal {
     group: Group
     /** The middle of the food, for whoever looks at it or eats from it. */
     at: Vector3
-    set: (color: string | null) => void
+    set: (dish: Dish | null) => void
+    /** It is eaten: the food goes down within two seconds. */
+    eat: () => void
     update: (dtS: number) => void
     dispose: () => void
 }
@@ -133,7 +135,7 @@ function buildBowl(mold: Mold): void {
 }
 
 /** The heap, in greys: the material gives it the color of what is served. */
-function buildFood(mold: Mold): void {
+function heap(mold: Mold): void {
     const { rng } = mold
     mold.sheet(
         16,
@@ -168,6 +170,119 @@ function buildFood(mold: Mold): void {
     }
 }
 
+/** Two fish that did not expect this. They look out over the rim. */
+function fish(mold: Mold): void {
+    for (const [turn, tip, long, x, z] of [
+        [0.5, 0.5, 0.62, 0.02, 0.07],
+        [2.5, 0.42, 0.52, -0.04, -0.08],
+    ] as const) {
+        mold.at(
+            x,
+            0.25,
+            z,
+            turn,
+            () => {
+                // Fat in the middle, blunt at the nose, thin at the tail.
+                mold.sheet(
+                    14,
+                    16,
+                    (u, v, q) => {
+                        const a = (u === 1 ? 0 : u) * Math.PI * 2
+                        const r = 0.105 * Math.sin(Math.PI * v ** 1.5) ** 0.7 + 0.016 * (1 - v)
+                        q.set(Math.cos(a) * r * 0.78, Math.sin(a) * r + 0.05 * Math.sin(v * 3.1), (v - 0.45) * long)
+                    },
+                    (u, v) => {
+                        const belly = Math.sin(u * Math.PI * 2) < -0.35
+                        const mouth = v > 0.93 && !belly && Math.sin(u * Math.PI * 2) < 0
+                        const gill = Math.abs(v - 0.7) < 0.035
+                        return ink(mouth || gill ? '#7b8c9c' : belly ? '#ffffff' : v > 0.7 ? '#dce8f0' : '#b9cbd8')
+                    },
+                    { stuff: 'plain' },
+                )
+                // The tail, as a fan.
+                for (const up of [-1, 1]) {
+                    mold.sheet(
+                        3,
+                        3,
+                        (u, v, q) => {
+                            q.set(
+                                (u - 0.5) * 0.02,
+                                up * v * 0.12 * (0.35 + u * 0.65),
+                                -0.45 * long + 0.03 - v * 0.09 - u * 0.05,
+                            )
+                        },
+                        '#93a8ba',
+                        { stuff: 'plain' },
+                    )
+                }
+                mold.small(() => {
+                    for (const side of [-1, 1]) {
+                        mold.rock(side * 0.05, 0.065, long * 0.36, 0.024, 0.036, 0.036, '#ffffff', {
+                            square: 0,
+                            whole: true,
+                            dip: { stuff: 'plain' },
+                        })
+                        mold.rock(side * 0.069, 0.066, long * 0.365, 0.01, 0.018, 0.018, '#10131c', {
+                            square: 0,
+                            whole: true,
+                            dip: { stuff: 'plain' },
+                        })
+                    }
+                })
+            },
+            -tip,
+        )
+    }
+}
+
+/** Where the slice was, as a turn about the middle. */
+const gone = (a: number): boolean => a > 0.35 && a < 1.25
+
+/** A round cake with honey over it, and one slice gone. Nobody says who. */
+function cake(mold: Mold): void {
+    mold.sheet(
+        32,
+        7,
+        (u, v, q) => {
+            const a = (u === 1 ? 0 : -u) * Math.PI * 2
+            const turn = (a + Math.PI * 4) % (Math.PI * 2)
+            // From the foot, up the side, over the edge, and to the middle.
+            const side = Math.min(1, v / 0.45)
+            const top = Math.max(0, (v - 0.45) / 0.55)
+            const r = (0.27 + 0.015 * Math.sin(side * 3.1)) * (1 - top) * (gone(turn) ? 0.22 : 1)
+            q.set(Math.cos(a) * r, 0.2 + side * 0.17 + 0.03 * Math.sin(top * 1.57), Math.sin(a) * r)
+        },
+        (u, v) => {
+            const drip = 0.3 + 0.13 * Math.sin(u * 44) + 0.05 * Math.sin(u * 91)
+            return ink(gone((1 - u) * Math.PI * 2) ? '#fff0c4' : v > drip ? '#ffd27a' : '#b98a5a')
+        },
+        { stuff: 'moss' },
+    )
+    // Nuts on top, one of them in the wrong place.
+    for (const [x, z] of [
+        [-0.13, 0.1],
+        [-0.17, -0.05],
+        [-0.04, -0.17],
+        [0.1, -0.14],
+        [-0.02, 0.19],
+    ]) {
+        mold.rock(x, 0.402, z, 0.032, 0.02, 0.024, '#8a5a34', {
+            square: 0.1,
+            turn: x * 40,
+            whole: true,
+            dip: { stuff: 'plain' },
+        })
+    }
+}
+
+/** What is in the bowl. The shapes are nearly white: `color` is the color of the food. */
+export type DishId = 'heap' | 'fish' | 'cake'
+export interface Dish {
+    color: string
+    shape: DishId
+}
+const DISHES: Record<DishId, (mold: Mold) => void> = { heap, fish, cake }
+
 /** Supper, on the grass. */
 export function createMeal(world: WorldUniforms, props: Material, steam: (on: boolean) => void): Meal {
     const group = new Group()
@@ -178,12 +293,23 @@ export function createMeal(world: WorldUniforms, props: Material, steam: (on: bo
     group.rotation.set(0.03, 0.2, -0.035)
     const bowlMold = new Mold('bowl')
     buildBowl(bowlMold)
-    const foodMold = new Mold('food')
-    buildFood(foodMold)
-    const foodLook: MeshLambertMaterial = propMaterial(world)
+    // Snow does not lie on something hot.
+    const foodLook: MeshLambertMaterial = propMaterial(world, { snow: 0 })
+    const foods = new Map<DishId, BufferGeometry>()
+    const foodOf = (id: DishId): BufferGeometry => {
+        const made = foods.get(id)
+        if (made) {
+            return made
+        }
+        const mold = new Mold('food')
+        DISHES[id](mold)
+        const geometry = toGeometry(openAir(mold.finish()))
+        foods.set(id, geometry)
+        return geometry
+    }
     const bowl = new Mesh(toGeometry(openAir(bowlMold.finish())), props)
     bowl.name = 'meal-bowl'
-    const food = new Mesh(toGeometry(openAir(foodMold.finish())), foodLook)
+    const food = new Mesh(foodOf('heap'), foodLook)
     food.name = 'meal-food'
     for (const mesh of [bowl, food]) {
         mesh.castShadow = true
@@ -191,20 +317,36 @@ export function createMeal(world: WorldUniforms, props: Material, steam: (on: bo
         group.add(mesh)
     }
     let ageS = Infinity
+    let left = 1
+    let leftWant = 1
     return {
         group,
         at: new Vector3(BOWL.x, ground + 0.36, BOWL.z),
-        set(color) {
-            if (color !== null) {
-                foodLook.color.set(color)
+        set(dish) {
+            if (dish !== null) {
+                foodLook.color.set(dish.color)
+                food.geometry = foodOf(dish.shape)
                 if (!group.visible) {
                     ageS = 0
                 }
             }
-            group.visible = color !== null
-            steam(color !== null)
+            left = 1
+            leftWant = 1
+            food.position.y = 0
+            food.scale.setScalar(1)
+            group.visible = dish !== null
+            steam(dish !== null)
+        },
+        eat() {
+            leftWant = 0.3
         },
         update(dtS) {
+            if (left > leftWant) {
+                left = Math.max(leftWant, left - dtS * 0.4)
+                // It shrinks to the bottom of the bowl.
+                food.scale.set(0.6 + left * 0.4, left, 0.6 + left * 0.4)
+                food.position.y = (1 - left) * 0.17
+            }
             if (ageS < 1) {
                 // It is put down with a thump.
                 ageS += dtS
@@ -216,7 +358,9 @@ export function createMeal(world: WorldUniforms, props: Material, steam: (on: bo
         },
         dispose() {
             bowl.geometry.dispose()
-            food.geometry.dispose()
+            for (const geometry of foods.values()) {
+                geometry.dispose()
+            }
             foodLook.dispose()
         },
     }
