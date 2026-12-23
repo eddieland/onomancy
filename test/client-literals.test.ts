@@ -1,7 +1,7 @@
 /**
  * Content drives the client, mechanically.
  *
- * Every file under `src/portal` (and later `src/web`) is read with its
+ * Every file under `src/portal` and `src/ranch` is read with its
  * comments stripped, and no string literal in any of them may equal a content
  * id, a stat id, a rank id, a technique class, or an intensity. Those arrive
  * from content and from the schema; a literal is a second place the game's
@@ -25,7 +25,6 @@ import { INTENSITIES, RANK_IDS, STAT_IDS, TECHNIQUE_CLASSES, TEMPER_IDS } from '
 import { content } from './helpers.ts'
 
 const PORTAL = join('src', 'portal')
-const WEB = join('src', 'web')
 const RANCH = join('src', 'ranch')
 
 /** Every `.ts`/`.tsx` file under `dir`, recursively. Absent directories are empty. */
@@ -117,7 +116,7 @@ describe('the portal writes none of the game down', () => {
 })
 
 describe('the client builds no action', () => {
-    const files = [...sources(WEB), ...sources(RANCH)]
+    const files = sources(RANCH)
 
     it('holds no content id, stat, rank, class, or intensity as a literal', () => {
         expect(files.flatMap((file) => smuggled(file))).toEqual([])

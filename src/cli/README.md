@@ -103,10 +103,10 @@ canonicalised first: NFC and trim, and nothing else (ADR 0015). A player typed
 it. `--load` reads the keyword the save holds, and it does not touch that one
 either.
 
-Play mode is a client of the portal, in the way the web client is. It builds
+Play mode is a client of the portal, in the way the ranch is. It builds
 an action from words and hands it to `dispatch`. Every number it prints came
 out of `renderText`. Headless mode is the sim's own door. The two modes share
 the flags, the content load, and the exit codes. They share nothing else.
 
 The CLI may import anything below it, and the portal beside it. It never
-imports `src/web`.
+imports `src/ranch`.

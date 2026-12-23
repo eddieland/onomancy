@@ -5,11 +5,12 @@ module.exports = {
     // packages (ADR 0006). Directory names are the boundary; this file is the
     // enforcement. Layering, top to bottom:
     //
-    //   web  ->  cli  ->  harness  ->  policies  ->  sim  ->  content
-    //                  \->  portal  ->  sim
+    //   cli    ->  harness  ->  policies  ->  sim  ->  content
+    //          \->  portal   ->  sim
+    //   ranch  ->  portal   ->  sim
     //
     // Lower layers never import from higher ones. `sim` imports only `content`
-    // and pure-rand. `web` sees `sim` only through its public barrel. The
+    // and pure-rand. `ranch` sees `sim` only through its public barrel. The
     // portal is the layer both clients go through (ADR 0014); it sees the sim
     // through the same barrel, and nothing below the cli sees it at all.
     // -------------------------------------------------------------------------
@@ -50,16 +51,16 @@ module.exports = {
         {
             name: 'policies-below-harness',
             severity: 'error',
-            comment: 'Policies are scripted players. They see sim and content, not the harness, cli, or web.',
+            comment: 'Policies are scripted players. They see sim and content, not the harness or the cli.',
             from: { path: '^src/policies/' },
-            to: { path: ['^src/harness/', '^src/cli/', '^src/web/'] },
+            to: { path: ['^src/harness/', '^src/cli/'] },
         },
         {
             name: 'harness-below-cli',
             severity: 'error',
-            comment: 'The harness never imports the cli or the web client.',
+            comment: 'The harness never imports the cli.',
             from: { path: '^src/harness/' },
-            to: { path: ['^src/cli/', '^src/web/'] },
+            to: { path: ['^src/cli/'] },
         },
         {
             name: 'portal-imports-only-sim-barrel-and-content',
@@ -94,35 +95,6 @@ module.exports = {
             to: { path: '^src/portal/' },
         },
         {
-            name: 'cli-never-imports-web',
-            severity: 'error',
-            comment: 'The cli is the headless entry point; it must run without a browser.',
-            from: { path: '^src/cli/' },
-            to: { path: '^src/web/' },
-        },
-        {
-            name: 'web-no-sim-internals',
-            severity: 'error',
-            comment:
-                'The web client is a thin client. It may import the sim only through src/sim/index.ts, never systems/, reduce, state, or rng directly. No game logic in src/web.',
-            from: { path: '^src/web/' },
-            to: { path: '^src/sim/', pathNot: '^src/sim/index\\.ts$' },
-        },
-        {
-            name: 'web-no-harness-or-policies',
-            severity: 'error',
-            comment: 'The harness and scripted policies are tooling, not client code.',
-            from: { path: '^src/web/' },
-            to: { path: ['^src/harness/', '^src/policies/'] },
-        },
-        {
-            name: 'nothing-imports-web',
-            severity: 'error',
-            comment: 'src/web is a leaf. Nothing depends on it.',
-            from: { path: '^src/', pathNot: '^src/web/' },
-            to: { path: '^src/web/' },
-        },
-        {
             name: 'stage-imports-only-stage-and-three',
             severity: 'error',
             comment:
@@ -140,7 +112,8 @@ module.exports = {
         {
             name: 'only-the-ranch-imports-stage',
             severity: 'error',
-            comment: 'The stage is for the ranch client. Nothing headless sees a renderer (ADR 0016).',
+            comment:
+                'The stage is for the ranch client, and the ranch is a leaf. Nothing headless sees a renderer (ADR 0016).',
             from: { path: '^src/', pathNot: ['^src/stage/', '^src/ranch/'] },
             to: { path: ['^src/stage/', '^src/ranch/'] },
         },
@@ -148,7 +121,7 @@ module.exports = {
             name: 'ranch-is-a-thin-client',
             severity: 'error',
             comment:
-                'The ranch is a client of the portal, under the same rules as src/web: the sim only through its barrel, no harness, no policies, no cli, no web (ADR 0014, ADR 0016).',
+                'The ranch is a client of the portal, and it holds no game logic: the sim only through its barrel, no harness, no policies, no cli (ADR 0014, ADR 0016).',
             from: { path: '^src/ranch/' },
             to: {
                 path: '^src/',

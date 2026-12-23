@@ -62,8 +62,9 @@ one, the rule is wrong. Change the rule in a separate commit with an ADR.
 - No sim value encodes timing, frames, or position. No field of `State` holds
   a battle log or an event. A log is a pure function of the state before an
   action and the action (ADR 0011). The sim narrates. The renderer paces.
-- `src/web` holds no game logic. The web client dispatches actions and
-  renders state. It imports the sim only through `src/sim/index.ts`.
+- `src/ranch` is the web client (ADR 0016, ADR 0021). It holds no game logic.
+  It dispatches actions and renders state. It imports the portal, content,
+  `src/stage`, and the sim only through `src/sim/index.ts`. Nothing imports it.
 - `src/portal` holds no game logic either. The portal arranges facts the sim
   derives and derives none of its own. A thing that is true of a state under
   content is a sim query. Only the arrangement belongs to the portal
@@ -73,20 +74,17 @@ one, the rule is wrong. Change the rule in a separate commit with an ADR.
   `crypto`, timer, `fetch`, `console`, `process`, or `async`.
 - `src/stage` draws and voices creatures and a place from plain data. It
   imports only itself and three. It knows no rule of the game (ADR 0016).
-- `src/ranch` is a client under the same rules as `src/web`. It imports the
-  portal, the sim's barrel, content, and `src/stage`. Nothing imports it
-  (ADR 0016).
-- No string literal in `src/portal` or `src/web` equals a content id, a stat
+- No string literal in `src/portal` or `src/ranch` equals a content id, a stat
   id, a rank id, a technique class, or an intensity. Those values arrive from
   content and from the schema.
-- `src/web` never constructs an action. Every move on screen is one the
+- `src/ranch` never constructs an action. Every move on screen is one the
   portal enumerated, so no object literal in the client carries a `type` from
   the action union.
 - `src/content` imports nothing from the rest of `src/`.
-- Layering is `web -> cli -> harness -> policies -> sim -> content`, with
-  `cli -> portal -> sim` beside it. The CLI's play mode and the web client
-  are clients of the portal. Nothing below the CLI imports the portal. A
-  lower layer never imports a higher one.
+- Layering is `cli -> harness -> policies -> sim -> content`, with
+  `cli -> portal -> sim` and `ranch -> portal -> sim` beside it. The CLI's play
+  mode and the ranch are clients of the portal. Nothing below the CLI imports
+  the portal. A lower layer never imports a higher one.
 
 ## Workflow rules
 

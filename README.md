@@ -42,8 +42,9 @@ The short version:
 Layering runs top to bottom. A lower layer never imports a higher one:
 
 ```
-src/web  ->  src/cli  ->  src/harness  ->  src/policies  ->  src/sim  ->  src/content
-                     \->  src/portal   ->  src/sim
+src/cli    ->  src/harness  ->  src/policies  ->  src/sim  ->  src/content
+           \->  src/portal   ->  src/sim
+src/ranch  ->  src/portal   ->  src/sim
 ```
 
 `src/portal` is the layer both clients go through. It holds seven things:
