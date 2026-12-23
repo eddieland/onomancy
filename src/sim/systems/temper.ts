@@ -31,7 +31,11 @@ export interface Feelings {
 
 /** The sum of a temper against one weight per axis. */
 export function leaning(temper: Readonly<Record<TemperId, number>>, weights: TemperBlock): number {
-    return TEMPER_IDS.reduce((total, axis) => total + temper[axis] * weights[axis], 0)
+    let total = 0
+    for (const axis of TEMPER_IDS) {
+        total += temper[axis] * weights[axis]
+    }
+    return total
 }
 
 /** Moves both meters by the given points, inside their caps. */

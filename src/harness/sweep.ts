@@ -291,7 +291,12 @@ function climbOrderOf(peakRank: number, monthsToPeak: number, content: Content):
 }
 
 /** One keyword (or corner, or access cell) under one policy, over `runs` paired seeds. */
-function runPolicy(start: (seed: number) => RunResult, seed: number, runs: number, content: Content): PolicyRuns {
+export function runPolicy(
+    start: (seed: number) => RunResult,
+    seed: number,
+    runs: number,
+    content: Content,
+): PolicyRuns {
     const peakRank: number[] = []
     const climbOrder: number[] = []
     const finalStatTotal: number[] = []

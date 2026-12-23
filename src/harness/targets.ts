@@ -148,6 +148,34 @@ export const TECHNIQUE_CLASS_LIVENESS = 100
  */
 export const TECHNIQUE_ACCESS_EFFECT_SIZE = 330
 
+// ---------------------------------------------------------------------------
+// Character. The AGENTS.md balance targets table is the source of truth and
+// these mirror it. All of them are read on the climb order (ADR 0017).
+// ---------------------------------------------------------------------------
+
+/**
+ * Cliff's delta, in thousandths, at which two ways to treat a creature count
+ * as different. Equal to `SHRINE_EFFECT_SIZE` today and separate for the same
+ * reason the others are.
+ */
+export const CHARACTER_EFFECT_SIZE = 330
+
+/**
+ * Share of keywords, in thousandths, for which each blanket answer beats each
+ * other one. A minimum over the ordered pairs, so an answer that is never the
+ * better one for anybody fails, and so does one that is never the worse.
+ */
+export const ANSWER_LIVENESS = 50
+
+/** Share of keywords for which answering toward a plan beats answering at random. */
+export const HABIT_PLAN_SHARE = 250
+
+/** The most keywords for which the plan may do worse than random answers. */
+export const HABIT_PLAN_COST_MAX = 50
+
+/** Share of keywords for which giving half of the rests to pastimes climbs higher. */
+export const PASTIME_SHARE = 100
+
 /**
  * Chi-square critical values at significance 0.01, in thousandths, indexed by
  * degrees of freedom minus one (so index 1 is two degrees of freedom, which is

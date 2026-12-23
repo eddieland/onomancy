@@ -2,8 +2,8 @@
 
 The Monte Carlo balance harness. This is the real test suite (ADR 0004).
 
-It has three modes, and all of them run by default
-(`--mode single | chained | sweep | all`).
+It has four modes, and all of them run by default
+(`--mode single | chained | sweep | character | all`).
 
 - **single** runs `--runs` lifecycles per raising policy (default 5000) over
   the same seed set. It writes `snapshots/raising-loop.json`. One creature per
@@ -27,10 +27,22 @@ It has three modes, and all of them run by default
   to fight in. `stance:strike` is `balanced` action for action, because
   `strike` is the stance the reference cadences already enter in.
 
-All three modes collect the distributions the sim can currently produce. They
+- **character** runs the same sampled keywords under eight players, and each
+  habit under eighteen cells (`--habit-runs`, default 100). It writes
+  `snapshots/character/character.json`. This mode asks whether there is one
+  right way to treat a creature.
+
+  Five players raise each keyword on its own best drill, and differ only in
+  what they say to a moment. They say nothing, praise, scold, answer at random,
+  or follow a plan. The mode chooses the best drill on seeds that the
+  comparison does not use. Three more players are `balanced`, `playful`, and
+  `idler`. The habit grid holds one habit at full strength for a whole life. It
+  covers the centre of every breed under six training plans.
+
+All four modes collect the distributions the sim can currently produce. They
 assert on those distributions. They write committed JSON snapshots to
 `snapshots/`, which are diffed on every change. The exit code is the verdict
-across all three files.
+across all four files.
 
 Single and chained mode run on the **reference keyword**. The shrine is the
 only door, so a fixture is a keyword rather than a breed id. `--keyword <s>`
@@ -45,6 +57,7 @@ to be a number in that snapshot.
 | `run.ts` | One lifecycle to `{ lifetimeMonths, peakRank, promotionMonth, finalMoney, finalStatTotal, techniquesKnown }`, from a keyword or from a state the caller already has. |
 | `reference.ts` | `REFERENCE_KEYWORD`. The one fixture single mode, chained mode, and the CLI share. Fixed blind, and not to be changed on account of what it reads to. |
 | `sweep.ts` | The three keyword samples, the per-keyword runs, the breed corners and centres, the access experiment, and every statistic the sweep snapshot carries. |
+| `character.ts` | The answer and pastime matchups, the habit grid, and the snapshot of both. |
 | `generations.ts` | One farm, several creatures. Per-creature records dated from each arrival, the climb order, and the calendar's floor on the climb. |
 | `stats.ts` | Nearest-rank percentile summaries and Cliff's delta. Integers only. |
 | `targets.ts` | Assertion thresholds, mirrored from the `AGENTS.md` balance targets table. |
@@ -71,7 +84,9 @@ Once a generation sits at that floor, its climb order cannot improve. That is
 why the climb assertion has a ceiling clause.
 
 The harness is single-threaded on purpose. The whole run finishes in about
-thirty seconds at the defaults. `worker_threads` would therefore be complexity
+seventy-five seconds at the defaults. Before the character rules it took
+twenty. About half of the increase is the character mode. The rest is the cost
+of a longer month in every mode. `worker_threads` would therefore be complexity
 bought with nothing (`AGENTS.md`, "What NOT to build"). If that ever gets
 uncomfortable, `--chain-runs` and `--keywords` are the knobs. ADR 0004 expects
 this cost to arrive eventually. It has not arrived.
@@ -97,8 +112,10 @@ diagonal cell is the control its row is read against.
 
 The claim is that no breed's technique list is a costume. Hold a breed's stats
 still, hand it another breed's list, and how far it climbs has to change.
-Three breeds, three stances, and forty seeds is about a thousand lifecycles.
-That is nothing beside the keyword grid.
+A cell gets five seeds for each one a keyword gets. Three breeds, three
+stances, and two hundred seeds is about five thousand lifecycles. The row is a
+minimum over three breeds, so it has no population to average over. At forty
+seeds it read the harness seed more than the content (ADR 0017).
 
 Both technique rows are read on the **climb order**, as the drill and cadence
 races are. ADR 0012 read them on `roundWins`, the share of bracket rounds a

@@ -67,10 +67,10 @@
   },
   "answers": {
     "stubbornness": 3,
-    "praise": { "habit": 28, "spirits": 8, "bond": 2 },
+    "praise": { "habit": 32, "spirits": 6, "bond": 2 },
     "scold": {
-      "habit": 20,
-      "spirits": 7,
+      "habit": 24,
+      "spirits": 5,
       "bond": 6,
       "bondPerTemper": { "bold": -40, "warm": 0, "lively": 0, "stubborn": -30 }
     },

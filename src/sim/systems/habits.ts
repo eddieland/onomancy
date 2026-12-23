@@ -61,7 +61,9 @@ export function withHabits(
     stat?: StatId,
 ): number {
     const { scale } = content.tuning
-    return idiv(value * (scale + habitBonus(habits, kind, content, stat)), scale)
+    const bonus = habitBonus(habits, kind, content, stat)
+    // Most calls find nothing, and a multiplier of exactly `scale` is the value.
+    return bonus === 0 ? value : idiv(value * (scale + bonus), scale)
 }
 
 /**

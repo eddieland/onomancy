@@ -23,7 +23,8 @@ These must hold for every state reachable by any action sequence. They are
 4. **No unbounded currency growth.** `tuning.json` defines the curve that
    bounds money. Every reachable state satisfies
    `0 <= money <= money.initial + month * money.boundPerMonth`. Content
-   validation rejects a prize above `money.boundPerMonth`. A property test
+   validation rejects a prize above `money.boundPerMonth`. It counts every coin
+   that habits can find in the same month. A property test
    checks the curve over random action sequences. The harness asserts the
    bound on every run.
 5. **The reducer is total.** Every `(state, action)` yields a state. `reduce`
@@ -221,6 +222,23 @@ fight. It now reads **fifty-two**. ADR 0013 holds the numbers behind that. It
 covers the economy fix, the ladder re-tune, the `bypass` field that closes the
 class triangle, and the per-breed kits.
 
+The seven character rows belong to the character mode (ADR 0017). They ask
+whether there is one right way to treat a creature. The harness reads all of
+them on the climb order, over the sweep's sampled keywords. Each keyword is
+raised on its own best drill, which is chosen on other seeds. The first three
+rows vary only what the player says. The next three vary only what the player
+does with a month. The last one holds each habit at full strength for a whole
+life. It covers three breeds and six training plans.
+
+Two of the character rows are thin. The least common preference between two
+blanket answers reads 0.07 against 0.05. The weakest side of any habit reads
+0.338 against 0.33. The liveness row for technique classes has no margin at
+seed 1. It read 0.12 before the character rules and reads 0.10 with them. At
+four other seeds it read 0.11 to 0.26 before, and 0.11 to 0.21 after.
+
+The access row runs on five times the sweep's seeds. It takes a minimum over
+three breeds, so one noisy cell decides it. ADR 0017 holds the numbers.
+
 Rows marked "reported" are read off the committed snapshot and are not gates.
 They move with any tuning change. They are here so that a later pass has a
 starting point, not because the current value is right.
@@ -251,12 +269,20 @@ starting point, not because the current value is right.
 | Shrine effect size (Cliff's delta for two keywords or two policies to count as different) | 0.33 | asserted |
 | Shrine ceiling spread (share of keyword pairs differing on the climb order, balanced) | >= 0.25 | asserted |
 | Shrine contrarian share (keywords whose decided best drill is not the modal one) | >= 0.2 | asserted |
-| Shrine noise floor (keywords whose own even and odd seed halves differ at the effect size) | 0.03, against a 0.66 pair share | reported, not asserted |
+| Shrine noise floor (keywords whose own even and odd seed halves differ at the effect size) | 0.06, against a 0.81 pair share | reported, not asserted |
 | Technique class liveness (share of sampled keywords whose decided best stance is each class, on the climb order, minimum over classes) | >= 0.10 | asserted |
 | Technique access effect size (Cliff's delta on the climb order, same stats under own vs. another breed's access, minimum over breeds of the maximum over other breeds) | >= 0.33 | asserted |
-| Bracket rounds fought per life (median over sampled keywords, balanced) | 52 against a 62-month life | reported, not asserted |
+| Bracket rounds fought per life (median over sampled keywords, balanced) | 49 against a 64-month life | reported, not asserted |
 | Technique learning share (share of balanced runs knowing each non-innate technique at death) | 1.0 for the three the reference breed can learn, 0.0 for the six it cannot | reported, not asserted |
-| Shrine cadence preference (decided share, and contrarian share against the modal cadence) | 0.84 decided, 0.00 contrarian | reported, not asserted |
+| Shrine cadence preference (decided share, and contrarian share against the modal cadence) | 0.69 decided, 0.12 contrarian | reported, not asserted |
+| Character effect size (Cliff's delta on the climb order for two ways to treat a creature to count as different) | 0.33 | asserted |
+| Blanket answer liveness (share of keywords for which one of silence, praise, and scolding beats another, minimum over the six ordered pairs) | >= 0.05 | asserted |
+| Habit plan against random answers (share of keywords the plan wins) | >= 0.25 | asserted |
+| Habit plan against random answers (share of keywords the plan loses) | <= 0.05 | asserted |
+| Pastimes in place of half the rests, against balanced (share of keywords they win) | >= 0.10 | asserted |
+| Pastimes in place of half the rests, against balanced (median Cliff's delta) | <= +0.33 | asserted |
+| Pastimes in place of all training, against balanced (median Cliff's delta) | <= -0.33 | asserted |
+| Habit two-sidedness (the smaller of a habit's best and worst effect over breeds and training plans, minimum over habits) | >= 0.33 | asserted |
 
 ## What NOT to build (YAGNI)
 
