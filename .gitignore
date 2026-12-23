@@ -137,6 +137,9 @@ dist
 !.yarn/sdks
 !.yarn/versions
 
+# Screenshots from tools/shot.ts
+.shots/
+
 # Vite files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*

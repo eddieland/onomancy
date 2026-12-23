@@ -8,7 +8,7 @@
   // Imports sorted by path in groups, a blank line between: node's builtins, packages, this repo's aliases, then
   // relative paths.
   "sortImports": {
-    "internalPattern": ["@sim/", "@content/", "@portal/", "@policies/", "@harness/"],
+    "internalPattern": ["@sim/", "@content/", "@portal/", "@policies/", "@harness/", "@stage/"],
     "groups": ["builtin", "external", ["internal", "subpath"], ["parent", "sibling", "index"], "style", "unknown"]
   },
   // Files a tool writes keep the layout that tool gives them: a formatter that moved one would make its golden or its

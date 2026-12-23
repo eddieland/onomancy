@@ -123,6 +123,45 @@ module.exports = {
             to: { path: '^src/web/' },
         },
         {
+            name: 'stage-imports-only-stage-and-three',
+            severity: 'error',
+            comment:
+                'src/stage draws and voices creatures and a place from plain data. It knows no rule of any game, so it imports nothing but itself and three (ADR 0016).',
+            from: { path: '^src/stage/' },
+            to: {
+                pathNot: [
+                    '^src/stage/',
+                    '/node_modules/three/',
+                    '/node_modules/@types/three/',
+                    '/node_modules/vite/client\\.d\\.ts$',
+                ],
+            },
+        },
+        {
+            name: 'only-the-ranch-imports-stage',
+            severity: 'error',
+            comment: 'The stage is for the ranch client. Nothing headless sees a renderer (ADR 0016).',
+            from: { path: '^src/', pathNot: ['^src/stage/', '^src/ranch/'] },
+            to: { path: ['^src/stage/', '^src/ranch/'] },
+        },
+        {
+            name: 'ranch-is-a-thin-client',
+            severity: 'error',
+            comment:
+                'The ranch is a client of the portal, under the same rules as src/web: the sim only through its barrel, no harness, no policies, no cli, no web (ADR 0014, ADR 0016).',
+            from: { path: '^src/ranch/' },
+            to: {
+                path: '^src/',
+                pathNot: [
+                    '^src/ranch/',
+                    '^src/stage/',
+                    '^src/portal/index\\.ts$',
+                    '^src/sim/index\\.ts$',
+                    '^src/content/',
+                ],
+            },
+        },
+        {
             name: 'no-circular',
             severity: 'error',
             comment: 'Cycles make the reducer order-dependent and the boundaries meaningless.',
