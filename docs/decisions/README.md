@@ -25,7 +25,7 @@ new ADR in that style. Do not restyle an old one.
 | [0013](0013-the-ladder-is-the-difficulty.md) | The ladder is the difficulty, and the climb is the measure (amends 0012) |
 | [0014](0014-the-client-is-a-portal.md) | The client is a portal, not an owner |
 | [0015](0015-the-canonical-keyword-is-frozen.md) | The canonical keyword is NFC and trim, and it is frozen |
-| [0016](0016-a-ranch-client-on-a-generic-stage.md) | A ranch client on a generic stage (proposed, prototype) |
+| [0016](0016-a-ranch-client-on-a-generic-stage.md) | A ranch client on a generic stage |
 
 One prediction in ADR 0004 has not held. It expects harness runtime to become a
 cost to manage with `worker_threads`. The harness is still single-threaded, and

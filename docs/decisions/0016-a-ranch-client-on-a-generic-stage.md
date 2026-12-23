@@ -1,7 +1,6 @@
 # 0016. A ranch client on a generic stage
 
-Status: proposed. Date: 2026-12-23. This ADR belongs to a prototype. The owner
-accepts it or removes it with the prototype.
+Status: accepted. Date: 2026-12-23.
 
 ## Context
 

@@ -71,11 +71,10 @@ one, the rule is wrong. Change the rule in a separate commit with an ADR.
   no harness, no policy, and no CLI. It does no I/O. It holds no `Date`,
   `crypto`, timer, `fetch`, `console`, `process`, or `async`.
 - `src/stage` draws and voices creatures and a place from plain data. It
-  imports only itself and three. It knows no rule of the game (ADR 0016,
-  proposed).
+  imports only itself and three. It knows no rule of the game (ADR 0016).
 - `src/ranch` is a client under the same rules as `src/web`. It imports the
   portal, the sim's barrel, content, and `src/stage`. Nothing imports it
-  (ADR 0016, proposed).
+  (ADR 0016).
 - No string literal in `src/portal` or `src/web` equals a content id, a stat
   id, a rank id, a technique class, or an intensity. Those values arrive from
   content and from the schema.
