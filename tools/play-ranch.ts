@@ -151,6 +151,14 @@ try {
     await ready()
     if (values.load === undefined) {
         await run(0.5)
+        for (const label of ['Hello', 'To the jar']) {
+            await run(1.6)
+            await picture('gate')
+            log.push(`  ${await words()}`)
+            await press(label)
+        }
+        await run(1.6)
+        log.push(`  ${await words()}`)
         await say(values.word)
         await picture('jar')
         await press('Say it')
@@ -163,7 +171,7 @@ try {
         await page.goto(`${url}?still`)
         await ready()
         await untilAsked('doing')
-        await page.evaluate(`document.querySelector('#top button').click()`)
+        await page.evaluate(`document.querySelector('#top-about').click()`)
         await run(2)
         await picture('about')
         await press('Back')
@@ -202,6 +210,14 @@ try {
                 const choices = inside.filter((button) => !['Back', 'Easy', 'Steady', 'Hard'].includes(button))
                 await press(choices[turn % choices.length] ?? 'Back')
             }
+        } else if (has('Sit a while') || has('When you are ready')) {
+            await run(1.5)
+            await picture('goodbye')
+            await press(buttons[0] ?? '')
+        } else if (has('Call it that')) {
+            await picture('title')
+            await say('The Bucket Book')
+            await press('Call it that')
         } else if (has('Go to the jar')) {
             await picture('farewell')
             await press('Go to the jar')

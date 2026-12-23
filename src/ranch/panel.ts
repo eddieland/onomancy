@@ -13,6 +13,10 @@ type Props = Partial<{
     type: string
     id: string
     role: string
+    src: string
+    alt: string
+    'data-face': string
+    'data-lesson': string
     'aria-label': string
     'aria-hidden': string
     'aria-valuemin': string
@@ -79,6 +83,11 @@ export class Panel {
     private readonly sheet = required('#sheet')
     private readonly dark = h('div', { id: 'dark', class: 'display' })
     private readonly hurryButton = h('button', { id: 'hurry', type: 'button' }, 'Faster')
+    /** The face of whoever speaks, on the edge of the page. */
+    private readonly face = h('img', { id: 'face', alt: '' })
+    private flapping: ReturnType<typeof setInterval> | undefined = undefined
+    /** Each face twice: with a shut mouth, and with an open one. */
+    faces: Record<string, readonly [shut: string, open: string]> = {}
     private settle: (() => void) | null = null
     /** The last thing used was a key, so the next question takes the focus. */
     private keyed = false
@@ -93,7 +102,8 @@ export class Panel {
     constructor() {
         this.dark.setAttribute('aria-live', 'polite')
         this.sheet.setAttribute('aria-live', 'polite')
-        document.body.append(this.hurryButton, this.dark)
+        document.body.append(this.face, this.hurryButton, this.dark)
+        this.face.hidden = true
         this.hurryButton.hidden = true
         this.hurryButton.addEventListener('click', () => {
             const on = this.hurryButton.getAttribute('aria-pressed') !== 'true'
@@ -114,6 +124,7 @@ export class Panel {
             this.keyed = false
         })
         const cover = (): void => {
+            document.documentElement.style.setProperty('--sheet', `${String(this.sheet.offsetHeight)}px`)
             // On a wide page the panel stands beside the picture and covers nothing that matters.
             this.onCover?.(
                 innerWidth < 800 && innerWidth < innerHeight * 1.3
@@ -144,8 +155,8 @@ export class Panel {
         )
     }
 
-    /** Without a menu there is no way to the page about the creature: it is somebody else's. */
-    who(who: Who | null, menu: (() => void) | null = null): void {
+    /** The menus are buttons beside the name. A guest has none: it is somebody else's. */
+    who(who: Who | null, menus: Readonly<Record<string, () => void>> = {}): void {
         if (!who) {
             this.top.replaceChildren()
             return
@@ -158,9 +169,11 @@ export class Panel {
             const kind = month < who.lived ? 'lived' : month === who.lived && who.left > 0 ? 'now' : lost ? 'lost' : ''
             life.append(h('i', { class: kind }))
         }
-        const about = menu && h('button', { onclick: menu, type: 'button', style: 'pointer-events:auto' }, 'About')
+        const buttons = Object.entries(menus).map(([label, onclick]) =>
+            h('button', { onclick, type: 'button', id: `top-${label.toLowerCase()}` }, label),
+        )
         this.top.replaceChildren(
-            h('div', { class: 'row' }, h('h1', {}, who.name), about),
+            h('div', { class: 'row' }, h('h1', {}, who.name), ...buttons),
             h('p', {}, who.line, ' · ', h('span', { class: 'coins' }, `${String(who.coins)} coins`)),
             life,
         )
@@ -177,11 +190,13 @@ export class Panel {
             h('p', { class: 'said' }, text),
             ...more.filter((node) => node !== null && node !== false),
         )
+        this.showFace()
     }
 
     hide(): void {
         this.sheet.replaceChildren()
         this.hurryButton.hidden = true
+        this.showFace()
     }
 
     /** Shows a question and waits for its answer. `null` means that the menu changed the farm. */
@@ -207,10 +222,40 @@ export class Panel {
             this.sheet.className = full ? 'full' : ''
             this.sheet.replaceChildren(...build(pick).filter((node) => node !== null && node !== false))
             this.sheet.scrollTop = 0
+            this.showFace()
             if (this.keyed) {
                 this.sheet.querySelector<HTMLElement>('input, button.main, button')?.focus()
             }
         })
+    }
+
+    /** Shows the face of a spoken line on the page, or none. */
+    private showFace(): void {
+        const face = this.faces[this.sheet.querySelector<HTMLElement>('.spoken')?.dataset['face'] ?? '']
+        clearInterval(this.flapping)
+        this.face.hidden = !face
+        this.sheet.classList.toggle('faced', face !== undefined)
+        if (face) {
+            ;[this.face.src] = face
+        }
+    }
+
+    /** The mouth on the page moves for as long as the voice does. */
+    talk(seconds: number): void {
+        const face = this.faces[this.sheet.querySelector<HTMLElement>('.spoken')?.dataset['face'] ?? '']
+        clearInterval(this.flapping)
+        if (!face) {
+            return
+        }
+        const end = performance.now() + seconds * 1000
+        let open = false
+        this.flapping = globalThis.setInterval(() => {
+            open = !open && performance.now() < end
+            this.face.src = face[open ? 1 : 0]
+            if (performance.now() >= end) {
+                clearInterval(this.flapping)
+            }
+        }, 130)
     }
 
     /** Answers the open question with `null`. */

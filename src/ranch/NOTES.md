@@ -9,7 +9,7 @@ The state of the work. Read this first when you continue it.
 | `src/stage` | Creatures, voices, and the ranch, from plain data. ADR 0016. |
 | `src/sim`, `src/content`, `src/portal` | The creature has a say (ADR 0017), and calls from the corner (ADR 0018). |
 | `src/ranch` | The client. `index.html` is its page, and `ranch.html` forwards to it. ADR 0021. |
-| `docs/brief/` | `directions.md` and `ranch.md`, both proposals. |
+| `docs/brief/` | `directions.md`, `ranch.md`, and `lead.md`, all proposals. |
 
 ## Status
 
@@ -21,6 +21,7 @@ The state of the work. Read this first when you continue it.
 - [x] Client: a life, a farewell, a succession, and a family on the ranch
 - [x] One file to open: `pnpm build:ranch`
 - [x] Three critic rounds, on pictures, play logs, and the built file
+- [x] A rancher who meets a new player, teaches by doing, and helps with the first goodbye
 - [ ] A person plays it
 - [ ] A real phone runs it. The picture lowers its own resolution when frames run long, but nobody has measured that.
 

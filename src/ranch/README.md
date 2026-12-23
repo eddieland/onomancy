@@ -18,6 +18,10 @@ pnpm play:ranch --word pickle --months 3        # plays the page and writes pict
 | `animal.ts`          | A keyword and an origin to a body for the stage                                      |
 | `farm.ts`            | How the family looks. It walks the log, because the sim keeps no past life           |
 | `cast.json`          | Every content id, as a place, a movement, and words. No id is in the code            |
+| `lead.json`          | The rancher: her looks, her faces, and every line she says                           |
+| `lead.ts`            | The types of `lead.json`, and the blanks in a line                                   |
+| `guide.ts`           | Which lesson is due in which panel, and the list of those that were given            |
+| `book.ts`            | The page that holds what she explained                                               |
 | `words.ts`           | Numbers and effects as words                                                         |
 | `storage.ts`         | The save, in the browser. It also reads a farm of the older plain page               |
 | `link.ts`            | A farm in the address of the page, to send and to open (ADR 0020)                    |
@@ -25,6 +29,11 @@ pnpm play:ranch --word pickle --months 3        # plays the page and writes pict
 The About page has the button "Send NAME to a friend". The link opens the
 creature for somebody else, to look at. A visit writes nothing to the reader's
 save.
+
+Etta Thrupp runs the ranch and explains it (`docs/brief/lead.md`). A lesson is a
+line in a panel that already asks something, and it comes once. The list of
+lessons is in the browser under `onomancy.ranch.known`, beside the save and not
+in it. To see the opening again, remove that key and the save.
 
 Three rules keep it a client:
 
