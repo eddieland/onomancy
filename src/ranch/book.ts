@@ -1,5 +1,4 @@
 /** The rancher's book: what she has explained, and one line for each life. */
-import type { Content } from '@content/schema/index.ts'
 import type { Session } from '@portal/index.ts'
 import { lineageView } from '@portal/index.ts'
 
@@ -10,7 +9,6 @@ import { h } from './panel.ts'
 
 export function bookPage(
     session: Session,
-    _content: Content,
     guide: Guide,
     title: string,
     pick: (answer: 'back' | 'quiet') => void,

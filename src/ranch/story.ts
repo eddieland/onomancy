@@ -270,7 +270,9 @@ export class Story {
     private async meet(): Promise<void> {
         const { guide, session, place } = this
         if (session === null) {
-            if (guide.isNew) {
+            if (this.unreadable) {
+                guide.knowAll()
+            } else if (guide.isNew) {
                 await this.gate()
             }
             return
@@ -420,7 +422,7 @@ export class Story {
         }
         guide.noteRemark('goodbye')
         this.aside = null
-        await panel.ask<true>((pick) => [
+        const ready = await panel.ask<true>((pick) => [
             this.spoken(jar, blanks),
             h(
                 'button',
@@ -433,7 +435,7 @@ export class Story {
                 'When you are ready',
             ),
         ])
-        return true
+        return ready !== null
     }
 
     private remember(remark: keyof typeof lead.remarks, blanks: Blanks): void {
@@ -457,10 +459,10 @@ export class Story {
     }
 
     private async book(session: Session): Promise<void> {
-        const { panel, guide, content } = this
+        const { panel, guide } = this
         for (;;) {
             const picked = await panel.ask<'back' | 'quiet'>(
-                (pick) => bookPage(session, content, guide, bookTitle(), pick),
+                (pick) => bookPage(session, guide, bookTitle(), pick),
                 true,
             )
             if (picked !== 'quiet') {
@@ -697,6 +699,9 @@ export class Story {
         if (word === null || word === '') {
             this.session = left
             this.left = null
+            if (place.lead) {
+                place.lead.boredS = 1
+            }
             return
         }
         this.left = null
@@ -740,6 +745,7 @@ export class Story {
     private async hatch(session: Session): Promise<void> {
         const { place, panel } = this
         const name = this.name(session)
+        this.aside = null
         place.look('jar')
         place.mood('hatch')
         panel.say(`“${session.state.creature.origin.keyword}”`)
@@ -1714,11 +1720,12 @@ export class Story {
         }
         if (picked === 'send') {
             await this.send(session)
-            this.wantsMenu = 'about'
+            this.wantsMenu ??= 'about'
             return
         }
         this.silentIn = -1
         this.hungryIn = -1
+        this.aside = null
         if (picked === 'undo') {
             // Back to the last thing that was a choice. The end of a month is not one.
             let earlier = undo(session)

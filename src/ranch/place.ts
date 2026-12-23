@@ -258,8 +258,11 @@ export class Place {
     }
 
     private async comeOver(lead: Resident, x: number, z: number, turn: number): Promise<void> {
+        const trip = ++lead.trip
         await this.goTo(lead, x, z, 2.2)
-        lead.creature.turnTo(turn)
+        if (lead.trip === trip) {
+            lead.creature.turnTo(turn)
+        }
     }
 
     setElders(list: readonly Looks[]): void {

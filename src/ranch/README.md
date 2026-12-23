@@ -33,7 +33,8 @@ save.
 Etta Thrupp runs the ranch and explains it (`docs/brief/lead.md`). A lesson is a
 line in a panel that already asks something, and it comes once. The list of
 lessons is in the browser under `onomancy.ranch.known`, beside the save and not
-in it. To see the opening again, remove that key and the save.
+in it. To see the opening again, remove that key and the save, and also
+`onomancy.save` if a farm of the older plain page is there.
 
 Three rules keep it a client:
 

@@ -15,11 +15,11 @@ export interface Facts {
     month: MonthView
     /** A meet at its own rank is open today. */
     meet: boolean
-    /** One of the meets in the list takes a fee. */
+    /** A meet at its own rank is open today, and takes a fee. */
     fee: boolean
 }
 
-/** A bar this full is worth a word, before it is a danger. */
+/** How full a bar is, 0 to 1. */
 const share = ({ value, cap }: { value: number; cap: number }): number => value / cap
 
 interface Due {
@@ -56,6 +56,8 @@ const ORDER: readonly Due[] = [
 
 /** The player knows the ranch and wants to hear nothing. It stands in the list beside the lessons. */
 const OFF = 'off'
+/** The player had a farm before the rancher came. It stands for every lesson and remark, also for later ones. */
+const ALL = 'all'
 
 export class Guide {
     private readonly known: Set<string>
@@ -77,9 +79,8 @@ export class Guide {
             return null
         }
         return (
-            ORDER.find(
-                (lesson) => lesson.panel === panel && !this.known.has(lesson.id) && (lesson.when?.(facts) ?? true),
-            )?.id ?? null
+            ORDER.find((lesson) => lesson.panel === panel && !this.knows(lesson.id) && (lesson.when?.(facts) ?? true))
+                ?.id ?? null
         )
     }
 
@@ -89,7 +90,7 @@ export class Guide {
 
     /** Something she says once in all. */
     fresh(remark: RemarkId): boolean {
-        return !this.quiet && !this.known.has(`said/${remark}`)
+        return !this.quiet && !this.knows(`said/${remark}`)
     }
 
     note(lesson: LessonId): void {
@@ -107,13 +108,7 @@ export class Guide {
 
     /** For a player who had a farm before the rancher came: every lesson is an old one. */
     knowAll(): void {
-        for (const { id } of ORDER) {
-            this.known.add(id)
-        }
-        for (const id of [...Object.keys(lead.remarks), 'goodbye']) {
-            this.known.add(`said/${id}`)
-        }
-        this.begin()
+        this.keep(ALL)
     }
 
     get quiet(): boolean {
@@ -135,13 +130,17 @@ export class Guide {
             return true
         }
         const lessons = ORDER.filter(({ id }) => lead.lessons[id].bars?.includes(meter) === true)
-        return lessons.some(({ id }) => id === now || this.known.has(id))
+        return lessons.some(({ id }) => id === now || this.knows(id))
     }
 
     /** The pages of the book, in the order of the lessons, and how many are still empty. */
     pages(): { written: LessonId[]; empty: number } {
-        const written = ORDER.filter(({ id }) => this.known.has(id)).map(({ id }) => id)
+        const written = ORDER.filter(({ id }) => this.knows(id)).map(({ id }) => id)
         return { written, empty: ORDER.length - written.length }
+    }
+
+    private knows(id: string): boolean {
+        return this.known.has(id) || this.known.has(ALL)
     }
 
     private keep(id: string): void {

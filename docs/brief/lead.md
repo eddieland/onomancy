@@ -24,7 +24,7 @@ ranch. This file says who she is.
 
 ## Rules for her lines
 
-- At most two sentences, and at most two lines on a phone.
+- At most two lines on a phone. A lesson has at most two sentences.
 - One idea in a line, at the first moment when the player can use it.
 - A joke comes once in a life. An instruction never contains one that changes its meaning.
 - She never names another game, and she never tells the player what to feel.

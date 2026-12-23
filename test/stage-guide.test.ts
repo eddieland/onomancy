@@ -61,8 +61,15 @@ describe('the rancher', () => {
         expect(long).toEqual([])
     })
 
+    it('teaches in at most two sentences', () => {
+        const wordy = Object.values(lead.lessons).filter(({ says }) => says.split(/[.!?](?: |$)/u).length > 3)
+        expect(wordy).toEqual([])
+    })
+
     it('leaves no blank unfilled', () => {
         expect(fill('NAME ran for FOOD.', { NAME: 'Moss', FOOD: 'Honeycake' })).toBe('Moss ran for Honeycake.')
+        const left = lines.map(({ says }) => fill(says, {})).filter((says) => /\b[A-Z]{3,}\b/u.test(says))
+        expect(left).toEqual([])
     })
 })
 

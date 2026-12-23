@@ -16,7 +16,7 @@ export type RemarkId = keyof typeof raw.remarks | 'goodbye'
 export interface Line {
     face: FaceId
     act: FolkActionId
-    /** At most two sentences, and at most two lines on a phone. NAME, OTHER, FOOD, MEET, WORD, and HABIT are filled in. */
+    /** At most two lines on a phone. A word in capitals from `BLANKS` is filled in. A lesson has at most two sentences. */
     says: string
 }
 export interface Lesson extends Line {
@@ -49,8 +49,10 @@ export interface Lead {
 export const lead = raw as unknown as Lead
 export const leadLooks = completeLooks(lead.looks)
 
-export type Blanks = Partial<Record<'NAME' | 'OTHER' | 'FOOD' | 'MEET' | 'WORD' | 'HABIT', string>>
+const BLANKS = ['NAME', 'OTHER', 'FOOD', 'MEET', 'WORD', 'HABIT'] as const
+export type Blanks = Partial<Record<(typeof BLANKS)[number], string>>
+const ANY_BLANK = new RegExp(String.raw`\b(?:${BLANKS.join('|')})\b`, 'gu')
 
 export function fill(says: string, blanks: Blanks): string {
-    return says.replaceAll(/\b(?:NAME|OTHER|FOOD|MEET|WORD|HABIT)\b/gu, (blank) => blanks[blank as keyof Blanks] ?? '')
+    return says.replaceAll(ANY_BLANK, (blank) => blanks[blank as keyof Blanks] ?? '')
 }

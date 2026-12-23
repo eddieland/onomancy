@@ -59,7 +59,7 @@ export function restore(content: Content): Session | 'nothing' | 'unreadable' {
 /** Another tab played on. This one would write an older farm over it, so it starts again from the newer one. */
 export function followOtherTabs(): void {
     addEventListener('storage', (event) => {
-        if (event.key === KEY) {
+        if (event.key === KEY || event.key === KNOWN) {
             location.reload()
         }
     })

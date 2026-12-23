@@ -166,7 +166,7 @@
       "face": "doubt",
       "act": "shrug",
       "bars": ["bond"],
-      "says": "Nobody asked it to do that. Praise it and it does more of it. Scold it, and less."
+      "says": "Nobody asked it to do that. Praise it for more of it, or scold it for less."
     },
     "meet": {
       "title": "Meets",
@@ -178,7 +178,7 @@
       "title": "Who is waiting",
       "face": "plain",
       "act": "talk",
-      "says": "Those are the ones waiting for you. Read how they like to fight. It helps later."
+      "says": "They are waiting for you. Read how they like to fight, because it helps later."
     },
     "calls": {
       "title": "Calls",
@@ -229,7 +229,7 @@
       "title": "Getting old",
       "face": "soft",
       "act": "nod",
-      "says": "It is getting on, like me. No fuss. Only, don't save the good days for later."
+      "says": "It is getting on, like me. No fuss, only don't save the good days for later."
     },
     "last": {
       "title": "The last months",
@@ -268,7 +268,7 @@
     "cost": {
       "face": "soft",
       "act": "nod",
-      "says": "That took a month off the far end of its life. I should have said sooner."
+      "says": "That took time off the far end of its life. I should have said sooner."
     },
     "loves": {
       "face": "laugh",
