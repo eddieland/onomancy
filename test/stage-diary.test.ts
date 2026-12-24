@@ -27,6 +27,7 @@ const [pastime] = content.pastimes
 if (!pastime) {
     throw new Error('the content has no pastime')
 }
+const newborn = { age: 0, generation: 0 }
 const outing: Action = { type: 'play', pastime: pastime.id }
 
 describe('the page of the first day', () => {
@@ -38,10 +39,16 @@ describe('the page of the first day', () => {
         const page = firstDay(after(outing), content)
         expect(page[0]).toBe('Somebody said “pickle” to the jar, and Pickle came out.')
         expect(page[1]).toContain(pastime.name.toLowerCase())
-        expect(page.at(-1)).toBe(lead.day.wrote.hungry)
         expect(firstDay(after({ type: 'rest' }), content)[1]).toBe(lead.day.wrote.rested)
         const worked = firstDay(after({ type: 'train', drill: firstDrill.id, intensity: 'light' }), content)
         expect(worked[1]).toContain(firstDrill.name.toLowerCase())
+    })
+
+    it('speaks of a missing supper only when none can come', () => {
+        const { hungry } = lead.day.wrote
+        expect(firstDay(after(outing), content)).not.toContain(hungry)
+        expect(firstDay(after(outing), content, true).at(-1)).toBe(hungry)
+        expect(firstDay(after(outing, { type: 'advance_month' }), content).at(-1)).toBe(hungry)
     })
 
     it('says what the creature made of each supper', () => {
@@ -91,14 +98,46 @@ describe('the first day', () => {
         expect(guide.fresh('day')).toBe(false)
         const again = Guide.open()
         expect(again.fresh('day')).toBe(false)
-        expect(again.hasClosedDay(7)).toBe(true)
-        expect(again.hasClosedDay(8)).toBe(false)
+        expect(again.isAtPage(newborn, 7)).toBe(true)
+        expect(again.isAtPage(newborn, 8)).toBe(false)
         const old = new Guide(null)
         old.knowAll()
         expect(old.fresh('day')).toBe(false)
-        expect(old.hasClosedDay(7)).toBe(false)
+        expect(old.isAtPage(newborn, 7)).toBe(false)
         const quiet = new Guide([])
         quiet.quiet = true
         expect(quiet.fresh('day')).toBe(false)
+    })
+
+    it('holds its page open for the first month of the first creature, and never for an heir', () => {
+        const guide = new Guide([])
+        guide.closeDay(7)
+        expect(guide.isAtPage(newborn, 7)).toBe(true)
+        expect(guide.isAtPage({ age: 1, generation: 0 }, 7)).toBe(false)
+        expect(guide.isAtPage({ age: 0, generation: 1 }, 7)).toBe(false)
+    })
+
+    it('takes the page back when the player takes a choice of that day back', () => {
+        const guide = new Guide([])
+        guide.closeDay(7)
+        guide.reopenDay({ age: 3, generation: 0 }, 7)
+        guide.reopenDay({ age: 0, generation: 1 }, 7)
+        expect(guide.fresh('day')).toBe(false)
+        guide.reopenDay(newborn, 7)
+        expect(guide.fresh('day')).toBe(true)
+        expect(guide.isAtPage(newborn, 7)).toBe(false)
+    })
+
+    it('does not come to a player whom she taught before there was a first day', () => {
+        const taught = new Guide(['work', 'effort'])
+        taught.skipDay(null)
+        expect(taught.fresh('day')).toBe(false)
+        const farmer = new Guide([])
+        farmer.skipDay({ age: 4, generation: 0 })
+        expect(farmer.fresh('day')).toBe(false)
+        const beginner = new Guide([])
+        beginner.skipDay(null)
+        beginner.skipDay(newborn)
+        expect(beginner.fresh('day')).toBe(true)
     })
 })

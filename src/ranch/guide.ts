@@ -19,6 +19,10 @@ export interface Facts {
     fee: boolean
 }
 
+/** How old the creature is, and how many came before it. */
+type Age = Pick<MonthView, 'age' | 'generation'>
+export const isFirstMonth = ({ age, generation }: Age): boolean => age === 0 && generation === 0
+
 /** How full a bar is, 0 to 1. */
 const share = ({ value, cap }: { value: number; cap: number }): number => value / cap
 
@@ -115,14 +119,31 @@ export class Guide {
         this.keep(`said/${remark}`)
     }
 
-    /** The page of the first day is written, on the farm with this seed. Whoever comes back to it finds a new day. */
+    /** The page of the first day is written, on the farm with this seed. */
     closeDay(seed: number): void {
         this.keep('said/day')
         this.keep(`day/${String(seed)}`)
     }
 
-    hasClosedDay(seed: number): boolean {
-        return this.known.has(`day/${String(seed)}`)
+    /** Whether the page is open: it is written, and the first month of the first creature is not over. */
+    isAtPage({ age, generation }: Age, seed: number): boolean {
+        return isFirstMonth({ age, generation }) && this.known.has(`day/${String(seed)}`)
+    }
+
+    /** The player took a choice of that day back, so the page is not written yet. */
+    reopenDay({ age, generation }: Age, seed: number): void {
+        if (this.isAtPage({ age, generation }, seed)) {
+            this.known.delete('said/day')
+            this.known.delete(`day/${String(seed)}`)
+            this.begin()
+        }
+    }
+
+    /** A player who had lessons before there was a first day does not get one now. */
+    skipDay(farm: Age | null): void {
+        if (farm === null ? this.pages().written.length > 0 : !isFirstMonth(farm)) {
+            this.keep('said/day')
+        }
     }
 
     /** From the gate on there is a list, so a page that is loaded again goes on where it was. */

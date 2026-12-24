@@ -41,6 +41,7 @@ import { cast, nameOf, part, say } from './cast.ts'
 import { diaryPage, firstDay } from './diary.ts'
 import { familyOf } from './farm.ts'
 import type { Facts, Guide, PanelId } from './guide.ts'
+import { isFirstMonth } from './guide.ts'
 import type { Blanks, LessonId, Line, MeterId, RemarkId } from './lead.ts'
 import { fill, lead } from './lead.ts'
 import { canSend, leaveVisit, linkTo, wordInAddress } from './link.ts'
@@ -89,6 +90,13 @@ interface Lesson {
     given: () => void
 }
 
+/** She has nothing to explain here. */
+const UNTAUGHT: Lesson = {
+    id: null,
+    node: () => null,
+    given: () => {},
+}
+
 /** A line of hers that waits for the next page of the month. */
 interface Aside {
     line: Line
@@ -116,8 +124,8 @@ export class Story {
     /** The browser keeps nothing. */
     private forgetful = false
     private wantsMenu: 'about' | 'book' | null = null
-    /** The page of the first day is open. It is known from then on, so a player who leaves here comes back to a new day. */
-    private closing = false
+    /** The picture of the first touch, for a browser that keeps nothing. */
+    private firstPrint: Print | null = null
     /** The month in which the player wanted all four choices on the first day. */
     private allIn = -1
     private effort: (typeof INTENSITIES)[number] = INTENSITIES[1]
@@ -183,7 +191,9 @@ export class Story {
             }
             const list = moves(state, this.content)
             const first = this.isFirstDay(this.session)
-            if (first && this.guide.fresh('hand')) {
+            if (this.guide.isAtPage(month, this.session.seed)) {
+                await this.closeDay(this.session)
+            } else if (first && this.guide.fresh('hand')) {
                 await this.hand(this.session)
             } else if (list.some((move) => move.action.type === 'rest' && move.applicability.ok)) {
                 await (first && this.allIn !== month.month
@@ -246,7 +256,9 @@ export class Story {
         const mine = session !== this.visit
         const first = mine && this.isFirstDay(session)
         // The lessons of a month are on the page that opens it, and not on the ones that follow.
-        const now = mine && month.ledger.regimen === 'none' ? this.guide.due('month', this.facts(session)) : null
+        const greeted = this.aside?.hello === true
+        const now =
+            mine && !greeted && month.ledger.regimen === 'none' ? this.guide.due('month', this.facts(session)) : null
         /** What the bar tells grows with the lessons, so a new player does not meet all of it at once. */
         const told = (...lessons: LessonId[]): boolean => !mine || this.guide.told(lessons, now)
         panel.news = hasNews()
@@ -258,7 +270,7 @@ export class Story {
                     : told('meet', 'ring')
                       ? `${month.breedName}, rank ${month.rank}`
                       : month.breedName,
-                coins: told('supper', 'ring') ? month.money : null,
+                coins: told('ring', 'coins') ? month.money : null,
                 ticks: told('life'),
                 lived: month.age,
                 left: month.lifespan,
@@ -287,6 +299,9 @@ export class Story {
     /** The gate for somebody new, and a word of welcome for anybody else. */
     private async meet(): Promise<void> {
         const { guide, session, place } = this
+        if (!guide.isNew) {
+            guide.skipDay(session === null ? null : monthView(session.state, this.content))
+        }
         if (session === null) {
             if (this.unreadable) {
                 guide.knowAll()
@@ -300,11 +315,6 @@ export class Story {
             this.aside = { line: lead.met, blanks: {}, month: session.state.month }
         } else if (!guide.quiet && session.actions.length > 0) {
             this.aside = { line: place.rng.pick(lead.back), blanks: {}, month: session.state.month, hello: true }
-            if (monthView(session.state, this.content).age === 0 && guide.hasClosedDay(session.seed)) {
-                // The player left when the page was written, and that day is over.
-                this.silentIn = session.state.month
-                this.hungryIn = session.state.month
-            }
         }
     }
 
@@ -401,9 +411,9 @@ export class Story {
      * The first month of the first creature, for a player whom she is teaching. It has no numbers and no work, and the
      * farm knows nothing about it: each choice is one that any month has.
      */
-    private isFirstDay({ state }: Session): boolean {
-        const { age, generation } = monthView(state, this.content)
-        return age === 0 && generation === 0 && (this.closing || this.guide.fresh('day'))
+    private isFirstDay({ seed, state }: Session): boolean {
+        const month = monthView(state, this.content)
+        return this.guide.isAtPage(month, seed) || (isFirstMonth(month) && this.guide.fresh('day'))
     }
 
     /** The first touch. The page waits until the creature has given in, or until the player goes on. */
@@ -438,10 +448,13 @@ export class Story {
                 guide.noteRemark('hand')
                 place.audio.play('twinkle')
                 says.textContent = fill(lead.day.handed[handedOf(looks.temperament)], { NAME: name })
-                help.remove()
                 on.className = 'main wide'
                 on.textContent = `Show ${name} the ranch`
-                await this.snap(session, FIRST_DAY)
+                if (document.activeElement === help) {
+                    on.focus()
+                }
+                help.remove()
+                this.firstPrint = await this.snap(session, FIRST_DAY)
             }
             void given()
             return [this.spoken(lead.day.hand, {}), says, h('div', { class: 'trio' }, help, on)]
@@ -511,26 +524,43 @@ export class Story {
         const { place, panel, content, guide } = this
         const { hero } = place
         const name = this.name(session)
-        const mine = (): Print | undefined => prints().find((print) => print.name === name && print.line === FIRST_DAY)
+        const mine = (): Print | undefined =>
+            prints().find((print) => print.name === name && print.line === FIRST_DAY) ??
+            (this.firstPrint?.name === name ? this.firstPrint : undefined)
+        /** Somebody who left at the page finds it open, and a word of welcome above it. */
+        const wasOpen = guide.isAtPage(monthView(session.state, content), session.seed)
+        const welcome = wasOpen && this.aside?.hello === true ? this.aside.line : null
+        this.aside = null
         if (hero) {
             hero.boredS = Infinity
         }
-        place.setSky({ hour: 19.4 }, 2.5)
-        place.mood('evening')
-        place.look('beast')
-        if (!mine()) {
-            await this.snap(session, FIRST_DAY)
+        if (welcome === null) {
+            place.setSky({ hour: 19.4 }, 2.5)
+            place.mood('evening')
+            place.look('beast')
+        } else {
+            // It waits in the yard for whoever comes back.
+            this.dayBreak(monthView(session.state, content))
+            if (hero) {
+                const { meadow } = place.hollow.places
+                place.put(hero, meadow.x, meadow.z, 0)
+                place.look('beast', true)
+                hero.creature.lookAt(place.stage.camera.position)
+                hero.creature.act('greet')
+            }
         }
-        if (hero) {
+        if (!mine()) {
+            this.firstPrint = await this.snap(session, FIRST_DAY)
+        }
+        if (hero && welcome === null) {
             hero.keeps = RESTING
         }
-        this.closing = true
         guide.closeDay(session.seed)
-        const lines = firstDay(session, content)
+        const lines = firstDay(session, content, true)
         for (;;) {
             // oxlint-disable-next-line no-await-in-loop -- the page is there again after the link
             const picked = await panel.ask<'stay' | 'send'>((pick) => [
-                this.spoken(lead.day.page, {}),
+                this.spoken(welcome ?? lead.day.page, { NAME: name }),
                 diaryPage('Page one', lines, mine()),
                 h(
                     'div',
@@ -564,9 +594,9 @@ export class Story {
             }
             if (hero) {
                 hero.keeps = null
+                hero.creature.lookAt(null)
             }
             if (picked === 'stay') {
-                this.closing = false
                 await this.turn(session, moves(session.state, content))
             }
             return
@@ -1070,7 +1100,9 @@ export class Story {
         const today = open.filter((move) => rankOf(move.action.tournament) === month.rank)
         const rest = ofType(list, 'rest')[0]
         const facts = this.facts(session)
-        const first = this.guide.due('month', facts)
+        /** She does not send anybody to work on a first day. */
+        const isFirst = this.isFirstDay(session)
+        const first = isFirst ? null : this.guide.due('month', facts)
         const urgent = first !== null && !this.guide.waits(first) && this.aside?.hello !== true
         if (this.aside !== null && month.month - this.aside.month > 2) {
             this.aside = null
@@ -1089,7 +1121,10 @@ export class Story {
         let page: 'home' | 'work' | 'play' | 'meet' = 'home'
         for (;;) {
             const here: 'home' | 'work' | 'play' | 'meet' = page
-            const lesson: Lesson = this.lesson(here === 'home' ? 'month' : here === 'meet' ? 'meets' : here, facts)
+            const lesson: Lesson =
+                here === 'home' && isFirst
+                    ? UNTAUGHT
+                    : this.lesson(here === 'home' ? 'month' : here === 'meet' ? 'meets' : here, facts)
             const news: Aside | null = here === 'home' && !urgent ? this.aside : null
             if (news || lesson.id !== null) {
                 place.standBy(opening)
@@ -1552,11 +1587,11 @@ export class Story {
     }
 
     /** A print for the book, with the rancher in it or without her. A browser that cannot make one goes on without. */
-    private async snap(session: Session, line: string, together = false): Promise<void> {
+    private async snap(session: Session, line: string, together = false): Promise<Print | null> {
         const { place, panel } = this
         const { hero } = place
         if (!hero) {
-            return
+            return null
         }
         try {
             const name = this.name(session)
@@ -1567,11 +1602,14 @@ export class Story {
                 tallM: hero.creature.heightM * 1.7 + (together ? 1.4 : 0.35),
                 hide: together ? null : (place.lead?.creature.root ?? null),
             })
-            keepPrint({ url, name, line })
+            const print = { url, name, line }
+            keepPrint(print)
             place.audio.play('open')
             panel.showPrint(url)
+            return print
         } catch {
             // There is no picture this time.
+            return null
         }
     }
 
@@ -1833,7 +1871,7 @@ export class Story {
         const first = this.isFirstDay(session)
         // What a supper does is a lesson for the second one. The first is only about what it likes.
         const lesson: Lesson = first
-            ? { id: null, node: () => this.spoken(lead.day.supper, {}), given: () => {} }
+            ? { ...UNTAUGHT, node: () => this.spoken(lead.day.supper, {}) }
             : this.lesson('supper', this.facts(session))
         if (first || lesson.id !== null) {
             place.standBy()
@@ -2206,6 +2244,7 @@ export class Story {
             if (place.hero) {
                 place.hero.keeps = null
             }
+            this.guide.reopenDay(monthView(earlier.state, content), earlier.seed)
             this.keep(earlier)
         } else {
             // The save stays until something new has hatched.

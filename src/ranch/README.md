@@ -48,9 +48,11 @@ in it. To see the opening again, remove that key and the save, and also
 
 The first day with the first creature has its own order: a hand, an outing, a
 supper, and page one. It shows no number and no work, and it ends with a place to
-stop. After it, the rank, the coins, and the row of months each come with the lesson
-that explains them. Only a new player meets it. `lead.json` holds its words under `day`. The key
-`onomancy.ranch.known` remembers the farm whose first day is over.
+stop. A player whom Etta teaches meets it on a first farm, and a player with older
+lessons does not. After it, the rank, the coins, and the row of months each come
+with the lesson or the page that first needs them. `lead.json` holds the words of
+the day under `day`. The key `onomancy.ranch.known` remembers the farm whose page
+is written. A player who left there finds the page open again.
 
 The notice board opens from the first question ("Say a word to the jar.") and from the About page. A dot marks news
 since the last look, on that button and on About. `localStorage` holds the time of the last look, under

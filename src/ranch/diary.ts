@@ -15,17 +15,22 @@ import { h } from './panel.ts'
 const nameIn = (list: readonly { id: string; name: string }[], id: string): string =>
     (list.find((one) => one.id === id)?.name ?? '').toLowerCase()
 
-/** The first month of the first creature, in a few lines. Empty while nothing has happened. */
-export function firstDay(session: Session, content: Content): string[] {
+/**
+ * The first month of the first creature, in a few lines. Empty while nothing has happened. A day that is not over
+ * says nothing about a supper that can still come.
+ */
+export function firstDay(session: Session, content: Content, isOver = false): string[] {
     const { wrote, habits } = lead.day
     let state = stateAt(session, 0)
     const { keyword } = state.creature.origin
     const doings: string[] = []
     let evening = ''
+    let over = isOver
     const note = (says: string, blanks: Blanks = {}): string =>
         fill(says, { NAME: nameOf(keyword), WORD: keyword, ...blanks })
     for (const action of session.actions) {
         if (action.type === 'advance_month') {
+            over = true
             break
         }
         state = reduce(state, action, content)
@@ -49,7 +54,12 @@ export function firstDay(session: Session, content: Content): string[] {
         const said = moment.answer === 'praise' ? wrote.praised : moment.answer === 'scold' ? wrote.scolded : ''
         doings.push(`${part(habits, moment.habit)} ${said}`.trim())
     }
-    return [note(wrote.came), ...doings, fed ? evening : note(wrote.hungry)]
+    if (fed) {
+        doings.push(evening)
+    } else if (over) {
+        doings.push(note(wrote.hungry))
+    }
+    return [note(wrote.came), ...doings]
 }
 
 /** A page of the book: the lines, and the picture of that day when the browser still has it. */
