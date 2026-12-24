@@ -144,13 +144,14 @@ steps 2, 5, and 6 need a person.
 
 The first step is in the pull request that follows this page.
 
-## Decide first
+## Decided
 
-1. **When does a word become a promise?** Today a new breed gives many old words another animal. One more breed
-   changes half of all words, and three change four fifths (2000 words, 2026-12-24). Older links to them stop, and a
-   saved creature can turn into another one. A new food, habit, or rule can do the same to old words, saves, and
-   links (ADR 0020). The default here: add the new breeds and the content of step 4 soon, while there are few
-   players. Then settle all of it with an ADR. After that day, new content needs a version that leaves old words
-   alone. Steps 5 and 6 must wait for this.
-2. **Is the ring an outing or the goal?** This page says an outing. The rules, the ranks, and the harness still treat
-   it as the goal. Steps 1 to 3 work either way. Step 4 needs the answer.
+- **A word is no promise yet** (the owner, 2026-12-24). Nobody plays yet. Breeds, foods, habits, rules, saves, and
+  links may change freely, with no migration and no old version. This ends when the owner decides to show the game to
+  others.
+
+## Still open
+
+- **Is the ring an outing or the goal?** This page says an outing, and the work continues that way until the owner
+  answers. The rules, the ranks, and the harness still treat it as the goal. Steps 1 to 3 work either way. Step 4
+  needs the answer.
