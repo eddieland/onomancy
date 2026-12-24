@@ -49,6 +49,36 @@
         "It looks behind it, sees its own back end, and says hello to it.",
         "It has one of itself. It is quite sure that there were two."
       ]
+    },
+    "flummoth": {
+      "plans": ["flutter"],
+      "coats": ["downy", "plush", "shaggy"],
+      "palettes": ["dusk", "oat", "cloud", "ember", "storm", "honey", "coral", "midnight", "toadstool", "jam"],
+      "lines": [
+        "It bumped into the window, and told the window that it was sorry.",
+        "It asks whether the lamp is on tonight. The lamp is on every night.",
+        "It has one patch on one wing. It would like you to see the other wing first."
+      ]
+    },
+    "thatchback": {
+      "plans": ["lodge"],
+      "coats": ["slick", "plush"],
+      "palettes": ["moss", "copper", "tide", "oat", "jam", "pickle", "honey", "dusk", "marmalade", "storm"],
+      "lines": [
+        "Somebody is in. The door is open a little, and an eye is in it.",
+        "It wipes its foot before it goes in. It has the one foot.",
+        "It says that you must come in some time. You would not fit. It knows."
+      ]
+    },
+    "mulchkin": {
+      "plans": ["sprout"],
+      "coats": ["slick"],
+      "palettes": ["toadstool", "marmalade", "jam", "moss", "dusk", "ember", "oat", "coral", "carnival", "midnight"],
+      "lines": [
+        "It was asleep. It would like that written down.",
+        "It has pulled itself out of the ground for this. It is waiting to hear why.",
+        "Only the leaves are here. The leaves are snoring."
+      ]
     }
   },
   "drills": {

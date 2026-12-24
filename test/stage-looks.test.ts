@@ -39,7 +39,7 @@ test('every plan, and a spread of temperaments, turns up', () => {
         minds.add(temperamentName(looks.temperament))
     }
     for (const plan of PLANS) {
-        expect((plans.get(plan) ?? 0) > 150).toBe(true)
+        expect(plans.get(plan) ?? 0).toBeGreaterThan((2000 / PLANS.length) * 0.75)
     }
     expect(minds.size >= 9).toBe(true)
 })

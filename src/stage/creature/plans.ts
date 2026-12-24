@@ -4,17 +4,34 @@ import { FACE, v3, vary } from './frame.ts'
 import type { Plan } from './plan.ts'
 import { dawdle } from './plans/dawdle.ts'
 import { drift } from './plans/drift.ts'
+import { flutter } from './plans/flutter.ts'
 import { folk } from './plans/folk.ts'
 import { gawp } from './plans/gawp.ts'
 import { inch } from './plans/inch.ts'
+import { lodge } from './plans/lodge.ts'
 import { lump } from './plans/lump.ts'
 import { skulk } from './plans/skulk.ts'
+import { sprout } from './plans/sprout.ts'
 import { stilt } from './plans/stilt.ts'
 import { trundle } from './plans/trundle.ts'
 import { tumble } from './plans/tumble.ts'
 
 /** Every way to be put together. */
-export const PLAN: Record<PlanId, Plan> = { trundle, stilt, dawdle, gawp, skulk, drift, lump, folk, tumble, inch }
+export const PLAN: Record<PlanId, Plan> = {
+    trundle,
+    stilt,
+    dawdle,
+    gawp,
+    skulk,
+    drift,
+    lump,
+    folk,
+    tumble,
+    inch,
+    flutter,
+    lodge,
+    sprout,
+}
 
 export function buildFrame(looks: Looks, life: Life, b: Build): Frame {
     const { shape, plan } = looks

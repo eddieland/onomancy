@@ -59,17 +59,24 @@ class triangle, and the per-breed kits.
 
 The seven character rows belong to the character mode (ADR 0017). They ask
 whether there is one right way to treat a creature. The harness reads all of
-them on the climb order, over the sweep's sampled keywords. Each keyword is
-raised on its own best drill, which is chosen on other seeds. The first three
-rows vary only what the player says. The next three vary only what the player
-does with a month. The last one holds each habit at full strength for a whole
-life. It covers every breed and six training plans.
+them on the climb order. Each keyword is raised on its own best drill, which is
+chosen on other seeds. The mode takes three keywords for each one of the sweep.
+At one hundred, the least common preference between two blanket answers read 0.01
+to 0.08 on the seed alone. The first three rows vary only what the player says.
+The next three vary only what the player does with a month. The last one holds
+each habit at full strength for a whole life. It covers every breed and six
+training plans.
 
-Two of the character rows are thin. The least common preference between two
-blanket answers reads 0.07 against 0.05. The weakest side of any habit reads
-0.338 against 0.33. The liveness row for technique classes has no margin at
-seed 1. It read 0.12 before the character rules and reads 0.10 with them. At
-four other seeds it read 0.11 to 0.26 before, and 0.11 to 0.21 after.
+The liveness row for technique classes has no margin at seed 1. It read 0.12
+before the character rules and reads 0.10 with them. At four other seeds it read
+0.11 to 0.26 before, and 0.11 to 0.21 after.
+
+The player with a habit plan reads the creature as well as the training. A
+habit that takes a share of guard costs a creature with a lot of guard more.
+This player also praises less for haste in the stat that it trains most, and
+more for grit. Both weights are measured and not derived. With eight breeds, the
+earlier player lost for 0.06 of three hundred keywords and won for 0.25. This
+one loses for 0.03 and wins for 0.37.
 
 The access row runs on five times the sweep's seeds. It takes a minimum over
 a few breeds, so one noisy cell decides it. ADR 0017 holds the numbers.

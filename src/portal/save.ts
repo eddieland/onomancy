@@ -33,11 +33,11 @@ import { dispatch, startSession } from './session.ts'
  * to a different life. `parseSave` therefore refuses it. A farm that loads and
  * is quietly someone else's is worse than one that does not load.
  *
- * Version 3 is the version with more than three breeds. A word reads to its
+ * Version 4 is the version with eight breeds. A word reads to its
  * place in the list of breeds, so a longer list gives most words another breed.
  * Each addition to that list needs the next number.
  */
-export const SAVE_VERSION = 3
+export const SAVE_VERSION = 4
 
 /**
  * The intensities and the stances come from the schema, never from a literal

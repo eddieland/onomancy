@@ -1,15 +1,15 @@
 {
   "version": 1,
   "seed": 1,
-  "keywords": 100,
+  "keywords": 300,
   "keywordRuns": 40,
   "habitRuns": 100,
   "shrineVersion": 1,
   "tuningVersion": 6,
   "bestDrills": {
-    "stone-haul": 50,
-    "ridge-circuit": 45,
-    "set-forms": 5,
+    "stone-haul": 165,
+    "ridge-circuit": 109,
+    "set-forms": 26,
     "puzzle-box": 0
   },
   "answers": [
@@ -17,171 +17,171 @@
       "better": "silent",
       "worse": "praise",
       "delta": {
-        "count": 100,
-        "min": -650,
-        "p05": -465,
-        "p25": -165,
-        "p50": 36,
-        "p75": 218,
-        "p95": 476,
-        "max": 801,
-        "meanMilli": 31100
+        "count": 300,
+        "min": -863,
+        "p05": -454,
+        "p25": -125,
+        "p50": 27,
+        "p75": 243,
+        "p95": 557,
+        "max": 886,
+        "meanMilli": 56523
       },
-      "wins": 140,
-      "losses": 100
+      "wins": 180,
+      "losses": 90
     },
     {
       "better": "silent",
       "worse": "scold",
       "delta": {
-        "count": 100,
-        "min": -635,
-        "p05": -436,
-        "p25": -109,
-        "p50": 1,
-        "p75": 93,
-        "p95": 408,
-        "max": 665,
-        "meanMilli": -9550
+        "count": 300,
+        "min": -796,
+        "p05": -510,
+        "p25": -133,
+        "p50": 0,
+        "p75": 131,
+        "p95": 428,
+        "max": 819,
+        "meanMilli": -11040
       },
       "wins": 70,
-      "losses": 90
+      "losses": 130
     },
     {
       "better": "praise",
       "worse": "silent",
       "delta": {
-        "count": 100,
-        "min": -801,
-        "p05": -548,
-        "p25": -223,
-        "p50": -40,
-        "p75": 163,
-        "p95": 414,
-        "max": 650,
-        "meanMilli": -31100
+        "count": 300,
+        "min": -886,
+        "p05": -564,
+        "p25": -245,
+        "p50": -28,
+        "p75": 120,
+        "p95": 433,
+        "max": 863,
+        "meanMilli": -56523
       },
-      "wins": 100,
-      "losses": 140
+      "wins": 90,
+      "losses": 180
     },
     {
       "better": "praise",
       "worse": "scold",
       "delta": {
-        "count": 100,
-        "min": -927,
-        "p05": -636,
+        "count": 300,
+        "min": -965,
+        "p05": -766,
         "p25": -339,
-        "p50": -48,
-        "p75": 146,
-        "p95": 600,
-        "max": 793,
-        "meanMilli": -46230
+        "p50": -70,
+        "p75": 198,
+        "p95": 605,
+        "max": 932,
+        "meanMilli": -66453
       },
-      "wins": 160,
-      "losses": 260
+      "wins": 176,
+      "losses": 253
     },
     {
       "better": "scold",
       "worse": "silent",
       "delta": {
-        "count": 100,
-        "min": -665,
-        "p05": -416,
-        "p25": -98,
-        "p50": -1,
-        "p75": 105,
-        "p95": 388,
-        "max": 635,
-        "meanMilli": 9550
+        "count": 300,
+        "min": -819,
+        "p05": -441,
+        "p25": -133,
+        "p50": -2,
+        "p75": 119,
+        "p95": 506,
+        "max": 796,
+        "meanMilli": 11040
       },
-      "wins": 90,
+      "wins": 130,
       "losses": 70
     },
     {
       "better": "scold",
       "worse": "praise",
       "delta": {
-        "count": 100,
-        "min": -793,
-        "p05": -733,
-        "p25": -171,
-        "p50": 39,
-        "p75": 336,
-        "p95": 630,
-        "max": 927,
-        "meanMilli": 46230
+        "count": 300,
+        "min": -932,
+        "p05": -608,
+        "p25": -200,
+        "p50": 70,
+        "p75": 330,
+        "p95": 763,
+        "max": 965,
+        "meanMilli": 66453
       },
-      "wins": 260,
-      "losses": 160
+      "wins": 253,
+      "losses": 176
     },
     {
       "better": "plan",
       "worse": "silent",
       "delta": {
-        "count": 100,
-        "min": -465,
-        "p05": -320,
-        "p25": -50,
-        "p50": 144,
+        "count": 300,
+        "min": -990,
+        "p05": -300,
+        "p25": 0,
+        "p50": 205,
         "p75": 430,
-        "p95": 739,
-        "max": 877,
-        "meanMilli": 186420
+        "p95": 758,
+        "max": 935,
+        "meanMilli": 208806
       },
-      "wins": 370,
-      "losses": 30
+      "wins": 366,
+      "losses": 36
     },
     {
       "better": "plan",
       "worse": "praise",
       "delta": {
-        "count": 100,
-        "min": -391,
-        "p05": -241,
-        "p25": 6,
-        "p50": 162,
-        "p75": 390,
-        "p95": 703,
-        "max": 980,
-        "meanMilli": 207330
+        "count": 300,
+        "min": -665,
+        "p05": -202,
+        "p25": 32,
+        "p50": 197,
+        "p75": 425,
+        "p95": 805,
+        "max": 974,
+        "meanMilli": 245560
       },
-      "wins": 290,
-      "losses": 20
+      "wins": 306,
+      "losses": 26
     },
     {
       "better": "plan",
       "worse": "scold",
       "delta": {
-        "count": 100,
-        "min": -549,
-        "p05": -350,
-        "p25": -99,
-        "p50": 113,
-        "p75": 465,
-        "p95": 742,
-        "max": 877,
-        "meanMilli": 171410
+        "count": 300,
+        "min": -998,
+        "p05": -416,
+        "p25": -41,
+        "p50": 191,
+        "p75": 508,
+        "p95": 754,
+        "max": 934,
+        "meanMilli": 200473
       },
-      "wins": 330,
-      "losses": 60
+      "wins": 386,
+      "losses": 83
     },
     {
       "better": "plan",
       "worse": "fickle",
       "delta": {
-        "count": 100,
-        "min": -401,
-        "p05": -246,
-        "p25": -7,
-        "p50": 157,
-        "p75": 376,
-        "p95": 620,
-        "max": 830,
-        "meanMilli": 180410
+        "count": 300,
+        "min": -821,
+        "p05": -228,
+        "p25": 30,
+        "p50": 231,
+        "p75": 401,
+        "p95": 684,
+        "max": 860,
+        "meanMilli": 216926
       },
-      "wins": 300,
-      "losses": 30
+      "wins": 373,
+      "losses": 33
     }
   ],
   "pastimes": [
@@ -189,32 +189,32 @@
       "better": "playful",
       "worse": "balanced",
       "delta": {
-        "count": 100,
-        "min": -776,
-        "p05": -475,
-        "p25": -122,
-        "p50": 26,
-        "p75": 360,
-        "p95": 766,
-        "max": 916,
-        "meanMilli": 94160
+        "count": 300,
+        "min": -1000,
+        "p05": -565,
+        "p25": -153,
+        "p50": 68,
+        "p75": 405,
+        "p95": 845,
+        "max": 967,
+        "meanMilli": 115763
       },
-      "wins": 270,
-      "losses": 120
+      "wins": 310,
+      "losses": 130
     },
     {
       "better": "idler",
       "worse": "balanced",
       "delta": {
-        "count": 100,
+        "count": 300,
         "min": -1000,
         "p05": -1000,
         "p25": -1000,
         "p50": -1000,
         "p75": -1000,
-        "p95": -725,
-        "max": -125,
-        "meanMilli": -964140
+        "p95": -979,
+        "max": 0,
+        "meanMilli": -979030
       },
       "wins": 0,
       "losses": 980
@@ -253,10 +253,28 @@
         "longsock/focus:stone-haul": 649,
         "longsock/focus:ridge-circuit": 81,
         "longsock/focus:set-forms": 0,
-        "longsock/focus:puzzle-box": 140
+        "longsock/focus:puzzle-box": 140,
+        "flummoth/balanced": -255,
+        "flummoth/train-heavy": -80,
+        "flummoth/focus:stone-haul": 56,
+        "flummoth/focus:ridge-circuit": -289,
+        "flummoth/focus:set-forms": 116,
+        "flummoth/focus:puzzle-box": 254,
+        "thatchback/balanced": 979,
+        "thatchback/train-heavy": -719,
+        "thatchback/focus:stone-haul": 627,
+        "thatchback/focus:ridge-circuit": 11,
+        "thatchback/focus:set-forms": 0,
+        "thatchback/focus:puzzle-box": 250,
+        "mulchkin/balanced": 727,
+        "mulchkin/train-heavy": 96,
+        "mulchkin/focus:stone-haul": 484,
+        "mulchkin/focus:ridge-circuit": -145,
+        "mulchkin/focus:set-forms": 0,
+        "mulchkin/focus:puzzle-box": 396
       },
-      "best": 943,
-      "worst": -445
+      "best": 979,
+      "worst": -719
     },
     {
       "habit": "napping",
@@ -290,10 +308,28 @@
         "longsock/focus:stone-haul": 123,
         "longsock/focus:ridge-circuit": -625,
         "longsock/focus:set-forms": 0,
-        "longsock/focus:puzzle-box": -30
+        "longsock/focus:puzzle-box": -30,
+        "flummoth/balanced": -449,
+        "flummoth/train-heavy": 706,
+        "flummoth/focus:stone-haul": 150,
+        "flummoth/focus:ridge-circuit": -461,
+        "flummoth/focus:set-forms": 272,
+        "flummoth/focus:puzzle-box": -32,
+        "thatchback/balanced": -291,
+        "thatchback/train-heavy": 1000,
+        "thatchback/focus:stone-haul": 97,
+        "thatchback/focus:ridge-circuit": -725,
+        "thatchback/focus:set-forms": 0,
+        "thatchback/focus:puzzle-box": -20,
+        "mulchkin/balanced": -134,
+        "mulchkin/train-heavy": 640,
+        "mulchkin/focus:stone-haul": 187,
+        "mulchkin/focus:ridge-circuit": -648,
+        "mulchkin/focus:set-forms": 0,
+        "mulchkin/focus:puzzle-box": -84
       },
-      "best": 977,
-      "worst": -625
+      "best": 1000,
+      "worst": -725
     },
     {
       "habit": "showing-off",
@@ -327,10 +363,28 @@
         "longsock/focus:stone-haul": -721,
         "longsock/focus:ridge-circuit": 217,
         "longsock/focus:set-forms": 0,
-        "longsock/focus:puzzle-box": 50
+        "longsock/focus:puzzle-box": 50,
+        "flummoth/balanced": 194,
+        "flummoth/train-heavy": 29,
+        "flummoth/focus:stone-haul": 19,
+        "flummoth/focus:ridge-circuit": 599,
+        "flummoth/focus:set-forms": -724,
+        "flummoth/focus:puzzle-box": 529,
+        "thatchback/balanced": -200,
+        "thatchback/train-heavy": -31,
+        "thatchback/focus:stone-haul": -808,
+        "thatchback/focus:ridge-circuit": 95,
+        "thatchback/focus:set-forms": 0,
+        "thatchback/focus:puzzle-box": -57,
+        "mulchkin/balanced": -33,
+        "mulchkin/train-heavy": 68,
+        "mulchkin/focus:stone-haul": -502,
+        "mulchkin/focus:ridge-circuit": 185,
+        "mulchkin/focus:set-forms": -160,
+        "mulchkin/focus:puzzle-box": 180
       },
       "best": 692,
-      "worst": -721
+      "worst": -808
     },
     {
       "habit": "roughhousing",
@@ -364,10 +418,28 @@
         "longsock/focus:stone-haul": -337,
         "longsock/focus:ridge-circuit": 740,
         "longsock/focus:set-forms": -270,
-        "longsock/focus:puzzle-box": -664
+        "longsock/focus:puzzle-box": -664,
+        "flummoth/balanced": 522,
+        "flummoth/train-heavy": 8,
+        "flummoth/focus:stone-haul": 357,
+        "flummoth/focus:ridge-circuit": 975,
+        "flummoth/focus:set-forms": -664,
+        "flummoth/focus:puzzle-box": -176,
+        "thatchback/balanced": 578,
+        "thatchback/train-heavy": -976,
+        "thatchback/focus:stone-haul": -517,
+        "thatchback/focus:ridge-circuit": 460,
+        "thatchback/focus:set-forms": -470,
+        "thatchback/focus:puzzle-box": -892,
+        "mulchkin/balanced": 259,
+        "mulchkin/train-heavy": -151,
+        "mulchkin/focus:stone-haul": -319,
+        "mulchkin/focus:ridge-circuit": 653,
+        "mulchkin/focus:set-forms": -740,
+        "mulchkin/focus:puzzle-box": -349
       },
-      "best": 770,
-      "worst": -664
+      "best": 975,
+      "worst": -976
     },
     {
       "habit": "gorging",
@@ -401,10 +473,28 @@
         "longsock/focus:stone-haul": 679,
         "longsock/focus:ridge-circuit": -10,
         "longsock/focus:set-forms": 0,
-        "longsock/focus:puzzle-box": -455
+        "longsock/focus:puzzle-box": -455,
+        "flummoth/balanced": -197,
+        "flummoth/train-heavy": -20,
+        "flummoth/focus:stone-haul": -405,
+        "flummoth/focus:ridge-circuit": -158,
+        "flummoth/focus:set-forms": -389,
+        "flummoth/focus:puzzle-box": -147,
+        "thatchback/balanced": 706,
+        "thatchback/train-heavy": -730,
+        "thatchback/focus:stone-haul": 671,
+        "thatchback/focus:ridge-circuit": -31,
+        "thatchback/focus:set-forms": 0,
+        "thatchback/focus:puzzle-box": -467,
+        "mulchkin/balanced": 459,
+        "mulchkin/train-heavy": 189,
+        "mulchkin/focus:stone-haul": 419,
+        "mulchkin/focus:ridge-circuit": -307,
+        "mulchkin/focus:set-forms": 0,
+        "mulchkin/focus:puzzle-box": -447
       },
-      "best": 679,
-      "worst": -489
+      "best": 706,
+      "worst": -730
     },
     {
       "habit": "wandering",
@@ -438,10 +528,28 @@
         "longsock/focus:stone-haul": -587,
         "longsock/focus:ridge-circuit": 207,
         "longsock/focus:set-forms": 0,
-        "longsock/focus:puzzle-box": 0
+        "longsock/focus:puzzle-box": 0,
+        "flummoth/balanced": -202,
+        "flummoth/train-heavy": -703,
+        "flummoth/focus:stone-haul": -210,
+        "flummoth/focus:ridge-circuit": 347,
+        "flummoth/focus:set-forms": -689,
+        "flummoth/focus:puzzle-box": 0,
+        "thatchback/balanced": -135,
+        "thatchback/train-heavy": -15,
+        "thatchback/focus:stone-haul": -683,
+        "thatchback/focus:ridge-circuit": 481,
+        "thatchback/focus:set-forms": 0,
+        "thatchback/focus:puzzle-box": 0,
+        "mulchkin/balanced": 237,
+        "mulchkin/train-heavy": 244,
+        "mulchkin/focus:stone-haul": -542,
+        "mulchkin/focus:ridge-circuit": 426,
+        "mulchkin/focus:set-forms": -220,
+        "mulchkin/focus:puzzle-box": 0
       },
       "best": 619,
-      "worst": -587
+      "worst": -703
     },
     {
       "habit": "clinging",
@@ -475,10 +583,28 @@
         "longsock/focus:stone-haul": 216,
         "longsock/focus:ridge-circuit": -632,
         "longsock/focus:set-forms": 0,
-        "longsock/focus:puzzle-box": 70
+        "longsock/focus:puzzle-box": 70,
+        "flummoth/balanced": -293,
+        "flummoth/train-heavy": -60,
+        "flummoth/focus:stone-haul": -138,
+        "flummoth/focus:ridge-circuit": -699,
+        "flummoth/focus:set-forms": 499,
+        "flummoth/focus:puzzle-box": -617,
+        "thatchback/balanced": -231,
+        "thatchback/train-heavy": -60,
+        "thatchback/focus:stone-haul": 122,
+        "thatchback/focus:ridge-circuit": -273,
+        "thatchback/focus:set-forms": 0,
+        "thatchback/focus:puzzle-box": -210,
+        "mulchkin/balanced": 33,
+        "mulchkin/train-heavy": 369,
+        "mulchkin/focus:stone-haul": 113,
+        "mulchkin/focus:ridge-circuit": -123,
+        "mulchkin/focus:set-forms": 0,
+        "mulchkin/focus:puzzle-box": -23
       },
       "best": 755,
-      "worst": -632
+      "worst": -699
     },
     {
       "habit": "watching",
@@ -512,10 +638,28 @@
         "longsock/focus:stone-haul": -475,
         "longsock/focus:ridge-circuit": 128,
         "longsock/focus:set-forms": 0,
-        "longsock/focus:puzzle-box": 130
+        "longsock/focus:puzzle-box": 130,
+        "flummoth/balanced": -236,
+        "flummoth/train-heavy": -70,
+        "flummoth/focus:stone-haul": -506,
+        "flummoth/focus:ridge-circuit": -111,
+        "flummoth/focus:set-forms": 360,
+        "flummoth/focus:puzzle-box": 245,
+        "thatchback/balanced": -864,
+        "thatchback/train-heavy": -910,
+        "thatchback/focus:stone-haul": -432,
+        "thatchback/focus:ridge-circuit": -116,
+        "thatchback/focus:set-forms": 0,
+        "thatchback/focus:puzzle-box": 120,
+        "mulchkin/balanced": -472,
+        "mulchkin/train-heavy": -558,
+        "mulchkin/focus:stone-haul": -194,
+        "mulchkin/focus:ridge-circuit": -62,
+        "mulchkin/focus:set-forms": 0,
+        "mulchkin/focus:puzzle-box": 363
       },
       "best": 365,
-      "worst": -835
+      "worst": -910
     }
   ],
   "assertions": [
@@ -528,25 +672,25 @@
     {
       "id": "a-habit-plan-beats-random-answers",
       "passed": true,
-      "observed": 300,
+      "observed": 373,
       "threshold": 250
     },
     {
       "id": "a-habit-plan-seldom-costs",
       "passed": true,
-      "observed": 30,
+      "observed": 33,
       "threshold": 50
     },
     {
       "id": "pastimes-are-worth-using",
       "passed": true,
-      "observed": 270,
+      "observed": 310,
       "threshold": 100
     },
     {
       "id": "pastimes-do-not-pull-away",
       "passed": true,
-      "observed": 26,
+      "observed": 68,
       "threshold": 330
     },
     {

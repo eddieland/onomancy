@@ -195,5 +195,12 @@ export const holdTwo = (a: number, b: number, t: number): Hold => ({
     share: [1 - t, t, 0, 0],
 })
 
+/** Between the two nearest bones of a chain: `t` goes from its first bone (0) to its last (1). */
+export function holdAlong(chain: readonly number[], t: number): Hold {
+    const f = Math.max(0, Math.min(1, t)) * (chain.length - 1)
+    const i = Math.min(chain.length - 2, Math.floor(f))
+    return chain.length < 2 ? holdOne(chain[0]) : holdTwo(chain[i], chain[i + 1], f - i)
+}
+
 export const tone = (color: Color, by: number): Color => new Color().copy(color).multiplyScalar(by)
 export const blend = (a: Color, b: Color, t: number): Color => new Color().copy(a).lerp(b, t)

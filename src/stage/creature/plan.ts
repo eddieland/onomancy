@@ -4,6 +4,7 @@ import type { Move, MoveId } from './acting.ts'
 import type { Build, FaceSizes, Figure, Frame, Life } from './frame.ts'
 import { v3 } from './frame.ts'
 import type { Kit } from './parts.ts'
+import type { Channel } from './pose.ts'
 
 /** What a body plan is. Each has a file in `plans/`. `docs/creatures.md` lists the other places that name a plan. */
 export interface Plan {
@@ -26,7 +27,7 @@ export interface Plan {
  */
 export interface Manner {
     /** How it moves from place to place. `gaits.ts` has them all. */
-    gait: 'step' | 'swim' | 'roll' | 'inch'
+    gait: 'step' | 'swim' | 'roll' | 'inch' | 'flit' | 'slide'
     /** It stays above the ground, so a slope does not tilt it. */
     airborne: boolean
     upright: boolean
@@ -70,6 +71,8 @@ export interface Manner {
     arch?: number[]
     /** Radians the front comes up when one without legs sits. */
     rears?: number
+    /** How it holds its face and itself when nothing has happened yet. */
+    mien?: Partial<Record<Channel, number>>
     /** What it scratches itself with. */
     scratch: 'hand' | 'foot'
 }
@@ -85,8 +88,10 @@ export interface Tuck {
     head: [number, number]
     /** Part of its size that the head loses. */
     small: number
-    /** How far all of it sinks, in body heights. */
+    /** Part of it, from the feet to the crown, that goes into the ground. */
     sink: number
+    /** Part of the way back to its middle that the chest and the neck go. */
+    draw?: number
     /** Radians that each joint of the back curls down and to the side. */
     curl: [number, number]
 }

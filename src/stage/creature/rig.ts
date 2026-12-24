@@ -50,6 +50,9 @@ export class Rig {
     /** How far it is along the back from the hips to the chest, for a body that draws itself together. */
     private readonly links: { y: number; z: number }[] = []
     private readonly bends: number[]
+    private drawn = false
+    /** How far a foot that slides goes behind the hips and ahead of them. It stays on the ground when the body tips. */
+    private readonly soleM = { behind: 0, ahead: 0 }
 
     constructor(body: Body, manner: Manner) {
         this.body = body
@@ -63,7 +66,9 @@ export class Rig {
         const { heightM, middle, hoverM } = body.size
         body.group.position.set(0, 0, -middle.z)
         const skin = body.group.children.find((child) => child.name === 'creature-skin')
-        const scan = skin ? underside(skin, body, middle.z) : { belly: 0.2 * heightM, wide: body.size.radiusM * 0.6 }
+        const scan = skin
+            ? underside(skin, body, middle.z)
+            : { belly: 0.2 * heightM, wide: body.size.radiusM * 0.6, behind: 0, ahead: 0 }
         const legs = body.limbs.filter((limb) => limb.kind === 'leg')
         const some = legs.length > 0 ? legs : body.limbs
         this.legM = some.reduce((sum, limb) => sum + limb.upperM + limb.lowerM, 0) / Math.max(1, some.length)
@@ -86,6 +91,9 @@ export class Rig {
         this.faceInHead = body.size.face.clone().sub(head)
         const pelvis = at(body.pelvis)
         const chest = at(body.chest)
+        if (manner.gait === 'slide') {
+            this.soleM = { behind: pelvis.z - scan.behind, ahead: scan.ahead - pelvis.z }
+        }
         const long = Math.hypot(chest.z - pelvis.z, chest.y - pelvis.y)
         if (hoverM > 0) {
             this.sitDropM = hoverM * 0.7
@@ -138,6 +146,8 @@ export class Rig {
             from.y + c.riseM - Math.min(downM + sit * this.sitDropM, this.sitDropM * 1.02 + this.clearM * 0.15),
             from.z + p.shiftZ * heightM,
         )
+        const { behind, ahead } = this.soleM
+        pelvis.position.y += Math.max(0, Math.sin(pitch) * ahead, -Math.sin(pitch * manner.hips) * behind)
         // Turning the head far takes the body with it.
         const lookYaw = c.lookYaw + p.headY
         const inHead = clamp(lookYaw, -manner.headTurnRad, manner.headTurnRad)
@@ -176,10 +186,24 @@ export class Rig {
             for (const { upper } of body.limbs) {
                 upper.scale.setScalar(upper.parent === chest ? short / puff : short)
             }
-            pelvis.position.y -= manner.tuck.sink * tuck * heightM
+            pelvis.position.y -= manner.tuck.sink * tuck * body.size.crown.y
+            const in01 = 1 - (manner.tuck.draw ?? 0) * tuck
+            if (in01 < 1 || this.drawn) {
+                this.drawn = in01 < 1
+                this.drawTo(chest, in01)
+            }
         }
         if (manner.arch) {
             pelvis.position.z -= this.drawnIn(p.arch)
+        }
+
+        for (const { how, bone } of body.hinges) {
+            const on = clamp01((p[how.channel] - how.from) / (how.to - how.from))
+            if (how.axis === 'size') {
+                bone.scale.setScalar(Math.max(0.001, on))
+            } else {
+                bone.rotation[how.axis] = on * how.by
+            }
         }
 
         // The head keeps its own level, as a bird's does, but not perfectly.
@@ -213,10 +237,19 @@ export class Rig {
             joint.rotation.set((neckPitch - tilt) / m, (yaw * 0.42) / m, (roll * 0.35) / m, 'YXZ')
             const at = rest.get(joint)
             if (at) {
-                joint.position.set(at.x, at.y + reachM * 0.25, at.z + reachM)
+                const near = 1 - (manner.tuck?.draw ?? 0) * tuck
+                joint.position.set(at.x, at.y * near + reachM * 0.25, at.z * near + reachM)
             }
         }
         head.rotation.set(headPitch - neckPitch, yaw * 0.58, roll * 0.65, 'YXZ')
+    }
+
+    /** Puts a joint this much of its way from the one before it. */
+    private drawTo(bone: Bone, share: number): void {
+        const at = this.body.rest.get(bone)
+        if (at) {
+            bone.position.copy(at).multiplyScalar(share)
+        }
     }
 
     /** Half of what a body loses in length when it draws itself together, so that it does so about its middle. */
@@ -263,15 +296,20 @@ export class Rig {
     }
 }
 
-/** How high the belly is, and half of how wide it is. */
-function underside(skin: Object3D, body: Body, middleM: number): { belly: number; wide: number } {
+/** How high the belly is, half of how wide it is, and from where to where it is near the ground. */
+function underside(
+    skin: Object3D,
+    body: Body,
+    middleM: number,
+): { belly: number; wide: number; behind: number; ahead: number } {
     const { heightM, radiusM } = body.size
     if (!(skin instanceof Mesh)) {
-        return { belly: heightM * 0.2, wide: radiusM * 0.6 }
+        return { belly: heightM * 0.2, wide: radiusM * 0.6, behind: 0, ahead: 0 }
     }
     const at = (skin.geometry as BufferGeometry).getAttribute('position')
     let belly = heightM
     let wide = 0
+    let [behind, ahead] = [middleM, middleM]
     for (let i = 0; i < at.count; i++) {
         const x = Math.abs(at.getX(i))
         const y = at.getY(i)
@@ -282,8 +320,12 @@ function underside(skin: Object3D, body: Body, middleM: number): { belly: number
         if (y > heightM * 0.3 && y < heightM * 0.6) {
             wide = Math.max(wide, x)
         }
+        if (y < heightM * 0.05) {
+            behind = Math.min(behind, at.getZ(i))
+            ahead = Math.max(ahead, at.getZ(i))
+        }
     }
-    return { belly, wide }
+    return { belly, wide, behind, ahead }
 }
 
 const inverse = new Matrix4()

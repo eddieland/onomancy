@@ -8,7 +8,7 @@ import { addBack } from './back.ts'
 import { FUR_M, addCoat, addShells, shade } from './coat.ts'
 import { addBrows, addEyes, addLids, addMouth, addNose, addWhiskers, eyeOpen } from './face.ts'
 import { addDress } from './folk.ts'
-import type { LimbPlan } from './frame.ts'
+import type { Hinge, LimbPlan } from './frame.ts'
 import { Build, lifeOf } from './frame.ts'
 import { buildHead } from './head.ts'
 import type { EyeUniforms, SkinUniforms } from './materials.ts'
@@ -58,6 +58,8 @@ export interface Body {
     tail: Bone[]
     ears: Bone[][]
     skirts: Bone[][]
+    wings: { side: 1 | -1; low: boolean; root: Bone; tip: Bone }[]
+    hinges: { how: Hinge; bone: Bone }[]
     face: Face
     /** Rest position of any bone, relative to its parent: what to add an offset to. */
     rest: Map<Bone, Vector3>
@@ -286,6 +288,15 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
         mesh('fur', geometry, furMaterial(skinUniforms, 88 / Math.sqrt(scale)), false)
     }
 
+    const hinges = (frame.hinges ?? []).map((how) => ({ how, bone: bones[how.joint] }))
+    for (const {
+        how: { axis },
+        bone,
+    } of hinges) {
+        // What only grows in a move is not there yet.
+        bone.scale.setScalar(axis === 'size' ? 0.001 : 1)
+    }
+
     const byName: Record<string, Bone> = Object.fromEntries(bones.map((bone) => [bone.name, bone]))
     const rest = new Map(bones.map((bone) => [bone, bone.position.clone()]))
     const pick = (list: number[]): Bone[] => list.map((i) => bones[i])
@@ -316,6 +327,13 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
         tail: pick(tail),
         ears: ears.map((chain) => pick(chain)),
         skirts: frame.skirts.map((chain) => pick(chain)),
+        wings: (frame.wings ?? []).map(({ side: of, low, joints: [root, tip] }) => ({
+            side: of,
+            low,
+            root: bones[root],
+            tip: bones[tip],
+        })),
+        hinges,
         face: faceOf(kit, bones, rest, scale, skinUniforms, eyeUniforms),
         rest,
         size: {

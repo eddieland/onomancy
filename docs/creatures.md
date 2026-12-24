@@ -14,6 +14,9 @@ From the left:
 | Mirefox | high shoulders and a tail | slinks | your sandwich |
 | Rollick | a ball of blunt burrs | rolls, and rolls too far | to arrive first |
 | Longsock | a long sock with a cuff and a loose toe | inches | to find its other half |
+| Flummoth | a round body with four small, crumpled wings | flutters, not straight, and into things | the lamp |
+| Thatchback | a snail whose shell is a cottage with a chimney | slides, and goes in and shuts the door | to be asked in |
+| Mulchkin | a bulb on two thin roots, under tall leaves | walks, and digs itself in to sleep | five more minutes |
 
 Each breed has one plan. A child tells the plans apart by their shadows.
 
@@ -66,10 +69,21 @@ Most plans need no new machinery. These parts of a `manner` do the unusual work:
 
 | Field | What it does |
 | --- | --- |
-| `gait` | `step` walks, `swim` floats, `roll` turns the body over, `inch` arches it |
-| `tuck` | hides the limbs and the head, for a ball, a shell, or a coil |
+| `gait` | `step` walks, `swim` floats, `roll` turns the body over, `inch` arches it, `flit` flies, `slide` goes on one foot |
+| `mien` | its face and its stance when nothing has happened: sleepy, cross, or hopeful |
+| `tuck` | hides the limbs and the head, for a ball, a shell, or a coil. `sink` puts it into the ground, and `draw` pulls its neck in |
 | `arch`, `bends` | say how much each joint of the back bends |
 | `rears` | how far a plan without legs lifts its front to sit |
+
+The rest is in what `build` returns:
+
+| Field | What it does |
+| --- | --- |
+| `skirts` | chains that trail after the body. One that starts upward stands up: a leaf, a feeler, smoke |
+| `wings` | cloth wings with a root and a tip. They go where hands go, and `flap` beats them |
+| `hinges` | a part that one number of the pose turns or grows: a door, a lid, earth around a hole |
+
+`growths.ts` draws leaves, feelers, and felt balls on such chains.
 
 `src/stage/looks/words.ts` can tie a word to a plan, for the lab. In the game the
 breed decides, because each breed has one plan.

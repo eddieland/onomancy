@@ -92,8 +92,8 @@ a past creature (ADR 0008), so the view folds the log through the sim's
 
 ## Saves
 
-`SAVE_VERSION` is 2. `parseSave` refuses version 1. Every regimen action now
-draws for a moment, so a version 1 log replays to a different life.
+`parseSave` refuses every `SAVE_VERSION` but its own. A change to the breeds or to
+the rules adds 1, because an older log then replays to a different life.
 
 ## Links
 

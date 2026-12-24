@@ -40,12 +40,14 @@ import {
     stanceNames,
     sweepPolicyNames,
     sweepSample,
+    neighbours,
 } from '@harness/sweep'
 import {
     SHRINE_CONTRARIAN_SHARE,
     SHRINE_FLOOR_SHARE,
     SHRINE_SPREAD_SHARE,
     chiSquareCriticalMilli,
+    ACCESS_NEIGHBOURS,
 } from '@harness/targets'
 import { consultShrine, innateTechniques, rankIndex } from '@sim/index'
 
@@ -212,13 +214,17 @@ describe('the access experiment', () => {
         }
     })
 
-    it('covers every ordered pair, on the same seeds, under every stance', () => {
+    it('covers each breed and its neighbours, on the same seeds, under every stance', () => {
         const cells = runAccessCells(1, 3, content)
         const breeds = content.breeds.map((breed) => breed.id)
-        expect(cells).toHaveLength(breeds.length * breeds.length)
         expect(cells.map((cell) => `${cell.stats}|${cell.access}`)).toEqual(
-            breeds.flatMap((stats) => breeds.map((access) => `${stats}|${access}`)),
+            breeds.flatMap((stats, i) => neighbours(i, content).map((access) => `${stats}|${access.id}`)),
         )
+
+        for (const [i, breed] of content.breeds.entries()) {
+            expect(neighbours(i, content)).toContain(breed)
+            expect(neighbours(i, content)).toHaveLength(Math.min(breeds.length, ACCESS_NEIGHBOURS + 1))
+        }
 
         for (const cell of cells) {
             expect(Object.keys(cell.byPolicy)).toEqual([...stanceNames()])
