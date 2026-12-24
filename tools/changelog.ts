@@ -1,14 +1,13 @@
 /**
  * What changed for a player: the words on the ranch's notice board (`src/ranch/news.ts`), read when the site is built.
  *
- * The words are the titles of the pull requests merged to main, from git. The repository is private and the page is
- * public. The page therefore gets a time and a line of text, and nothing else. A title that names a person or holds a
- * link or a hash stays off the page.
+ * The words are the titles of the pull requests merged to main, from git. The page is for players. It therefore gets a
+ * time and a line of text, and nothing else. A title that names a person or holds a link or a hash stays off the page.
  *
- * Vercel clones only the last ten commits, and it cannot fetch the rest of a private repository. `changelog.json`
- * therefore records the older ones by the number of the pull request: when it merged, and what to say. `null` leaves
- * it out. An entry there also replaces a title that does not speak to a player. Such an entry needs no `at` before its
- * pull request merges. `pnpm changelog` adds what the file does not have yet.
+ * Vercel clones only the last ten commits. `changelog.json` therefore records the older ones by the number of the pull
+ * request: when it merged, and what to say. `null` leaves it out. An entry there also replaces a title that does not
+ * speak to a player. Such an entry needs no `at` before its pull request merges. `pnpm changelog` adds what the file
+ * does not have yet.
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'

@@ -138,7 +138,7 @@ reads. See [`src/cli/README.md`](src/cli/README.md) for the grammar.
   `snapshots/generations/chained-runs.json`
 - 100 sampled keywords under ten policies, plus the access experiment, into
   `snapshots/shrine/keyword-sweep.json`
-- the same keywords under eight players, plus a grid of habits, into
+- 300 keywords under eight players, plus a grid of habits, into
   `snapshots/character/character.json`
 - the centre of every breed raised in eight ways, into
   `snapshots/breeds/breeds.json`
@@ -193,10 +193,11 @@ brief at [`docs/brief/web-client.md`](docs/brief/web-client.md) and the Feel
 section, at the owner's request. The React tasks are open.
 
 **All thirty-two assertions pass on the committed tuning.** Five belong to
-single mode, ten to chained mode, eight to the sweep, seven to the
+single mode, ten to chained mode, and eight to the sweep. Seven belong to the
 character mode, and two to the breeds mode. The files in `snapshots/` hold the
 current numbers. The table shows an earlier run, when the game had three breeds.
-The two uniformity thresholds rise with the number of breeds.
+The two uniformity thresholds rise with the number of breeds. The table omits
+`money-stays-bounded` and the two breeds rows.
 
 | Assertion | Observed | Threshold |
 | --- | --- | --- |

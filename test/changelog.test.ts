@@ -1,4 +1,4 @@
-/** What the notice board may say. The repository is private and the page is public, so a title is not trusted. */
+/** What the notice board may say. The page is for players, so a title is not trusted. */
 import { describe, expect, it } from 'vitest'
 
 import { allowedBehind, isPublic, mergedIn, newsFrom, readRecord, wordsOf } from '../tools/changelog.ts'

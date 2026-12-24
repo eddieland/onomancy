@@ -167,9 +167,9 @@ never see this repository.
 - The page shows a day and a line of text. Never put a link, a name of a real
   person, or a commit hash there. The code catches the common ones only, so
   read your title as a stranger does before you merge.
-- A build on Vercel sees ten commits and cannot fetch more. When the check says
-  that the file is too far behind, run `pnpm changelog`. Read each line that it
-  adds before you commit it.
+- A build on Vercel clones only ten commits. When the check says that the file
+  is too far behind, run `pnpm changelog`. Read each line that it adds before
+  you commit it.
 - The check allows a pull request to be five merges behind. It allows `main` to
   be nine behind, so `main` fails before a line is lost. One green pull request
   therefore does not make `main` fail. Five that merge on old checks can.
