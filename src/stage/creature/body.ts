@@ -16,6 +16,7 @@ import { beadMaterial, eyeMaterial, furMaterial, hardMaterial, skinMaterial, tuf
 import { MeshBuffer } from './mesh-buffer.ts'
 import type { Skin } from './mesher.ts'
 import { skinOver } from './mesher.ts'
+import { addOdd } from './odd.ts'
 import { Painter } from './paint.ts'
 import type { Kit } from './parts.ts'
 import { PLAN, buildFrame } from './plans.ts'
@@ -200,6 +201,7 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
     }
     addBack(own('back'))
     PLAN[looks.plan].addParts?.(own('own'))
+    addOdd(own('odd'))
     if (looks.dress) {
         addDress(own('dress'), looks.dress)
     }
@@ -239,6 +241,7 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
         uDirt: { value: 0 },
         uGrey: { value: 0 },
         uTallM: { value: (frame.skull.y + frame.skullM) * scale },
+        uNight: { value: looks.rare === 'starry' ? 1 / scale : 0 },
     }
     const eyeUniforms: EyeUniforms = {
         uGaze: { value: new Vector2() },

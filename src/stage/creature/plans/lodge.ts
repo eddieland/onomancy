@@ -4,7 +4,7 @@ import { Color } from 'three'
 import { clamp01, lerp, smoothstep } from '../../core/rng.ts'
 import { brows, fierce, lids } from '../acting.ts'
 import type { Hinge } from '../frame.ts'
-import { SIDES, nth, v3, vary } from '../frame.ts'
+import { SIDES, kindOf, nth, v3, vary } from '../frame.ts'
 import { bead, chainOf, feeler, stalk } from '../growths.ts'
 import { blend, holdAlong, holdOne, sheet, tone, tube } from '../mesh-buffer.ts'
 import type { Kit } from '../parts.ts'
@@ -202,22 +202,83 @@ export const lodge: Plan = {
     },
 }
 
+/** What somebody built there. The first three numbers are parts of the plan's own size. */
+interface Home {
+    wide: number
+    wall: number
+    roof: number
+    /** How far the roof reaches at each height, from 1 at the wall to 0 at its point. */
+    fall: (up: number) => number
+    /** How far its point leans back. */
+    lean: number
+    /** Coats of straw. With one it is not straw. */
+    tiers: number
+    cover: 'straw' | 'turf' | 'cloth' | 'cap'
+}
+
+const HOMES: readonly Home[] = [
+    // A cottage. This is what the others wanted to be.
+    {
+        wide: 1,
+        wall: 1,
+        roof: 1,
+        fall: (up) => (1 - up) ** 0.86 * (1 + 0.16 * Math.sin(up * Math.PI * 1.1)),
+        lean: 1,
+        tiers: 3,
+        cover: 'straw',
+    },
+    // A tower, for one who likes to see who is coming.
+    { wide: 0.74, wall: 1.9, roof: 1.25, fall: (up) => (1 - up) ** 1.1 * 1.08, lean: 0.5, tiers: 4, cover: 'straw' },
+    // A mound with grass on it. It came with the hill.
+    {
+        wide: 1.14,
+        wall: 0.86,
+        roof: 0.72,
+        fall: (up) => Math.sqrt(1 - up * up) * 0.88,
+        lean: 0,
+        tiers: 1,
+        cover: 'turf',
+    },
+    // A tent. It says that it is on holiday.
+    {
+        wide: 1.02,
+        wall: 0.8,
+        roof: 1.45,
+        fall: (up) => 0.12 * (1 - up) + 0.86 * (1 - up) ** 2.1,
+        lean: 0.25,
+        tiers: 1,
+        cover: 'cloth',
+    },
+    // A mushroom. The rent is low.
+    {
+        wide: 0.84,
+        wall: 1.25,
+        roof: 0.74,
+        fall: (up) => Math.sqrt(1 - up * up) * 1.34,
+        lean: 0.3,
+        tiers: 1,
+        cover: 'cap',
+    },
+]
+
 /** Where the house is, for the body and for the builder. */
 interface House {
     at: Vector3
     wide: number
     wall: number
     roof: number
+    home: Home
 }
 
 function houseOf({ looks, life }: Pick<Made, 'looks' | 'life'>, low: number): House {
     const { shape } = looks
-    const wide = 0.42 * vary(shape.bulk, 0.3) * lerp(1, 0.82, life.baby)
+    const home = kindOf(looks, 'home', HOMES)
     return {
         at: v3(0, low, -0.12),
-        wide,
-        wall: 0.34 * vary(shape.legs, 0.5) * lerp(1, 0.8, life.baby),
-        roof: 0.66 * vary(shape.length, 0.6) * lerp(1, 0.55, life.baby),
+        wide: 0.42 * home.wide * vary(shape.bulk, 0.3) * lerp(1, 0.82, life.baby),
+        wall: 0.34 * home.wall * vary(shape.legs, 0.5) * lerp(1, 0.8, life.baby),
+        roof: 0.66 * home.roof * vary(shape.length, 0.6) * lerp(1, 0.55, life.baby),
+        home,
     }
 }
 
@@ -291,6 +352,8 @@ function build(made: Made): Bones {
 /** Radians that the door stands open. */
 const OPEN = 2.1
 const DOOR = { wide: 0.5, high: 0.98 }
+/** A door is as high as the cottage is, and no higher in a tower. */
+const doorHigh = ({ wall, home }: House): number => (wall * DOOR.high) / Math.max(1, home.wall)
 
 function doorAt({ at, wide, wall }: House): Vector3 {
     return v3(-wide * DOOR.wide, at.y + wall * 0.02, at.z + wide * 0.9)
@@ -307,11 +370,24 @@ function smokeOf(top: Vector3, { wide }: House): Vector3[] {
     )
 }
 
-/** 1 inside the arch of the door. `a` is the way around the wall, and `up` the part of its height. */
-function doorway(a: number, up: number): number {
+/** 1 inside the arch of the door. `a` is the way around the wall, and `y` the part of the height of the door. */
+function doorway(a: number, y: number): number {
     const x = Math.sin(a) / DOOR.wide
-    const y = up / DOOR.high
     return Math.cos(a) > 0 ? smoothstep(1.06, 0.94, Math.hypot(x, Math.max(0, y - 0.45) / 0.55)) : 0
+}
+
+/** The color of a roof that is not straw. `a` is the way around it, and `s` the way up. */
+function roofing({ painter }: Kit, cover: Home['cover'], main: Color, a: number, s: number): Color {
+    const { paints } = painter
+    if (cover === 'cloth') {
+        return blend(paints.belly, main, smoothstep(-0.12, 0.12, Math.sin(a * 7)))
+    }
+    if (cover === 'cap') {
+        return tone(main, lerp(0.86, 1.08, s))
+    }
+    const grass = tone(main, 0.92 + 0.2 * Math.sin(a * 23 + s * 31) * Math.sin(a * 9 - s * 40))
+    const daisy = Math.sin(a * 9 + 1) * Math.sin(s * 19 + a * 3)
+    return blend(grass, new Color('#fff3d6'), smoothstep(0.9, 0.96, daisy))
 }
 
 /** The cottage: walls, a door, windows, a roof of straw, and a chimney that somebody built on a slope. */
@@ -323,7 +399,7 @@ function cottage(kit: Kit): void {
     const [walls, smoke, ...feelers] = frame.skirts
     const base = nth(walls, 0)
     const house = houseOf({ looks, life }, nth(at, base).y)
-    const { wide, wall, roof } = house
+    const { wide, wall, roof, home } = house
     const from = nth(at, base)
     const stuck = holdOne(base)
     const R = head.radius
@@ -340,7 +416,7 @@ function cottage(kit: Kit): void {
         const t = Math.min(1, i / rows)
         const a = (j / cols) * Math.PI * 2
         const r = i > rows ? wide * 0.1 : wide * (0.86 + 0.12 * t + 0.05 * Math.sin(t * Math.PI))
-        const hole = i > rows ? 0 : doorway(a, t)
+        const hole = i > rows ? 0 : doorway(a, (t * wall) / doorHigh(house))
         const post = smoothstep(0.93, 0.99, Math.abs(Math.cos(a * 3 + 0.5))) * (1 - hole)
         const foot = smoothstep(0.16, 0.05, t)
         const p = from
@@ -350,24 +426,31 @@ function cottage(kit: Kit): void {
         return { at: p, color: tone(c, lerp(0.86, 1.04, t)), hold: stuck }
     })
 
-    // The roof: three coats of straw, each with a ragged hem, and a point that leans back.
-    const lean = lerp(0.1, 0.42, (seed % 13) / 13)
-    const tiers = 3
+    // The roof: coats of straw, each with a ragged hem, and a point that leans back. Or something else that keeps rain out.
+    const lean = lerp(0.1, 0.42, (seed % 13) / 13) * home.lean
+    const { tiers, cover } = home
+    const thatch = cover === 'straw'
+    const top0 = {
+        straw,
+        turf: new Color('#7d9a45'),
+        cloth: paint,
+        cap: blend(paints.accent, new Color('#c94f3a'), 0.35),
+    }[cover]
     for (let k = 0; k < tiers; k++) {
         const low = k / tiers
-        const high = Math.min(1, low + 0.56)
+        const high = Math.min(1, low + 1.68 / tiers)
         const n = segments(kit, 9, 6)
         const m = segments(kit, 60, 32)
         const turn = rng.range(0, 1)
-        const shade = lerp(0.9, 1.1, k / (tiers - 1))
+        const shade = lerp(0.9, 1.1, k / Math.max(1, tiers - 1))
         sheet(skin, n + 2, m, true, (i, j) => {
             // From under the eaves, round the hem, and up to the top.
             const under = i < 2
             const t = under ? 0 : (i - 2) / n
             const a = (j / m) * Math.PI * 2
             const s = lerp(low, high, t)
-            const bell = (1 - s) ** 0.86 * (1 + 0.16 * Math.sin(s * Math.PI * 1.1))
-            const rag = Math.sin(a * 17 + turn * 9) * 0.5 + Math.sin(a * 31 + turn * 5) * 0.5
+            const bell = home.fall(s)
+            const rag = (thatch ? 1 : 0.35) * (Math.sin(a * 17 + turn * 9) * 0.5 + Math.sin(a * 31 + turn * 5) * 0.5)
             const hem = smoothstep(0.35, 0, t)
             const r =
                 wide * (0.03 + 1.36 * bell + 0.15 * hem) * (1 + rag * (0.012 + hem * 0.03)) -
@@ -386,6 +469,9 @@ function cottage(kit: Kit): void {
                 )
             const stalks = 0.5 + 0.5 * Math.sin(a * 46 + Math.sin(s * 14 + k) * 1.4)
             const wet = life.old * smoothstep(0.5, 1, Math.sin(a * 2.3 + k * 1.9) * 0.5 + 0.5)
+            if (!thatch) {
+                return { at: p, color: under ? tone(top0, 0.5) : roofing(kit, cover, top0, a, s), hold: stuck }
+            }
             const c = blend(
                 tone(
                     straw,
@@ -397,9 +483,26 @@ function cottage(kit: Kit): void {
             return { at: p, color: c, hold: stuck, wind: under ? 0 : hem * 0.12 }
         })
     }
-    // A knot of another yarn holds the point.
+    // A knot of another yarn holds the point. A mound has none.
     const point = from.clone().add(v3(side * lean * roof * 0.25, wall * 0.93 + roof, -lean * roof * 0.8))
-    bead(kit, point, wide * 0.1, paint, stuck)
+    if (cover !== 'turf' && cover !== 'cap') {
+        bead(kit, point, wide * 0.1, thatch ? paint : paints.belly, stuck)
+    }
+
+    // Spots of felt, sewn on, the larger ones lower down.
+    const spots = cover === 'cap' ? 11 : 0
+    for (let k = 0; k < spots; k++) {
+        const s = 0.12 + 0.8 * (k / spots)
+        const a = k * 2.4 + seed
+        const r = wide * (0.03 + 1.36 * home.fall(s))
+        const size = wide * lerp(0.2, 0.12, s)
+        const p = v3(
+            Math.sin(a) * (r - size * 0.5) + side * lean * roof * 0.25 * s * s,
+            wall * 0.93 + roof * s - size * 0.4,
+            Math.cos(a) * (r - size * 0.5) - lean * roof * 0.8 * s ** 2.2,
+        )
+        bead(kit, p.add(from), size, new Color('#fff6e6'), stuck)
+    }
 
     // Windows with a lamp behind them. How many is up to the word.
     const windows = 1 + (seed % 3)
@@ -445,7 +548,7 @@ function cottage(kit: Kit): void {
         const x = u * 2 - 1
         const t = 1 - i / n
         const arch = Math.sqrt(Math.max(0, 1 - x * x))
-        const y = t * wall * DOOR.high * (0.5 + 0.5 * arch)
+        const y = t * doorHigh(house) * (0.5 + 0.5 * arch)
         // It is made open: turned about its hinge by as much as `hinges` turns it back.
         const out = u * wide * DOOR.wide * 2
         const deep = back ? -0.012 : 0.02

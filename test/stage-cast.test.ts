@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { INTENSITIES, STAT_IDS, TECHNIQUE_CLASSES, TEMPER_IDS } from '@content/schema/index'
-import { PALETTES, PLANS, coatsOf, completeLooks, patternsOf, suitsPlan } from '@stage/looks/looks'
+import { PALETTES, PLANS, coatsOf, completeLooks, KEEPSAKES, patternsOf, suitsPlan } from '@stage/looks/looks'
 import { PLACES } from '@stage/world/terrain'
 
 import { looksOf } from '../src/ranch/animal.ts'
@@ -53,7 +53,7 @@ describe('the cast', () => {
 const LIMIT = 100
 
 describe('an offspring', () => {
-    const parents = PLANS.map((plan) => completeLooks({ seed: 11, plan }))
+    const parents = PLANS.map((plan, n) => completeLooks({ seed: 11 + n, plan }))
     const children = content.breeds.map((breed) => ({ ...centreOrigin(breed), keyword: 'pebble' }))
 
     it('has only parts that its own body can have, whoever its parent is', () => {
@@ -67,16 +67,62 @@ describe('an offspring', () => {
         }
     })
 
-    it('keeps the tail, the back, and the colors of a parent that is built as it is', () => {
-        for (const origin of children) {
-            const { plan } = looksOf(origin, LIMIT)
-            const parent = completeLooks({ seed: 23, plan })
-            const looks = looksOf(origin, LIMIT, parent)
-            expect(looks.palette).toEqual(parent.palette)
-            expect(looks.pattern).toBe(parent.pattern)
-            if (parent.tail !== 'none') {
-                expect(looks.tail).toBe(parent.tail)
+    it('shows both of them: the coat of one, the marks of the other, and a sign of its parent', () => {
+        const whose = new Set<string>()
+        for (const parent of parents) {
+            for (const origin of children) {
+                const own = looksOf(origin, LIMIT)
+                const looks = looksOf(origin, LIMIT, parent)
+                expect(looks.plan).toBe(own.plan)
+                const [coat, marks] = looks.palette.base === parent.palette.base ? [parent, own] : [own, parent]
+                whose.add(coat === parent ? 'parent' : 'own')
+                expect(looks.palette).toMatchObject({ base: coat.palette.base, accent: marks.palette.accent })
+                expect(looks.pattern).not.toBe('plain')
+                expect(looks.voice.motif).toEqual(parent.voice.motif)
+                if (parent.plan !== looks.plan) {
+                    expect(looks.odd).toBe(KEEPSAKES[parent.plan])
+                }
+                if (parent.tail !== 'none' && suitsPlan(looks.plan, 'tail', parent.tail)) {
+                    expect(looks.tail).toBe(parent.tail)
+                }
             }
         }
+        expect([...whose].toSorted()).toEqual(['own', 'parent'])
+    })
+
+    it('is the same child every time, and is rare more often when its parent is', () => {
+        const [origin] = children
+        const rare = completeLooks({ seed: 5, plan: 'loom', rare: 'starry' })
+        if (!origin) {
+            throw new Error('no breed')
+        }
+        expect(looksOf(origin, LIMIT, rare)).toEqual(looksOf(origin, LIMIT, rare))
+        const words = Array.from({ length: 400 }, (_, i) => ({ ...origin, keyword: `word ${String(i)}` }))
+        const starry = words.filter((child) => looksOf(child, LIMIT, rare).rare === 'starry').length
+        expect(starry).toBeGreaterThan(70)
+        expect(starry).toBeLessThan(135)
+    })
+})
+
+describe('luck', () => {
+    const [origin] = content.breeds.map((breed) => centreOrigin(breed))
+    const many = Array.from({ length: 6000 }, (_, i) => {
+        if (!origin) {
+            throw new Error('no breed')
+        }
+        return looksOf({ ...origin, keyword: `word ${String(i)}` }, LIMIT)
+    })
+
+    it('gives about one word in seven something odd, and never what its own breed is known by', () => {
+        const odd = many.filter((looks) => looks.odd !== 'none')
+        expect(odd.length / many.length).toBeGreaterThan(1 / 8)
+        expect(odd.length / many.length).toBeLessThan(1 / 5)
+        expect(odd.every((looks) => looks.odd !== KEEPSAKES[looks.plan])).toBe(true)
+    })
+
+    it('gives about one word in three hundred a coat of stars', () => {
+        const starry = many.filter((looks) => looks.rare === 'starry').length
+        expect(starry).toBeGreaterThan(8)
+        expect(starry).toBeLessThan(35)
     })
 })

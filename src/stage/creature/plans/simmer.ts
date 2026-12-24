@@ -4,7 +4,7 @@ import { Color } from 'three'
 import { lerp, smoothstep } from '../../core/rng.ts'
 import { brows, fierce, lids } from '../acting.ts'
 import type { Hinge } from '../frame.ts'
-import { SIDES, nth, v3, vary } from '../frame.ts'
+import { SIDES, kindOf, nth, v3, vary } from '../frame.ts'
 import { bead } from '../growths.ts'
 import { blend, holdAlong, holdOne, holdTwo, sheet, tone, tube } from '../mesh-buffer.ts'
 import type { Kit } from '../parts.ts'
@@ -200,10 +200,67 @@ export const simmer: Plan = {
     },
 }
 
+/** Pots: how wide and how high. A pot, a cauldron, an urn, and a jar. */
+const POTS: readonly [wide: number, high: number][] = [
+    [1, 1],
+    [1.14, 0.74],
+    [0.84, 1.42],
+    [0.92, 1.2],
+]
+
+/** Lids: how high at each part of the way in. */
+const LIDS: readonly { high: number; line: readonly [wide: number, up: number][] }[] = [
+    // A dome.
+    {
+        high: 1,
+        line: [
+            [0.98, 0.08],
+            [0.82, 0.42],
+            [0.55, 0.78],
+            [0.25, 0.97],
+            [0.001, 1],
+        ],
+    },
+    // A tall one that comes to a point, for things that take all day.
+    {
+        high: 2.9,
+        line: [
+            [0.96, 0.05],
+            [0.66, 0.2],
+            [0.4, 0.46],
+            [0.2, 0.86],
+            [0.001, 1],
+        ],
+    },
+    // Flat. Something heavy lay on it.
+    {
+        high: 0.42,
+        line: [
+            [1.06, 0.3],
+            [0.98, 0.62],
+            [0.6, 0.7],
+            [0.3, 1],
+            [0.001, 1],
+        ],
+    },
+    // A lid on a lid. The first one was too small.
+    {
+        high: 1.7,
+        line: [
+            [0.96, 0.18],
+            [0.6, 0.46],
+            [0.78, 0.5],
+            [0.5, 0.86],
+            [0.001, 1],
+        ],
+    },
+]
+
 /** The pot, for the body and for its lid. */
 function potOf(looks: Made['looks'], fat: number): { B: number; tall: number } {
     const { shape } = looks
-    return { B: 0.47 * vary(shape.bulk, 0.34) * fat ** 0.7, tall: 0.78 * vary(shape.length, 0.44) }
+    const [wide, high] = kindOf(looks, 'pot', POTS)
+    return { B: 0.47 * wide * vary(shape.bulk, 0.34) * fat ** 0.7, tall: 0.78 * high * vary(shape.length, 0.44) }
 }
 
 function build({ looks, life, b, root, fat, paunch, lean, bigHead, stubby }: Made): Bones {
@@ -344,17 +401,9 @@ function pot(kit: Kit): void {
     // The lid, with a knob. It is a little too large, or a little too small, and it leans.
     const lid = holdOne(bone('lid'))
     const size = mouthR * lerp(1.12, 1.3, (seed % 7) / 7)
-    const domed = lerp(0.24, 0.6, (seed % 11) / 11) * mouthR
-    const dome: [number, number][] = [
-        [0.001, -0.02],
-        [0.9, -0.02],
-        [1, 0],
-        [0.98, 0.08],
-        [0.82, 0.42],
-        [0.55, 0.78],
-        [0.25, 0.97],
-        [0.001, 1],
-    ]
+    const cover = kindOf(looks, 'lid', LIDS)
+    const domed = lerp(0.3, 0.52, (seed % 11) / 11) * mouthR * cover.high
+    const dome: [number, number][] = [[0.001, -0.02], [0.9, -0.02], [1, 0], ...cover.line]
     const tip = ((seed % 5) - 2) * 0.03
     sheet(skin, dome.length - 1, n, true, (i, j) => {
         const a = (j / n) * Math.PI * 2

@@ -1,7 +1,7 @@
 import type { Quaternion } from 'three'
 import { Vector3 } from 'three'
 
-import { clamp, clamp01, lerp, smoothstep } from '../core/rng.ts'
+import { clamp, clamp01, lerp, Rng, smoothstep } from '../core/rng.ts'
 import type { Looks } from '../looks/looks.ts'
 import type { Channel } from './pose.ts'
 import { Sculpt } from './sdf.ts'
@@ -162,6 +162,8 @@ export interface Frame {
     burrM?: number
     /** The line of the back, front (0) to rear (1): rays that come in from outside. `across` is -1 to 1. */
     backRay: (t: number, across: number) => { from: Vector3; dir: Vector3 }
+    /** Where a small thing on its head sits, when that is not the top of its skull. */
+    perch?: { at: Vector3; up: Vector3; bone?: number }
     /** Pelvis to skull, for patterns that follow the body. */
     path: Vector3[]
     /** Typical radius of the trunk. */
@@ -180,6 +182,10 @@ export function lifeOf(state: BodyState, looks: Looks): Life {
 }
 
 /** 0.5 is the plan's own proportion; `swing` is the whole range around it. */
+/** Which of a few outlines a word gives to one part of its creature. Each part has dice of its own. */
+export const kindOf = <T>(looks: Looks, part: string, kinds: readonly T[]): T =>
+    new Rng(looks.seed).fork(part).pick(kinds)
+
 export const vary = (value: number, swing: number): number => 1 + (value - 0.5) * swing
 
 /** Joints, clay and limbs, as they are being put together. */

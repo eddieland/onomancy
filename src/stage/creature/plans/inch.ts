@@ -1,9 +1,10 @@
-import type { Vector3 } from 'three'
+import type { Color, Vector3 } from 'three'
 
 import { clamp01, lerp, smoothstep } from '../../core/rng.ts'
 import { brows, fierce, lids } from '../acting.ts'
-import { nth, v3, vary } from '../frame.ts'
-import { blend, holdTwo, sheet, tone, tube } from '../mesh-buffer.ts'
+import { SIDES, kindOf, nth, v3, vary } from '../frame.ts'
+import { bead } from '../growths.ts'
+import { blend, holdOne, holdTwo, sheet, tone, tube } from '../mesh-buffer.ts'
 import type { Kit } from '../parts.ts'
 import { curve, holdAt, onSkin, segments } from '../parts.ts'
 import type { Bones, Made, Plan } from '../plan.ts'
@@ -219,6 +220,67 @@ export const inch: Plan = {
     },
 }
 
+/** How the toe of the sock hangs from its crown: to one side, up, and ahead, in head sizes. */
+interface Toe {
+    /** Two toes go to both sides, as on a sock for two feet. */
+    both: boolean
+    line: readonly [across: number, up: number, ahead: number][]
+    /** How thick it is, and whether somebody sewed a ball of felt to the end. */
+    thick: number
+    ball: boolean
+}
+
+const TOES: readonly Toe[] = [
+    // It falls beside an eye.
+    {
+        both: false,
+        line: [
+            [0.05, 0.86, -0.1],
+            [0.3, 1.36, -0.14],
+            [0.98, 1.24, 0.12],
+            [1.3, 0.3, 0.4],
+        ],
+        thick: 1,
+        ball: false,
+    },
+    // It stands up, and leans when it thinks.
+    {
+        both: false,
+        line: [
+            [0, 0.86, -0.1],
+            [0.08, 1.5, -0.2],
+            [0.22, 2.1, -0.16],
+            [0.62, 2.55, 0.02],
+        ],
+        thick: 0.86,
+        ball: true,
+    },
+    // Two of them.
+    {
+        both: true,
+        line: [
+            [0.34, 0.72, -0.1],
+            [0.72, 1.3, -0.16],
+            [1.24, 1.36, -0.05],
+            [1.58, 0.78, 0.12],
+        ],
+        thick: 0.62,
+        ball: true,
+    },
+    // So long that it lies on its back.
+    {
+        both: false,
+        line: [
+            [0.05, 0.84, -0.14],
+            [0.42, 1.36, -0.5],
+            [1.06, 0.92, -1],
+            [1.3, -0.3, -1.1],
+        ],
+        thick: 0.86,
+        ball: true,
+    },
+]
+
 function build({ looks, life, b, root, fat, paunch, bigHead }: Made): Bones {
     const { shape } = looks
     const { baby, old } = life
@@ -266,20 +328,18 @@ function build({ looks, life, b, root, fat, paunch, bigHead }: Made): Bones {
     })
     clay.cone(at[chest], at[n1], B * 1.02, B * 0.96, { bone: [chest, n1], k: 0.08 })
     clay.cone(at[n1], v3(0, skull.y - R * 0.3, skull.z - R * 0.1), B * 0.96, R * 0.62, { bone: [n1, head], k: 0.1 })
-    // The toe of the sock falls from its crown to one side, beside an eye.
-    const lean = looks.seed % 2 === 0 ? 1 : -1
-    const toe = [
-        [0.05, 0.86, -0.1],
-        [0.3, 1.36, -0.14],
-        [0.98, 1.24, 0.12],
-        [1.3, 0.3, 0.4],
-    ].map(([x, up, back]) => skull.clone().add(v3(x * lean * R, up * R, back * R)))
-    let parent = head
-    const cap = toe.slice(0, 3).map((p, i) => (parent = b.joint(`skirt-0-${i}`, parent, p)))
-    b.joint('skirt-end', parent, toe[3])
+    const { both, line } = kindOf(looks, 'toe', TOES)
+    const sides = both ? SIDES : [looks.seed % 2 === 0 ? 1 : -1]
+    const caps = sides.map((side, n) => {
+        const toe = line.map(([x, up, ahead]) => skull.clone().add(v3(x * side * R, up * R, ahead * R)))
+        let parent = head
+        const cap = toe.slice(0, 3).map((p, i) => (parent = b.joint(`skirt-${n}-${i}`, parent, p)))
+        b.joint(`skirt-end-${n}`, parent, nth(toe, 3))
+        return cap
+    })
     return {
         ...NO_SKIRT,
-        skirts: [cap],
+        skirts: caps,
         pelvis,
         spine: [s1, s2, s3, s4],
         chest,
@@ -296,7 +356,7 @@ function build({ looks, life, b, root, fat, paunch, bigHead }: Made): Bones {
 
 /** The cuff, the darned heel, and the toe. */
 function knit(kit: Kit): void {
-    const { looks, life, frame, head, skin, painter, b, rng } = kit
+    const { life, frame, skin, painter, b, rng } = kit
     const { paints } = painter
     const { torsoM: B, pelvis, skirts } = frame
     const at = b.joints.map((j) => j.at)
@@ -386,13 +446,22 @@ function knit(kit: Kit): void {
         patch(z, rng.range(-0.1, 0.1), B * 0.5, 0.05, k % 2 === 0 ? other : paints.mark, rng.range(-0.6, 0.6))
     }
 
-    // The toe.
-    const [cap] = skirts
+    for (const [n, cap] of skirts.entries()) {
+        toeOf(kit, n, cap, yarn)
+    }
+}
+
+/** One toe of the sock. */
+function toeOf(kit: Kit, n: number, cap: number[], yarn: Color): void {
+    const { looks, frame, head, skin, painter, b } = kit
+    const { paints } = painter
+    const at = b.joints.map((j) => j.at)
+    const { thick, ball } = kindOf(looks, 'toe', TOES)
     const ends = [
         ...cap.map((j) => at[j]),
         nth(
             b.joints,
-            b.joints.findIndex((j) => j.name === 'skirt-end'),
+            b.joints.findIndex((j) => j.name === `skirt-end-${n}`),
         ).at,
     ]
     const R = head.radius
@@ -404,7 +473,9 @@ function knit(kit: Kit): void {
         path,
         segments(kit, 14, 9),
         (t) => {
-            const r = R * lerp(0.74, 0.3 + long * 0.06, smoothstep(0.05, 0.62, t)) + R * 0.1 * smoothstep(0.75, 0.95, t)
+            const r =
+                R * thick * lerp(0.74, 0.3 + long * 0.06, smoothstep(0.05, 0.62, t)) +
+                R * 0.1 * thick * smoothstep(0.75, 0.95, t)
             const end = Math.sqrt(Math.max(0.05, 1 - smoothstep(0.86, 1.02, t) ** 2))
             // Too much sock for one head: it falls in folds.
             const fold = 1 + 0.09 * Math.sin(t * 34) * smoothstep(0.05, 0.2, t) * smoothstep(0.62, 0.45, t)
@@ -426,4 +497,13 @@ function knit(kit: Kit): void {
             }
         },
     )
+    if (ball) {
+        bead(
+            kit,
+            nth(ends, ends.length - 1),
+            R * 0.3 * Math.sqrt(thick),
+            paints.belly,
+            holdOne(cap.at(-1) ?? frame.head),
+        )
+    }
 }

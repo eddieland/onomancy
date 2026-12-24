@@ -334,8 +334,14 @@ function build({ looks, life, b, root, fat, paunch, lean }: Made): Bones {
         const tip = b.joint(`high-tip-${handed(side)}`, hung, from.clone().add(handLine(side, 0.16)))
         return { side, low: false, joints: [hung, tip] }
     })
+    // Whatever it has on its head is on the bell, where people can see it.
+    const kind = nth(BELLS, looks.seed % BELLS.length)
+    const r1 = wideAt(kind, 0.74) * wide * 0.94
+    const spot = v3(Math.sin(0.5) * r1, 0.74 * tall, Math.cos(0.5) * r1)
+    const perch = { at: tilt(looks, baby, spot).add(brim), up: tilt(looks, baby, v3(0.25, 1, 0.42)), bone: sway }
     const hinges: Hinge[] = [{ joint: hat, channel: 'tuck', from: 0, to: 1, axis: 'x', by: 1.25 }]
     return {
+        perch,
         skirts,
         skirtRing: { center: v3(0, 0, 0), radius: 0, fall: 0 },
         wings,
@@ -367,6 +373,20 @@ function bellOf(looks: Made['looks'], baby: number, R: number, skull: Vector3): 
         wide: R * lerp(1.7, 2.05, shape.bulk),
         tall: R * lerp(1.95, 2.7, shape.snout),
     }
+}
+
+/** It sits as its last knock left it. */
+function tilt({ seed, shape }: Made['looks'], baby: number, p: Vector3): Vector3 {
+    const lean = ((Math.floor(seed / 4) % 7) - 3) * 0.045
+    return p.applyAxisAngle(X, -0.42 - 0.1 * shape.round - 0.14 * baby).applyAxisAngle(Z, lean)
+}
+
+/** How wide a kind of bell is at a height, both as parts of its size. */
+function wideAt(kind: readonly (readonly [number, number])[], up: number): number {
+    const next = kind.findIndex(([, y]) => y >= up)
+    const [r0, y0] = nth(kind, Math.max(0, next - 1))
+    const [r1, y1] = nth(kind, Math.max(1, next))
+    return lerp(r0, r1, clamp01((up - y0) / Math.max(0.01, y1 - y0)))
 }
 
 /** Where a ribbon is tied to the brim, and how it hangs. None is as long as its neighbor. */
@@ -412,10 +432,7 @@ function bell(own: Kit): void {
     const kind = nth(BELLS, seed % BELLS.length)
     const [sway, clapper, ...ribbons] = frame.skirts
     const hung = holdOne(nth(sway, 0))
-    // It sits as its last knock left it.
-    const lean = ((Math.floor(seed / 4) % 7) - 3) * 0.045
-    const back = -0.42 - 0.1 * shape.round - 0.14 * life.baby
-    const place = (p: Vector3): Vector3 => p.applyAxisAngle(X, back).applyAxisAngle(Z, lean).add(brim)
+    const place = (p: Vector3): Vector3 => tilt(looks, life.baby, p).add(brim)
 
     const metal = blend(paints.accent, paints.horn, 0.18)
     const second = blend(paints.mark, paints.belly, 0.15)
@@ -445,12 +462,7 @@ function bell(own: Kit): void {
     })
 
     // What is on its bell: moons, buttons, a wavy line, or nothing but its rings.
-    const row = (up: number): number => {
-        const next = kind.findIndex(([, y]) => y >= up)
-        const [r0, y0] = nth(kind, Math.max(0, next - 1))
-        const [r1, y1] = nth(kind, Math.max(1, next))
-        return lerp(r0, r1, clamp01((up - y0) / Math.max(0.01, y1 - y0)))
-    }
+    const row = (up: number): number => wideAt(kind, up)
     const on = (a: number, up: number): Vector3 => {
         const r = row(up) * wide * 1.005
         return place(v3(Math.sin(a) * r, up * tall, Math.cos(a) * r))

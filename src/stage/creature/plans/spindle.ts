@@ -3,7 +3,7 @@ import { Color } from 'three'
 
 import { clamp01, lerp, smoothstep } from '../../core/rng.ts'
 import { brows, fierce, lids, paw } from '../acting.ts'
-import { SIDES, nth, v3, vary } from '../frame.ts'
+import { SIDES, kindOf, nth, v3, vary } from '../frame.ts'
 import { bead, chainOf } from '../growths.ts'
 import { blend, holdAlong, holdOne, holdTwo, sheet, tone, tube } from '../mesh-buffer.ts'
 import type { Kit } from '../parts.ts'
@@ -324,9 +324,114 @@ function build({ looks, life, b, root, fat, stubby }: Made): Bones {
     }
 }
 
+/** A stick of wood in the wool, from the middle of it out. Returns the end of it. */
+function needle(kit: Kit, dir: Vector3, foot: Vector3, long: number, thick = 0.045): Vector3 {
+    const { head, skin, painter, frame } = kit
+    const R = head.radius
+    const wood = blend(painter.paints.horn, new Color('#c98f52'), 0.4)
+    const tip = foot.clone().addScaledVector(dir, long)
+    tube(
+        skin,
+        [foot, foot.clone().lerp(tip, 0.5), tip],
+        segments(kit, 7, 5),
+        () => [R * thick, R * thick],
+        (t) => ({ color: tone(wood, lerp(0.8, 1.08, t)), hold: holdOne(frame.head), gloss: 0.4 }),
+    )
+    return tip
+}
+
+const longOf = ({ head, looks, life }: Kit): number =>
+    head.radius * lerp(1.9, 2.5, looks.shape.neck) * lerp(1, 0.62, life.baby)
+
+/** Two needles through the top of it. */
+function twoNeedles(kit: Kit, cross = 0.62): Vector3[] {
+    const { head, painter, frame } = kit
+    const { center, radius: R } = head
+    return SIDES.map((side) => {
+        const dir = v3(side * cross, 0.8, -0.16 - side * 0.12).normalize()
+        const foot = center
+            .clone()
+            .addScaledVector(dir, -R * 0.2)
+            .add(v3(-side * R * 0.18, R * 0.2, -R * 0.16))
+        const tip = needle(kit, dir, foot, longOf(kit))
+        bead(kit, tip, R * 0.13, side > 0 ? painter.paints.accent : painter.paints.mark, holdOne(frame.head))
+        return tip
+    })
+}
+
+/** What can be in the wool. */
+const WORK: readonly ((kit: Kit) => void)[] = [
+    (kit) => void twoNeedles(kit),
+    // Two needles, and between them the start of something. It has been the start for years.
+    (kit) => {
+        const { head, skin, painter, frame, looks } = kit
+        const { paints } = painter
+        const { center, radius: R } = head
+        const [left, right] = twoNeedles(kit, 0.5).map((tip) => tip.clone().lerp(center, 0.12))
+        const [rows, cols] = [segments(kit, 14, 8), segments(kit, 14, 8)]
+        sheet(skin, rows, cols * 2, true, (i, j) => {
+            const back = j >= cols
+            const u = back ? 2 - j / cols : j / cols
+            const t = i / rows
+            const low = left.clone().lerp(center, 0.5).lerp(right.clone().lerp(center, 0.5), u)
+            const p = left
+                .clone()
+                .lerp(right, u)
+                .lerp(low, t)
+                .add(v3(0, -Math.sin(u * Math.PI) * R * 0.16, (back ? -0.03 : 0.03) * R))
+            const row = Math.floor(t * 6 + looks.seed) % 3
+            const knit = 0.9 + 0.12 * Math.sin(u * 50) * Math.sin(t * 40)
+            return {
+                at: p,
+                color: tone([paints.accent, paints.belly, paints.mark][row], knit),
+                hold: holdOne(frame.head),
+            }
+        })
+    },
+    // One hook, as large as a walking stick.
+    (kit) => {
+        const { head, skin, painter, frame, looks } = kit
+        const { center, radius: R } = head
+        const side = looks.seed % 2 === 0 ? 1 : -1
+        const top = longOf(kit) * 1.25
+        const spots = [
+            [0, 0.2],
+            [0.18, 0.6],
+            [0.36, 0.86],
+            [0.42, 1.02],
+            [0.24, 1.12],
+            [0.06, 1.02],
+            [0.08, 0.92],
+        ].map(([x, y]) => center.clone().add(v3(side * x * top, y * top, -R * 0.2)))
+        const wood = blend(painter.paints.accent, new Color('#c98f52'), 0.25)
+        tube(
+            skin,
+            curve(spots, segments(kit, 26, 14)),
+            segments(kit, 9, 6),
+            () => [R * 0.085, R * 0.085],
+            (t) => ({ color: tone(wood, lerp(0.8, 1.1, t)), hold: holdOne(frame.head), gloss: 0.5 }),
+        )
+    },
+    // Pins. Somebody needed a place for them.
+    (kit) => {
+        const { head, painter, frame, life } = kit
+        const { paints } = painter
+        const { center, radius: R } = head
+        const heads = [paints.accent, paints.mark, paints.belly, new Color('#e8b04a')]
+        const count = 9
+        for (let k = 0; k < count; k++) {
+            const a = k * 2.4
+            const out = 0.95 * Math.sqrt((k + 0.4) / count)
+            const dir = v3(Math.sin(a) * out, 1, Math.cos(a) * out * 0.8 - 0.35).normalize()
+            const long = R * (1.45 + 0.28 * Math.sin(k * 5)) * lerp(1, 0.88, life.baby)
+            bead(kit, needle(kit, dir, center, long, 0.026), R * 0.115, nth(heads, k % 4), holdOne(frame.head))
+        }
+    },
+]
+
 /** The wool, the needles, the legs, and six socks that do not match. It would like them to match. */
 function wool(kit: Kit): void {
-    const { looks, life, frame, head, painter, rng, b, skin } = kit
+    const { looks, frame, head, painter, rng, b, skin } = kit
     const { paints } = painter
     const { seed } = looks
     const { center, radius: R } = head
@@ -383,25 +488,8 @@ function wool(kit: Kit): void {
         }
     }
 
-    // Two needles through the top of it.
-    const wood = blend(paints.horn, new Color('#c98f52'), 0.4)
-    const long = R * lerp(1.9, 2.5, looks.shape.neck) * lerp(1, 0.62, life.baby)
-    for (const side of SIDES) {
-        const dir = v3(side * 0.62, 0.8, -0.16 - side * 0.12).normalize()
-        const foot = center
-            .clone()
-            .addScaledVector(dir, -R * 0.2)
-            .add(v3(-side * R * 0.18, R * 0.2, -R * 0.16))
-        const tip = foot.clone().addScaledVector(dir, long)
-        tube(
-            skin,
-            [foot, foot.clone().lerp(tip, 0.5), tip],
-            segments(kit, 7, 5),
-            () => [R * 0.045, R * 0.045],
-            (t) => ({ color: tone(wood, lerp(0.8, 1.08, t)), hold: own, gloss: 0.4 }),
-        )
-        bead(kit, tip, R * 0.13, side > 0 ? paints.accent : paints.mark, own)
-    }
+    // What somebody left in it when they went to put the kettle on.
+    kindOf(looks, 'needles', WORK)(kit)
 
     // What it knits. Each piece starts well, and then it finds another color.
     const work = b.joints.findIndex((j) => j.name === 'work')

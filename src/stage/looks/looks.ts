@@ -58,6 +58,25 @@ export type HornId = 'none' | 'nubs' | 'curl' | 'prong' | 'antler' | 'single'
 export type TailId = 'none' | 'stub' | 'whip' | 'brush' | 'paddle' | 'club' | 'curl'
 export type BackId = 'none' | 'moss' | 'caps' | 'shell' | 'quills' | 'stones' | 'crystals' | 'blooms' | 'fins' | 'mane'
 export type MouthId = 'beak' | 'muzzle' | 'wide' | 'button' | 'jowl' | 'tusks' | 'lips'
+/**
+ * A small thing on its head that has no reason to be there. `KEEPSAKES` says which breed of parent each one comes from.
+ */
+export type OddId =
+    | 'none'
+    | 'flower'
+    | 'matches'
+    | 'key'
+    | 'burr'
+    | 'cap'
+    | 'combs'
+    | 'chimney'
+    | 'sprig'
+    | 'sock'
+    | 'needle'
+    | 'lid'
+    | 'bell'
+/** What very few of them have. `starry`: its coat is a piece of the night, and the stars in it shine. */
+export type RareId = 'none' | 'starry'
 export type PupilId = 'round' | 'slot' | 'bar' | 'star' | 'heart'
 
 export interface Palette {
@@ -182,6 +201,8 @@ export interface Looks {
     mouth: MouthId
     eyes: { count: 1 | 2 | 3 | 4; size: number; spacing: number; pupil: PupilId; lid: number }
     palette: Palette
+    odd: OddId
+    rare: RareId
     temperament: Temperament
     voice: Voice
     gait: Gait
@@ -350,6 +371,52 @@ export const suitsPlan = (plan: PlanId, what: 'tail' | 'back', id: string): bool
 /** The patterns that suit a plan. */
 export const patternsOf = (plan: PlanId): readonly PatternId[] => PARTS[plan].pattern ?? PATTERNS
 const PATTERNS: readonly PatternId[] = ['plain', 'saddle', 'spots', 'stripes', 'mask', 'dapple', 'socks']
+const ODDS: readonly OddId[] = [
+    'flower',
+    'matches',
+    'key',
+    'burr',
+    'cap',
+    'combs',
+    'chimney',
+    'sprig',
+    'sock',
+    'needle',
+    'lid',
+    'bell',
+]
+/** What a child has on its head from a parent of this plan. */
+export const KEEPSAKES: Record<PlanId, OddId> = {
+    trundle: 'flower',
+    stilt: 'matches',
+    skulk: 'key',
+    tumble: 'burr',
+    inch: 'cap',
+    flutter: 'combs',
+    lodge: 'chimney',
+    sprout: 'sprig',
+    loom: 'sock',
+    spindle: 'needle',
+    simmer: 'lid',
+    toll: 'bell',
+    dawdle: 'flower',
+    gawp: 'lid',
+    lump: 'cap',
+    drift: 'bell',
+    folk: 'none',
+}
+/** One in this many words gives something odd, and one in this many something rare. */
+const ODD_IN = 6
+const RARE_IN = 300
+/** What a starry one is made of, whatever its breed is. */
+export const NIGHT: Palette = {
+    id: 'night',
+    base: '#20245c',
+    belly: '#544aa0',
+    mark: '#11143a',
+    accent: '#ffe39a',
+    eye: '#ffe9b0',
+}
 export const BACKS: readonly BackId[] = [
     'none',
     'moss',
@@ -369,7 +436,18 @@ export type LooksInput = { seed: number; palette?: string | Palette } & {
 } & Partial<
         Pick<
             Looks,
-            'plan' | 'coat' | 'pattern' | 'patternAmount' | 'ears' | 'horns' | 'tail' | 'back' | 'mouth' | 'dress'
+            | 'plan'
+            | 'coat'
+            | 'pattern'
+            | 'patternAmount'
+            | 'ears'
+            | 'horns'
+            | 'tail'
+            | 'back'
+            | 'mouth'
+            | 'odd'
+            | 'rare'
+            | 'dress'
         >
     >
 
@@ -413,6 +491,12 @@ export function completeLooks(input: LooksInput): Looks {
     const throat = root.fork('voice')
     const small = clamp01((1.3 - shape.size) / 0.5)
     const [lowHz, highHz] = parts.voice?.pitchHz ?? [95, 420]
+    // These have dice of their own, so that they change nothing else about it.
+    const luck = new Rng(input.seed).fork('luck')
+    const rare = input.rare ?? (luck.chance(1 / RARE_IN) ? 'starry' : 'none')
+    const some = luck.chance(1 / ODD_IN) ? luck.pick(ODDS) : 'none'
+    // Nobody has the keepsake of its own breed: a bell on a bell is no surprise.
+    const odd = input.odd ?? (plan === 'folk' || some === KEEPSAKES[plan] ? 'none' : some)
     return {
         seed: input.seed,
         plan,
@@ -440,7 +524,10 @@ export function completeLooks(input: LooksInput): Looks {
             lid: clamp01(0.3 - temperament.busy * 0.3 + dice.bell() * 0.2),
             ...input.eyes,
         },
-        palette: typeof wanted === 'object' ? palette : tint(palette, dice.range(-0.022, 0.022)),
+        palette:
+            rare === 'starry' ? NIGHT : typeof wanted === 'object' ? palette : tint(palette, dice.range(-0.022, 0.022)),
+        odd,
+        rare,
         temperament,
         voice: {
             ...(parts.voice ? { throat: parts.voice.throat } : {}),
