@@ -68,7 +68,10 @@ export function bar(share: number, bad = false, name = ''): HTMLElement {
 export interface Who {
     name: string
     line: string
-    coins: number
+    /** None for a player who has not heard of them yet. */
+    coins: number | null
+    /** The row of months, for a player who has heard of it. */
+    ticks: boolean
     lived: number
     /** Months that bad care took. */
     lost: number
@@ -93,6 +96,7 @@ export class Panel {
     private readonly hurryButton = h('button', { id: 'hurry', type: 'button' }, 'Faster')
     /** The face of whoever speaks, on the edge of the page. */
     private readonly face = h('img', { id: 'face', alt: '' })
+    private readonly hand = h('div', { id: 'hand', 'aria-hidden': 'true' }, h('i'))
     private flapping: ReturnType<typeof setInterval> | undefined = undefined
     /** Each face twice: with a shut mouth, and with an open one. */
     faces: Record<string, readonly [shut: string, open: string]> = {}
@@ -112,7 +116,8 @@ export class Panel {
     constructor() {
         this.dark.setAttribute('aria-live', 'polite')
         this.sheet.setAttribute('aria-live', 'polite')
-        document.body.append(this.face, this.hurryButton, this.dark)
+        document.body.append(this.hand, this.face, this.hurryButton, this.dark)
+        this.hand.hidden = true
         this.face.hidden = true
         this.hurryButton.hidden = true
         this.hurryButton.addEventListener('click', () => {
@@ -190,9 +195,19 @@ export class Panel {
         )
         this.top.replaceChildren(
             h('div', { class: 'row' }, h('h1', {}, who.name), ...buttons),
-            h('p', {}, who.line, ' · ', h('span', { class: 'coins' }, `${String(who.coins)} coins`)),
-            life,
+            who.coins === null
+                ? h('p', {}, who.line)
+                : h('p', {}, who.line, ' · ', h('span', { class: 'coins' }, `${String(who.coins)} coins`)),
+            ...(who.ticks ? [life] : []),
         )
+    }
+
+    /** A hand over the picture, there where a finger can go. Nowhere hides it. */
+    point(at: { x: number; y: number } | null): void {
+        this.hand.hidden = at === null
+        if (at) {
+            this.hand.style.translate = `${at.x.toFixed(1)}px ${at.y.toFixed(1)}px`
+        }
     }
 
     /** A line and no question, while something happens in the picture. */

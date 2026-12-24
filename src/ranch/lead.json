@@ -147,12 +147,63 @@
       "says": "You're back. NAME slept in my hat, and I have decided not to mind."
     }
   ],
+  "day": {
+    "hand": {
+      "face": "smile",
+      "act": "talk",
+      "says": "Go on, stroke it. Slowly. It likes to decide for itself who its friends are."
+    },
+    "handed": {
+      "fond": "NAME puts its whole head in your hand, and forgets to take it back.",
+      "shy": "NAME looks at the hand, and at you. Then it comes closer.",
+      "firm": "NAME allows it. It would like you to know that this was its own idea.",
+      "wriggly": "NAME wriggles so much that you stroke nearly all of it.",
+      "plain": "NAME shuts its eyes. That seems to be settled, then."
+    },
+    "outing": {
+      "face": "plain",
+      "act": "point",
+      "says": "Nobody works on a first day. Take it somewhere, and see what it makes of us."
+    },
+    "supper": {
+      "face": "smile",
+      "act": "talk",
+      "says": "Now supper. It has a favorite, and the only way to find out is to cook."
+    },
+    "page": {
+      "face": "soft",
+      "act": "write",
+      "says": "I wrote today down. Go when you like. Nothing happens here without you."
+    },
+    "wrote": {
+      "came": "Somebody said “WORD” to the jar, and NAME came out.",
+      "played": "The first thing you did together was THING.",
+      "worked": "It went to work on its first day: THING.",
+      "rested": "It spent its first day lying down.",
+      "praised": "You said that was good.",
+      "scolded": "You said no. It is thinking about that.",
+      "loves": "It had FOOD for supper, and danced. One question less. It has others.",
+      "hates": "It had FOOD for supper, one crumb at a time. Never that again.",
+      "ate": "It had FOOD for supper. That is not the favorite yet, so we keep looking.",
+      "hungry": "There was no supper. It has mentioned this."
+    },
+    "habits": {
+      "digging": "Then there was a hole.",
+      "napping": "Then it fell asleep in the middle of everything.",
+      "showing-off": "Then it struck a pose, and held it until somebody looked.",
+      "roughhousing": "Then it fought the woodpile. The woodpile lost.",
+      "gorging": "Then it ate something that nobody had given it.",
+      "wandering": "Then it went to see what is behind the hill, and came back.",
+      "clinging": "Then it stood on your foot, and stayed there.",
+      "watching": "Then it sat still and watched all of us."
+    }
+  },
   "lessons": {
     "work": {
       "title": "Work",
       "face": "plain",
       "act": "point",
-      "says": "Start with some Work. It gets stronger, and you both find out what it is good at."
+      "says": "A new month. Try some Work: it gets stronger, and you see what it is good at."
     },
     "drills": {
       "title": "Which work",
@@ -165,13 +216,12 @@
       "face": "smile",
       "act": "talk",
       "bars": ["fullness"],
-      "says": "One supper a month. It has a favorite, and the only way to find out is to cook."
+      "says": "One supper a month. The small words say what each one does, besides the taste."
     },
     "moment": {
       "title": "What it does by itself",
       "face": "doubt",
       "act": "shrug",
-      "bars": ["bond"],
       "says": "Nobody asked it to do that. Praise it for more of it, or scold it for less."
     },
     "meet": {

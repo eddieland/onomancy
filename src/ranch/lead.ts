@@ -10,8 +10,8 @@ import raw from './lead.json' with { type: 'json' }
 export type MeterId = 'fatigue' | 'stress' | 'fullness' | 'spirits' | 'bond'
 export type FaceId = keyof typeof raw.faces
 export type LessonId = keyof typeof raw.lessons
-/** `goodbye` is the whole first goodbye, and has its own lines. */
-export type RemarkId = keyof typeof raw.remarks | 'goodbye'
+/** `goodbye` is the whole first goodbye, `hand` is the first touch, and `day` is the first day. They have their own lines. */
+export type RemarkId = keyof typeof raw.remarks | 'goodbye' | 'hand' | 'day'
 
 export interface Line {
     face: FaceId
@@ -33,6 +33,18 @@ export interface Lead {
     /** To a player who has a farm, and whom she has not met. */
     met: Line
     back: Line[]
+    /** The first day with the first creature. */
+    day: {
+        hand: Line
+        /** What it makes of a hand. Its temperament chooses. */
+        handed: Record<keyof typeof raw.day.handed, string>
+        outing: Line
+        supper: Line
+        page: Line
+        /** What she writes about the day (`diary.ts`). */
+        wrote: Record<keyof typeof raw.day.wrote, string>
+        habits: Record<string, string>
+    }
     lessons: Record<LessonId, Lesson>
     /** Said once, and not a page of the book. */
     remarks: Record<keyof typeof raw.remarks, Line>
@@ -51,7 +63,7 @@ export interface Lead {
 export const lead = raw as unknown as Lead
 export const leadLooks = completeLooks(lead.looks)
 
-const BLANKS = ['NAME', 'OTHER', 'FOOD', 'MEET', 'WORD', 'HABIT', 'WHY'] as const
+const BLANKS = ['NAME', 'OTHER', 'FOOD', 'MEET', 'WORD', 'HABIT', 'WHY', 'THING'] as const
 export type Blanks = Partial<Record<(typeof BLANKS)[number], string>>
 const ANY_BLANK = new RegExp(String.raw`\b(?:${BLANKS.join('|')})\b`, 'gu')
 

@@ -190,6 +190,23 @@ try {
         } else if (has('Nothing tonight')) {
             await picture('supper')
             await press(buttons[turn % 3] ?? 'Nothing tonight')
+        } else if (has('Do it for me')) {
+            await run(1.5)
+            await picture('hand')
+            await press('Do it for me')
+            await run(2)
+            await picture('stroke')
+            await run(2.2)
+            await picture('friends')
+            await press('Show')
+        } else if (has('Something else')) {
+            await run(1.5)
+            await picture('outing')
+            await press(values.style === 'work' ? 'Something else' : (buttons[Number(values.seed) % 3] ?? ''))
+        } else if (has('Stay for next month')) {
+            await run(2.5)
+            await picture('page')
+            await press('Stay for next month')
         } else if (has('Compete')) {
             turn += 1
             log.push(`-- month ${String(turn)}, after ${String(Math.round(played))} s`)

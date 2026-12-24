@@ -1,9 +1,11 @@
 /** The rancher's book: what she has explained, and one line for each life. */
+import type { Content } from '@content/schema/index.ts'
 import type { Session } from '@portal/index.ts'
 import { lineageView } from '@portal/index.ts'
 
 import { prints } from './album.ts'
 import { cast, nameOf, part } from './cast.ts'
+import { diaryPage, firstDay } from './diary.ts'
 import type { Guide } from './guide.ts'
 import { fill, lead } from './lead.ts'
 import { h } from './panel.ts'
@@ -11,6 +13,7 @@ import { shareSnapshot } from './snapshot.ts'
 
 export function bookPage(
     session: Session,
+    content: Content,
     guide: Guide,
     title: string,
     pick: (answer: 'back' | 'quiet') => void,
@@ -19,6 +22,7 @@ export function bookPage(
     const name = nameOf(session.state.creature.origin.keyword)
     const { past } = lineageView(session)
     const album = prints()
+    const day = firstDay(session, content)
     return [
         h(
             'div',
@@ -36,6 +40,7 @@ export function bookPage(
             ),
         ),
         h('p', { class: 'note' }, 'by Etta Thrupp, who asked the creatures'),
+        ...(day.length === 0 ? [] : [h('div', { class: 'block' }, diaryPage('Page one', day))]),
         ...(album.length === 0
             ? []
             : [

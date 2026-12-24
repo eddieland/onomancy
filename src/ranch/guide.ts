@@ -115,6 +115,16 @@ export class Guide {
         this.keep(`said/${remark}`)
     }
 
+    /** The page of the first day is written, on the farm with this seed. Whoever comes back to it finds a new day. */
+    closeDay(seed: number): void {
+        this.keep('said/day')
+        this.keep(`day/${String(seed)}`)
+    }
+
+    hasClosedDay(seed: number): boolean {
+        return this.known.has(`day/${String(seed)}`)
+    }
+
     /** From the gate on there is a list, so a page that is loaded again goes on where it was. */
     begin(): void {
         writeKnown([...this.known])
@@ -140,11 +150,16 @@ export class Guide {
 
     /** Whether a bar has been explained, by an earlier lesson or by the one on the page. */
     shows(meter: MeterId, now: LessonId | null): boolean {
-        if (this.quiet) {
-            return true
-        }
         const lessons = ORDER.filter(({ id }) => lead.lessons[id].bars?.includes(meter) === true)
-        return lessons.some(({ id }) => id === now || this.knows(id))
+        return this.told(
+            lessons.map(({ id }) => id),
+            now,
+        )
+    }
+
+    /** Whether one of these is explained, by an earlier lesson or by the one on the page. A quiet guide hides nothing. */
+    told(lessons: readonly LessonId[], now: LessonId | null): boolean {
+        return this.quiet || lessons.some((id) => id === now || this.knows(id))
     }
 
     /** The pages of the book, in the order of the lessons, and how many are still empty. */

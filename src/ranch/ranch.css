@@ -484,6 +484,65 @@ small.bad {
     margin: 0;
 }
 
+/* The first day. A hand shows where a finger can go, and the rancher writes a page. */
+#hand {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+#hand i {
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    margin: -31px;
+    border: 3px solid var(--chalk);
+    border-radius: 50%;
+    background: rgb(255 244 223 / 0.28);
+    box-shadow: 0 0 22px rgb(255 244 223 / 0.45);
+    animation: stroke 2.2s ease-in-out infinite;
+}
+@keyframes stroke {
+    0%,
+    100% {
+        transform: translate(-48px, -26px);
+    }
+    50% {
+        transform: translate(48px, -34px);
+    }
+}
+.diary {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    gap: 0.2rem 0.95rem;
+    align-items: start;
+    margin: 0 0 0.95rem;
+    padding: 0.85rem 0.95rem 0.95rem;
+    border-radius: 4px 12px 12px 4px;
+    background: #f7ecd6;
+    color: #3b2736;
+    box-shadow: inset 9px 0 12px -9px rgb(90 50 40 / 0.55);
+}
+.diary h3 {
+    margin: 0 0 0.3rem;
+    font-size: 1.15rem;
+}
+.diary p {
+    margin: 0 0 0.35rem;
+    font-size: 0.98rem;
+    line-height: 1.32;
+    text-wrap: pretty;
+}
+.diary img {
+    width: 100%;
+    border-radius: 2px;
+    box-shadow: 0 4px 12px rgb(60 30 30 / 0.35);
+    transform: rotate(-2.5deg);
+}
+.diary > div:only-child {
+    grid-column: 1 / -1;
+}
+
 /* The notice board on the fence: a paper for each day, on one nail. */
 .dot {
     display: inline-block;
