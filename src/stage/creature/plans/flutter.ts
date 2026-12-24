@@ -277,7 +277,7 @@ function wings(kit: Kit): void {
     const rows = segments(kit, 15, 8)
     const cols = segments(kit, 24, 12)
     const scallops = 3 + (seed % 4)
-    const style = (seed >> 2) % 4
+    const style = (seed >>> 2) % 4
     const patched = rng.chance(0.5)
     const nibbled = life.old
     for (const { side, low, joints } of frame.wings ?? []) {

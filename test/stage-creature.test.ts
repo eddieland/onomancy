@@ -123,6 +123,19 @@ describe('a creature body', () => {
         expect(wrong).toEqual([])
     }, 120_000)
 
+    it('builds every plan from any seed of 32 bits, as the word of a player gives', () => {
+        const wrong: string[] = []
+        for (const plan of PLANS) {
+            for (let n = 1; n <= 12; n++) {
+                const seed = Math.imul(n, 0x9e3779b1) >>> 0
+                const body = buildBody(completeLooks({ seed, plan }), { age: 0.6, girth: 0 }, { detail: 0.3 })
+                wrong.push(...faults(body).map((fault) => `${plan} ${seed}: ${fault}`))
+                body.dispose()
+            }
+        }
+        expect(wrong).toEqual([])
+    }, 120_000)
+
     it('builds a person in clothes without a fault', () => {
         for (const detail of [1, 0.4]) {
             const looks = completeLooks({ seed: 5, plan: 'folk', coat: 'slick', mouth: 'lips', dress: DRESS })
