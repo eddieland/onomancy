@@ -2,12 +2,13 @@ import type { Vector3 } from 'three'
 import { Color } from 'three'
 
 import { lerp, smoothstep } from '../../core/rng.ts'
+import type { Looks } from '../../looks/looks.ts'
 import { both, brows, ears, fierce, lids, paw } from '../acting.ts'
-import { SIDES, nth, v3, vary } from '../frame.ts'
+import { SIDES, kindOf, nth, v3, vary } from '../frame.ts'
 import { bead, chainOf } from '../growths.ts'
 import { blend, holdAlong, holdOne, sheet, tone, tube } from '../mesh-buffer.ts'
 import type { Kit } from '../parts.ts'
-import { curve, onSkin, segments } from '../parts.ts'
+import { curve, holdAt, onSkin, segments } from '../parts.ts'
 import type { Bones, Made, Plan } from '../plan.ts'
 import { NO_SKIRT, WALK, handed, over } from '../plan.ts'
 import type { Pose } from '../pose.ts'
@@ -236,13 +237,63 @@ export const loom: Plan = {
         reach: 1,
     },
     figure: {
-        grain: 1.17,
+        grain: 1.23,
         wide: 1.08,
         under: [0, -0.62, 0.78],
         lie: [0, -0.8, -0.6],
         face: { snout: 0.72, eyes: 1.06, apart: 0.06, ears: 0.62, jaw: 0.64, grin: 1.02 },
     },
 }
+
+type Line = readonly (readonly [across: number, up: number, ahead: number])[]
+
+/** How a horn goes from the skull to its end, in head sizes. The other horn is bent, from a doorway. */
+const HORNS: readonly Line[] = [
+    [
+        [0.56, 0.6, -0.04],
+        [0.98, 1, -0.08],
+        [1.2, 1.46, -0.06],
+        [1.14, 1.98, 0.02],
+    ],
+    // Wide, like the handles of a bicycle.
+    [
+        [0.56, 0.5, -0.04],
+        [1.2, 0.72, -0.02],
+        [1.86, 0.82, 0.08],
+        [2.2, 1.34, 0.2],
+    ],
+    // High. It has never been through a door without a sound.
+    [
+        [0.42, 0.66, -0.04],
+        [0.58, 1.34, -0.16],
+        [0.8, 2.06, -0.16],
+        [0.72, 2.8, 0],
+    ],
+    // Round, and down again beside its cheeks.
+    [
+        [0.5, 0.66, -0.1],
+        [1.16, 1.24, -0.3],
+        [1.76, 0.86, -0.12],
+        [1.66, 0.14, 0.24],
+    ],
+]
+
+/** The hump of its shoulders, in trunk sizes. */
+interface Hump {
+    up: number
+    behind: number
+    wide: number
+    high: number
+    deep: number
+}
+
+const HUMPS: readonly Hump[] = [
+    { up: 0.42, behind: 0.04, wide: 1.08, high: 0.66, deep: 0.82 },
+    // A mountain.
+    { up: 0.78, behind: 0.12, wide: 0.84, high: 0.98, deep: 0.78 },
+    // A wardrobe.
+    { up: 0.24, behind: 0, wide: 1.36, high: 0.6, deep: 0.86 },
+]
 
 function build({ looks, life, b, root, fat, paunch, lean, bigHead, stubby }: Made): Bones {
     const { shape } = looks
@@ -264,7 +315,11 @@ function build({ looks, life, b, root, fat, paunch, lean, bigHead, stubby }: Mad
     clay.cone(at[pelvis], at[s1], B * 0.62, B * 0.8, { bone: [pelvis, s1], k: 0.14 })
     clay.cone(at[s1], at[chest], B * 0.8, B, { bone: [s1, chest], k: 0.16, stretch: [1.12, 1, 1] })
     // The hump of its shoulders is the highest thing on it.
-    clay.ball(v3(0, top.y + B * 0.42, -0.04), B * 1.08, B * 0.66, B * 0.82, { bone: chest, k: 0.16 })
+    const hump = kindOf(looks, 'hump', HUMPS)
+    clay.ball(v3(0, top.y + B * hump.up, -hump.behind), B * hump.wide, B * hump.high, B * hump.deep, {
+        bone: chest,
+        k: 0.16,
+    })
     clay.ball(v3(0, lerp(at[s1].y, top.y, 0.5) - B * 0.16, 0), B * 0.86 * paunch, B * 0.8 * paunch, B * 0.76 * paunch, {
         bone: [s1, chest],
         region: 'belly',
@@ -310,7 +365,7 @@ function build({ looks, life, b, root, fat, paunch, lean, bigHead, stubby }: Mad
     }
     // Two horns. A sock is on one of them, and its end swings.
     const odd = looks.seed % 2 === 0 ? 1 : -1
-    const [, , , end] = hornLine(skull, R, odd, 0)
+    const [, , , end] = hornLine(looks, skull, R, odd, 0)
     const sock = chainOf(b, 'skirt-0', head, [
         end,
         end.clone().add(v3(odd * R * 0.2, R * 0.02, -R * 0.12)),
@@ -335,13 +390,11 @@ function build({ looks, life, b, root, fat, paunch, lean, bigHead, stubby }: Mad
 }
 
 /** From the skull out and up. The other one is bent, from a doorway. `bent` is 0 or 1. */
-function hornLine(skull: Vector3, R: number, side: 1 | -1, bent: number): Vector3[] {
-    return [
-        [0.56, 0.6, -0.04],
-        [0.98, 1, -0.08],
-        [1.2 + bent * 0.24, 1.46 - bent * 0.16, -0.06],
-        [1.14 + bent * 0.7, 1.98 - bent * 0.62, 0.02],
-    ].map(([x, y, z]) => skull.clone().add(v3(side * x * R, y * R, z * R)))
+function hornLine(looks: Looks, skull: Vector3, R: number, side: 1 | -1, bent: number): Vector3[] {
+    return kindOf(looks, 'horns', HORNS).map(([x, y, z], i) => {
+        const off = bent * Math.max(0, i - 1)
+        return skull.clone().add(v3(side * (x + off * 0.3) * R, (y - off * 0.26) * R, z * R))
+    })
 }
 
 /** Its horns, the sock, and what a person loses under a bed in ten years. */
@@ -356,7 +409,7 @@ function keepsakes(kit: Kit): void {
     const grown = lerp(1, 0.45, life.baby)
     const line = (side: 1 | -1, bent: number): Vector3[] =>
         curve(
-            hornLine(skull, R, side, bent).map((p, _, all) => all[0].clone().lerp(p, side === odd ? 1 : grown)),
+            hornLine(looks, skull, R, side, bent).map((p, _, all) => all[0].clone().lerp(p, side === odd ? 1 : grown)),
             segments(kit, 12, 8),
         )
     for (const side of SIDES) {
@@ -421,7 +474,7 @@ function keepsakes(kit: Kit): void {
         const across = rng.range(-0.75, 0.75)
         const { from, dir } = frame.backRay(t, across)
         const { at: spot, normal } = onSkin(kit, from, dir)
-        const stuck = holdOne(t < 0.45 ? frame.chest : nth(frame.spine, 0))
+        const stuck = holdAt(kit, spot)
         const kind = k % 3
         if (kind === 0) {
             button(kit, spot, normal, R * rng.range(0.13, 0.19), k % 2 === 0 ? yarn : paints.mark, stuck)

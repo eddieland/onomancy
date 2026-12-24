@@ -237,7 +237,7 @@ const PARTS: Record<PlanId, Parts> = {
         horns: ['none', 'none', 'prong', 'nubs', 'single'],
         tail: ['none'],
         back: ['none', 'none', 'mane'],
-        mouth: ['beak', 'button', 'muzzle'],
+        mouth: ['beak', 'beak', 'beak', 'button'],
     },
     dawdle: {
         ears: ['none', 'tuft', 'fin', 'leaf', 'round'],
@@ -367,8 +367,8 @@ const PARTS: Record<PlanId, Parts> = {
 export const COATS: readonly CoatId[] = ['plush', 'shaggy', 'slick', 'plated', 'downy']
 /** The coats that suit a plan. */
 export const coatsOf = (plan: PlanId): readonly CoatId[] => PARTS[plan].coat ?? COATS
-/** Whether a tail or a growth on the back is one that a plan can have. */
-export const suitsPlan = (plan: PlanId, what: 'tail' | 'back', id: string): boolean =>
+/** Whether these ears or horns, this tail, or this growth on the back is one that a plan can have. */
+export const suitsPlan = (plan: PlanId, what: 'ears' | 'horns' | 'tail' | 'back', id: string): boolean =>
     PARTS[plan][what].some((own) => own === id)
 /** The patterns that suit a plan. */
 export const patternsOf = (plan: PlanId): readonly PatternId[] => PARTS[plan].pattern ?? PATTERNS
@@ -531,7 +531,7 @@ export function completeLooks(input: LooksInput): Looks {
                 ? NIGHT
                 : typeof wanted === 'object'
                   ? palette
-                  : tint(palette, dice.range(-0.045, 0.045), luck.range(-0.2, 0.2)),
+                  : tint(palette, dice.range(-1, 1), luck.range(-0.2, 0.2)),
         odd,
         rare,
         temperament,
@@ -611,10 +611,13 @@ function motifFrom(rng: Rng): number[] {
 }
 
 /**
- * A shade of its own: two of one palette are not the same purple. `turn` is a part of the color wheel, and `light` is
- * how much lighter, from -1 to 1 for the whole way. All its colors go together, so they still suit each other.
+ * A shade of its own: two of one palette are not the same purple. `way` is from -1 to 1, and so is `light`, which is
+ * how much lighter it gets. All its colors go together, so they still suit each other.
  */
-function tint(palette: Palette, turn: number, light: number): Palette {
+function tint(palette: Palette, way: number, light: number): Palette {
+    const [hue] = hexToHsl(palette.base)
+    // Between red and yellow a small turn is already another color.
+    const turn = way * (hue < 0.16 || hue > 0.94 ? 0.02 : 0.045)
     const shift = (hex: string): string => {
         const [h, s, l] = hexToHsl(hex)
         // Near white and near black there is less room.

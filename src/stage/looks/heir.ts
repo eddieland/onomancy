@@ -41,8 +41,9 @@ export function childOf(own: Looks, parent: Looks): Looks {
         (id) => id !== 'plain' && patternsOf(plan).includes(id),
     )
     const mid = (what: 'size' | 'bulk'): number => (own.shape[what] + parent.shape[what]) / 2
-    const back = parent.back !== 'none' && suitsPlan(plan, 'back', parent.back) ? parent.back : own.back
-    const tail = parent.tail !== 'none' && suitsPlan(plan, 'tail', parent.tail) ? parent.tail : own.tail
+    /** From its parent, where it has one and the body of the child can have it. */
+    const from = <K extends 'ears' | 'horns' | 'tail' | 'back'>(what: K): Looks[K] =>
+        parent[what] !== 'none' && suitsPlan(plan, what, parent[what]) ? parent[what] : own[what]
     const keepsake = parent.plan === plan ? parent.odd : KEEPSAKES[parent.plan]
     const rare = own.rare === 'none' && dice.chance(1 / RARE_IN) ? parent.rare : own.rare
     return {
@@ -50,8 +51,10 @@ export function childOf(own: Looks, parent: Looks): Looks {
         shape: { ...own.shape, size: mid('size'), bulk: mid('bulk') },
         pattern: pattern ?? own.pattern,
         patternAmount: clamp01(lerp(0.5, 0.85, dice.next())),
-        back,
-        tail,
+        ears: from('ears'),
+        horns: from('horns'),
+        back: from('back'),
+        tail: from('tail'),
         odd: keepsake === 'none' ? own.odd : keepsake,
         rare,
         eyes: { ...own.eyes, count: parent.eyes.count, pupil: parent.eyes.pupil },

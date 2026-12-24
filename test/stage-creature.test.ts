@@ -42,6 +42,24 @@ const shape = (body: Body | undefined): unknown =>
 
 const triangles = (geometry: BufferGeometry): number => (geometry.index?.count ?? 0) / 3
 
+/** Six times the volume in the hard parts. What is inside out counts as less than nothing. */
+function volume(seed: number, odd: Looks['odd']): number {
+    const body = buildBody(completeLooks({ seed, plan: 'loom', odd }), { age: 0.6, girth: 0 }, { detail: 0.4 })
+    const geometry = meshes(body).find((mesh) => mesh.name === 'creature-hard')?.geometry
+    const corners = geometry?.getAttribute('position')
+    if (!geometry?.index || !corners) {
+        throw new Error('nothing hard on it')
+    }
+    const at = [...geometry.index.array].map((n) => new Vector3().fromBufferAttribute(corners, n))
+    let sum = 0
+    for (let i = 0; i < at.length; i += 3) {
+        const [a, b, c] = at.slice(i, i + 3)
+        sum += a.dot(b.cross(c))
+    }
+    body.dispose()
+    return sum
+}
+
 /** What is wrong with a body, or nothing. */
 function faults(body: Body): string[] {
     const out: string[] = []
@@ -145,6 +163,19 @@ describe('a creature body', () => {
                 const body = buildBody(looks, { age: 0.6, girth: 0 })
                 wrong.push(...faults(body).map((fault) => `${plan} ${odd}: ${fault}`))
                 body.dispose()
+            }
+        }
+        expect(wrong).toEqual([])
+    }, 60_000)
+
+    it('makes every hat with its outside on the outside, whichever way it leans', () => {
+        const wrong: string[] = []
+        for (let seed = 1; seed <= 8; seed++) {
+            const bare = volume(seed, 'none')
+            for (const odd of ['cap', 'lid', 'chimney', 'bell'] as const) {
+                if (!(volume(seed, odd) > bare)) {
+                    wrong.push(`${odd} ${seed}`)
+                }
             }
         }
         expect(wrong).toEqual([])

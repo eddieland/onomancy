@@ -121,7 +121,8 @@ export interface Hinge {
     /** What the number is when the part begins to move, and when it is done. */
     from: number
     to: number
-    /** The axis that it turns about, and how many radians. With `size` it grows to its full size. */
+    /** The axis that it turns about, and how many radians. With `size` it grows to its full size, or shrinks
+     * to nothing when `from` is more than `to`. */
     axis: 'x' | 'y' | 'z' | 'size'
     by: number
 }
@@ -164,6 +165,8 @@ export interface Frame {
     backRay: (t: number, across: number) => { from: Vector3; dir: Vector3 }
     /** Where a small thing on its head sits, when that is not the top of its skull. */
     perch?: { at: Vector3; up: Vector3; bone?: number }
+    /** How far to one side of its crown such a thing sits, when leaves grow on the crown. */
+    beside?: number
     /** Pelvis to skull, for patterns that follow the body. */
     path: Vector3[]
     /** Typical radius of the trunk. */
@@ -181,11 +184,11 @@ export function lifeOf(state: BodyState, looks: Looks): Life {
     }
 }
 
-/** 0.5 is the plan's own proportion; `swing` is the whole range around it. */
 /** Which of a few outlines a word gives to one part of its creature. Each part has dice of its own. */
 export const kindOf = <T>(looks: Looks, part: string, kinds: readonly T[]): T =>
     new Rng(looks.seed).fork(part).pick(kinds)
 
+/** 0.5 is the plan's own proportion; `swing` is the whole range around it. */
 export const vary = (value: number, swing: number): number => 1 + (value - 0.5) * swing
 
 /** Joints, clay and limbs, as they are being put together. */

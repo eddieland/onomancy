@@ -162,6 +162,22 @@ describe('a living creature', () => {
         expect(wrong).toEqual([])
     }, 60_000)
 
+    it('rolls over nothing that it wears on its head', () => {
+        const looks = completeLooks({ seed: 11, plan: 'tumble', odd: 'chimney' })
+        const creature = createCreature(looks, { age: 0.6, girth: 0 }, { detail: 0.3 })
+        live(creature, 0.1)
+        creature.walkTo(2, 6)
+        let lowest = 1
+        let frame = 0
+        live(creature, 5, () => {
+            if (frame++ % 4 === 0) {
+                lowest = Math.min(lowest, ...worn(creature).map((at) => at.y))
+            }
+        })
+        creature.dispose()
+        expect(lowest).toBeGreaterThan(-0.12)
+    }, 60_000)
+
     it('keeps a foot that slides on the ground, and never in it', () => {
         const deep: string[] = []
         for (const plan of PLANS.filter((id) => PLAN[id].manner.gait === 'slide')) {

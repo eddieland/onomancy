@@ -4,7 +4,7 @@ import { Color } from 'three'
 import { lerp, smoothstep } from '../../core/rng.ts'
 import { both, brows, ears, heel, lids } from '../acting.ts'
 import type { Hinge } from '../frame.ts'
-import { SIDES, nth, v3, vary } from '../frame.ts'
+import { SIDES, kindOf, nth, v3, vary } from '../frame.ts'
 import { bead, chainOf } from '../growths.ts'
 import { blend, holdAlong, holdOne, tone, tube } from '../mesh-buffer.ts'
 import type { Kit } from '../parts.ts'
@@ -179,9 +179,34 @@ export const stilt: Plan = {
         wide: 0.95,
         under: [0, -0.75, 0.66],
         lie: [0, -0.55, -1],
-        face: { apart: 0.08 },
+        face: { apart: 0.08, snout: 1.5 },
     },
 }
+
+/** What its fan is like. */
+interface Fan {
+    /** How many, and `more` or twice `more` beside them for some words. */
+    count: number
+    more: number
+    /** How long they are, how far apart, and how far it opens them. */
+    long: number
+    wide: number
+    open: number
+    /** Which way they go: up, and to the rear. */
+    up: number
+    back: number
+    head: number
+}
+
+const FANS: readonly Fan[] = [
+    { count: 5, more: 2, long: 1, wide: 1, open: 1.5, up: 0.9, back: 0.5, head: 1 },
+    // A wheel, all the way round.
+    { count: 9, more: 0, long: 0.8, wide: 1.9, open: 0.75, up: 0.95, back: 0.3, head: 0.92 },
+    // Three long ones, that come after it like the tail of a comet.
+    { count: 3, more: 0, long: 1.5, wide: 0.42, open: 3, up: 0.62, back: 1, head: 1.35 },
+    // Close together and very straight, as they were in the box.
+    { count: 5, more: 1, long: 0.92, wide: 0.42, open: 3.4, up: 1, back: 0.12, head: 1.25 },
+]
 
 function build({ looks, life, b, root, fat, paunch, lean, bigHead }: Made): Bones {
     const { shape } = looks
@@ -253,10 +278,11 @@ function build({ looks, life, b, root, fat, paunch, lean, bigHead }: Made): Bone
         )
     }
     const hinges: Hinge[] = []
+    const { open } = kindOf(looks, 'fan', FANS)
     const skirts = fanOf(looks, baby, y, B).map(({ a, points }, i) => {
         const quill = b.joint(`quill-${i}`, pelvis, nth(points, 0))
         // It opens to the sides, and shuts to a bundle.
-        hinges.push({ joint: quill, channel: 'flare', from: -1.2, to: 1.8, axis: 'z', by: -a * 1.5 })
+        hinges.push({ joint: quill, channel: 'flare', from: -1.2, to: 1.8, axis: 'z', by: -a * open })
         return chainOf(b, `fan-${i}`, quill, points)
     })
     return {
@@ -280,16 +306,17 @@ function build({ looks, life, b, root, fat, paunch, lean, bigHead }: Made): Bone
 /** Where each feather of the fan is, from its root to its end. It stands half open: `flare` does the rest. */
 function fanOf(looks: Made['looks'], baby: number, y: number, B: number): { a: number; points: Vector3[] }[] {
     const { shape, seed } = looks
-    const count = 5 + (seed % 3) * 2
-    const long = lerp(0.72, 1.1, shape.length) * (1 - baby * 0.45)
-    const wide = lerp(0.62, 0.9, shape.round)
+    const kind = kindOf(looks, 'fan', FANS)
+    const count = kind.count + (seed % 3) * kind.more
+    const long = lerp(0.72, 1.1, shape.length) * (1 - baby * 0.45) * kind.long
+    const wide = lerp(0.62, 0.9, shape.round) * kind.wide
     return Array.from({ length: count }, (_, i) => {
         const q = (i / (count - 1)) * 2 - 1
         const a = q * wide
         // The middle one is the longest, and one of them has been bent since it was small.
         const own = long * (1 - 0.18 * q * q) * (i === seed % count ? 0.86 : 1)
         const root = v3(Math.sin(a) * B * 0.42, y + B * 0.3, -0.12 - B * 0.72)
-        const way = v3(Math.sin(a), Math.cos(a) * 0.9, -0.5).normalize()
+        const way = v3(Math.sin(a), Math.cos(a) * kind.up, -kind.back).normalize()
         const points = [0, 0.45, 0.8, 1].map((t) =>
             root
                 .clone()
@@ -306,7 +333,8 @@ function fan(kit: Kit): void {
     const { paints } = painter
     const lit = blend(paints.accent, new Color('#ffd98a'), 0.25)
     const dark = blend(paints.mark, paints.dark, 0.35)
-    const size = lerp(0.075, 0.115, looks.shape.round) * (frame.skirts.length > 7 ? 0.86 : 1)
+    const size =
+        lerp(0.075, 0.115, looks.shape.round) * (frame.skirts.length > 7 ? 0.86 : 1) * kindOf(looks, 'fan', FANS).head
     const style = rng.int(0, 2)
     for (const chain of frame.skirts) {
         const points = chain.map((j) => nth(b.joints, j).at)

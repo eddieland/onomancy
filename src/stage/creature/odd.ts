@@ -25,7 +25,7 @@ export function addOdd(made: Kit): void {
     const side = kit.rng.chance(0.5) ? 1 : -1
     const hat = HATS.has(odd)
     const R = head.radius
-    const perch = frame.perch ?? topOf(kit, hat ? side * 0.1 : side * 0.46, hat ? -0.06 : -0.12)
+    const perch = frame.perch ?? topOf(kit, side * (frame.beside ?? (hat ? 0.1 : 0.46)), hat ? -0.06 : -0.12)
     const up = perch.up.clone().normalize()
     const right = v3(side, 0, 0)
         .addScaledVector(up, -side * up.x)
@@ -38,7 +38,7 @@ export function addOdd(made: Kit): void {
             .addScaledVector(right, x * size)
             .addScaledVector(up, (y - 0.05) * size)
             .addScaledVector(ahead, z * size)
-    ODDS[odd]({ kit, at, size, held: holdOne(perch.bone ?? frame.head), up, ahead, b })
+    ODDS[odd]({ kit, at, side, size, held: holdOne(perch.bone ?? frame.head), up, ahead, b })
 }
 
 /** The skin at the top of the skull, this far to one side and to the front. */
@@ -53,6 +53,8 @@ interface Place {
     kit: Kit
     /** Across, up, and ahead from where it sits, in head sizes. */
     at: (x: number, y: number, z: number) => Vector3
+    /** With -1, `at` is a mirror. */
+    side: 1 | -1
     size: number
     held: Hold
     up: Vector3
@@ -62,7 +64,7 @@ interface Place {
 
 /** Something turned on a wheel: how wide it is at each height. */
 function turned(
-    { kit, at, held }: Place,
+    { kit, at, side, held }: Place,
     rows: readonly (readonly [wide: number, up: number, color: Color])[],
     gloss: number,
     wobble = 0,
@@ -70,7 +72,8 @@ function turned(
     const n = segments(kit, 22, 12)
     sheet(kit.skin, rows.length - 1, n, true, (i, j) => {
         const [wide, up, color] = nth(rows, i)
-        const a = (j / n) * Math.PI * 2
+        // Always the same way round, or its outside is its inside.
+        const a = (j / n) * Math.PI * 2 * side
         const r = wide * (1 + wobble * Math.cos(a * 7))
         return { at: at(Math.sin(a) * r, up, Math.cos(a) * r), color, hold: held, gloss }
     })

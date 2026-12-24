@@ -32,8 +32,9 @@ from the breed and the word.
 
 A word changes the outline of a creature too, and not only its colors. Each plan
 has one part that comes in a few kinds: the home of a Thatchback, the wings of a
-Flummoth, the pot and the lid of a Trivet, the toe of a Longsock, what a
-Loam Strider has on its back. Choose one with `kindOf` (`frame.ts`), which has dice of
+Flummoth, the pot and the lid of a Trivet, the toe of a Longsock, the horns and
+the shoulders of a Bedlurk, the fan of a Cinderstrut, what a Loam Strider has on
+its back. Choose one with `kindOf` (`frame.ts`), which has dice of
 its own for each part. A new kind is one more entry in a list.
 
 Luck has dice of its own, so it changes nothing else about a creature:
@@ -46,7 +47,8 @@ Luck has dice of its own, so it changes nothing else about a creature:
 A child has two parents: the creature before it, and the creature that its own
 word gives (`src/stage/looks/heir.ts`). It has the body of the second. One of the
 two gives the coat, and the other gives the marks on it. The child has the
-eyes, the tune, and where it can the tail of its parent. On its head is a sign of
+eyes and the tune of its parent. It has the ears, the horns, the back, and the
+tail of its parent too, where its body can have them. On its head is a sign of
 its parent's breed: a key from a Mirefox, a sock from a Bedlurk. One child in
 four of a starry parent is starry.
 
@@ -78,7 +80,7 @@ The ranch looks down at them, so a hat or a low head hides a face there.
    tails, backs, and mouths suit it.
    `KEEPSAKES` says what its children have on the head. Draw that in `odd.ts`.
    When its skull is not on top, `perch` in the frame says where such a thing
-   sits.
+   sits. When leaves grow on its crown, `beside` says how far from them.
 3. Give it a breed in `src/content/data/breeds.json` and three techniques in
    `techniques.json`, one of each class. Give the breed its plan, coats,
    palettes, and three lines in `src/ranch/cast.json`.
