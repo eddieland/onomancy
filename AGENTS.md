@@ -7,6 +7,14 @@ reasoning.
 Onomancy raises creatures in a deterministic simulation without a screen. A
 Monte Carlo harness measures its balance. The ranch is the web client.
 
+## Why this exists
+
+The owner wants more of the cute side of Onomancy. The game welcomes people who
+do not know this kind of game. Nobody plays it yet, so everything may change.
+[`docs/roadmap.md`](docs/roadmap.md) says what comes next and why.
+Its section "Decided" holds the owner's decisions. The rest of that page is a
+proposal.
+
 ## Commands
 
 Node 22 (`.nvmrc`) and the pnpm version in `package.json`.
