@@ -173,21 +173,23 @@ const ODDS: Record<Exclude<OddId, 'none'>, (place: Place) => void> = {
     },
     burr: ({ kit, at, size, held }) => {
         const { paints } = kit.painter
-        const main = blend(paints.mark, paints.horn, 0.35)
-        bead(kit, at(0, 0.14, 0), size * 0.19, main, held)
+        // Of a plant, and not of its coat: a burr with the colors of the coat is a knot in it.
+        const main = new Color('#8fa648')
+        const tip = blend(new Color('#d9588f'), paints.accent, 0.2)
+        bead(kit, at(0, 0.2, 0), size * 0.22, main, held)
         const count = segments(kit, 16, 9)
         for (let i = 0; i < count; i++) {
             const y = 1 - (1.5 * (i + 0.5)) / count
             const r = Math.sqrt(1 - y * y)
             const a = i * 2.4
             const way = [Math.sin(a) * r, y, Math.cos(a) * r] as const
-            const [from, to] = [0.15, 0.34].map((k) => at(way[0] * k, 0.14 + way[1] * k, way[2] * k))
+            const [from, to] = [0.17, 0.42].map((k) => at(way[0] * k, 0.2 + way[1] * k, way[2] * k))
             tube(
                 kit.skin,
                 [from, to],
                 5,
                 (t) => [size * lerp(0.05, 0.028, t), size * lerp(0.05, 0.028, t)],
-                (t) => ({ color: blend(main, paints.accent, t * 0.7), hold: held }),
+                (t) => ({ color: blend(main, tip, t), hold: held }),
             )
         }
     },
@@ -372,16 +374,16 @@ const ODDS: Record<Exclude<OddId, 'none'>, (place: Place) => void> = {
         turned(
             place,
             [
-                [0.001, 0.14, paints.dark],
-                [0.22, 0.12, paints.dark],
-                [0.27, 0.1, BRASS],
-                [0.21, 0.2, BRASS],
-                [0.17, 0.36, tone(BRASS, 1.1)],
-                [0.11, 0.44, tone(BRASS, 1.15)],
-                [0.001, 0.47, tone(BRASS, 1.15)],
+                [0.001, 0.24, paints.dark],
+                [0.24, 0.2, paints.dark],
+                [0.32, 0.17, BRASS],
+                [0.23, 0.29, BRASS],
+                [0.19, 0.5, tone(BRASS, 1.1)],
+                [0.12, 0.6, tone(BRASS, 1.15)],
+                [0.001, 0.64, tone(BRASS, 1.15)],
             ],
             0.85,
         )
-        bead(kit, at(0, 0.07, 0), size * 0.07, tone(BRASS, 0.7), held)
+        bead(kit, at(0, 0.12, 0), size * 0.08, tone(BRASS, 0.7), held)
     },
 }

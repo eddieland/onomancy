@@ -1,7 +1,7 @@
 import type { Vector3 } from 'three'
 import { Color } from 'three'
 
-import { lerp, smoothstep } from '../../core/rng.ts'
+import { clamp01, lerp, smoothstep } from '../../core/rng.ts'
 import type { Looks } from '../../looks/looks.ts'
 import { both, brows, ears, fierce, lids, paw } from '../acting.ts'
 import { SIDES, kindOf, nth, v3, vary } from '../frame.ts'
@@ -271,10 +271,10 @@ const HORNS: readonly Line[] = [
     ],
     // Round, and down again beside its cheeks.
     [
-        [0.5, 0.66, -0.1],
-        [1.16, 1.24, -0.3],
-        [1.76, 0.86, -0.12],
-        [1.66, 0.14, 0.24],
+        [0.5, 0.66, -0.04],
+        [1.08, 1.42, -0.06],
+        [1.76, 1.36, 0.1],
+        [1.9, 0.68, 0.36],
     ],
 ]
 
@@ -366,11 +366,13 @@ function build({ looks, life, b, root, fat, paunch, lean, bigHead, stubby }: Mad
     // Two horns. A sock is on one of them, and its end swings.
     const odd = looks.seed % 2 === 0 ? 1 : -1
     const [, , , end] = hornLine(looks, skull, R, odd, 0)
+    // Beside its cheek it has less room, and a newborn has none.
+    const hang = clamp01((end.y - skull.y) / R + 0.2) * lerp(1, 0.35, life.baby)
     const sock = chainOf(b, 'skirt-0', head, [
         end,
         end.clone().add(v3(odd * R * 0.2, R * 0.02, -R * 0.12)),
-        end.clone().add(v3(odd * R * 0.42, -R * 0.5, -R * 0.16)),
-        end.clone().add(v3(odd * R * 0.44, -R * 1.05, -R * 0.1)),
+        end.clone().add(v3(odd * R * 0.42, -R * 0.5 * hang, -R * 0.16)),
+        end.clone().add(v3(odd * R * 0.44, -R * 1.05 * hang, -R * 0.1)),
     ])
     return {
         ...NO_SKIRT,

@@ -44,6 +44,34 @@ const MOVES: Plan['moves'] = {
             m.voice(0.95, 'snore', 0.6)
         },
     },
+    /** A house does not fall over. The rest of it does, chin first, and the door swings. */
+    fall: {
+        lengthS: 2.7,
+        beat: 0.42,
+        staysS: 5,
+        play: (m) => {
+            const { pose: p, u, side, t } = m
+            const sway = hold(0.02, 0.12, 0.28, 0.38, u)
+            const down = rise(0.28, 0.42, u) ** 2
+            const lies = rise(0.4, 0.47, u)
+            p.roll += sway * Math.sin(t * 8) * 0.14 * side + down * side * 0.1
+            p.headR += sway * Math.sin(t * 8) * 0.4 * side + down * side * 0.75
+            p.headP -= sway * 0.3
+            p.bow += down * 1.15
+            p.squash += hold(0.4, 0.44, 0.5, 0.64, u) * 0.18
+            p.flare -= arc(0.44, 0.6, u) * 0.6 + arc(0.62, 0.8, u) * 0.35
+            lids(p, 0.3 + lies * 0.8, lies * 0.4)
+            brows(p, 0.4, -0.8)
+            p.jaw += 0.15 + lies * 0.2
+            p.tongue += lies
+            p.puff += lies * Math.sin(t * 2.4) * 0.6
+            p.smile -= 0.5 - lies * 0.5
+            m.voice(0.08, 'ask', 0.4)
+            m.voice(0.3, 'yelp', 0.6)
+            m.thud(0.42, -1, 0.8)
+            m.voice(0.62, 'sigh', 0.7)
+        },
+    },
     /** In, and the door shuts. Then it opens a little, to see whether you are still there. */
     guard: {
         lengthS: 2.2,

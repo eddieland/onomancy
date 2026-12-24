@@ -252,22 +252,41 @@ export const spindle: Plan = {
 
 const PAIRS = ['fore', 'mid', 'hind'] as const
 
+/** How the wool is wound, and how it stands on its wires. */
+interface Skein {
+    size: readonly [wide: number, high: number, deep: number]
+    legs: number
+    out: number
+}
+
+const SKEINS: readonly Skein[] = [
+    { size: [1, 0.96, 0.97], legs: 1, out: 1 },
+    // Wide, as it was in the shop. It goes low, like a crab.
+    { size: [1.34, 0.8, 0.9], legs: 0.66, out: 1.3 },
+    // Wound on a bobbin, on its toes.
+    { size: [0.82, 1.5, 0.84], legs: 1.1, out: 0.8 },
+    // A small one on very long wires. It sees over things.
+    { size: [0.68, 0.68, 0.68], legs: 1.6, out: 1.1 },
+]
+
 function build({ looks, life, b, root, fat, stubby }: Made): Bones {
     const { shape } = looks
     const { baby, old } = life
     const { clay } = b
     const R = 0.41 * vary(shape.bulk, 0.36) * vary(shape.head, 0.16) * fat ** 0.7 * (1 + baby * 0.2)
-    const high = 0.66 * vary(shape.legs, 0.6) * stubby * (1 - old * 0.08)
-    const y = high + R * 0.35
+    const { size, legs, out: far } = kindOf(looks, 'skein', SKEINS)
+    const [wide, tall, deep] = size
+    const high = 0.66 * legs * vary(shape.legs, 0.4) * stubby * (1 - old * 0.08)
+    const y = high + R * 0.35 * tall
     const pelvis = b.joint('pelvis', root, v3(0, y - R * 0.25, -R * 0.08))
     const spine = b.joint('spine-1', pelvis, v3(0, y - R * 0.1, -R * 0.04))
     const chest = b.joint('chest', spine, v3(0, y, 0))
     const skull = v3(0, y, 0)
     const head = b.joint('head', chest, skull)
     const at = b.joints.map((j) => j.at)
-    clay.ball(skull, R, R * 0.96, R * 0.97, { bone: head })
+    clay.ball(skull, R * wide, R * tall, R * deep, { bone: head })
     const r = 0.026
-    const out = 0.62 * vary(shape.length, 0.4) * lerp(1, 0.72, baby)
+    const out = 0.62 * far * vary(shape.length, 0.4) * lerp(1, 0.72, baby)
     for (const side of SIDES) {
         for (const [i, pair] of PAIRS.entries()) {
             const turn = [0.98, 1.72, 2.5][i]

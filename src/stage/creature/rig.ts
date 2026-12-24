@@ -1,7 +1,7 @@
 import type { Bone, BufferGeometry, Object3D } from 'three'
 import { Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 
-import { clamp, clamp01 } from '../core/rng.ts'
+import { clamp, clamp01, lerp } from '../core/rng.ts'
 import type { Body, Limb } from './body.ts'
 import type { Hinge } from './frame.ts'
 import type { Manner } from './plan.ts'
@@ -31,6 +31,8 @@ export class Rig {
     readonly manner: Manner
     /** Meters from the belly down to the ground. */
     readonly clearM: number
+    /** How much of that its legs can fold, with its feet where they stand. */
+    private readonly foldsM: number
     readonly halfWideM: number
     /** From the head's bone to the front of the mouth, and to the point between the eyes, at rest. */
     readonly mouthInHead: Vector3
@@ -83,6 +85,8 @@ export class Rig {
             legs.length > 0 ? Math.min(scan.belly, this.hipM - scan.wide * (manner.upright ? 0.8 : 0.5)) : scan.belly
         this.halfWideM = scan.wide
         this.clearM = hoverM > 0 ? hoverM : Math.max(0.02, lowest)
+        const foldsM = Math.min(...legs.map((limb) => limb.hip.y - limb.ankle.y - lowestHipM(limb)))
+        this.foldsM = clamp(foldsM, 0.02, this.clearM)
 
         body.group.updateMatrixWorld(true)
         const ground = new Matrix4().copy(body.group.matrixWorld).invert()
@@ -107,7 +111,7 @@ export class Rig {
             this.sitPitch = -0.06
         } else if (body.limbs.length > 4 || body.neck.length === 0) {
             // Too long, or all head: it lies down.
-            this.sitDropM = this.clearM * 0.95
+            this.sitDropM = this.foldsM * 0.95
             this.sitPitch = -0.03
         } else {
             // The rump goes to the ground and the shoulders stay where they are.
@@ -139,12 +143,16 @@ export class Rig {
         const crouch = clamp(p.crouch + bow * manner.bow.crouch * (1 - clamp01(p.crouch)), -0.4, 1.04)
         const sit = clamp(p.sit, 0, 1.1) * (1 - clamp01(crouch) * 0.8)
         const pitch = p.pitch + bow * manner.bow.pitch + sit * this.sitPitch
-        const downM = crouch > 0 ? crouch * this.clearM : crouch * Math.max(this.clearM, heightM * 0.14)
+        // With its feet thrown out wide it goes down all the way.
+        const lowM = lerp(this.foldsM, this.clearM, clamp01(p.wide * 5))
+        const downM = crouch > 0 ? crouch * lowM : crouch * Math.max(this.clearM, heightM * 0.14)
 
         const from = rest.get(pelvis) ?? pelvis.position
         pelvis.position.set(
             from.x + p.shiftX * heightM,
-            from.y + c.riseM - Math.min(downM + sit * this.sitDropM, this.sitDropM * 1.02 + this.clearM * 0.15),
+            from.y +
+                c.riseM -
+                Math.min(downM + sit * this.sitDropM, (this.sitDropM * 1.02 * lowM) / this.foldsM + lowM * 0.15),
             from.z + p.shiftZ * heightM,
         )
         const { behind, ahead } = this.soleM
@@ -302,6 +310,13 @@ export class Rig {
  * is built at its full size, and starts with none.
  */
 const hingeAt = (how: Hinge, value: number): number => clamp01((value - how.from) / (how.to - how.from))
+
+/** How far above its foot a hip has to stay: no foot comes nearer to its hip than the shin is longer than the
+ * thigh, and a body that leans needs some of that too. */
+function lowestHipM({ hip, ankle, upperM, lowerM }: Limb): number {
+    const nearest = Math.abs(lowerM - upperM) * 1.18
+    return Math.sqrt(Math.max(0, nearest ** 2 - (ankle.x - hip.x) ** 2 - (ankle.z - hip.z) ** 2))
+}
 
 /** How high the belly is, half of how wide it is, and from where to where it is near the ground. */
 function underside(

@@ -5,7 +5,7 @@ import { INTENSITIES, STAT_IDS, TECHNIQUE_CLASSES, TEMPER_IDS } from '@content/s
 import { PALETTES, PLANS, coatsOf, completeLooks, KEEPSAKES, patternsOf, suitsPlan } from '@stage/looks/looks'
 import { PLACES } from '@stage/world/terrain'
 
-import { looksOf } from '../src/ranch/animal.ts'
+import { looksOf, looksOfRival } from '../src/ranch/animal.ts'
 import { cast } from '../src/ranch/cast.ts'
 import { centreOrigin, content } from './helpers.ts'
 
@@ -28,6 +28,11 @@ describe('the cast', () => {
         for (const effect of content.habits.flatMap((habit) => habit.effects)) {
             expect(cast.effects).toHaveProperty(effect.kind)
         }
+    })
+
+    it('gives a coat of stars to a word, and never to a rival', () => {
+        const rare = Array.from({ length: 2000 }, (_, n) => looksOfRival(`rival-${n}`, 'Nobody', 0).rare)
+        expect(new Set(rare)).toEqual(new Set(['none']))
     })
 
     it('names only places, bodies, coats, and colors that the stage has', () => {

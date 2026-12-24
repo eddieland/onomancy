@@ -14,6 +14,37 @@ import { NO_SKIRT, WALK, handed } from '../plan.ts'
 import { arc, hold, rise } from '../pose.ts'
 
 const MOVES: Plan['moves'] = {
+    /** On its back, with its wings flat on the ground, as in a glass case. But it snores. */
+    fall: {
+        lengthS: 2.7,
+        beat: 0.42,
+        staysS: 5,
+        play: (m) => {
+            const { pose: p, u, side, t } = m
+            const sway = hold(0.02, 0.12, 0.26, 0.36, u)
+            const down = rise(0.26, 0.42, u) ** 2
+            const lies = rise(0.4, 0.46, u)
+            p.roll += sway * Math.sin(t * 9) * 0.18 * side
+            p.flap += sway * 0.8
+            p.tipPitch -= down * 1.46 - arc(0.42, 0.54, u) * 0.12
+            p.hop += arc(0.42, 0.54, u) * 0.05
+            p.squash += hold(0.4, 0.44, 0.48, 0.6, u) * 0.14
+            // One foot gives a last kick.
+            const kick = arc(0.6, 0.68, u) + arc(0.7, 0.76, u) * 0.6
+            p.hindLz += lies * 0.2 + (side > 0 ? kick * 0.5 : 0)
+            p.hindRz += lies * 0.2 + (side > 0 ? 0 : kick * 0.5)
+            p.headR += lies * side * 0.3
+            lids(p, 0.3 + lies * 0.8, lies * 0.4)
+            brows(p, 0.4, -0.8)
+            p.jaw += 0.15 + lies * (0.15 + Math.max(0, Math.sin(t * 2.4)) * 0.15)
+            p.tongue += lies
+            p.puff += lies * Math.sin(t * 2.4) * 0.5
+            m.voice(0.08, 'ask', 0.4)
+            m.voice(0.3, 'yelp', 0.6)
+            m.voice(0.62, 'sigh', 0.6)
+            m.thud(0.42, -1, 0.5)
+        },
+    },
     /** It pulls its wings round itself like a blanket that is too short. */
     nap: {
         lengthS: 3.6,

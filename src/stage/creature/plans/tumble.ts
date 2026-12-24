@@ -243,11 +243,12 @@ function build({ looks, life, b, root, paunch, lean, stubby }: Made): Bones {
         )
     }
     // Nobody rolls on a chimney. It takes in what is on its head before it goes.
-    const top = v3(0, y + R * 0.97, -R * 0.05)
+    const aside = looks.seed % 2 === 0 ? 0.4 : -0.4
+    const top = v3(aside * R, y + R * 0.9, -R * 0.04)
     const perch = b.joint('perch', head, top)
     return {
         ...NO_SKIRT,
-        perch: { at: top, up: v3(0, 1, 0), bone: perch },
+        perch: { at: top, up: v3(aside * 0.6, 1, 0), bone: perch },
         hinges: [{ joint: perch, channel: 'tuck', from: 0.4, to: 0, axis: 'size', by: 1 }],
         ball: skull,
         burrM: R * 0.2,

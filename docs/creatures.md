@@ -32,9 +32,9 @@ from the breed and the word.
 
 A word changes the outline of a creature too, and not only its colors. Each plan
 has one part that comes in a few kinds: the home of a Thatchback, the wings of a
-Flummoth, the pot and the lid of a Trivet, the toe of a Longsock, the horns and
-the shoulders of a Bedlurk, the fan of a Cinderstrut, what a Loam Strider has on
-its back. Choose one with `kindOf` (`frame.ts`), which has dice of
+Flummoth, the pot, the lid, and the handle of a Trivet, the toe of a Longsock, the horns and
+the shoulders of a Bedlurk, the fan of a Cinderstrut, the wool and the legs of a
+Stiltskein, what a Loam Strider has on its back. Choose one with `kindOf` (`frame.ts`), which has dice of
 its own for each part. A new kind is one more entry in a list.
 
 Luck has dice of its own, so it changes nothing else about a creature:
@@ -48,8 +48,8 @@ A child has two parents: the creature before it, and the creature that its own
 word gives (`src/stage/looks/heir.ts`). It has the body of the second. One of the
 two gives the coat, and the other gives the marks on it. The child has the
 eyes and the tune of its parent. It has the ears, the horns, the back, and the
-tail of its parent too, where its body can have them. On its head is a sign of
-its parent's breed: a key from a Mirefox, a sock from a Bedlurk. One child in
+tail of its parent too, where its body can have them. On its head, or on
+its hump, is a sign of its parent's breed: a key from a Mirefox, a sock from a Bedlurk. One child in
 four of a starry parent is starry.
 
 A plan is one file in `src/stage/creature/plans/`. It holds:
@@ -113,7 +113,7 @@ The rest is in what `build` returns:
 | --- | --- |
 | `skirts` | chains that trail after the body. One that starts upward stands up: a leaf, a feeler, smoke |
 | `wings` | cloth wings with a root and a tip. They go where hands go, and `flap` beats them |
-| `hinges` | a part that one number of the pose turns or grows: a door, a lid, a trunk, steam, earth around a hole. It is built as it is at 0. One that grows is built at its full size |
+| `hinges` | a part that one number of the pose turns or grows: a door, a lid, a trunk, steam, earth around a hole. It is built as it is at 0. One that grows is built at its full size. With `from` above `to` it shrinks to nothing |
 | `tail` | the bones of a tail that the plan makes from its own clay, so that it has fur |
 
 A limb of the kind `arm` with `front: false` is a foot that never comes down, for

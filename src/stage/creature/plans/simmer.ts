@@ -200,19 +200,20 @@ export const simmer: Plan = {
     },
 }
 
-/** Pots: how wide and how high. A pot, a cauldron, an urn, and a jar. */
+/** Pots: how wide and how high. A pot, a pan, an urn, a jar, and one for an egg. */
 const POTS: readonly [wide: number, high: number][] = [
     [1, 1],
-    [1.14, 0.74],
-    [0.84, 1.42],
+    [1.3, 0.6],
+    [0.8, 1.6],
     [0.92, 1.2],
+    [0.74, 1],
 ]
 
 /** Lids: how high at each part of the way in. */
 const LIDS: readonly { high: number; line: readonly [wide: number, up: number][] }[] = [
     // A dome.
     {
-        high: 1,
+        high: 1.5,
         line: [
             [0.98, 0.08],
             [0.82, 0.42],
@@ -243,6 +244,17 @@ const LIDS: readonly { high: number; line: readonly [wide: number, up: number][]
             [0.001, 1],
         ],
     },
+    // Knitted, to keep it warm.
+    {
+        high: 2.6,
+        line: [
+            [1.08, 0.04],
+            [1.1, 0.34],
+            [0.92, 0.7],
+            [0.5, 0.94],
+            [0.001, 1],
+        ],
+    },
     // A lid on a lid. The first one was too small.
     {
         high: 1.7,
@@ -252,6 +264,44 @@ const LIDS: readonly { high: number; line: readonly [wide: number, up: number][]
             [0.78, 0.5],
             [0.5, 0.86],
             [0.001, 1],
+        ],
+    },
+]
+
+/** Handles: which way each goes, up and to the rear. A tail that comes back, a long one as a pan has, and two ears. */
+type Handle = readonly (readonly [up: number, back: number])[]
+
+const HANDLES: readonly { line: Handle; ears: boolean }[] = [
+    {
+        ears: false,
+        line: [
+            [0.1, 0.8],
+            [0.42, 1.12],
+            [0.36, 1.55],
+            [-0.12, 1.56],
+            [-0.34, 1.24],
+            [-0.2, 1.06],
+        ],
+    },
+    {
+        ears: false,
+        line: [
+            [0.2, 0.8],
+            [0.36, 1.2],
+            [0.62, 1.8],
+            [0.94, 2.35],
+            [1.12, 2.55],
+        ],
+    },
+    {
+        ears: true,
+        line: [
+            [0.3, 0.72],
+            [0.62, 0.98],
+            [0.66, 1.42],
+            [0.34, 1.5],
+            [0.12, 1.28],
+            [0.02, 0.9],
         ],
     },
 ]
@@ -421,34 +471,29 @@ function pot(kit: Kit): void {
     bead(kit, top.clone().add(v3(0, B * 0.05, 0)), B * 0.075, paints.dark, lid)
     bead(kit, top.clone().add(v3(0, B * 0.17, 0)), B * 0.13, seed % 3 === 0 ? soup : paints.belly, lid)
 
-    // The tail is a handle: out, around, and back to where it came from.
-    const curl = lerp(0.8, 1.25, (seed % 9) / 9)
-    const spots: [number, number][] = [
-        [0.1, 0.8],
-        [0.42, 1.12],
-        [0.3 * curl, 1.55],
-        [-0.12, 1.56],
-        [-0.34, 1.24],
-        [-0.2, 1.06],
-    ]
-    const handle = curve(
-        spots.map(([up, back]) => v3(0, y + up * B, -back * B)),
-        segments(kit, 20, 12),
-    )
-    tube(
-        skin,
-        handle,
-        segments(kit, 10, 6),
-        (t) => {
-            const r = B * lerp(0.135, 0.09, t) * (t > 0.9 ? 1.15 : 1)
-            return [r, r]
-        },
-        (t) => ({
-            color: blend(paints.base, enamel, smoothstep(0.82, 0.86, t)),
-            hold: holdOne(frame.pelvis),
-            gloss: 0.3,
-        }),
-    )
+    // The tail is a handle, or there are two of them where a cook wants them.
+    const { line: bow, ears } = kindOf(looks, 'handle', HANDLES)
+    const curl = lerp(0.85, 1.2, (seed % 9) / 9)
+    for (const turn of ears ? [Math.PI / 2, -Math.PI / 2] : [Math.PI]) {
+        const way = v3(Math.sin(turn), 0, Math.cos(turn))
+        tube(
+            skin,
+            curve(
+                bow.map(([up, out]) => v3(0, y + up * B * curl, 0).addScaledVector(way, out * B)),
+                segments(kit, 20, 12),
+            ),
+            segments(kit, 10, 6),
+            (t) => {
+                const r = B * lerp(0.135, 0.09, t) * (t > 0.9 ? 1.15 : 1)
+                return [r, r]
+            },
+            (t) => ({
+                color: blend(paints.base, enamel, smoothstep(0.82, 0.86, t)),
+                hold: holdOne(frame.pelvis),
+                gloss: 0.3,
+            }),
+        )
+    }
 
     // The trunk, with rings, and a lip as a spout has.
     const joints = [0, 1, 2, 3].map((i) => bone(`trunk-${i}`))
