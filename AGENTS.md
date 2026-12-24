@@ -122,6 +122,14 @@ one, the rule is wrong. Change the rule in a separate commit with an ADR.
 - Open it as a draft. A fresh reviewer is an agent that did not write it. The
   reviewer reads the diff, and its findings are settled, before the merge.
   Leave the merge to Eddie unless he says otherwise.
+- **Vercel builds a preview only when a pull request asks for one**, with the
+  label `preview`:
+  `gh api repos/eddieland/onomancy/issues/<number>/labels -f 'labels[]=preview'`.
+  Ask when Eddie should look at or play something, not for your own checks. The
+  address is on the pull request about a minute later. The same label again
+  gives the newest commit. Open the address yourself before you give it to
+  anyone. A merge conflict stops the workflow. Resolve the conflict, remove the
+  label, and add it again.
 - Record in the repository what a future session needs: a decision, a trap, or
   a measurement. Nothing else is kept.
 - **No tuning change lands without running the balance harness and committing
