@@ -83,6 +83,9 @@ export interface Body {
         /** The middle of one that rolls. */
         ball?: Vector3
         burrM: number
+        /** How far its trunk and its head go out to a side, and to the rear. It lies on that, and not on an arm or a horn. */
+        sideM: number
+        backM: number
     }
     dispose: () => void
 }
@@ -130,6 +133,11 @@ export interface Face {
     apply: () => void
 }
 
+/** No creature has more triangles than this: a phone draws it, and all that is around it. */
+const MOST_TRIANGLES = 57_000
+/** How many of them the layers of a coat have for each one of the skin under it. */
+const FUR_SHARE = 5.6
+
 export interface BodyOptions {
     /** 1 for the one you look at, 0.5 for the ones in the background. */
     detail?: number
@@ -166,6 +174,7 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
     const clay = skinOver(b.clay, gridAround(kit, fine))
     const { skin, side } = splitMouth(clay, head)
     const holds = holdsOf(kit, skin, side)
+    const lying = trunkOf(kit, skin, holds)
     const p = new Vector3()
     const n = new Vector3()
     const color = new Color()
@@ -277,8 +286,11 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
         mesh('tufts', tufts.build(scale), tuftMaterial(skinUniforms), true)
     }
     if (FUR_M[looks.coat] > 0) {
+        // The fur gets what the rest of it leaves.
+        const spent = [skinBuffer, hard, tufts].reduce((sum, { index }) => sum + index.length / 3, 0)
+        const under = Math.min(4300, (MOST_TRIANGLES - spent) / FUR_SHARE)
         const coarse = splitMouth(
-            skinOver(b.clay, gridAround(kit, fine, clamp(Math.sqrt(skin.index.length / 3 / 4300), 1, 2.2))),
+            skinOver(b.clay, gridAround(kit, fine, clamp(Math.sqrt(skin.index.length / 3 / under), 1, 2.6))),
             head,
         )
         const layers = Math.round(lerp(1, looks.coat === 'downy' ? 1 : 4, detail))
@@ -351,6 +363,8 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
             biteM: mouthFront.z * scale * PLAN[looks.plan].manner.reach,
             hoverM: (frame.hoverM ?? 0) * scale,
             burrM: (frame.burrM ?? 0) * scale,
+            sideM: lying.side * scale,
+            backM: lying.back * scale,
             ...(frame.ball ? { ball: frame.ball.clone().multiplyScalar(scale) } : {}),
         },
         dispose: () => {
@@ -421,6 +435,19 @@ function holdsOf(kit: Kit, skin: Skin, side: Int8Array): Hold[] {
         holds.push(kit.skinner.at(x, y, z, side[i], hold))
     }
     return holds
+}
+
+/** Half of how wide its trunk and its head are, and how far they go to the rear. */
+function trunkOf({ frame }: Kit, skin: Skin, holds: readonly Hold[]): { side: number; back: number } {
+    const trunk = new Set([frame.pelvis, ...frame.spine, frame.chest, ...frame.neck, frame.head])
+    let [side, back] = [0, 0]
+    for (const [i, { bone, share }] of holds.entries()) {
+        if (bone.reduce((sum, joint, k) => sum + (trunk.has(joint) ? share[k] : 0), 0) > 0.9) {
+            side = Math.max(side, Math.abs(skin.position[i * 3]))
+            back = Math.max(back, skin.position[i * 3 + 2] * -1)
+        }
+    }
+    return { side, back }
 }
 
 const append = (to: number[], list: number[]): void => {

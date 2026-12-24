@@ -59,19 +59,20 @@ uniform vec3 uSunDir;
  */
 const NIGHT = `
 if (uNight > 0.0) {
-    float night = smoothstep(0.02, 0.1, diffuseColor.b - max(diffuseColor.r, diffuseColor.g));
+    // By share, so that its darkest feet are night too.
+    float night = smoothstep(0.35, 0.6, 1.0 - max(diffuseColor.r, diffuseColor.g) / max(diffuseColor.b, 0.001));
     vec3 sky = vLookLocal * uNight;
     float band = smoothstep(0.5, 0.85, lookNoise(sky * vec3(2.6, 4.2, 2.6) + 3.0)) * night;
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.16, 0.5), band * 0.55);
     totalEmissiveRadiance += vec3(0.07, 0.035, 0.13) * band;
     for (int i = 0; i < 2; i++) {
-        vec3 q = sky * (i == 0 ? 6.0 : 14.0) + float(i) * 5.3;
+        vec3 q = sky * (i == 0 ? 5.0 : 12.0) + float(i) * 5.3;
         vec3 cell = floor(q);
         float roll = fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
         vec3 off = fract(vec3(roll * 17.3, roll * 61.7, roll * 113.1)) * 0.5 - 0.25;
-        float star = smoothstep(i == 0 ? 0.2 : 0.17, 0.05, length(fract(q) - 0.5 - off)) * step(i == 0 ? 0.35 : 0.5, roll);
+        float star = smoothstep(i == 0 ? 0.25 : 0.19, 0.08, length(fract(q) - 0.5 - off)) * step(i == 0 ? 0.35 : 0.5, roll);
         float glow = 0.65 + 0.35 * sin(uTimeS * (0.8 + roll * 2.4) + roll * 40.0);
-        totalEmissiveRadiance += star * glow * night * mix(vec3(1.0, 0.86, 0.55), vec3(0.72, 0.86, 1.0), step(0.75, roll));
+        totalEmissiveRadiance += star * glow * night * 1.5 * mix(vec3(1.0, 0.86, 0.55), vec3(0.72, 0.86, 1.0), step(0.75, roll));
     }
 }
 `

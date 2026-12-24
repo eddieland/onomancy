@@ -162,6 +162,79 @@ describe('a living creature', () => {
         expect(wrong).toEqual([])
     }, 60_000)
 
+    it('lies down when it falls, and does not hang in the air', () => {
+        const high: string[] = []
+        for (const plan of PLANS) {
+            for (const seed of [2, 9]) {
+                const creature = createCreature(completeLooks({ seed, plan }), { age: 0.6, girth: 0 }, { detail: 0.3 })
+                live(creature, 0.3)
+                live(creature, creature.act('fall') - 0.1)
+                const { body } = creature
+                const { bones } = skinOf(creature).skeleton
+                const trunk = [body.pelvis, ...body.spine, body.chest, body.head]
+                const lowest = Math.min(
+                    ...trunk.flatMap((bone) => points(creature, bones.indexOf(bone)).map((at) => at.y)),
+                )
+                if (lowest > 0.2) {
+                    high.push(`${plan} ${seed} is ${lowest.toFixed(2)} m up`)
+                }
+                creature.dispose()
+            }
+        }
+        expect(high).toEqual([])
+    }, 60_000)
+
+    it('folds its legs under it, and puts no foot through the ground', () => {
+        const deep: string[] = []
+        // One word for each way that a Stiltskein stands, and one Bedlurk.
+        const looks = [2, 1, 15, 5].map((seed) => completeLooks({ seed, plan: 'spindle' }))
+        for (const [n, look] of [...looks, completeLooks({ seed: 2, plan: 'loom' })].entries()) {
+            const creature = createCreature(look, { age: 0.6, girth: 0 }, { detail: 0.2 })
+            for (const action of ['nap', 'plonk', 'dance'] as const) {
+                let lowest = 1
+                live(creature, creature.act(action), () => {
+                    lowest = Math.min(
+                        lowest,
+                        ...spots(creature)
+                            .slice(4)
+                            .map((at) => at.y),
+                    )
+                })
+                if (lowest < -0.05) {
+                    deep.push(`${n} ${action} ${lowest.toFixed(2)} m`)
+                }
+            }
+            creature.dispose()
+        }
+        expect(deep).toEqual([])
+    }, 60_000)
+
+    it('keeps the sock of a Bedlurk out of the ground, whatever its horns are', () => {
+        const wrong: string[] = []
+        // One word for each kind of horns.
+        for (const seed of [1, 4, 6, 9]) {
+            for (const age of [0, 0.6]) {
+                const creature = createCreature(
+                    completeLooks({ seed, plan: 'loom' }),
+                    { age, girth: 0 },
+                    { detail: 0.3 },
+                )
+                const chain = skinOf(creature).skeleton.bones.filter((bone) => bone.name.startsWith('skirt-'))
+                for (const action of ['nap', 'eat', 'greet', 'slam'] as const) {
+                    let lowest = 1
+                    live(creature, creature.act(action), () => {
+                        lowest = Math.min(lowest, ...chain.map((bone) => bone.getWorldPosition(new Vector3()).y))
+                    })
+                    if (lowest < 0.01) {
+                        wrong.push(`${seed} at ${age}, ${action}: ${lowest.toFixed(2)} m`)
+                    }
+                }
+                creature.dispose()
+            }
+        }
+        expect(wrong).toEqual([])
+    }, 60_000)
+
     it('rolls over nothing that it wears on its head', () => {
         const looks = completeLooks({ seed: 11, plan: 'tumble', odd: 'chimney' })
         const creature = createCreature(looks, { age: 0.6, girth: 0 }, { detail: 0.3 })

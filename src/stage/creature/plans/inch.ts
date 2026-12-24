@@ -339,8 +339,16 @@ function build({ looks, life, b, root, fat, paunch, bigHead }: Made): Bones {
     })
     return {
         ...NO_SKIRT,
-        // One toe covers all of its crown. What it wears is on its hump then, where everybody can see it.
-        ...(both ? {} : { perch: { at: v3(0, y + dy + B * 1.18, at[s2].z + 0.05), up: v3(0, 1, 0), bone: s2 } }),
+        // One toe covers all of its crown. What it wears is on its hump then, beside the end of the toe.
+        ...(both
+            ? {}
+            : {
+                  perch: {
+                      at: v3(-nth(sides, 0) * B * 0.3, y + dy + B * 1.18, at[s2].z - B * 0.35),
+                      up: v3(0, 1, 0),
+                      bone: s2,
+                  },
+              }),
         skirts: caps,
         pelvis,
         spine: [s1, s2, s3, s4],

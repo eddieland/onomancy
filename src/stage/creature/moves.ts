@@ -286,8 +286,10 @@ export const MOVES: Record<Exclude<MoveId, FolkActionId>, Move> = {
             p.crouch += on * (0.35 * (1 - beat) - 0.12)
             p.squash += on * (0.09 - beat * 0.13)
             const up = m.upright ? 0.9 : 0.5
-            paw(p, 1, 0.3 * on, Math.max(0, -lean) * up, Math.max(0, -lean) * 0.35)
-            paw(p, -1, 0.3 * on, Math.max(0, lean) * up, Math.max(0, lean) * 0.35)
+            // Arms in for the spin, as a skater does.
+            const wide = 0.3 * on - hold(0.72, 0.8, 0.9, 0.97, u) * 0.5
+            paw(p, 1, wide, Math.max(0, -lean) * up, Math.max(0, -lean) * 0.35)
+            paw(p, -1, wide, Math.max(0, lean) * up, Math.max(0, lean) * 0.35)
             jump(m, 0.76, 0.93, 0.14, 0.05)
             const around = rise(0.76, 0.93, u)
             p.spin += around >= 1 ? 0 : around * Math.PI * 2 * side

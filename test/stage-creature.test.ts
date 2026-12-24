@@ -168,6 +168,25 @@ describe('a creature body', () => {
         expect(wrong).toEqual([])
     }, 60_000)
 
+    it('wears its hat before it has moved at all', () => {
+        const body = buildBody(completeLooks({ seed: 3, plan: 'tumble', odd: 'cap' }), { age: 0.6, girth: 0 })
+        expect(body.group.getObjectByName('perch')?.scale.x).toBe(1)
+        body.dispose()
+    })
+
+    it('stays light, however big and round a word makes it', () => {
+        const wrong: string[] = []
+        for (const plan of ['loom', 'trundle'] as const) {
+            for (const seed of [2, 5, 7, 8]) {
+                const big = { size: 1.3, round: 1, bulk: 1, length: 1, head: 1, legs: 1, belly: 1 }
+                const body = buildBody(completeLooks({ seed, plan, shape: big, coat: 'shaggy' }), { age: 1, girth: 1 })
+                wrong.push(...faults(body).map((fault) => `${plan} ${seed}: ${fault}`))
+                body.dispose()
+            }
+        }
+        expect(wrong).toEqual([])
+    }, 60_000)
+
     it('makes every hat with its outside on the outside, whichever way it leans', () => {
         const wrong: string[] = []
         for (let seed = 1; seed <= 8; seed++) {

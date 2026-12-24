@@ -655,11 +655,12 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
         // A thing that rolls over rests on its side and not on its middle.
         const s = Math.abs(Math.sin(out.tipRoll))
         const c = Math.cos(out.tipRoll)
-        const drop = Math.max(0, rig.halfWideM * 0.92 * s, rig.halfWideM * 0.92 * s - tall * 0.8 * c)
+        const drop = Math.max(0, body.size.sideM * 0.92 * s, body.size.sideM * 0.92 * s - tall * 0.8 * c)
+        const backM = body.size.backM * smoothstep(0.9, 1.4, -out.tipPitch)
         const sinkM = upInAir ? rig.clearM * s * 0.3 : 0
         tip.position.set(
-            out.hopX * tall - Math.sin(out.tipRoll) * rig.halfWideM * -0.4,
-            Math.max(0, out.hop) * tall + drop - sinkM,
+            out.hopX * tall - Math.sin(out.tipRoll) * body.size.sideM * -0.4,
+            Math.max(0, out.hop) * tall + drop + backM - sinkM,
             out.hopZ * tall,
         )
     }

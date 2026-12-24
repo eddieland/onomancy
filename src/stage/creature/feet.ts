@@ -201,6 +201,8 @@ export class Feet {
                 loose.lerp(limb.hip, clamp01(pose.tuck) * manner.tuck.limbs)
             }
             loose.applyMatrix4(rig.body.group.matrixWorld)
+            // What it lies on is on the ground, and not in it.
+            loose.y = Math.max(loose.y, s.groundAt(loose.x, loose.z) + limb.ankle.y * 0.6)
             const cos = Math.cos(facing)
             const sin = Math.sin(facing)
             goal.set(foot.at.x + out * cos + z * sin, foot.at.y + Math.max(0, y), foot.at.z - out * sin + z * cos)
@@ -209,7 +211,7 @@ export class Feet {
             bendLimb(limb, goal, flat, clamp01((Math.max(0, y) / legM) * 0.75))
         }
         for (const limb of this.arms) {
-            this.arm(limb, pose)
+            this.arm(limb, s)
         }
     }
 
@@ -231,7 +233,7 @@ export class Feet {
     }
 
     /** Arms and wings hang from the chest and go where the pose says. */
-    private arm(limb: Limb, pose: Pose): void {
+    private arm(limb: Limb, { pose, groundAt }: Stride): void {
         const { parent } = limb.upper
         if (!parent) {
             return
@@ -252,7 +254,11 @@ export class Feet {
         loose.y += y * reachM
         loose.z += (z + open * 0.5) * reachM
         parent.updateWorldMatrix(true, false)
-        bendLimb(limb, loose.applyMatrix4(parent.matrixWorld), flat, 0)
+        loose.applyMatrix4(parent.matrixWorld)
+        if (Math.abs(pose.tipRoll) > 0.5) {
+            loose.y = Math.max(loose.y, groundAt(loose.x, loose.z) + 0.05)
+        }
+        bendLimb(limb, loose, flat, 0)
     }
 }
 
