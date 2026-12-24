@@ -179,7 +179,7 @@ export const skulk: Plan = {
         wide: 0.95,
         under: [0, -0.95, 0.3],
         lie: [0, -0.4, -1],
-        face: { snout: 1.34, apart: 0.08, ears: 1.35 },
+        face: { snout: 2.3, apart: 0.08, ears: 1.95, eyes: 0.95 },
     },
 }
 

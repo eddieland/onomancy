@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { Body } from '@stage/creature/body.ts'
 import { buildBody } from '@stage/creature/body.ts'
 import type { Looks, PlanId } from '@stage/looks/looks.ts'
-import { PLANS, completeLooks } from '@stage/looks/looks.ts'
+import { KEEPSAKES, PLANS, completeLooks } from '@stage/looks/looks.ts'
 
 const COATS = ['plush', 'shaggy', 'slick', 'plated', 'downy'] as const
 const PATTERNS = ['plain', 'saddle', 'spots', 'stripes', 'mask', 'dapple', 'socks'] as const
@@ -135,6 +135,20 @@ describe('a creature body', () => {
         }
         expect(wrong).toEqual([])
     }, 120_000)
+
+    it('puts something odd on the head of any of them, and stars on any coat', () => {
+        const wrong: string[] = []
+        const odds = Object.values(KEEPSAKES).filter((odd) => odd !== 'none')
+        for (const [n, plan] of PLANS.entries()) {
+            for (const odd of [pick(odds, n), pick(odds, n + 5)]) {
+                const looks = completeLooks({ seed: n + 1, plan, odd, rare: 'starry' })
+                const body = buildBody(looks, { age: 0.6, girth: 0 })
+                wrong.push(...faults(body).map((fault) => `${plan} ${odd}: ${fault}`))
+                body.dispose()
+            }
+        }
+        expect(wrong).toEqual([])
+    }, 60_000)
 
     it('builds a person in clothes without a fault', () => {
         for (const detail of [1, 0.4]) {

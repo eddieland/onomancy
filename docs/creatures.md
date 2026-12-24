@@ -11,7 +11,7 @@ From the left:
 | --- | --- | --- | --- |
 | Loam Strider | a hill on four short legs, with a bench, a fence, or a signpost on it | plods | that nothing changes |
 | Cinderstrut | tall, on two legs, in front of a fan of matches | struts | applause |
-| Mirefox | a tail as large as the rest of it, with something in it that is not its own | slinks | your sandwich |
+| Mirefox | a tail as large as the rest of it, with something in it that is not its own, under a mask and large ears | slinks | your sandwich |
 | Rollick | a ball of blunt burrs | rolls, and rolls too far | to arrive first |
 | Longsock | a long sock with a cuff and a loose toe | inches | to find its other half |
 | Flummoth | a round body with four small, crumpled wings | flutters, not straight, and into things | the lamp |
@@ -29,6 +29,26 @@ Each breed has one plan. A child tells the plans apart by their shadows.
 `Looks` (`src/stage/looks/looks.ts`) is plain data. It names a plan, the parts
 on it, a coat, a palette, a temper, and a voice. `src/ranch/animal.ts` makes it
 from the breed and the word.
+
+A word changes the outline of a creature too, and not only its colors. Each plan
+has one part that comes in a few kinds: the home of a Thatchback, the wings of a
+Flummoth, the pot and the lid of a Trivet, the toe of a Longsock, what a
+Loam Strider has on its back. Choose one with `kindOf` (`frame.ts`), which has dice of
+its own for each part. A new kind is one more entry in a list.
+
+Luck has dice of its own, so it changes nothing else about a creature:
+
+- About one word in seven gives something odd: a flower, a key, a sock, or
+  another small thing on its head. `odd.ts` draws the twelve of them.
+- About one word in three hundred gives a coat of stars, which shine at night.
+  `rare` in `Looks` says so.
+
+A child has two parents: the creature before it, and the creature that its own
+word gives (`src/stage/looks/heir.ts`). It has the body of the second. One of the
+two gives the coat, and the other gives the marks on it. The child has the
+eyes, the tune, and where it can the tail of its parent. On its head is a sign of
+its parent's breed: a key from a Mirefox, a sock from a Bedlurk. One child in
+four of a starry parent is starry.
 
 A plan is one file in `src/stage/creature/plans/`. It holds:
 
@@ -56,6 +76,9 @@ The ranch looks down at them, so a hat or a low head hides a face there.
 2. Name it in `src/stage/looks/looks.ts`: `PlanId`, `PLANS`, `PARTS`,
    `PLAN_NAMES`, and the comment at the top. `PARTS` says which ears, horns,
    tails, backs, and mouths suit it.
+   `KEEPSAKES` says what its children have on the head. Draw that in `odd.ts`.
+   When its skull is not on top, `perch` in the frame says where such a thing
+   sits.
 3. Give it a breed in `src/content/data/breeds.json` and three techniques in
    `techniques.json`, one of each class. Give the breed its plan, coats,
    palettes, and three lines in `src/ranch/cast.json`.

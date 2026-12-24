@@ -4,7 +4,7 @@ import { Color } from 'three'
 import { clamp01, lerp, smoothstep } from '../../core/rng.ts'
 import { both, brows, fierce, lids } from '../acting.ts'
 import type { WingPlan } from '../frame.ts'
-import { SIDES, nth, v3, vary } from '../frame.ts'
+import { SIDES, kindOf, nth, v3, vary } from '../frame.ts'
 import { bead, chainOf, feeler, stalk } from '../growths.ts'
 import { blend, holdTwo, sheet, tone } from '../mesh-buffer.ts'
 import type { Kit } from '../parts.ts'
@@ -254,6 +254,35 @@ function build({ looks, life, b, root, fat, paunch, lean, stubby, bigHead }: Mad
     }
 }
 
+/** How a wing is cut: how long the upper and the lower one are, how wide they open, and where the edge is. */
+interface Cut {
+    long: [high: number, low: number]
+    spread: [high: number, low: number]
+    /** `q` goes from -1, the lower side of the wing, to 1. */
+    edge: (q: number, low: boolean) => number
+}
+
+const bump = (q: number, at: number, wide: number): number => Math.exp(-(((q - at) / wide) ** 2))
+
+const CUTS: readonly Cut[] = [
+    // Fans.
+    { long: [1, 1], spread: [0.74, 0.62], edge: (q, low) => (1 - 0.22 * q * q) * (low ? 1 : 1 + 0.1 * q) },
+    // Long tails on the lower ones. It steps on them.
+    {
+        long: [0.96, 0.92],
+        spread: [0.7, 0.62],
+        edge: (q, low) => (low ? 0.72 + 1.05 * bump(q, -0.3, 0.2) : 0.94 - 0.2 * q * q),
+    },
+    // As round as plates.
+    { long: [0.9, 0.98], spread: [0.98, 0.9], edge: (q) => Math.cos(q * 1.32) ** 0.42 },
+    // Points, like a kite that somebody let go of.
+    {
+        long: [1.12, 0.86],
+        spread: [0.8, 0.5],
+        edge: (q, low) => (low ? 0.8 + 0.3 * bump(q, 0, 0.4) : 0.56 + 0.56 * bump(q, 0.62, 0.36)),
+    },
+]
+
 /** The middle of a wing at rest: out, up or down, and a little back. */
 function wingLine(looks: Kit['looks'], side: 1 | -1, low: boolean, grown: number): { along: Vector3; long: number } {
     const rad = low ? -0.5 : 0.52
@@ -261,7 +290,11 @@ function wingLine(looks: Kit['looks'], side: 1 | -1, low: boolean, grown: number
     const best = !low && side === (looks.seed % 2 === 0 ? 1 : -1)
     return {
         along: v3(side * Math.cos(rad) * 0.86, Math.sin(rad), -0.42 * Math.cos(rad)).normalize(),
-        long: (low ? 0.46 : best ? 0.9 : 0.74) * vary(looks.shape.length, 0.4) * grown,
+        long:
+            (low ? 0.46 : best ? 0.9 : 0.74) *
+            kindOf(looks, 'wings', CUTS).long[low ? 1 : 0] *
+            vary(looks.shape.length, 0.4) *
+            grown,
     }
 }
 
@@ -276,6 +309,7 @@ function wings(kit: Kit): void {
     const inner = blend(paints.belly, paints.accent, 0.2)
     const rows = segments(kit, 15, 8)
     const cols = segments(kit, 24, 12)
+    const cut = kindOf(looks, 'wings', CUTS)
     const scallops = 3 + (seed % 4)
     const style = (seed >>> 2) % 4
     const patched = rng.chance(0.5)
@@ -293,7 +327,7 @@ function wings(kit: Kit): void {
         if (up.y < 0) {
             up.multiplyScalar(-1)
         }
-        const spread = low ? 0.62 : 0.74
+        const spread = cut.spread[low ? 1 : 0]
         const folds = 5 + (seed % 3)
         // Its left and its right are not the same, because nobody ironed them.
         const odd = side * 0.7 + (low ? 1.9 : 0)
@@ -304,11 +338,10 @@ function wings(kit: Kit): void {
             const f = i / rows
             const a = q * spread
             const edge =
-                1 -
-                0.22 * q * q +
+                cut.edge(q, low) +
                 0.055 * Math.cos(q * Math.PI * scallops) +
                 nibbled * 0.07 * Math.sin(q * 23 + odd * 5)
-            const reach = long * f * edge * (low ? 1 : 1 + 0.1 * q)
+            const reach = long * f * edge
             const crumple =
                 Math.sin(q * folds + f * 6 + odd * 3) * 0.05 + Math.sin(q * folds * 1.9 - f * 9 + odd) * 0.028
             const lift = crumple * f * (0.6 + 0.4 * f) * long * 1.5

@@ -10,6 +10,8 @@ export interface SkinUniforms {
     uDirt: { value: number }
     uGrey: { value: number }
     uTallM: { value: number }
+    /** Above 0 there is a night sky in its coat. The number is how small it is. */
+    uNight: { value: number }
 }
 
 export interface EyeUniforms {
@@ -48,7 +50,26 @@ uniform float uBlush;
 uniform float uDirt;
 uniform float uGrey;
 uniform float uTallM;
+uniform float uNight;
 uniform vec3 uSunDir;
+`
+/** Stars that go in and out, and a band of pale cloud. They shine by themselves. */
+const NIGHT = `
+if (uNight > 0.0) {
+    vec3 sky = vLookLocal * uNight;
+    float band = smoothstep(0.42, 0.8, lookNoise(sky * vec3(2.6, 4.2, 2.6) + 3.0));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.16, 0.5), band * 0.55);
+    totalEmissiveRadiance += vec3(0.07, 0.035, 0.13) * band;
+    for (int i = 0; i < 2; i++) {
+        vec3 q = sky * (i == 0 ? 9.0 : 17.0) + float(i) * 5.3;
+        vec3 cell = floor(q);
+        float roll = fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+        vec3 off = fract(vec3(roll * 17.3, roll * 61.7, roll * 113.1)) * 0.5 - 0.25;
+        float star = smoothstep(i == 0 ? 0.24 : 0.2, 0.04, length(fract(q) - 0.5 - off)) * step(0.5, roll);
+        float glow = 0.65 + 0.35 * sin(uTimeS * (0.8 + roll * 2.4) + roll * 40.0);
+        totalEmissiveRadiance += star * glow * mix(vec3(1.0, 0.86, 0.55), vec3(0.72, 0.86, 1.0), step(0.75, roll));
+    }
+}
 `
 /** A guess at how much light there is, for shine that has to go out at night. */
 const LIGHT = `
@@ -117,7 +138,7 @@ export function skinMaterial(coat: CoatId, uniforms: SkinUniforms, clothed = fal
             mottle: 0.07,
             mottleScale: 6,
             rim: 1.4,
-            fragment: MARK_FRAGMENT + SKIN_FRAGMENT + SHEEN('0.95'),
+            fragment: MARK_FRAGMENT + SKIN_FRAGMENT + NIGHT + SHEEN('0.95'),
         })
     }
     return dress(new MeshLambertMaterial({ vertexColors: true }), {
@@ -128,7 +149,7 @@ export function skinMaterial(coat: CoatId, uniforms: SkinUniforms, clothed = fal
         rim: 0.9,
         // Lips and eyelids are skin too, and they are warm.
         snow: 0.25,
-        fragment: MARK_FRAGMENT + SKIN_FRAGMENT,
+        fragment: MARK_FRAGMENT + SKIN_FRAGMENT + NIGHT,
     })
 }
 
@@ -168,6 +189,7 @@ export function furMaterial(uniforms: SkinUniforms, strandsPerM: number): MeshLa
             if (diffuseColor.a < 0.02) discard;
             ${MARK_FRAGMENT}
             ${SKIN_FRAGMENT}
+            ${NIGHT}
             diffuseColor.rgb *= mix(0.66, 1.16, vRoot.w) * (0.86 + 0.3 * hair);`,
     })
 }
@@ -194,6 +216,7 @@ export function tuftMaterial(uniforms: SkinUniforms): MeshLambertMaterial {
                 + lookNoise(vec3(vRoot.x * 9.0, vRoot.y * 1.4, vRoot.z * 3.0)) * 0.35;
             if (vRoot.w > 0.5 && hairs < (vRoot.y - 0.35) * 0.95 - 0.06) discard;
             ${SKIN_FRAGMENT}
+            ${NIGHT}
             diffuseColor.rgb *= mix(1.0, 0.72 + 0.56 * hairs, vRoot.w * 0.8 + 0.12);`,
     })
 }

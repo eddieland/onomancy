@@ -22,6 +22,12 @@ test('what was asked for is kept, and the rest is filled in', () => {
     expect(completeLooks({ seed: 3, palette: 'jam' }).palette.id).toBe('jam')
 })
 
+test('two creatures of one palette have each a shade of its own', () => {
+    const shades = Array.from({ length: 40 }, (_, seed) => completeLooks({ seed, palette: 'dusk', rare: 'none' }))
+    expect(new Set(shades.map((looks) => looks.palette.base)).size).toBe(shades.length)
+    expect(shades.every((looks) => looks.palette.id === 'dusk')).toBe(true)
+})
+
 test('any word works: nothing, emoji, other scripts, very long text', () => {
     for (const word of ['', ' ', '🐙🐙', 'かいじゅう', '12', 'x'.repeat(500)]) {
         expect(looksFromWord(word).voice.pitchHz >= 95).toBe(true)
