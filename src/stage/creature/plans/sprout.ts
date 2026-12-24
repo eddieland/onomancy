@@ -331,7 +331,7 @@ function greens(kit: Kit): void {
     const at = b.joints.map((j) => j.at)
     const green = blend(new Color(['#5f9a45', '#7fae3a', '#3f8a63', '#8c9a3c'][looks.seed % 4]), paints.mark, 0.22)
     const pale = blend(green, new Color('#f3f0c8'), 0.66)
-    const shape = nth(LEAVES, (looks.seed >> 3) % LEAVES.length)
+    const shape = nth(LEAVES, (looks.seed >>> 3) % LEAVES.length)
     const slim = { broad: 0.27, strap: 0.18, toothed: 0.25, round: 0.32 }[shape]
     for (const [i, chain] of frame.skirts.entries()) {
         const fallen = i === frame.skirts.length - 1
@@ -366,7 +366,7 @@ function greens(kit: Kit): void {
         )
     }
     // Some of them flower, or keep a berry. It is not proud of it, and it is a little proud of it.
-    const extra = (looks.seed >> 5) % 3
+    const extra = (looks.seed >>> 5) % 3
     const crown = nth(at, frame.skirts[0][0])
     if (extra > 0 && life.baby < 0.5) {
         const [chain] = frame.skirts
