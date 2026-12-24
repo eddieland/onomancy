@@ -21,18 +21,24 @@ import { looksFromWord } from '../looks/words.ts'
 
 /**
  * A contact sheet of creatures.
- * ?words=marmalade,thunder &looks=<JSON of a LooksInput, or a list of them> &age=0.5 &girth=0 &angle=30 (degrees around)
+ * ?words=marmalade,thunder &looks=<JSON of a LooksInput, or a list of them> &from=<a file that holds such a list> &age=0.5 &girth=0 &angle=30 (degrees around)
  * &zoom=body|face &cols=3 &detail=1 &pose=<JSON of face controls, such as {"jaw":1,"smile":[1,1]}> &flat=1 (black shapes)
  * &bend=1 (every joint turned, to see the skin follow) &sweep=ages (each word at four ages) &fields=<JSON merged into every one>
  */
-export function run(params: URLSearchParams, canvas: HTMLCanvasElement): void {
+export async function run(params: URLSearchParams, canvas: HTMLCanvasElement): Promise<void> {
     const stage = createStage(canvas)
     const { scene, camera } = stage
     const number = (key: string, fallback: number): number => Number(params.get(key) ?? fallback)
-    const words = (params.get('words') ?? (params.has('looks') ? '' : 'marmalade,thunder,biscuit,pebble,moon,whisper'))
+    const words = (
+        params.get('words') ??
+        (params.has('looks') || params.has('from') ? '' : 'marmalade,thunder,biscuit,pebble,moon,whisper')
+    )
         .split(',')
         .filter((word) => word !== '')
-    const given = JSON.parse(params.get('looks') ?? '[]') as LooksInput | LooksInput[]
+    const file = params.get('from')
+    const given = (file === null ? JSON.parse(params.get('looks') ?? '[]') : await (await fetch(file)).json()) as
+        | LooksInput
+        | LooksInput[]
     const fields = JSON.parse(params.get('fields') ?? '{}') as Partial<LooksInput>
     const all = [
         ...words.map((word) => {

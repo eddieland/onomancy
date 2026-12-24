@@ -110,7 +110,7 @@ export function addEars(kit: Kit): number[][] {
     const { paints } = painter
     const R = head.radius
     const joints: number[][] = []
-    const small = (looks.plan === 'gawp' ? 0.62 : 1) * (1 - life.baby * 0.18) * rng.range(0.86, 1.18)
+    const small = frame.figure.face.ears * (1 - life.baby * 0.18) * rng.range(0.86, 1.18)
     const notched = rng.chance(0.4) ? rng.pick(SIDES) : 0
     const bent = rng.chance(0.42) ? rng.pick(SIDES) : 0
     const splay = rng.range(-0.12, 0.16)
@@ -225,7 +225,7 @@ export function addHorns(kit: Kit): void {
     if (looks.horns === 'none') {
         return
     }
-    const R = head.radius * (looks.plan === 'gawp' ? 0.75 : 1)
+    const R = head.radius * kit.frame.figure.face.horns
     const hold = holdOne(frame.head)
     const { paints } = painter
     const pale = looks.seed % 4 !== 1

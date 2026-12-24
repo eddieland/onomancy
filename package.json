@@ -24,6 +24,7 @@
     "play:ranch": "tsx tools/play-ranch.ts",
     "build:ranch": "vite build -c vite.ranch.config.ts",
     "shot": "tsx tools/shot.ts",
+    "herd": "tsx tools/herd.ts",
     "changelog": "tsx tools/changelog-record.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm test && pnpm fmt:check && pnpm specs && pnpm changelog check && pnpm build",
     "specs": "openspec validate --all --no-interactive"

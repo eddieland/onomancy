@@ -2,7 +2,7 @@ import type { Vector3 } from 'three'
 import { Color, Vector3 as V3 } from 'three'
 
 import { clamp01, lerp, smoothstep } from '../core/rng.ts'
-import type { CoatId, PlanId } from '../looks/looks.ts'
+import type { CoatId } from '../looks/looks.ts'
 import { nth } from './frame.ts'
 import { MeshBuffer, blend, sheet, tone } from './mesh-buffer.ts'
 import type { Skin } from './mesher.ts'
@@ -17,22 +17,10 @@ import { tuft } from './tufts.ts'
 /** Length of the coat, in the grown animal's meters. */
 export const FUR_M: Record<CoatId, number> = { plush: 0.042, shaggy: 0.05, downy: 0.03, slick: 0, plated: 0 }
 
-/** Which way hair lies on the trunk of each plan: along the back, or down an upright body. */
-const LIE: Record<PlanId, [number, number, number]> = {
-    trundle: [0, -0.5, -1],
-    stilt: [0, -0.55, -1],
-    dawdle: [0, -0.45, -1],
-    gawp: [0, -0.7, -1],
-    skulk: [0, -0.4, -1],
-    drift: [0, -1, -0.12],
-    lump: [0, -1, -0.2],
-    folk: [0, -1, -0.2],
-}
-
 export function groomAt(kit: Kit, p: Vector3, n: Vector3, hold: Hold, out: V3): V3 {
-    const { head, looks } = kit
+    const { head } = kit
     const { region } = hold
-    const lie = LIE[looks.plan]
+    const lie = kit.frame.figure.lie
     const face = region.head + region.muzzle
     const limb = region.limb + region.foot
     out.set(lie[0], lie[1], lie[2])
@@ -336,7 +324,7 @@ export function addCoat(kit: Kit, skin: Skin, holds: Hold[]): void {
         return
     }
     // Plates: big ones down the back that overlap toward the tail, small ones on the brow and the legs.
-    const under = (s: V3): number => (looks.plan === 'lump' || looks.plan === 'drift' ? s.z : -s.y)
+    const under = (s: V3): number => (kit.frame.figure.frontFirst ? s.z : -s.y)
     const spots = scatter(kit, skin, holds, Math.round(2600 * many), (p, hold) => {
         const face = hold.region.head + hold.region.muzzle + hold.region.beak
         const limb = hold.region.limb + hold.region.foot

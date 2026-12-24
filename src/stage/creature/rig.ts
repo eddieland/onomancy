@@ -3,7 +3,7 @@ import { Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 
 import { clamp, clamp01 } from '../core/rng.ts'
 import type { Body, Limb } from './body.ts'
-import type { Manner } from './manners.ts'
+import type { Manner } from './plan.ts'
 import type { Pose } from './pose.ts'
 import { newPose } from './pose.ts'
 

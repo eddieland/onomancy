@@ -1,4 +1,4 @@
-import type { Move } from './moves.ts'
+import type { Move } from './acting.ts'
 import type { Pose } from './pose.ts'
 import { arc, hold, swing } from './pose.ts'
 import type { FolkActionId } from './types.ts'

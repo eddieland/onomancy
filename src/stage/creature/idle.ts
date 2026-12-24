@@ -1,7 +1,7 @@
 import type { Rng } from '../core/rng.ts'
 import { clamp01, damp, lerp, smoothstep } from '../core/rng.ts'
 import type { Temperament } from '../looks/looks.ts'
-import type { MoveId } from './moves.ts'
+import type { MoveId } from './acting.ts'
 import type { Pose } from './pose.ts'
 import type { Feeling } from './types.ts'
 

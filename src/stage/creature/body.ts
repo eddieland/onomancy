@@ -18,7 +18,7 @@ import type { Skin } from './mesher.ts'
 import { skinOver } from './mesher.ts'
 import { Painter } from './paint.ts'
 import type { Kit } from './parts.ts'
-import { buildFrame } from './plans.ts'
+import { PLAN, buildFrame } from './plans.ts'
 import type { Hold } from './skinning.ts'
 import { Skinner, newHold } from './skinning.ts'
 import { splitMouth } from './split.ts'
@@ -192,6 +192,7 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
     }
     addSkirt(own('skirt'))
     addBack(own('back'))
+    PLAN[looks.plan].own?.(own('own'))
     if (looks.dress) {
         addDress(own('dress'), looks.dress)
     }
@@ -465,7 +466,7 @@ function faceOf(
     const axisX = new Vector3(1, 0, 0)
     const axisZ = new Vector3(0, 0, 1)
     const turn = new Quaternion()
-    const wide = looks.plan === 'gawp' ? 0.62 : looks.dress ? 0.27 : 0.52
+    const wide = looks.dress ? 0.27 : kit.frame.figure.face.jaw
     // Two buttons laugh when the lower lids come up over them.
     const lowShut = looks.dress ? 0.5 : -0.2
     const jaw = bones[head.mouth.jaw]

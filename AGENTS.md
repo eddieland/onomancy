@@ -21,6 +21,7 @@ pnpm sim --seed 42 --policy balanced --until-death    # one life as text
 pnpm sim --play                            # the game as text, from stdin
 pnpm dev                                   # the ranch, on the address that it prints
 pnpm shot '/' --out ranch --size phone     # a picture of the ranch, in .shots/
+pnpm herd --words moon,toast               # the creatures of some words, in .shots/
 ```
 
 You cannot see the ranch. Take a picture after a visual change and open it.
