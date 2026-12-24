@@ -67,7 +67,7 @@ const MOVES: Plan['moves'] = {
             m.thud(0.57, -1, 0.8)
         },
     },
-    /** The head goes in under the lid. After a time there is an eye, and the lid sits on it like a hat. */
+    /** It pulls its head in as far as a pot can, and the lid jumps. After a time it looks, with one eye first. */
     guard: {
         lengthS: 2,
         beat: 0.3,
@@ -79,7 +79,6 @@ const MOVES: Plan['moves'] = {
             p.tuck += on - peep * 0.3
             p.crouch += on * 0.5
             p.trunk += on
-
             p.flare += arc(0.02, 0.14, u) * 0.9 + jolt * 0.5 + peep * 0.3
             p.squash += jolt * 0.1
             p.shiver += jolt
@@ -108,6 +107,7 @@ const MOVES: Plan['moves'] = {
             p.gazeY += pour * 0.4
             p.gazeOn += pour
             boils(p, simmers * 0.5, t)
+            p.puff += simmers * 0.6
             p.shiver -= simmers * 0.3
             p.smile += rise(0.62, 0.72, u)
             lids(p, simmers * 0.5, simmers * 0.6)
@@ -117,6 +117,27 @@ const MOVES: Plan['moves'] = {
             m.voice(0.5, 'munch', 0.8)
             m.thud(0.7, -1, 0.2)
             m.voice(0.8, 'happy', 0.7)
+        },
+    },
+    /** The trunk goes up and over, and finds the place under the lid. */
+    scratch: {
+        lengthS: 2.3,
+        beat: 0.5,
+        play: (m) => {
+            const { pose: p, u, side, t } = m
+            const on = hold(0.06, 0.24, 0.8, 0.96, u)
+            const itch = Math.sin(t * 26) * hold(0.24, 0.3, 0.74, 0.8, u)
+            p.trunk += on * 1.05 + itch * 0.14
+            p.headP -= on * 0.3
+            p.neckP -= on * 0.15
+            p.headR += on * side * 0.25 + itch * 0.05
+            p.roll += on * side * 0.06
+            p.flare += on * 0.35 + Math.max(0, itch) * 0.3
+            p.puff += on * 0.4
+            lids(p, on * 0.7, on * 0.6)
+            p.smile += on * 0.9
+            p.smirk += on * side * 0.5
+            m.voice(0.5, 'happy', 0.35)
         },
     },
     /** It has a lid, and a lid is a drum. */
@@ -226,16 +247,17 @@ function build({ looks, life, b, root, fat, paunch, lean, bigHead, stubby }: Mad
             { wide: r * 1.4, long: r * 1.7, high: r * 0.9, toes: 3, out: 0 },
         )
     }
-    // The trunk goes out from under its nose, down, and up again.
+    // The trunk goes out from under its nose, down, and up again, low enough that its eyes are free, and a little to one side.
+    const bent = looks.seed % 2 === 0 ? 1 : -1
     const nose = skull.clone().add(v3(0, -R * 0.12, R * 0.74))
     const long = R * lerp(2.1, 3, shape.snout) * lerp(1, 0.7, baby)
     const spots = [
-        [0, 0],
-        [-0.12, 0.28],
-        [-0.06, 0.6],
-        [0.24, 0.82],
-        [0.56, 0.92],
-    ].map(([up, ahead]) => nose.clone().add(v3(0, up * long, ahead * long)))
+        [0, 0, 0],
+        [0.02, -0.2, 0.22],
+        [0.08, -0.26, 0.54],
+        [0.18, -0.08, 0.82],
+        [0.26, 0.22, 0.96],
+    ].map(([x, up, ahead]) => nose.clone().add(v3(x * long * bent, up * long, ahead * long)))
     let parent = head
     const trunk = spots.slice(0, 4).map((p, i) => (parent = b.joint(`trunk-${i}`, parent, p)))
     b.joint('trunk-end', parent, nth(spots, 4))
@@ -245,8 +267,8 @@ function build({ looks, life, b, root, fat, paunch, lean, bigHead, stubby }: Mad
     const whiff = b.joint('whiff', parent, nth(spots, 4))
     const hinges: Hinge[] = [
         { joint: lid, channel: 'flare', from: 0.06, to: 1.6, axis: 'x', by: -1.15 },
-        { joint: steam, channel: 'puff', from: 0.45, to: 1.3, axis: 'size', by: 1 },
-        { joint: whiff, channel: 'puff', from: 0.55, to: 1.2, axis: 'size', by: 1 },
+        { joint: steam, channel: 'puff', from: 0.18, to: 1.1, axis: 'size', by: 1 },
+        { joint: whiff, channel: 'puff', from: 0.25, to: 1.1, axis: 'size', by: 1 },
         ...trunk.map((joint): Hinge => ({ joint, channel: 'trunk', from: -1, to: 1, axis: 'x', by: -1.5 })),
     ]
     return {
@@ -309,9 +331,11 @@ function pot(kit: Kit): void {
             .addScaledVector(dir, r * B)
             .setY(y + up * B * tall)
         if (i < 2) {
-            // The band lies on the pot, however round the pot is.
-            const out = v3(dir.x, up * tall * 0.95, dir.z).normalize()
+            // The band lies on the pot, however round the pot is. The front is a mirror of the back, because the
+            // neck is at the front and the band is not on the neck.
+            const out = v3(dir.x, up * tall * 0.95, -Math.abs(dir.z)).normalize()
             p.copy(b.clay.skin(middle, out, B * 2)).addScaledVector(out, i === 0 ? 0.004 : 0.012)
+            p.z = dir.z > 0 ? 2 * middle.z - p.z : p.z
         }
         const chipped = Math.sin(a * 5 + seed) * Math.sin(a * 11) > 0.72 - life.old * 0.5 && i > 1 && i < 5
         return { at: p, color: chipped ? paints.dark : color, hold: body, gloss: i > 7 ? 0.8 : 0.45 }

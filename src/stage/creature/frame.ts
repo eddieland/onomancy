@@ -88,6 +88,8 @@ export interface Figure {
     lie: [number, number, number]
     /** Its belly is in front and its back is behind, and not below and above. */
     frontFirst?: boolean
+    /** How much coarser its skin is than that of the others. Above 1 for a large body with a lot of hair. */
+    grain?: number
     /** Its stripes are knitted: even rings along its back, from the rump to the crown. How many. */
     rings?: number
     /** Its hips are as pale as its belly, so that they are no holes in it when its legs are in. */

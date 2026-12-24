@@ -35,7 +35,7 @@ const MOVES: Plan['moves'] = {
             p.bow += look * 0.8
             p.headR += look * side * 0.7
             p.crouch += lie * 0.9
-            p.pitch += lie * 0.98
+            p.pitch += lie * lerp(0.5, 0.98, smoothstep(0.1, 0.55, m.age))
             p.side += lie * side * 0.35
             p.neckP -= lie * 0.1
             p.headR += lie * side * 0.42
@@ -231,11 +231,12 @@ export const loom: Plan = {
         hips: 0.35,
         headTurnRad: 0.9,
         bow: { crouch: 0.75, pitch: 0.4, neck: 0.8, head: 0.3 },
-        mien: { angle: -0.45, browL: 0.15, browR: 0.15, headP: 0.05, lidL: -0.06, lidR: -0.06 },
+        mien: { angle: -0.8, browL: 0.35, browR: 0.35, headP: 0.05, lidL: -0.12, lidR: -0.12, pupil: 0.15 },
         scratch: 'hand',
         reach: 1,
     },
     figure: {
+        grain: 1.17,
         wide: 1.08,
         under: [0, -0.62, 0.78],
         lie: [0, -0.8, -0.6],
@@ -313,8 +314,8 @@ function build({ looks, life, b, root, fat, paunch, lean, bigHead, stubby }: Mad
     const sock = chainOf(b, 'skirt-0', head, [
         end,
         end.clone().add(v3(odd * R * 0.2, R * 0.02, -R * 0.12)),
-        end.clone().add(v3(odd * R * 0.36, -R * 0.34, -R * 0.16)),
-        end.clone().add(v3(odd * R * 0.36, -R * 0.62, -R * 0.12)),
+        end.clone().add(v3(odd * R * 0.42, -R * 0.5, -R * 0.16)),
+        end.clone().add(v3(odd * R * 0.44, -R * 1.05, -R * 0.1)),
     ])
     return {
         ...NO_SKIRT,
@@ -384,7 +385,7 @@ function keepsakes(kit: Kit): void {
         ...chain.map((j) => nth(at, j)),
         nth(at, nth(chain, 2))
             .clone()
-            .add(v3(0, -R * 0.28, R * 0.06)),
+            .add(v3(odd * R * 0.12, -R * 0.42, R * 0.16)),
     ]
     const path = curve(
         [horn[Math.round(horn.length * 0.52)], horn[Math.round(horn.length * 0.8)], ...loose],
@@ -401,8 +402,10 @@ function keepsakes(kit: Kit): void {
             return [r, r * lerp(1, 0.72, smoothstep(0.3, 0.6, t))]
         },
         (t, angle) => {
-            const ring = Math.floor(t * 9) % 2
-            const c = t < 0.1 || t > 0.86 ? other : ring === 0 ? yarn : other
+            // A cuff, two thin rings, a heel that somebody darned, and a toe.
+            const ring = Math.abs(t - 0.17) < 0.022 || Math.abs(t - 0.24) < 0.022
+            const heel = Math.hypot((t - 0.5) / 0.09, Math.sin(angle / 2) / 0.8) < 1
+            const c = heel ? paints.mark : t < 0.1 || t > 0.88 || ring ? other : yarn
             return {
                 color: tone(c, 0.88 + 0.12 * Math.cos(angle * 7)),
                 hold: t < 0.3 ? own : holdAlong(chain, (t - 0.3) / 0.7),
@@ -411,7 +414,7 @@ function keepsakes(kit: Kit): void {
     )
 
     // Buttons, a marble, and dust, wherever they stuck. More of them every year.
-    const count = 2 + Math.round(life.age * 5)
+    const count = 2 + Math.round(life.age * 3)
     const dust = new Color('#b9b2ab')
     for (let k = 0; k < count; k++) {
         const t = rng.range(0.05, 0.85)

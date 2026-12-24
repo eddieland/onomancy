@@ -5,7 +5,7 @@ import { clamp01, lerp, smoothstep } from '../../core/rng.ts'
 import { brows, fierce, lids, paw } from '../acting.ts'
 import { SIDES, nth, v3, vary } from '../frame.ts'
 import { bead, chainOf } from '../growths.ts'
-import { blend, holdAlong, holdOne, holdTwo, tone, tube } from '../mesh-buffer.ts'
+import { blend, holdAlong, holdOne, holdTwo, sheet, tone, tube } from '../mesh-buffer.ts'
 import type { Kit } from '../parts.ts'
 import { curve, segments } from '../parts.ts'
 import type { Bones, Made, Plan } from '../plan.ts'
@@ -53,10 +53,10 @@ const MOVES: Plan['moves'] = {
             const up = hold(0.04, 0.24, 0.42, 0.5, u)
             const go = rise(0.3, 0.5, u) - rise(0.62, 0.94, u)
             const down = hold(0.48, 0.53, 0.6, 0.76, u)
-            p.crouch += down * 0.5 - up * 0.34
-            p.hopZ += go * 0.7 * big
+            p.crouch += down * 0.3 - up * 0.2
+            p.hopZ += go * 0.45 * big
             p.headP += down * 0.5 - up * 0.3
-            p.pitch += down * 0.3
+            p.pitch += down * 0.18
             paw(p, m.side, 0, up * 0.5, up * 0.3 + down * 0.3)
             fierce(p, hold(0.02, 0.1, 0.7, 0.9, u))
             m.voice(0.12, 'roar', 0.5)
@@ -118,7 +118,7 @@ const MOVES: Plan['moves'] = {
             m.thud(0.42, -1, 0.7)
         },
     },
-    /** It has knitted a flag. There is no flag. It holds the flag very high. */
+    /** It knits a scarf, in case it won. It did, and shows you the scarf. */
     win: {
         lengthS: 3,
         beat: 0.5,
@@ -127,6 +127,7 @@ const MOVES: Plan['moves'] = {
             const works = hold(0.03, 0.1, 0.32, 0.4, u)
             const flag = hold(0.42, 0.5, 0.88, 0.98, u)
             knits(p, works, t)
+            p.trunk += rise(0.05, 0.4, u) - rise(0.9, 0.98, u)
             p.gazeY -= works * 0.3
             p.gazeOn += works
             p.crouch -= flag * 0.34
@@ -192,7 +193,7 @@ const MOVES: Plan['moves'] = {
             m.voice(0.86, 'happy', 0.6)
         },
     },
-    /** It knits, looks at what it made, and there is nothing, and it is very pleased with it. */
+    /** It knits, looks at what it made, and is very pleased with it. Then it winds it in again. */
     play: {
         lengthS: 3.6,
         beat: 0.7,
@@ -201,6 +202,7 @@ const MOVES: Plan['moves'] = {
             const works = hold(0.04, 0.12, 0.56, 0.64, u)
             const shows = hold(0.64, 0.7, 0.88, 0.97, u)
             knits(p, works, t)
+            p.trunk += rise(0.06, 0.62, u) - rise(0.9, 0.98, u)
             p.headP += works * 0.12
             p.gazeY -= works * 0.35
             p.gazeOn += works
@@ -237,14 +239,14 @@ export const spindle: Plan = {
         headTurnRad: 0.5,
         bow: { crouch: 0.95, pitch: 0.4, neck: 0, head: 0.5 },
         scratch: 'foot',
-        mien: { angle: 0.12, browL: 0.1, browR: 0.1 },
+        mien: { angle: -0.2, browL: 0.3, browR: 0.3, smile: 0.25, lidL: -0.12, lidR: -0.12, pupil: 0.2 },
     },
     figure: {
         wide: 1,
         under: [0, -0.95, 0.3],
         lie: [0, -0.6, -0.8],
         frontFirst: true,
-        face: { snout: 0.42, eyes: 1.2, up: 0.05, horns: 0.6, ears: 0.6, jaw: 0.5, grin: 0.8 },
+        face: { snout: 0.42, eyes: 1.34, up: 0.05, horns: 0.6, ears: 0.6, jaw: 0.5, grin: 0.8 },
     },
 }
 
@@ -254,8 +256,8 @@ function build({ looks, life, b, root, fat, stubby }: Made): Bones {
     const { shape } = looks
     const { baby, old } = life
     const { clay } = b
-    const R = 0.35 * vary(shape.bulk, 0.36) * vary(shape.head, 0.16) * fat ** 0.7 * (1 + baby * 0.2)
-    const high = 0.74 * vary(shape.legs, 0.6) * stubby * (1 - old * 0.08)
+    const R = 0.41 * vary(shape.bulk, 0.36) * vary(shape.head, 0.16) * fat ** 0.7 * (1 + baby * 0.2)
+    const high = 0.66 * vary(shape.legs, 0.6) * stubby * (1 - old * 0.08)
     const y = high + R * 0.35
     const pelvis = b.joint('pelvis', root, v3(0, y - R * 0.25, -R * 0.08))
     const spine = b.joint('spine-1', pelvis, v3(0, y - R * 0.1, -R * 0.04))
@@ -299,9 +301,12 @@ function build({ looks, life, b, root, fat, stubby }: Made): Bones {
         from.clone().add(v3(-0.03, -y * 0.55, -R * 0.62)),
         from.clone().add(v3(0.05, -from.y + 0.05, -R * 0.8)),
     ])
+    // Its work, before it. It has no size until there is some.
+    const work = b.joint('work', head, v3(0, y - R * 0.62, R * 1.02))
     return {
         ...NO_SKIRT,
         skirts: [thread],
+        hinges: [{ joint: work, channel: 'trunk', from: 0.04, to: 1, axis: 'size', by: 1 }],
         pelvis,
         spine: [spine],
         chest,
@@ -336,7 +341,7 @@ function wool(kit: Kit): void {
               )
 
     // Wound around and around, each loop on its own tilt. The face stays free.
-    const loops = segments(kit, 26, 13)
+    const loops = segments(kit, 22, 12)
     const steps = segments(kit, 34, 18)
     for (let k = 0; k < loops; k++) {
         const pole = v3(Math.sin(k * 2.4) * 0.9, Math.cos(k * 1.3) * 0.8, Math.sin(k * 0.9 + 1) * 0.7).normalize()
@@ -344,7 +349,7 @@ function wool(kit: Kit): void {
         const w = pole.clone().cross(u)
         const high = rng.range(-0.5, 0.5)
         const wide = Math.sqrt(1 - high * high)
-        const thick = R * rng.range(0.07, 0.1)
+        const thick = R * rng.range(0.095, 0.13)
         const run: Vector3[][] = [[]]
         for (let i = 0; i <= steps; i++) {
             const a = (i / steps) * Math.PI * 2
@@ -397,6 +402,31 @@ function wool(kit: Kit): void {
         )
         bead(kit, tip, R * 0.13, side > 0 ? paints.accent : paints.mark, own)
     }
+
+    // What it knits. Each piece starts well, and then it finds another color.
+    const work = b.joints.findIndex((j) => j.name === 'work')
+    const hung = nth(at, work)
+    const [down, wide] = [segments(kit, 16, 9), segments(kit, 12, 7)]
+    sheet(skin, down, wide * 2, true, (i, j) => {
+        const back = j >= wide
+        const x = (back ? 2 - j / wide : j / wide) * 2 - 1
+        const t = i / down
+        const row = Math.floor(t * 5 + (seed % 3)) % 3
+        const ply = 0.9 + 0.13 * Math.sin(x * 24) * Math.sin(t * 44)
+        return {
+            at: hung
+                .clone()
+                .add(
+                    v3(
+                        x * R * lerp(0.36, 0.44, t) + Math.sin(t * 5) * R * 0.05,
+                        -t * R * 0.95,
+                        Math.sin(t * 4 + x) * R * 0.05 + (back ? -0.02 : 0.02),
+                    ),
+                ),
+            color: tone([paints.accent, paints.belly, paints.mark][row], ply),
+            hold: holdOne(work),
+        }
+    })
 
     // The loose end.
     const [chain] = frame.skirts

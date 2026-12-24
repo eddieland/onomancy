@@ -85,7 +85,7 @@ The rest is in what `build` returns:
 | --- | --- |
 | `skirts` | chains that trail after the body. One that starts upward stands up: a leaf, a feeler, smoke |
 | `wings` | cloth wings with a root and a tip. They go where hands go, and `flap` beats them |
-| `hinges` | a part that one number of the pose turns or grows: a door, a lid, a trunk, steam, earth around a hole. It is built as it is at 0 |
+| `hinges` | a part that one number of the pose turns or grows: a door, a lid, a trunk, steam, earth around a hole. It is built as it is at 0. One that grows is built at its full size |
 
 A limb with `drawn` has bones and no clay. Use it for a leg that is too thin for
 clay, and draw it in `addParts`.

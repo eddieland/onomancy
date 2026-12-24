@@ -310,7 +310,7 @@ const PARTS: Record<PlanId, Parts> = {
         horns: ['none'],
         tail: ['none'],
         back: ['none'],
-        mouth: ['button', 'wide', 'button', 'muzzle'],
+        mouth: ['button', 'button', 'muzzle'],
         coat: ['felt'],
         pattern: ['plain', 'dapple', 'stripes'],
         voice: { throat: 'clear', pitchHz: [420, 560] },

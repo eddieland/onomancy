@@ -153,7 +153,7 @@
       "p50RoundsFought": 80,
       "bestCadence": "balanced",
       "bestDrill": "focus:stone-haul",
-      "bestStance": null
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "joxojspdvxyy",
@@ -162,14 +162,14 @@
       "baseTotal": 162,
       "affinityTotal": 6133,
       "floorShare": 1000,
-      "p50ClimbOrder": 376,
+      "p50ClimbOrder": 372,
       "p50PeakRank": 4,
       "p50TechniquesKnown": 4,
-      "p50RoundWins": 739,
-      "p50RoundsFought": 39,
+      "p50RoundWins": 727,
+      "p50RoundsFought": 41,
       "bestCadence": "balanced",
       "bestDrill": "focus:set-forms",
-      "bestStance": "stance:ward"
+      "bestStance": "stance:feint"
     },
     {
       "keyword": " sf",
@@ -210,14 +210,14 @@
       "baseTotal": 143,
       "affinityTotal": 5900,
       "floorShare": 1000,
-      "p50ClimbOrder": 352,
+      "p50ClimbOrder": 348,
       "p50PeakRank": 4,
       "p50TechniquesKnown": 4,
-      "p50RoundWins": 766,
-      "p50RoundsFought": 70,
+      "p50RoundWins": 761,
+      "p50RoundsFought": 73,
       "bestCadence": "balanced",
       "bestDrill": "focus:stone-haul",
-      "bestStance": null
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "ha",
@@ -341,8 +341,8 @@
       "p50ClimbOrder": 336,
       "p50PeakRank": 4,
       "p50TechniquesKnown": 4,
-      "p50RoundWins": 756,
-      "p50RoundsFought": 78,
+      "p50RoundWins": 753,
+      "p50RoundsFought": 77,
       "bestCadence": "balanced",
       "bestDrill": "focus:stone-haul",
       "bestStance": "stance:ward"
@@ -370,13 +370,13 @@
       "baseTotal": 160,
       "affinityTotal": 6039,
       "floorShare": 1000,
-      "p50ClimbOrder": 376,
+      "p50ClimbOrder": 364,
       "p50PeakRank": 4,
       "p50TechniquesKnown": 4,
-      "p50RoundWins": 707,
-      "p50RoundsFought": 40,
+      "p50RoundWins": 723,
+      "p50RoundsFought": 46,
       "bestCadence": "balanced",
-      "bestDrill": "focus:ridge-circuit",
+      "bestDrill": null,
       "bestStance": null
     },
     {
@@ -425,7 +425,7 @@
       "p50RoundsFought": 43,
       "bestCadence": "balanced",
       "bestDrill": "focus:ridge-circuit",
-      "bestStance": null
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "uio",
@@ -457,7 +457,7 @@
       "p50RoundsFought": 75,
       "bestCadence": "balanced",
       "bestDrill": "focus:stone-haul",
-      "bestStance": null
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "b",
@@ -482,14 +482,14 @@
       "baseTotal": 140,
       "affinityTotal": 5811,
       "floorShare": 1000,
-      "p50ClimbOrder": 258,
+      "p50ClimbOrder": 250,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 4,
       "p50RoundWins": 756,
       "p50RoundsFought": 78,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:stone-haul",
-      "bestStance": null
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "olbpc",
@@ -550,10 +550,10 @@
       "p50PeakRank": 3,
       "p50TechniquesKnown": 4,
       "p50RoundWins": 743,
-      "p50RoundsFought": 73,
+      "p50RoundsFought": 74,
       "bestCadence": null,
       "bestDrill": "focus:stone-haul",
-      "bestStance": null
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "cr",
@@ -601,7 +601,7 @@
       "p50RoundsFought": 40,
       "bestCadence": "balanced",
       "bestDrill": "focus:ridge-circuit",
-      "bestStance": null
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "gpfaik",
@@ -642,14 +642,14 @@
       "baseTotal": 144,
       "affinityTotal": 6188,
       "floorShare": 1000,
-      "p50ClimbOrder": 364,
-      "p50PeakRank": 4,
+      "p50ClimbOrder": 282,
+      "p50PeakRank": 3,
       "p50TechniquesKnown": 4,
-      "p50RoundWins": 702,
-      "p50RoundsFought": 42,
+      "p50RoundWins": 700,
+      "p50RoundsFought": 48,
       "bestCadence": "balanced",
       "bestDrill": null,
-      "bestStance": null
+      "bestStance": "stance:feint"
     },
     {
       "keyword": "mz qclcpmls",
@@ -1026,14 +1026,14 @@
       "baseTotal": 150,
       "affinityTotal": 6333,
       "floorShare": 1000,
-      "p50ClimbOrder": 360,
-      "p50PeakRank": 4,
+      "p50ClimbOrder": 274,
+      "p50PeakRank": 3,
       "p50TechniquesKnown": 4,
-      "p50RoundWins": 725,
-      "p50RoundsFought": 49,
+      "p50RoundWins": 711,
+      "p50RoundsFought": 52,
       "bestCadence": "balanced",
       "bestDrill": "focus:set-forms",
-      "bestStance": "stance:ward"
+      "bestStance": null
     },
     {
       "keyword": "jokyx",
@@ -1074,14 +1074,14 @@
       "baseTotal": 137,
       "affinityTotal": 5438,
       "floorShare": 1000,
-      "p50ClimbOrder": 266,
+      "p50ClimbOrder": 270,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 4,
-      "p50RoundWins": 742,
-      "p50RoundsFought": 70,
+      "p50RoundWins": 746,
+      "p50RoundsFought": 68,
       "bestCadence": "balanced",
       "bestDrill": "focus:stone-haul",
-      "bestStance": "stance:strike"
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "dmu",
@@ -1113,7 +1113,7 @@
       "p50RoundsFought": 42,
       "bestCadence": "balanced",
       "bestDrill": "focus:ridge-circuit",
-      "bestStance": null
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "j",
@@ -1141,11 +1141,11 @@
       "p50ClimbOrder": 352,
       "p50PeakRank": 4,
       "p50TechniquesKnown": 4,
-      "p50RoundWins": 765,
+      "p50RoundWins": 766,
       "p50RoundsFought": 71,
       "bestCadence": "balanced",
       "bestDrill": "focus:stone-haul",
-      "bestStance": "stance:strike"
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "arm",
@@ -1205,11 +1205,11 @@
       "p50ClimbOrder": 352,
       "p50PeakRank": 4,
       "p50TechniquesKnown": 4,
-      "p50RoundWins": 782,
-      "p50RoundsFought": 71,
+      "p50RoundWins": 780,
+      "p50RoundsFought": 73,
       "bestCadence": "balanced",
       "bestDrill": "focus:stone-haul",
-      "bestStance": "stance:strike"
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "ryqitwavcaa",
@@ -1304,8 +1304,8 @@
       "p50RoundWins": 745,
       "p50RoundsFought": 59,
       "bestCadence": "train-heavy",
-      "bestDrill": "focus:stone-haul",
-      "bestStance": "stance:strike"
+      "bestDrill": null,
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "fvaqsmsd ",
@@ -1346,11 +1346,11 @@
       "baseTotal": 147,
       "affinityTotal": 6226,
       "floorShare": 1000,
-      "p50ClimbOrder": 286,
+      "p50ClimbOrder": 274,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 4,
-      "p50RoundWins": 694,
-      "p50RoundsFought": 36,
+      "p50RoundWins": 657,
+      "p50RoundsFought": 38,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -1465,7 +1465,7 @@
       "p50RoundsFought": 81,
       "bestCadence": null,
       "bestDrill": "focus:stone-haul",
-      "bestStance": "stance:feint"
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "jopanhkpy",
@@ -1474,14 +1474,14 @@
       "baseTotal": 153,
       "affinityTotal": 6056,
       "floorShare": 1000,
-      "p50ClimbOrder": 278,
+      "p50ClimbOrder": 274,
       "p50PeakRank": 3,
       "p50TechniquesKnown": 4,
-      "p50RoundWins": 711,
+      "p50RoundWins": 698,
       "p50RoundsFought": 51,
       "bestCadence": null,
       "bestDrill": "focus:set-forms",
-      "bestStance": null
+      "bestStance": "stance:feint"
     },
     {
       "keyword": "anrbdogh",
@@ -1618,11 +1618,11 @@
       "baseTotal": 157,
       "affinityTotal": 6615,
       "floorShare": 1000,
-      "p50ClimbOrder": 364,
-      "p50PeakRank": 4,
+      "p50ClimbOrder": 286,
+      "p50PeakRank": 3,
       "p50TechniquesKnown": 4,
       "p50RoundWins": 704,
-      "p50RoundsFought": 44,
+      "p50RoundsFought": 45,
       "bestCadence": "train-heavy",
       "bestDrill": "focus:set-forms",
       "bestStance": null
@@ -1641,7 +1641,7 @@
       "p50RoundsFought": 36,
       "bestCadence": "balanced",
       "bestDrill": "focus:ridge-circuit",
-      "bestStance": null
+      "bestStance": "stance:ward"
     },
     {
       "keyword": "nghjxtdrg",
@@ -1893,31 +1893,31 @@
     }
   },
   "spread": {
-    "pairShare": 815,
-    "noiseFloor": 30,
+    "pairShare": 820,
+    "noiseFloor": 20,
     "p50ClimbOrder": {
       "count": 100,
       "min": 200,
       "p05": 212,
-      "p25": 290,
+      "p25": 282,
       "p50": 360,
-      "p75": 376,
+      "p75": 372,
       "p95": 388,
       "max": 388,
-      "meanMilli": 335540
+      "meanMilli": 332680
     }
   },
   "play": {
     "drill": {
-      "decidedShare": 810,
+      "decidedShare": 790,
       "histogram": {
-        "focus:stone-haul": 41,
-        "focus:ridge-circuit": 30,
+        "focus:stone-haul": 40,
+        "focus:ridge-circuit": 29,
         "focus:set-forms": 10,
         "focus:puzzle-box": 0
       },
       "modal": "focus:stone-haul",
-      "contrarianShare": 400
+      "contrarianShare": 390
     },
     "cadence": {
       "decidedShare": 790,
@@ -1930,14 +1930,14 @@
       "contrarianShare": 160
     },
     "stance": {
-      "decidedShare": 580,
+      "decidedShare": 680,
       "histogram": {
-        "stance:strike": 36,
-        "stance:feint": 11,
-        "stance:ward": 11
+        "stance:strike": 32,
+        "stance:feint": 13,
+        "stance:ward": 23
       },
       "modal": "stance:strike",
-      "contrarianShare": 220
+      "contrarianShare": 360
     }
   },
   "access": {
@@ -2026,10 +2026,10 @@
       {
         "stats": "ashvane",
         "access": "flummoth",
-        "bestStance": null,
-        "p50ClimbOrder": 294,
-        "p50RoundWins": 725,
-        "p50RoundsFought": 41,
+        "bestStance": "stance:feint",
+        "p50ClimbOrder": 372,
+        "p50RoundWins": 733,
+        "p50RoundsFought": 45,
         "learnedShare": 1000
       },
       {
@@ -2062,19 +2062,19 @@
       {
         "stats": "mirefox",
         "access": "flummoth",
-        "bestStance": null,
-        "p50ClimbOrder": 360,
-        "p50RoundWins": 697,
-        "p50RoundsFought": 47,
+        "bestStance": "stance:feint",
+        "p50ClimbOrder": 364,
+        "p50RoundWins": 707,
+        "p50RoundsFought": 46,
         "learnedShare": 1000
       },
       {
         "stats": "mirefox",
         "access": "thatchback",
         "bestStance": "stance:ward",
-        "p50ClimbOrder": 360,
-        "p50RoundWins": 681,
-        "p50RoundsFought": 50,
+        "p50ClimbOrder": 364,
+        "p50RoundWins": 680,
+        "p50RoundsFought": 47,
         "learnedShare": 1000
       },
       {
@@ -2099,18 +2099,18 @@
         "stats": "rollick",
         "access": "flummoth",
         "bestStance": null,
-        "p50ClimbOrder": 384,
-        "p50RoundWins": 750,
-        "p50RoundsFought": 36,
+        "p50ClimbOrder": 376,
+        "p50RoundWins": 738,
+        "p50RoundsFought": 43,
         "learnedShare": 1000
       },
       {
         "stats": "rollick",
         "access": "thatchback",
         "bestStance": "stance:ward",
-        "p50ClimbOrder": 376,
-        "p50RoundWins": 722,
-        "p50RoundsFought": 39,
+        "p50ClimbOrder": 384,
+        "p50RoundWins": 725,
+        "p50RoundsFought": 38,
         "learnedShare": 1000
       },
       {
@@ -2134,19 +2134,19 @@
       {
         "stats": "longsock",
         "access": "flummoth",
-        "bestStance": null,
-        "p50ClimbOrder": 360,
-        "p50RoundWins": 746,
-        "p50RoundsFought": 62,
+        "bestStance": "stance:feint",
+        "p50ClimbOrder": 352,
+        "p50RoundWins": 750,
+        "p50RoundsFought": 69,
         "learnedShare": 1000
       },
       {
         "stats": "longsock",
         "access": "thatchback",
         "bestStance": "stance:ward",
-        "p50ClimbOrder": 364,
-        "p50RoundWins": 727,
-        "p50RoundsFought": 51,
+        "p50ClimbOrder": 372,
+        "p50RoundWins": 755,
+        "p50RoundsFought": 47,
         "learnedShare": 1000
       },
       {
@@ -2170,19 +2170,19 @@
       {
         "stats": "flummoth",
         "access": "flummoth",
-        "bestStance": null,
+        "bestStance": "stance:feint",
         "p50ClimbOrder": 376,
-        "p50RoundWins": 700,
-        "p50RoundsFought": 36,
+        "p50RoundWins": 710,
+        "p50RoundsFought": 38,
         "learnedShare": 1000
       },
       {
         "stats": "flummoth",
         "access": "thatchback",
-        "bestStance": null,
+        "bestStance": "stance:ward",
         "p50ClimbOrder": 364,
-        "p50RoundWins": 708,
-        "p50RoundsFought": 44,
+        "p50RoundWins": 707,
+        "p50RoundsFought": 42,
         "learnedShare": 1000
       },
       {
@@ -2206,19 +2206,19 @@
       {
         "stats": "flummoth",
         "access": "stiltskein",
-        "bestStance": null,
-        "p50ClimbOrder": 376,
-        "p50RoundWins": 722,
-        "p50RoundsFought": 39,
+        "bestStance": "stance:ward",
+        "p50ClimbOrder": 384,
+        "p50RoundWins": 750,
+        "p50RoundsFought": 36,
         "learnedShare": 1000
       },
       {
         "stats": "thatchback",
         "access": "thatchback",
-        "bestStance": null,
-        "p50ClimbOrder": 340,
-        "p50RoundWins": 760,
-        "p50RoundsFought": 78,
+        "bestStance": "stance:ward",
+        "p50ClimbOrder": 364,
+        "p50RoundWins": 729,
+        "p50RoundsFought": 51,
         "learnedShare": 1000
       },
       {
@@ -2242,7 +2242,7 @@
       {
         "stats": "thatchback",
         "access": "stiltskein",
-        "bestStance": "stance:strike",
+        "bestStance": null,
         "p50ClimbOrder": 348,
         "p50RoundWins": 762,
         "p50RoundsFought": 81,
@@ -2287,10 +2287,10 @@
       {
         "stats": "mulchkin",
         "access": "stiltskein",
-        "bestStance": null,
-        "p50ClimbOrder": 262,
-        "p50RoundWins": 737,
-        "p50RoundsFought": 61,
+        "bestStance": "stance:ward",
+        "p50ClimbOrder": 364,
+        "p50RoundWins": 723,
+        "p50RoundsFought": 53,
         "learnedShare": 1000
       },
       {
@@ -2377,10 +2377,10 @@
       {
         "stats": "stiltskein",
         "access": "stiltskein",
-        "bestStance": null,
+        "bestStance": "stance:ward",
         "p50ClimbOrder": 376,
-        "p50RoundWins": 727,
-        "p50RoundsFought": 39,
+        "p50RoundWins": 750,
+        "p50RoundsFought": 36,
         "learnedShare": 1000
       },
       {
@@ -2456,8 +2456,8 @@
       },
       {
         "breed": "rollick",
-        "furthest": "longsock",
-        "delta": 472
+        "furthest": "flummoth",
+        "delta": 636
       },
       {
         "breed": "longsock",
@@ -2466,18 +2466,18 @@
       },
       {
         "breed": "flummoth",
-        "furthest": "thatchback",
-        "delta": 750
+        "furthest": "stiltskein",
+        "delta": 540
       },
       {
         "breed": "thatchback",
-        "furthest": "bedlurk",
-        "delta": 345
+        "furthest": "stiltskein",
+        "delta": 916
       },
       {
         "breed": "mulchkin",
         "furthest": "stiltskein",
-        "delta": 403
+        "delta": 447
       },
       {
         "breed": "bedlurk",
@@ -2487,7 +2487,7 @@
       {
         "breed": "stiltskein",
         "furthest": "ashvane",
-        "delta": 371
+        "delta": 644
       },
       {
         "breed": "trivet",
@@ -2524,25 +2524,25 @@
     {
       "id": "shrine-ceilings-differ",
       "passed": true,
-      "observed": 815,
+      "observed": 820,
       "threshold": 250
     },
     {
       "id": "shrine-play-differs",
       "passed": true,
-      "observed": 400,
+      "observed": 390,
       "threshold": 200
     },
     {
       "id": "no-dominant-technique-class",
       "passed": true,
-      "observed": 110,
+      "observed": 130,
       "threshold": 100
     },
     {
       "id": "technique-access-differentiates-breeds",
       "passed": true,
-      "observed": 345,
+      "observed": 447,
       "threshold": 330
     }
   ]

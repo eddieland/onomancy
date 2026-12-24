@@ -297,7 +297,10 @@ export class Rig {
     }
 }
 
-/** How far a hinge has moved, 0 to 1, when its number is `value`. It is built as it is at 0. */
+/**
+ * How far a hinge has moved, 0 to 1, when its number is `value`. It is built as it is at 0. One with the axis `size`
+ * is built at its full size, and starts with none.
+ */
 const hingeAt = (how: Hinge, value: number): number => clamp01((value - how.from) / (how.to - how.from))
 
 /** How high the belly is, half of how wide it is, and from where to where it is near the ground. */

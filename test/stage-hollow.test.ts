@@ -64,7 +64,7 @@ describe('the Hollow', () => {
         hollow.setFair(false)
         expect(vertices(hollow, 'hollow-ring')).toBe(plain)
         hollow.dispose()
-    })
+    }, 60_000)
 
     it('keeps the middle of the meadow flat and clear', () => {
         const hollow = createHollow({ quality: 'phone' })

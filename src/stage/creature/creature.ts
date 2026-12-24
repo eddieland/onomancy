@@ -178,6 +178,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
                 big: 1,
                 side: 1,
                 temper,
+                age,
                 upright: manner.upright,
                 handy: manner.scratch === 'hand',
                 voice: (when, kind, strength) => {
@@ -237,6 +238,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
         layer.moment.big =
             clamp(1 + temper.bold * 0.2 + temper.busy * 0.12 - feeling.tired * 0.25, 0.7, 1.3) *
             clamp(1 + (rng.next() - 0.5) * 0.16, 0.9, 1.1)
+        layer.moment.age = age
         layer.moment.side = rng.chance(0.5) ? 1 : -1
         layer.moment.t = rng.next()
         current = layer

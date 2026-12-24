@@ -160,7 +160,7 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
     }
 
     // The skin itself.
-    const fine = head.radius / lerp(7.5, 10.6, detail)
+    const fine = (head.radius / lerp(7.5, 10.6, detail)) * (PLAN[looks.plan].figure.grain ?? 1)
     const clay = skinOver(b.clay, gridAround(kit, fine))
     const { skin, side } = splitMouth(clay, head)
     const holds = holdsOf(kit, skin, side)

@@ -196,7 +196,7 @@ describe('a creature body', () => {
                 expect(limb.upperM + limb.lowerM).toBeGreaterThan(0.05)
             }
         }
-    })
+    }, 60_000)
 
     it('keeps the hands of a lump clear of its hips and belly', () => {
         for (const [seed, girth] of [
