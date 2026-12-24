@@ -128,8 +128,8 @@ one, the rule is wrong. Change the rule in a separate commit with an ADR.
   Ask when Eddie should look at or play something, not for your own checks. The
   address is on the pull request about a minute later. The same label again
   gives the newest commit. Open the address yourself before you give it to
-  anyone. Nothing happens while there is a merge conflict: solve it, take the
-  label off, put it on again.
+  anyone. A merge conflict stops the workflow. Resolve the conflict, remove the
+  label, and add it again.
 - Record in the repository what a future session needs: a decision, a trap, or
   a measurement. Nothing else is kept.
 - **No tuning change lands without running the balance harness and committing
