@@ -288,11 +288,11 @@ regression (ADR 0009).
 - **THEN** every generation entry carries a `techniquesKnown` summary whose `min` is at least the number of innate techniques for the reference creature's breed
 
 ### Requirement: Harness modes
-`pnpm harness` SHALL accept `--mode single | chained | sweep | character | all` (default
+`pnpm harness` SHALL accept `--mode single | chained | sweep | character | breeds | all` (default
 `all`), `--runs` for single mode (default 5000), `--chain-runs` (default
 2000), `--generations` (default 9), `--keywords` (default 100),
 `--keyword-runs` (default 40), `--habit-runs` (default 100), and `--hash-samples` (default 100000). Mode
-`all` SHALL write all four snapshot files and exit non-zero if any assertion
+`all` SHALL run each mode in a process of its own, at the same time. It SHALL write all five snapshot files and exit non-zero if any assertion
 in any of them fails. `--keyword <s>` SHALL override the reference keyword
 for single and chained modes and, like `--policy <name>`, SHALL make the run
 a subset run that prints its summaries and writes no snapshot, so a committed
@@ -302,9 +302,9 @@ snapshot is always the reference keyword's.
 - **WHEN** `pnpm harness` runs with no arguments
 - **THEN** `snapshots/raising-loop.json` and `snapshots/generations/chained-runs.json` are both written, as before, and the exit code reflects their assertions together with the sweep's
 
-#### Scenario: All three snapshots in one run
+#### Scenario: All snapshots in one run
 - **WHEN** `pnpm harness` runs with no arguments
-- **THEN** `snapshots/shrine/keyword-sweep.json` is written alongside the others and the exit code is 0 iff every assertion in all four passed
+- **THEN** `snapshots/shrine/keyword-sweep.json` is written alongside the others and the exit code is 0 iff every assertion in all five passed
 
 #### Scenario: Single mode leaves the chained snapshot alone
 - **WHEN** `pnpm harness --mode single` runs
@@ -328,7 +328,7 @@ is the "Ratchet generations" row (6), the harness SHALL assert:
 
 - primary: `δ(C_g, C_{g−1}) ≥ +τ`, unless the share of generation `g−1`
   creatures that held rank `A` at their perfect-climb age is at least the
-  "Ratchet ceiling share" row (0.9), in which case `δ(C_g, C_{g−1}) ≥ 0`
+  "Ratchet ceiling share" row (0.67, which is 1 less the effect size), in which case `δ(C_g, C_{g−1}) ≥ 0`
   suffices (the climb has hit the calendar's floor and can only hold);
 - secondary: `δ(S_g, S_{g−1}) ≥ +τ` and `p50(S_g) − p50(S_{g−1}) ≥ λ`.
 
@@ -477,7 +477,7 @@ with a seeded generator and no word list:
 - the **sweep sample**: `keywords` distinct keywords (default 100), length
   uniform in `[1, 12]`, characters uniform over the 26 lowercase ASCII
   letters and the space, duplicates redrawn;
-- the **hash sample**: `hashSamples` keywords (default 100000), length
+- the **hash sample**: `hashSamples` distinct keywords (default 100000), length
   uniform in `[1, 16]`, characters uniform over an alphabet containing at
   least the ASCII letters of both cases, the digits, space, hyphen,
   apostrophe, a fixed set of non-ASCII letters, and at least one code point
@@ -497,8 +497,9 @@ the **floor corner** and the **ceiling corner**: `readOrigin` with every
 offset lane at 0 (floor) or at `LANE_MAX` (ceiling) and the breed lane set to
 that breed, under `balanced`, on the same seeds.
 
-It SHALL also run the **access experiment**: for each ordered pair of breeds
-`(b, a)`, the **centre reading** of `b` (`readOrigin` with every offset lane
+It SHALL also run the **access experiment**: for each breed `b`, and for `b`
+and each of the four breeds after it in content order as `a` (around the end of
+the list, and each breed once), the **centre reading** of `b` (`readOrigin` with every offset lane
 at the midpoint `(LANE_MAX + 1) / 2`, which maps to offset 0 on every axis,
 and the breed lane set to `b`) with its `breed` replaced by `a`, so that the
 creature has `b`'s stats, affinities, and lifespan and `a`'s technique
@@ -563,9 +564,9 @@ SHALL be written even when an assertion fails.
 - **WHEN** only tuning or technique content changes between two sweeps
 - **THEN** the `keywordRows` array has the same keywords in the same order and only their numbers differ
 
-#### Scenario: Access cells cover every pair
+#### Scenario: Access cells cover each breed and its neighbours
 - **WHEN** the sweep snapshot is written for `k` breeds
-- **THEN** the `access` block holds exactly `k × k` cells, and the diagonal cell of each breed is the breed's own centre reading under its own access
+- **THEN** the `access` block holds exactly `k × min(k, 5)` cells, and one cell of each breed is the breed's own centre reading under its own access
 
 ### Requirement: Design assertion, breeds are uniform
 For `k` breeds and breed counts `O_i` over a sample of `N` keywords, let
@@ -688,7 +689,7 @@ climb-order distribution of the access cell `(b, a)` under its best stance:
 the decided best stance when one exists, otherwise the first stance in the
 tie-broken order of the previous requirement. Let
 `s_b = max_{a ≠ b} |δ(C_{b,b}, C_{b,a})|` in thousandths. Each access cell SHALL run on five times the
-keyword seeds, because a minimum over three breeds has no population to average
+keyword seeds, because a minimum over a few breeds has no population to average
 over. The harness SHALL
 assert `min_b s_b ≥ τ_a`, where `τ_a` is the "Technique access effect size"
 row in the docs/balance.md balance targets table (0.33), mirrored in
@@ -708,6 +709,25 @@ breed's list changes how far it climbs.
 #### Scenario: Stats are held still
 - **WHEN** the cells `(b, b)` and `(b, a)` are compared
 - **THEN** every state they were seated from differs only in `origin.breed`, `weight`, and `techniques`
+
+### Requirement: Design assertion, each breed is best at something
+The breeds mode SHALL raise the centre reading of every breed under each focus
+policy, each stance policy, and `balanced`, over `--breed-runs` paired seeds. It
+SHALL hold one mean per breed for each of these measures: the climb order under
+each focus and stance policy, the largest mean of each stat at death over the
+focus policies, the lowest stat at death under `balanced`, and the lifespan. A
+breed leads a measure when its mean is ahead of the second by the "Breed lead"
+row in the docs/balance.md balance targets table. The harness SHALL assert that
+every breed leads at least one measure, and that no breed leads more than the
+"Breed sweep" share of them.
+
+#### Scenario: A breed that is best at nothing fails
+- **WHEN** one breed leads no measure
+- **THEN** `every-breed-is-best-at-something` fails and the harness exits non-zero
+
+#### Scenario: A tie has no leader
+- **WHEN** the first two breeds of a measure are closer than the "Breed lead" row
+- **THEN** no breed leads that measure
 
 ### Requirement: Technique-free content is the old game
 With `techniques.json` reduced to a single innate technique of `power`

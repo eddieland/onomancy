@@ -4,34 +4,34 @@ month
   month.age  17
   month.generation  0
   month.keyword  "reference"
-  month.breed  "loam-strider"
-  month.breedName  "Loam Strider"
-  month.lifespan  47
+  month.breed  "ashvane"
+  month.breedName  "Ashvane"
+  month.lifespan  35
   month.rank  "C"
   month.money  20
   month.alive  true
   month.stats.0.id  "might"
-  month.stats.0.value  41
+  month.stats.0.value  58
   month.stats.0.cap  999
   month.stats.0.bonus  0
   month.stats.1.id  "guard"
-  month.stats.1.value  41
+  month.stats.1.value  57
   month.stats.1.cap  999
   month.stats.1.bonus  0
   month.stats.2.id  "pace"
-  month.stats.2.value  35
+  month.stats.2.value  24
   month.stats.2.cap  999
   month.stats.2.bonus  0
   month.stats.3.id  "wit"
-  month.stats.3.value  34
+  month.stats.3.value  23
   month.stats.3.cap  999
   month.stats.3.bonus  0
   month.stats.4.id  "grit"
-  month.stats.4.value  41
+  month.stats.4.value  44
   month.stats.4.cap  999
   month.stats.4.bonus  0
   month.stats.5.id  "poise"
-  month.stats.5.value  32
+  month.stats.5.value  22
   month.stats.5.cap  999
   month.stats.5.bonus  0
   month.fatigue.value  22
@@ -40,7 +40,7 @@ month
   month.stress.cap  100
   month.fullness.value  70
   month.fullness.cap  100
-  month.weight.value  26
+  month.weight.value  39
   month.weight.cap  999
   month.spirits.value  47
   month.spirits.cap  100
@@ -296,17 +296,17 @@ kit
   kit.known.0.name  "Plain Blow"
   kit.known.0.class  "strike"
   kit.known.0.innate  true
-  kit.known.1.technique  "ram"
-  kit.known.1.name  "Ram"
+  kit.known.1.technique  "hammerfall"
+  kit.known.1.name  "Hammerfall"
   kit.known.1.class  "strike"
   kit.known.1.innate  false
-  kit.known.2.technique  "flicker"
-  kit.known.2.name  "Flicker"
-  kit.known.2.class  "feint"
+  kit.known.2.technique  "set-guard"
+  kit.known.2.name  "Set Guard"
+  kit.known.2.class  "ward"
   kit.known.2.innate  false
-  kit.known.3.technique  "stone-wall"
-  kit.known.3.name  "Stone Wall"
-  kit.known.3.class  "ward"
+  kit.known.3.technique  "ember-jab"
+  kit.known.3.name  "Ember Jab"
+  kit.known.3.class  "feint"
   kit.known.3.innate  false
 calendar
   calendar.meets.0.tournament  "hedgerow-trials"
@@ -411,33 +411,33 @@ roster
 succession
   succession.keyword  "reference"
   succession.origin.shrine  1
-  succession.origin.breed  "loam-strider"
-  succession.origin.breedName  "Loam Strider"
-  succession.origin.lifespan  64
+  succession.origin.breed  "ashvane"
+  succession.origin.breedName  "Ashvane"
+  succession.origin.lifespan  52
   succession.origin.base.0.id  "might"
-  succession.origin.base.0.value  19
+  succession.origin.base.0.value  26
   succession.origin.base.1.id  "guard"
-  succession.origin.base.1.value  28
+  succession.origin.base.1.value  29
   succession.origin.base.2.id  "pace"
-  succession.origin.base.2.value  29
+  succession.origin.base.2.value  24
   succession.origin.base.3.id  "wit"
-  succession.origin.base.3.value  30
+  succession.origin.base.3.value  23
   succession.origin.base.4.id  "grit"
-  succession.origin.base.4.value  29
+  succession.origin.base.4.value  34
   succession.origin.base.5.id  "poise"
-  succession.origin.base.5.value  20
+  succession.origin.base.5.value  11
   succession.origin.affinity.0.id  "might"
-  succession.origin.affinity.0.value  1128
+  succession.origin.affinity.0.value  1428
   succession.origin.affinity.1.id  "guard"
-  succession.origin.affinity.1.value  809
+  succession.origin.affinity.1.value  909
   succession.origin.affinity.2.id  "pace"
-  succession.origin.affinity.2.value  1056
+  succession.origin.affinity.2.value  956
   succession.origin.affinity.3.id  "wit"
-  succession.origin.affinity.3.value  1024
+  succession.origin.affinity.3.value  824
   succession.origin.affinity.4.id  "grit"
-  succession.origin.affinity.4.value  981
+  succession.origin.affinity.4.value  1181
   succession.origin.affinity.5.id  "poise"
-  succession.origin.affinity.5.value  1149
+  succession.origin.affinity.5.value  849
   succession.temper.0.id  "bold"
   succession.temper.0.value  23
   succession.temper.0.limit  100
@@ -457,29 +457,29 @@ succession
   succession.inherited.0.name  "Napping"
   succession.inherited.0.strength  28
   succession.asCoach.0.id  "might"
-  succession.asCoach.0.value  492
+  succession.asCoach.0.value  696
   succession.asCoach.1.id  "guard"
-  succession.asCoach.1.value  492
+  succession.asCoach.1.value  684
   succession.asCoach.2.id  "pace"
-  succession.asCoach.2.value  420
+  succession.asCoach.2.value  288
   succession.asCoach.3.id  "wit"
-  succession.asCoach.3.value  408
+  succession.asCoach.3.value  276
   succession.asCoach.4.id  "grit"
-  succession.asCoach.4.value  492
+  succession.asCoach.4.value  528
   succession.asCoach.5.id  "poise"
-  succession.asCoach.5.value  384
+  succession.asCoach.5.value  264
   succession.offspring.0.id  "might"
-  succession.offspring.0.value  33
+  succession.offspring.0.value  47
   succession.offspring.1.id  "guard"
-  succession.offspring.1.value  36
+  succession.offspring.1.value  48
   succession.offspring.2.id  "pace"
-  succession.offspring.2.value  33
+  succession.offspring.2.value  24
   succession.offspring.3.id  "wit"
-  succession.offspring.3.value  32
+  succession.offspring.3.value  23
   succession.offspring.4.id  "grit"
-  succession.offspring.4.value  37
+  succession.offspring.4.value  40
   succession.offspring.5.id  "poise"
-  succession.offspring.5.value  28
+  succession.offspring.5.value  18
 moves
   train drill=stone-haul intensity=light  ok
   train drill=stone-haul intensity=normal  ok

@@ -42,9 +42,10 @@ export const RATCHET_GENERATIONS = 6
 /**
  * Perfect-climb share, in thousandths, at which "improve" becomes "hold". Once
  * this much of a generation reaches the top rank at the calendar's floor age,
- * the climb order has no room left and the next generation can only match it.
+ * the next one cannot be ahead by `RATCHET_EFFECT_SIZE`, because a tie at the
+ * floor is not a win. It can only match it. So this is 1000 less that size.
  */
-export const RATCHET_CEILING_SHARE = 900
+export const RATCHET_CEILING_SHARE = 1000 - RATCHET_EFFECT_SIZE
 
 /**
  * Minimum median lead in final stat total, in points, for one distribution to
@@ -176,13 +177,37 @@ export const HABIT_PLAN_COST_MAX = 50
 /** Share of keywords for which giving half of the rests to pastimes climbs higher. */
 export const PASTIME_SHARE = 100
 
+// ---------------------------------------------------------------------------
+// Breeds. The docs/balance.md balance targets table is the source of truth and
+// these mirror it.
+// ---------------------------------------------------------------------------
+
+/** How far ahead of the second a breed must be to lead a measure, in thousandths of the second's mean. */
+export const BREED_LEAD_MIN = 5
+
+/** Measures that each breed must lead. */
+export const BREED_LEADS_MIN = 1
+
+/** The most measures that one breed may lead, as a share of them all, in thousandths. */
+export const BREED_LEADS_SHARE_MAX = 400
+
+/**
+ * Breeds whose technique lists each breed is tried with, in the access
+ * experiment. The next ones in content order. The number
+ * of all pairs grows with the square of the breeds, and one other list is
+ * enough to show that a list matters.
+ */
+export const ACCESS_NEIGHBOURS = 4
+
 /**
  * Chi-square critical values at significance 0.01, in thousandths, indexed by
  * degrees of freedom minus one (so index 1 is two degrees of freedom, which is
  * what three breeds give). Arithmetic, not a target: the significance is the
  * row in the balance targets table and these are what it means.
  */
-export const CHI_SQUARE_CRITICAL_MILLI: readonly number[] = [6635, 9210, 11345, 13277, 15086, 16812, 18475, 20090]
+export const CHI_SQUARE_CRITICAL_MILLI: readonly number[] = [
+    6635, 9210, 11345, 13277, 15086, 16812, 18475, 20090, 21666, 23209, 24725,
+]
 
 /** The critical value for `degrees` degrees of freedom, in thousandths. */
 export function chiSquareCriticalMilli(degrees: number): number {

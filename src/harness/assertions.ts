@@ -5,6 +5,8 @@
 import { cliffsDelta, summarize } from './stats.ts'
 import {
     ANSWER_LIVENESS,
+    BREED_LEADS_MIN,
+    BREED_LEADS_SHARE_MAX,
     CHARACTER_EFFECT_SIZE,
     HABIT_PLAN_COST_MAX,
     HABIT_PLAN_SHARE,
@@ -693,6 +695,19 @@ function atLeast(id: string, observed: number, threshold: number): AssertionResu
 
 function atMost(id: string, observed: number, threshold: number): AssertionResult {
     return { id, passed: observed <= threshold, observed, threshold }
+}
+
+/** Each breed is best at something, and none is best at most things. */
+export function breedAssertions(
+    leads: Readonly<Record<string, readonly string[]>>,
+    measures: number,
+): readonly AssertionResult[] {
+    const counts = Object.values(leads).map((led) => led.length)
+    const most = measures === 0 ? MILLI : Math.trunc((Math.max(...counts, 0) * MILLI) / measures)
+    return [
+        atLeast('every-breed-is-best-at-something', counts.length === 0 ? 0 : Math.min(...counts), BREED_LEADS_MIN),
+        atMost('no-breed-sweeps-the-field', most, BREED_LEADS_SHARE_MAX),
+    ]
 }
 
 /**

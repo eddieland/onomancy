@@ -1,7 +1,7 @@
 {
   "breeds": {
     "loam-strider": {
-      "plans": ["trundle", "lump", "gawp"],
+      "plans": ["trundle"],
       "coats": ["shaggy", "plush"],
       "palettes": ["moss", "cocoa", "marmalade", "oat", "slate", "honey"],
       "lines": [
@@ -11,7 +11,7 @@
       ]
     },
     "ashvane": {
-      "plans": ["stilt", "trundle", "skulk"],
+      "plans": ["stilt"],
       "coats": ["shaggy", "downy", "plush"],
       "palettes": ["ember", "storm", "copper", "toadstool", "honey", "jam"],
       "lines": [
@@ -21,13 +21,33 @@
       ]
     },
     "mirefox": {
-      "plans": ["drift", "dawdle", "skulk"],
+      "plans": ["skulk"],
       "coats": ["plush", "downy", "shaggy"],
       "palettes": ["tide", "midnight", "dusk", "cloud", "carnival", "coral"],
       "lines": [
         "It looked at the gate, the latch, and you, in that order.",
         "It has decided what you are. It is not saying.",
         "It is already standing slightly to the left of where it was."
+      ]
+    },
+    "rollick": {
+      "plans": ["tumble"],
+      "coats": ["plush", "downy"],
+      "palettes": ["marmalade", "jam", "ember", "moss", "toadstool", "carnival", "coral", "tide", "storm", "honey"],
+      "lines": [
+        "It came out of the jar, went past you, and is now coming back.",
+        "It has arrived first. There was no race. It does not mind.",
+        "It is waiting for the room to stop. It bows to the wrong wall."
+      ]
+    },
+    "longsock": {
+      "plans": ["inch"],
+      "coats": ["felt"],
+      "palettes": ["carnival", "dusk", "coral", "cloud", "oat", "jam", "tide", "midnight", "copper", "marmalade"],
+      "lines": [
+        "The front of it is here. The rest is on the way.",
+        "It looks behind it, sees its own back end, and says hello to it.",
+        "It has one of itself. It is quite sure that there were two."
       ]
     }
   },

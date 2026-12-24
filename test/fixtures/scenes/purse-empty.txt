@@ -4,34 +4,34 @@ month
   month.age  16
   month.generation  0
   month.keyword  "reference"
-  month.breed  "loam-strider"
-  month.breedName  "Loam Strider"
-  month.lifespan  25
+  month.breed  "ashvane"
+  month.breedName  "Ashvane"
+  month.lifespan  13
   month.rank  "C"
   month.money  20
   month.alive  true
   month.stats.0.id  "might"
-  month.stats.0.value  80
+  month.stats.0.value  104
   month.stats.0.cap  999
   month.stats.0.bonus  0
   month.stats.1.id  "guard"
-  month.stats.1.value  35
+  month.stats.1.value  39
   month.stats.1.cap  999
   month.stats.1.bonus  0
   month.stats.2.id  "pace"
-  month.stats.2.value  29
+  month.stats.2.value  24
   month.stats.2.cap  999
   month.stats.2.bonus  0
   month.stats.3.id  "wit"
-  month.stats.3.value  30
+  month.stats.3.value  23
   month.stats.3.cap  999
   month.stats.3.bonus  0
   month.stats.4.id  "grit"
-  month.stats.4.value  52
+  month.stats.4.value  63
   month.stats.4.cap  999
   month.stats.4.bonus  0
   month.stats.5.id  "poise"
-  month.stats.5.value  20
+  month.stats.5.value  11
   month.stats.5.cap  999
   month.stats.5.bonus  0
   month.fatigue.value  98
@@ -40,7 +40,7 @@ month
   month.stress.cap  100
   month.fullness.value  70
   month.fullness.cap  100
-  month.weight.value  42
+  month.weight.value  55
   month.weight.cap  999
   month.spirits.value  6
   month.spirits.cap  100
@@ -96,24 +96,24 @@ character
   character.habits.0.effects.3.now  0
   character.habits.1.habit  "napping"
   character.habits.1.name  "Napping"
-  character.habits.1.strength  20
+  character.habits.1.strength  22
   character.habits.1.cap  100
   character.habits.1.effects.0.kind  "rest"
   character.habits.1.effects.0.stat  null
   character.habits.1.effects.0.full  400
-  character.habits.1.effects.0.now  80
+  character.habits.1.effects.0.now  88
   character.habits.1.effects.1.kind  "fatigue_cost"
   character.habits.1.effects.1.stat  null
   character.habits.1.effects.1.full  -250
-  character.habits.1.effects.1.now  -50
+  character.habits.1.effects.1.now  -55
   character.habits.1.effects.2.kind  "training"
   character.habits.1.effects.2.stat  "pace"
   character.habits.1.effects.2.full  -250
-  character.habits.1.effects.2.now  -50
+  character.habits.1.effects.2.now  -55
   character.habits.1.effects.3.kind  "training"
   character.habits.1.effects.3.stat  "wit"
   character.habits.1.effects.3.full  -200
-  character.habits.1.effects.3.now  -40
+  character.habits.1.effects.3.now  -44
   character.habits.2.habit  "showing-off"
   character.habits.2.name  "Showing Off"
   character.habits.2.strength  0
@@ -295,29 +295,29 @@ kit
   kit.known.0.name  "Plain Blow"
   kit.known.0.class  "strike"
   kit.known.0.innate  true
-  kit.known.1.technique  "ram"
-  kit.known.1.name  "Ram"
+  kit.known.1.technique  "hammerfall"
+  kit.known.1.name  "Hammerfall"
   kit.known.1.class  "strike"
   kit.known.1.innate  false
-  kit.prospects.0.technique  "flicker"
-  kit.prospects.0.name  "Flicker"
+  kit.prospects.0.technique  "ember-jab"
+  kit.prospects.0.name  "Ember Jab"
   kit.prospects.0.class  "feint"
-  kit.prospects.0.drill  "ridge-circuit"
-  kit.prospects.0.drillName  "Ridge Circuit"
+  kit.prospects.0.drill  "set-forms"
+  kit.prospects.0.drillName  "Set Forms"
   kit.prospects.0.shortfall.0.id  "might"
   kit.prospects.0.shortfall.0.value  0
   kit.prospects.0.shortfall.1.id  "guard"
   kit.prospects.0.shortfall.1.value  0
   kit.prospects.0.shortfall.2.id  "pace"
-  kit.prospects.0.shortfall.2.value  1
+  kit.prospects.0.shortfall.2.value  0
   kit.prospects.0.shortfall.3.id  "wit"
   kit.prospects.0.shortfall.3.value  0
   kit.prospects.0.shortfall.4.id  "grit"
   kit.prospects.0.shortfall.4.value  0
   kit.prospects.0.shortfall.5.id  "poise"
-  kit.prospects.0.shortfall.5.value  0
-  kit.prospects.1.technique  "stone-wall"
-  kit.prospects.1.name  "Stone Wall"
+  kit.prospects.0.shortfall.5.value  9
+  kit.prospects.1.technique  "set-guard"
+  kit.prospects.1.name  "Set Guard"
   kit.prospects.1.class  "ward"
   kit.prospects.1.drill  "set-forms"
   kit.prospects.1.drillName  "Set Forms"
@@ -436,33 +436,33 @@ roster
 succession
   succession.keyword  "reference"
   succession.origin.shrine  1
-  succession.origin.breed  "loam-strider"
-  succession.origin.breedName  "Loam Strider"
-  succession.origin.lifespan  64
+  succession.origin.breed  "ashvane"
+  succession.origin.breedName  "Ashvane"
+  succession.origin.lifespan  52
   succession.origin.base.0.id  "might"
-  succession.origin.base.0.value  19
+  succession.origin.base.0.value  26
   succession.origin.base.1.id  "guard"
-  succession.origin.base.1.value  28
+  succession.origin.base.1.value  29
   succession.origin.base.2.id  "pace"
-  succession.origin.base.2.value  29
+  succession.origin.base.2.value  24
   succession.origin.base.3.id  "wit"
-  succession.origin.base.3.value  30
+  succession.origin.base.3.value  23
   succession.origin.base.4.id  "grit"
-  succession.origin.base.4.value  29
+  succession.origin.base.4.value  34
   succession.origin.base.5.id  "poise"
-  succession.origin.base.5.value  20
+  succession.origin.base.5.value  11
   succession.origin.affinity.0.id  "might"
-  succession.origin.affinity.0.value  1128
+  succession.origin.affinity.0.value  1428
   succession.origin.affinity.1.id  "guard"
-  succession.origin.affinity.1.value  809
+  succession.origin.affinity.1.value  909
   succession.origin.affinity.2.id  "pace"
-  succession.origin.affinity.2.value  1056
+  succession.origin.affinity.2.value  956
   succession.origin.affinity.3.id  "wit"
-  succession.origin.affinity.3.value  1024
+  succession.origin.affinity.3.value  824
   succession.origin.affinity.4.id  "grit"
-  succession.origin.affinity.4.value  981
+  succession.origin.affinity.4.value  1181
   succession.origin.affinity.5.id  "poise"
-  succession.origin.affinity.5.value  1149
+  succession.origin.affinity.5.value  849
   succession.temper.0.id  "bold"
   succession.temper.0.value  23
   succession.temper.0.limit  100
@@ -484,27 +484,27 @@ succession
   succession.asCoach.0.id  "might"
   succession.asCoach.0.value  950
   succession.asCoach.1.id  "guard"
-  succession.asCoach.1.value  420
+  succession.asCoach.1.value  468
   succession.asCoach.2.id  "pace"
-  succession.asCoach.2.value  348
+  succession.asCoach.2.value  288
   succession.asCoach.3.id  "wit"
-  succession.asCoach.3.value  360
+  succession.asCoach.3.value  276
   succession.asCoach.4.id  "grit"
-  succession.asCoach.4.value  624
+  succession.asCoach.4.value  756
   succession.asCoach.5.id  "poise"
-  succession.asCoach.5.value  240
+  succession.asCoach.5.value  132
   succession.offspring.0.id  "might"
-  succession.offspring.0.value  60
+  succession.offspring.0.value  79
   succession.offspring.1.id  "guard"
-  succession.offspring.1.value  32
+  succession.offspring.1.value  35
   succession.offspring.2.id  "pace"
-  succession.offspring.2.value  29
+  succession.offspring.2.value  24
   succession.offspring.3.id  "wit"
-  succession.offspring.3.value  30
+  succession.offspring.3.value  23
   succession.offspring.4.id  "grit"
-  succession.offspring.4.value  44
+  succession.offspring.4.value  53
   succession.offspring.5.id  "poise"
-  succession.offspring.5.value  20
+  succession.offspring.5.value  11
 moves
   train drill=stone-haul intensity=light  ok
   train drill=stone-haul intensity=normal  ok

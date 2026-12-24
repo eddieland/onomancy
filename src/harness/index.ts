@@ -15,6 +15,7 @@
  * either way: a failing balance point is still a balance point, and the diff
  * is how you read it (ADR 0004).
  */
+import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -50,6 +51,7 @@ import {
     tradeOffAssertions,
     uniformityAssertions,
 } from './assertions.ts'
+import { runBreeds } from './breeds.ts'
 import { runCharacter } from './character.ts'
 import type { GenerationResult } from './generations.ts'
 import { farmStartMonth, runFarm } from './generations.ts'
@@ -90,6 +92,8 @@ const SWEEP_SNAPSHOT_VERSION = 3
 const SWEEP_SNAPSHOT_FILE = join('shrine', 'keyword-sweep.json')
 const CHARACTER_SNAPSHOT_VERSION = 1
 const CHARACTER_SNAPSHOT_FILE = join('character', 'character.json')
+const BREEDS_SNAPSHOT_VERSION = 1
+const BREEDS_SNAPSHOT_FILE = join('breeds', 'breeds.json')
 const DEFAULT_RUNS = 5000
 const DEFAULT_CHAIN_RUNS = 2000
 const DEFAULT_GENERATIONS = 9
@@ -102,8 +106,10 @@ const DEFAULT_KEYWORD_RUNS = 40
  * on the harness seed alone, which is a reading of the seed (ADR 0017).
  */
 const ACCESS_SEEDS_PER_RUN = 5
-/** Seeds per cell of the habit grid. It has eighteen cells for each habit. */
+/** Seeds per cell of the habit grid. It has six cells for each habit and breed. */
 const DEFAULT_HABIT_RUNS = 100
+/** Seeds for each way to raise each breed's centre. */
+const DEFAULT_BREED_RUNS = 100
 const DEFAULT_HASH_SAMPLES = 100000
 const DEFAULT_SEED = 1
 const MILLI = 1000
@@ -111,7 +117,7 @@ const MILLI = 1000
 /** The raising policy every chained farm is driven by. */
 const CHAINED_RAISING_POLICY: PolicyName = 'balanced'
 
-const MODES = ['single', 'chained', 'sweep', 'character', 'all'] as const
+const MODES = ['single', 'chained', 'sweep', 'character', 'breeds', 'all'] as const
 type Mode = (typeof MODES)[number]
 
 function isMode(name: string): name is Mode {
@@ -1130,7 +1136,52 @@ function runCharacterMode(
     return report('character', snapshot.assertions)
 }
 
-function main(): number {
+function runBreedsMode(seed: number, runs: number, out: string, content: Content): boolean {
+    const snapshot = {
+        version: BREEDS_SNAPSHOT_VERSION,
+        seed,
+        runs,
+        tuningVersion: content.tuning.version,
+        ...runBreeds(seed, runs, content),
+    }
+    const path = join(out, BREEDS_SNAPSHOT_FILE)
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8')
+
+    console.log(
+        `harness: ${String(content.breeds.length)} breeds x ${String(snapshot.measures.length)} measures x ${String(runs)} seeds, seed ${String(seed)} -> ${path}`,
+    )
+    return report('breeds', snapshot.assertions)
+}
+
+/** Every mode in a process of its own, all at the same time. Each one prints when it is done. */
+async function runAll(): Promise<number> {
+    const [command = process.execPath, script = '', ...given] = process.argv
+    const codes = await Promise.all(
+        MODES.filter((mode) => mode !== 'all').map(
+            (mode) =>
+                new Promise<number>((resolve) => {
+                    const child = spawn(command, [...process.execArgv, script, ...given, '--mode', mode], {
+                        stdio: ['ignore', 'pipe', 'inherit'],
+                    })
+                    let said = ''
+                    child.stdout.on('data', (text: Buffer) => {
+                        said += text.toString()
+                    })
+                    child.on('error', () => {
+                        resolve(1)
+                    })
+                    child.on('close', (code) => {
+                        process.stdout.write(said)
+                        resolve(code ?? 1)
+                    })
+                }),
+        ),
+    )
+    return Math.max(...codes)
+}
+
+function main(): number | Promise<number> {
     const { values } = parseArgs({
         options: {
             policy: { type: 'string', default: 'all' },
@@ -1141,6 +1192,7 @@ function main(): number {
             keywords: { type: 'string', default: String(DEFAULT_KEYWORDS) },
             'keyword-runs': { type: 'string', default: String(DEFAULT_KEYWORD_RUNS) },
             'habit-runs': { type: 'string', default: String(DEFAULT_HABIT_RUNS) },
+            'breed-runs': { type: 'string', default: String(DEFAULT_BREED_RUNS) },
             'hash-samples': { type: 'string', default: String(DEFAULT_HASH_SAMPLES) },
             keyword: { type: 'string' },
             seed: { type: 'string', default: String(DEFAULT_SEED) },
@@ -1154,6 +1206,7 @@ function main(): number {
     const keywords = positiveInt(values.keywords, 'keywords')
     const keywordRuns = positiveInt(values['keyword-runs'], 'keyword-runs')
     const habitRuns = positiveInt(values['habit-runs'], 'habit-runs')
+    const breedRuns = positiveInt(values['breed-runs'], 'breed-runs')
     const hashSamples = positiveInt(values['hash-samples'], 'hash-samples')
     const seed = integer(values.seed, 'seed')
 
@@ -1183,22 +1236,17 @@ function main(): number {
         return reportKeyword(seed, runs, values.keyword, content)
     }
 
-    let passed = true
-    if (values.mode === 'single' || values.mode === 'all') {
-        passed = runSingle(seed, runs, REFERENCE_KEYWORD, values.out, content) && passed
+    const passed = {
+        single: () => runSingle(seed, runs, REFERENCE_KEYWORD, values.out, content),
+        chained: () => runChained(seed, chainRuns, generations, REFERENCE_KEYWORD, values.out, content),
+        sweep: () => runSweep(seed, keywords, keywordRuns, hashSamples, values.out, content),
+        character: () => runCharacterMode(seed, keywords, keywordRuns, habitRuns, values.out, content),
+        breeds: () => runBreedsMode(seed, breedRuns, values.out, content),
     }
-    if (values.mode === 'chained' || values.mode === 'all') {
-        passed = runChained(seed, chainRuns, generations, REFERENCE_KEYWORD, values.out, content) && passed
+    if (values.mode === 'all') {
+        return runAll()
     }
-    if (values.mode === 'sweep' || values.mode === 'all') {
-        passed = runSweep(seed, keywords, keywordRuns, hashSamples, values.out, content) && passed
-    }
-
-    if (values.mode === 'character' || values.mode === 'all') {
-        passed = runCharacterMode(seed, keywords, keywordRuns, habitRuns, values.out, content) && passed
-    }
-
-    return passed ? 0 : 1
+    return passed[values.mode]() ? 0 : 1
 }
 
 /**
@@ -1216,7 +1264,7 @@ function reportKeyword(seed: number, runs: number, keyword: string, content: Con
 }
 
 try {
-    process.exitCode = main()
+    process.exitCode = await main()
 } catch (error) {
     console.error(error instanceof Error ? error.message : String(error))
     process.exitCode = 1

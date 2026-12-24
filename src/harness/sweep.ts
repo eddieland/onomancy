@@ -48,7 +48,7 @@ import type { RunResult } from './run.ts'
 import { CLIMBABLE_RANKS, roundWinShare, runLifecycle, runLifecycleFrom } from './run.ts'
 import type { Summary } from './stats.ts'
 import { cliffsDelta, summarize } from './stats.ts'
-import { SHRINE_EFFECT_SIZE, SHRINE_FLOOR_RANK } from './targets.ts'
+import { ACCESS_NEIGHBOURS, SHRINE_EFFECT_SIZE, SHRINE_FLOOR_RANK } from './targets.ts'
 
 const MILLI = 1000
 
@@ -206,16 +206,19 @@ export function sweepSample(seed: number, count: number): readonly string[] {
     return drawn
 }
 
-/** `count` keywords for the uniformity test alone. Hashed, never simulated. */
+/** `count` distinct keywords for the uniformity test alone. Hashed, never simulated. */
 export function hashSample(seed: number, count: number): readonly string[] {
     // A stream of its own, so changing `--keywords` does not move the hash
     // sample and changing `--hash-samples` does not move the sweep sample.
     const generator = xoroshiro128plus(seed + 1)
-    const drawn: string[] = []
-    for (let index = 0; index < count; index += 1) {
-        drawn.push(drawKeyword(generator, HASH_ALPHABET, HASH_MIN_LENGTH, HASH_MAX_LENGTH))
+    // Each word once. There are few words of one letter, so a plain draw holds each of them hundreds of times. The
+    // test then measures those few words and not the hash.
+    const drawn = new Set<string>()
+    const attempts = count * MILLI
+    for (let attempt = 0; drawn.size < count && attempt < attempts; attempt += 1) {
+        drawn.add(drawKeyword(generator, HASH_ALPHABET, HASH_MIN_LENGTH, HASH_MAX_LENGTH))
     }
-    return drawn
+    return [...drawn]
 }
 
 /**
@@ -445,20 +448,24 @@ export function runCorners(seed: number, runs: number, content: Content, ceiling
     })
 }
 
+/** A breed and the ones after it, around the end of the list. In content order, so that a diff reads the same way. */
+function neighbours(index: number, content: Content): Content['breeds'] {
+    const { breeds } = content
+    return breeds.filter((_, at) => (at - index + breeds.length) % breeds.length <= ACCESS_NEIGHBOURS)
+}
+
 /**
- * Every ordered pair of breeds, each cell run under the three stance policies
- * on the same seed set as everything else in the sweep.
- *
- * `k` breeds give `k x k` cells, and the diagonal is the control: a breed
- * under its own access. Three breeds, three stances, forty seeds is about a
- * thousand lifecycles, which is nothing beside the keyword grid.
+ * Each breed under its own access and under that of its neighbours in content
+ * order, every cell run under the three stance policies on the same seed set
+ * as everything else in the sweep. The breed under its own access is the
+ * control. With three breeds this is every ordered pair.
  */
 export function runAccessCells(seed: number, runs: number, content: Content): readonly AccessCell[] {
     const cells: AccessCell[] = []
     const stances = TECHNIQUE_CLASSES.map((className) => [stanceName(className), stance(className)] as const)
 
     for (const [index, statsBreed] of content.breeds.entries()) {
-        for (const accessBreed of content.breeds) {
+        for (const accessBreed of neighbours(index, content)) {
             const byPolicy: Record<string, PolicyRuns> = {}
             for (const [name, policy] of stances) {
                 byPolicy[name] = runPolicy(

@@ -102,9 +102,13 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
     let heading = 0
     let turnRate = 0
     let speed = 0
-    const rhythm: Rhythm = { cycle: rng.next(), swim: 0 }
+    const rhythm: Rhythm = { cycle: rng.next(), swim: 0, roll: 0, rollV: 0, dizzy: 0 }
     let breathAt = rng.next()
     rhythm.swim = rng.next() * TAU
+    const rolls = manner.gait === 'roll'
+    if (rolls) {
+        rhythm.swim = 0
+    }
     let lean = 0
     let slope = 0
     let hump = 0
@@ -629,6 +633,18 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
         const { x: size } = grow
         tip.scale.set(size * (1 + squash * 0.55), size * (1 - squash), size * (1 + squash * 0.55))
         tip.rotation.set(out.tipPitch, out.spin, out.tipRoll)
+        const { ball } = body.size
+        if (ball) {
+            // About its own middle, whichever way it turns.
+            const low = ball.y - clamp(out.crouch, 0, 1.04) * rig.clearM
+            const pivot = turned.set(0, low, 0).applyEuler(tip.rotation)
+            const [px, py, pz] = [pivot.x, pivot.y, pivot.z]
+            // Its face and its belly are bare. On any other side it lies on its burrs.
+            const bare = turned.set(0, -0.6, 0.8).applyEuler(tip.rotation).y
+            const burrs = body.size.burrM * smoothstep(-0.55, 0.3, bare)
+            tip.position.set(out.hopX * tall - px, Math.max(0, out.hop) * tall + low - py + burrs, out.hopZ * tall - pz)
+            return
+        }
         // A thing that rolls over rests on its side and not on its middle.
         const s = Math.abs(Math.sin(out.tipRoll))
         const c = Math.cos(out.tipRoll)
@@ -676,6 +692,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
     return creature
 }
 
+const turned = new Vector3()
 const FEELINGS: readonly (keyof Feeling)[] = ['joy', 'fear', 'anger', 'sad', 'tired', 'dirt']
 
 export type { ActionId }

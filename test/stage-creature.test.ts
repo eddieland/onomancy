@@ -165,6 +165,8 @@ describe('a creature body', () => {
             drift: 0,
             lump: 2,
             folk: 2,
+            tumble: 2,
+            inch: 0,
         }
         for (const plan of [...PLANS, 'folk'] as const) {
             const worn = plan === 'folk' ? { dress: DRESS } : {}

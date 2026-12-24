@@ -1,4 +1,5 @@
 import { lerp } from '../../core/rng.ts'
+import { addSkirt } from '../back.ts'
 import { SIDES, v3, vary } from '../frame.ts'
 import type { Bones, Made, Plan } from '../plan.ts'
 import { WALK, handed } from '../plan.ts'
@@ -6,6 +7,7 @@ import { WALK, handed } from '../plan.ts'
 /** No legs. It floats, and its skirts trail behind it. */
 export const drift: Plan = {
     build,
+    addParts: addSkirt,
     manner: {
         ...WALK,
         upright: true,
@@ -99,6 +101,7 @@ function build({ looks, life, b, root, fat, paunch, lean }: Made): Bones {
         skull,
         skullM: R,
         rump: { at: v3(0, y + 0.05, -B), dir: v3(0, -0.2, -1) },
+        hoverM: y + 0.04 - fall,
         skirts,
         skirtRing: { center: v3(0, y + 0.04, -0.02), radius: B, fall },
         backRay: (t, across) => {

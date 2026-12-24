@@ -10,24 +10,24 @@
       "origin": {
         "version": 1,
         "keyword": "",
-        "breed": "ashvane",
+        "breed": "mirefox",
         "base": {
-          "might": 38,
-          "guard": 20,
-          "pace": 23,
-          "wit": 12,
-          "grit": 30,
-          "poise": 10
+          "might": 19,
+          "guard": 11,
+          "pace": 33,
+          "wit": 24,
+          "grit": 16,
+          "poise": 20
         },
         "affinity": {
-          "might": 1127,
-          "guard": 1154,
-          "pace": 1090,
-          "wit": 879,
-          "grit": 1062,
-          "poise": 576
+          "might": 527,
+          "guard": 854,
+          "pace": 1420,
+          "wit": 1299,
+          "grit": 592,
+          "poise": 926
         },
-        "lifespanMonths": 68,
+        "lifespanMonths": 92,
         "temper": {
           "bold": 7,
           "warm": 91,
@@ -47,24 +47,24 @@
       "origin": {
         "version": 1,
         "keyword": "a",
-        "breed": "mirefox",
+        "breed": "longsock",
         "base": {
-          "might": 17,
-          "guard": 21,
-          "pace": 33,
+          "might": 18,
+          "guard": 29,
+          "pace": 21,
           "wit": 32,
-          "grit": 17,
-          "poise": 31
+          "grit": 25,
+          "poise": 39
         },
         "affinity": {
           "might": 941,
-          "guard": 1052,
-          "pace": 1462,
-          "wit": 1145,
-          "grit": 871,
-          "poise": 1258
+          "guard": 1402,
+          "pace": 962,
+          "wit": 1095,
+          "grit": 1121,
+          "poise": 1408
         },
-        "lifespanMonths": 81,
+        "lifespanMonths": 85,
         "temper": {
           "bold": 0,
           "warm": 80,
@@ -84,24 +84,24 @@
       "origin": {
         "version": 1,
         "keyword": "reference",
-        "breed": "loam-strider",
+        "breed": "ashvane",
         "base": {
-          "might": 19,
-          "guard": 28,
-          "pace": 29,
-          "wit": 30,
-          "grit": 29,
-          "poise": 20
+          "might": 26,
+          "guard": 29,
+          "pace": 24,
+          "wit": 23,
+          "grit": 34,
+          "poise": 11
         },
         "affinity": {
-          "might": 1128,
-          "guard": 809,
-          "pace": 1056,
-          "wit": 1024,
-          "grit": 981,
-          "poise": 1149
+          "might": 1428,
+          "guard": 909,
+          "pace": 956,
+          "wit": 824,
+          "grit": 1181,
+          "poise": 849
         },
-        "lifespanMonths": 64,
+        "lifespanMonths": 52,
         "temper": {
           "bold": 23,
           "warm": 25,
@@ -123,12 +123,12 @@
         "keyword": "morning tide",
         "breed": "loam-strider",
         "base": {
-          "might": 27,
-          "guard": 27,
-          "pace": 19,
-          "wit": 27,
-          "grit": 20,
-          "poise": 23
+          "might": 30,
+          "guard": 30,
+          "pace": 22,
+          "wit": 30,
+          "grit": 23,
+          "poise": 26
         },
         "affinity": {
           "might": 1085,
@@ -158,24 +158,24 @@
       "origin": {
         "version": 1,
         "keyword": "fable",
-        "breed": "ashvane",
+        "breed": "mirefox",
         "base": {
-          "might": 34,
-          "guard": 21,
-          "pace": 24,
-          "wit": 21,
-          "grit": 26,
-          "poise": 22
+          "might": 15,
+          "guard": 12,
+          "pace": 34,
+          "wit": 33,
+          "grit": 12,
+          "poise": 32
         },
         "affinity": {
-          "might": 1475,
-          "guard": 1033,
-          "pace": 1079,
-          "wit": 684,
-          "grit": 1361,
-          "poise": 729
+          "might": 875,
+          "guard": 733,
+          "pace": 1409,
+          "wit": 1104,
+          "grit": 891,
+          "poise": 1079
         },
-        "lifespanMonths": 55,
+        "lifespanMonths": 79,
         "temper": {
           "bold": 57,
           "warm": -6,
@@ -195,24 +195,24 @@
       "origin": {
         "version": 1,
         "keyword": "Fable",
-        "breed": "mirefox",
+        "breed": "rollick",
         "base": {
-          "might": 19,
+          "might": 30,
           "guard": 21,
-          "pace": 31,
-          "wit": 35,
-          "grit": 15,
-          "poise": 31
+          "pace": 38,
+          "wit": 19,
+          "grit": 28,
+          "poise": 19
         },
         "affinity": {
-          "might": 977,
+          "might": 1327,
           "guard": 1054,
-          "pace": 1428,
-          "wit": 1376,
-          "grit": 914,
-          "poise": 999
+          "pace": 1508,
+          "wit": 776,
+          "grit": 1384,
+          "poise": 549
         },
-        "lifespanMonths": 93,
+        "lifespanMonths": 73,
         "temper": {
           "bold": 15,
           "warm": 22,
@@ -232,24 +232,24 @@
       "origin": {
         "version": 1,
         "keyword": "fable ",
-        "breed": "mirefox",
+        "breed": "longsock",
         "base": {
-          "might": 24,
-          "guard": 28,
-          "pace": 26,
+          "might": 25,
+          "guard": 36,
+          "pace": 14,
           "wit": 28,
-          "grit": 23,
-          "poise": 27
+          "grit": 31,
+          "poise": 35
         },
         "affinity": {
           "might": 769,
-          "guard": 761,
-          "pace": 1284,
-          "wit": 1431,
-          "grit": 1048,
-          "poise": 1053
+          "guard": 1111,
+          "pace": 784,
+          "wit": 1381,
+          "grit": 1298,
+          "poise": 1203
         },
-        "lifespanMonths": 82,
+        "lifespanMonths": 86,
         "temper": {
           "bold": 77,
           "warm": -7,
@@ -271,12 +271,12 @@
         "keyword": "ember",
         "breed": "loam-strider",
         "base": {
-          "might": 31,
-          "guard": 25,
-          "pace": 23,
-          "wit": 31,
-          "grit": 27,
-          "poise": 25
+          "might": 34,
+          "guard": 28,
+          "pace": 26,
+          "wit": 34,
+          "grit": 30,
+          "poise": 28
         },
         "affinity": {
           "might": 1157,
@@ -306,24 +306,24 @@
       "origin": {
         "version": 1,
         "keyword": "ash-lantern",
-        "breed": "ashvane",
+        "breed": "mirefox",
         "base": {
-          "might": 28,
-          "guard": 24,
-          "pace": 26,
-          "wit": 19,
-          "grit": 33,
-          "poise": 13
+          "might": 9,
+          "guard": 15,
+          "pace": 36,
+          "wit": 31,
+          "grit": 19,
+          "poise": 23
         },
         "affinity": {
-          "might": 1385,
-          "guard": 1261,
-          "pace": 986,
-          "wit": 934,
-          "grit": 1099,
-          "poise": 537
+          "might": 785,
+          "guard": 961,
+          "pace": 1316,
+          "wit": 1354,
+          "grit": 629,
+          "poise": 887
         },
-        "lifespanMonths": 60,
+        "lifespanMonths": 84,
         "temper": {
           "bold": -100,
           "warm": 87,
@@ -343,24 +343,24 @@
       "origin": {
         "version": 1,
         "keyword": "gänseblümchen",
-        "breed": "mirefox",
+        "breed": "longsock",
         "base": {
-          "might": 19,
-          "guard": 17,
-          "pace": 31,
+          "might": 20,
+          "guard": 25,
+          "pace": 19,
           "wit": 27,
-          "grit": 19,
-          "poise": 23
+          "grit": 27,
+          "poise": 31
         },
         "affinity": {
           "might": 747,
-          "guard": 821,
-          "pace": 1297,
-          "wit": 1431,
-          "grit": 715,
-          "poise": 1140
+          "guard": 1171,
+          "pace": 797,
+          "wit": 1381,
+          "grit": 965,
+          "poise": 1290
         },
-        "lifespanMonths": 92,
+        "lifespanMonths": 96,
         "temper": {
           "bold": 2,
           "warm": -45,
@@ -380,24 +380,24 @@
       "origin": {
         "version": 1,
         "keyword": "sun🌀rise",
-        "breed": "ashvane",
+        "breed": "rollick",
         "base": {
-          "might": 27,
-          "guard": 20,
-          "pace": 21,
-          "wit": 16,
-          "grit": 32,
-          "poise": 16
+          "might": 24,
+          "guard": 16,
+          "pace": 38,
+          "wit": 12,
+          "grit": 35,
+          "poise": 14
         },
         "affinity": {
-          "might": 1273,
-          "guard": 1087,
-          "pace": 1019,
-          "wit": 653,
-          "grit": 1338,
-          "poise": 652
+          "might": 1123,
+          "guard": 887,
+          "pace": 1499,
+          "wit": 503,
+          "grit": 1458,
+          "poise": 602
         },
-        "lifespanMonths": 53,
+        "lifespanMonths": 57,
         "temper": {
           "bold": 62,
           "warm": -10,
@@ -417,24 +417,24 @@
       "origin": {
         "version": 1,
         "keyword": "the quick brown fox jumps over the lazy dog",
-        "breed": "mirefox",
+        "breed": "longsock",
         "base": {
-          "might": 22,
-          "guard": 16,
-          "pace": 28,
+          "might": 23,
+          "guard": 24,
+          "pace": 16,
           "wit": 24,
-          "grit": 26,
-          "poise": 29
+          "grit": 34,
+          "poise": 37
         },
         "affinity": {
           "might": 938,
-          "guard": 1040,
-          "pace": 1460,
-          "wit": 1091,
-          "grit": 675,
-          "poise": 1130
+          "guard": 1390,
+          "pace": 960,
+          "wit": 1041,
+          "grit": 925,
+          "poise": 1280
         },
-        "lifespanMonths": 93,
+        "lifespanMonths": 97,
         "temper": {
           "bold": 42,
           "warm": -22,

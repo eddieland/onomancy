@@ -93,7 +93,10 @@ export class Feet {
         const { pose, tip, root } = s
         const { manner, legM } = rig
         const tall = rig.body.size.heightM
-        const up = pose.hop * tall > 0.012 || Math.abs(pose.tipRoll) + Math.abs(pose.tipPitch) > 0.06
+        const up =
+            pose.hop * tall > 0.012 ||
+            Math.abs(pose.tipRoll) + Math.abs(pose.tipPitch) > 0.06 ||
+            (manner.tuck !== undefined && pose.tuck > 0.25)
         this.air = up ? Math.min(1, this.air + dtS / 0.05) : Math.max(0, this.air - dtS / 0.07)
         const walks = s.speed > 0.03
         this.stillS = walks || Math.abs(s.turnRate) > 0.15 ? 0 : this.stillS + dtS
@@ -194,6 +197,9 @@ export class Feet {
             loose.x += out
             loose.y += Math.max(-limb.ankle.y * 0.2, y)
             loose.z += z
+            if (manner.tuck) {
+                loose.lerp(limb.hip, clamp01(pose.tuck) * manner.tuck.limbs)
+            }
             loose.applyMatrix4(rig.body.group.matrixWorld)
             const cos = Math.cos(facing)
             const sin = Math.sin(facing)

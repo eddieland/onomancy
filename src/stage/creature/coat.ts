@@ -15,7 +15,14 @@ import { tuft } from './tufts.ts'
 /** What it wears: fur in shells and locks, feathers, or plates that overlap. */
 
 /** Length of the coat, in the grown animal's meters. */
-export const FUR_M: Record<CoatId, number> = { plush: 0.042, shaggy: 0.05, downy: 0.03, slick: 0, plated: 0 }
+export const FUR_M: Record<CoatId, number> = {
+    plush: 0.042,
+    shaggy: 0.05,
+    downy: 0.03,
+    slick: 0,
+    plated: 0,
+    felt: 0.013,
+}
 
 export function groomAt(kit: Kit, p: Vector3, n: Vector3, hold: Hold, out: V3): V3 {
     const { head } = kit
@@ -244,7 +251,7 @@ function scatter(kit: Kit, skin: Skin, holds: Hold[], tries: number, gap: (p: V3
 export function addCoat(kit: Kit, skin: Skin, holds: Hold[]): void {
     const { looks, painter, tufts, hard, rng, frame, head, life, detail } = kit
     const { paints } = painter
-    if (looks.coat === 'slick') {
+    if (looks.coat === 'slick' || looks.coat === 'felt') {
         return
     }
     const color = new Color()

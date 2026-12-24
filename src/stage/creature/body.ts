@@ -4,7 +4,7 @@ import { Bone, Color, Group, Matrix4, Quaternion, Skeleton, SkinnedMesh, Vector2
 import { Rng, clamp, lerp } from '../core/rng.ts'
 import type { Looks } from '../looks/looks.ts'
 import { addEars, addHorns, addNails, addTail } from './appendages.ts'
-import { addBack, addSkirt } from './back.ts'
+import { addBack } from './back.ts'
 import { FUR_M, addCoat, addShells, shade } from './coat.ts'
 import { addBrows, addEyes, addLids, addMouth, addNose, addWhiskers, eyeOpen } from './face.ts'
 import { addDress } from './folk.ts'
@@ -76,6 +76,9 @@ export interface Body {
         biteM: number
         /** How far below the body the ground is when it stands: a drift floats this high. */
         hoverM: number
+        /** The middle of one that rolls. */
+        ball?: Vector3
+        burrM: number
     }
     dispose: () => void
 }
@@ -192,7 +195,6 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
     if (!looks.dress) {
         addNails(own('nails'))
     }
-    addSkirt(own('skirt'))
     addBack(own('back'))
     PLAN[looks.plan].addParts?.(own('own'))
     if (looks.dress) {
@@ -325,9 +327,9 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
             mouth: mouthFront.clone().multiplyScalar(scale),
             crown: crown.multiplyScalar(scale),
             biteM: mouthFront.z * scale * PLAN[looks.plan].manner.reach,
-            hoverM: b.limbs.some((limb) => limb.kind === 'leg')
-                ? 0
-                : (frame.skirtRing.center.y - frame.skirtRing.fall) * scale,
+            hoverM: (frame.hoverM ?? 0) * scale,
+            burrM: (frame.burrM ?? 0) * scale,
+            ...(frame.ball ? { ball: frame.ball.clone().multiplyScalar(scale) } : {}),
         },
         dispose: () => {
             for (const { geometry, material } of made) {

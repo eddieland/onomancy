@@ -111,10 +111,13 @@ describe('seating a coach', () => {
  * coach tuning change moves the fixture rather than breaking the claim it
  * exists to make.
  */
+/** Of the breed that can learn `ram`, whatever the reference keyword reads to. */
+const origin = { ...freshState(7).creature.origin, breed: technique('ram').breeds[0] ?? '' }
+
 function startShortOf(threshold: number, drill: string): number {
     const haul: Action = { type: 'train', drill, intensity: 'normal' }
     for (let start = threshold - 1; start > 0; start -= 1) {
-        const trained = reduce(withCreature(freshState(7), { stats: flatStats(start) }), haul, content)
+        const trained = reduce(withCreature(freshState(7), { origin, stats: flatStats(start) }), haul, content)
         if (trained.creature.stats.might < threshold) {
             return start
         }
@@ -246,7 +249,7 @@ describe('coaches raise training gains', () => {
         // threshold: the bare gain lands under it and the coached gain clears it,
         // so the crossing is the coach's doing.
         const start = startShortOf(technique('ram').requires.might, drill)
-        const bare = withCreature(freshState(7), { stats: flatStats(start) })
+        const bare = withCreature(freshState(7), { origin, stats: flatStats(start) })
         const coached = withFarm(bare, { coaches: [flatCoach(tuning.stats.cap), flatCoach(tuning.stats.cap)] })
 
         const trainedBare = reduce(bare, haul, content)
