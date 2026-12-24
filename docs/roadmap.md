@@ -139,8 +139,8 @@ steps 2, 5, and 6 need a person.
    *Test: a player opens an old book without being asked.*
 6. **Send a book.** The link opens as a book. A friend reads it page by page. The last page has the jar and the same
    word. The link holds moves and no text, so the friend's pages are written again from the moves. They need rules
-   and lines that no longer change. A link holds the whole farm today, so one book needs a new format. *Test:
-   somebody who gets a link says a word.*
+   and lines that no longer change. A link holds the whole farm today, so one book needs a new format. This
+   step waits until a word is a promise. *Test: somebody who gets a link says a word.*
 
 The first step is in the pull request that follows this page.
 
@@ -150,8 +150,11 @@ The first step is in the pull request that follows this page.
   links may change freely, with no migration and no old version. This ends when the owner decides to show the game to
   others.
 
+A measurement for that day: one more breed changes the animal of half of all words, and three change four fifths (2000
+words, 2026-12-24).
+
 ## Still open
 
 - **Is the ring an outing or the goal?** This page says an outing, and the work continues that way until the owner
   answers. The rules, the ranks, and the harness still treat it as the goal. Steps 1 to 3 work either way. Step 4
-  needs the answer.
+  follows the proposal, and a different answer changes that step.
