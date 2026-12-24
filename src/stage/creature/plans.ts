@@ -16,6 +16,7 @@ import { skulk } from './plans/skulk.ts'
 import { spindle } from './plans/spindle.ts'
 import { sprout } from './plans/sprout.ts'
 import { stilt } from './plans/stilt.ts'
+import { toll } from './plans/toll.ts'
 import { trundle } from './plans/trundle.ts'
 import { tumble } from './plans/tumble.ts'
 
@@ -37,6 +38,7 @@ export const PLAN: Record<PlanId, Plan> = {
     loom,
     spindle,
     simmer,
+    toll,
 }
 
 export function buildFrame(looks: Looks, life: Life, b: Build): Frame {

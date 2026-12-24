@@ -43,7 +43,7 @@ const ACTIONS: readonly ActionId[] = [
 ]
 const FRAME_S = 1 / 60
 /** Those that go without steps: they float, roll, or creep. */
-const FOOTLESS: ReadonlySet<PlanId> = new Set(['drift', 'tumble', 'inch', 'flutter', 'lodge'])
+const FOOTLESS: ReadonlySet<PlanId> = new Set(['drift', 'tumble', 'inch', 'flutter', 'lodge', 'toll'])
 /** With these there are moments when no foot carries the body. */
 const SLIDES: ReadonlySet<PlanId> = new Set([...FOOTLESS, 'lump', 'stilt'])
 

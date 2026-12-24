@@ -10,8 +10,8 @@
       "baseWeight": 42
     },
     {
-      "id": "ashvane",
-      "name": "Ashvane",
+      "id": "cinderstrut",
+      "name": "Cinderstrut",
       "baseStats": { "might": 36, "guard": 22, "pace": 24, "wit": 16, "grit": 30, "poise": 14 },
       "affinity": { "might": 1400, "guard": 950, "pace": 1100, "wit": 700, "grit": 1200, "poise": 600 },
       "lifespanMonths": 60,
@@ -88,6 +88,14 @@
       "affinity": { "might": 1250, "guard": 1150, "pace": 700, "wit": 800, "grit": 1250, "poise": 750 },
       "lifespanMonths": 82,
       "baseWeight": 41
+    },
+    {
+      "id": "hushbell",
+      "name": "Hushbell",
+      "baseStats": { "might": 10, "guard": 26, "pace": 24, "wit": 28, "grit": 16, "poise": 30 },
+      "affinity": { "might": 500, "guard": 1000, "pace": 900, "wit": 1100, "grit": 720, "poise": 1020 },
+      "lifespanMonths": 104,
+      "baseWeight": 12
     }
   ]
 }

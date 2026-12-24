@@ -10,7 +10,7 @@
         "It takes one step, considers it, and is happy with the step."
       ]
     },
-    "ashvane": {
+    "cinderstrut": {
       "plans": ["stilt"],
       "coats": ["shaggy", "downy", "plush"],
       "palettes": ["ember", "storm", "copper", "toadstool", "honey", "jam"],
@@ -108,6 +108,16 @@
         "Something is on the boil. It is this one.",
         "It has three feet, and all three would like to sit down.",
         "It has lifted its lid at you. That is good manners, where it is from."
+      ]
+    },
+    "hushbell": {
+      "plans": ["toll"],
+      "coats": ["downy", "slick", "felt"],
+      "palettes": ["frost", "dusk", "tide", "coral", "marmalade", "moss", "storm", "carnival", "cloud", "oat"],
+      "lines": [
+        "It rang once when it came in. It would like everybody to forget that.",
+        "The bell was made for somebody larger. Nobody has asked for it back.",
+        "You did not hear it come. It was very careful, and it is very proud."
       ]
     }
   },

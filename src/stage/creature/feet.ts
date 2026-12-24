@@ -239,11 +239,13 @@ export class Feet {
         const left = limb.side > 0
         const reachM = limb.upperM + limb.lowerM
         loose.copy(limb.ankle).sub(limb.hip).multiplyScalar(limb.upper.scale.x).add(limb.upper.position)
-        const across = left ? pose.foreLx : pose.foreRx
+        // One in front is a hand. One behind is a foot that never comes down.
+        const { front } = limb
+        const across = front ? (left ? pose.foreLx : pose.foreRx) : left ? pose.hindLx : pose.hindRx
         // Hands rest well out from the body: to reach the face they have further to go.
-        const x = across < 0 ? across * 1.9 : across
-        const y = left ? pose.foreLy : pose.foreRy
-        const z = left ? pose.foreLz : pose.foreRz
+        const x = front && across < 0 ? across * 1.9 : across
+        const y = front ? (left ? pose.foreLy : pose.foreRy) : left ? pose.hindLy : pose.hindRy
+        const z = front ? (left ? pose.foreLz : pose.foreRz) : left ? pose.hindLz : pose.hindRz
         // A wing opens as it goes up.
         const open = limb.kind === 'wing' ? Math.max(0, y) * 0.9 : 0
         loose.x += (x + open) * limb.side * reachM

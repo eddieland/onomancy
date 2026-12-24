@@ -13,7 +13,7 @@
       "bypass": 0,
       "breeds": [
         "loam-strider",
-        "ashvane",
+        "cinderstrut",
         "mirefox",
         "rollick",
         "longsock",
@@ -22,7 +22,8 @@
         "mulchkin",
         "bedlurk",
         "stiltskein",
-        "trivet"
+        "trivet",
+        "hushbell"
       ],
       "requires": { "might": 0, "guard": 0, "pace": 0, "wit": 0, "grit": 0, "poise": 0 }
     },
@@ -78,7 +79,7 @@
       "tempo": 1300,
       "counter": 0,
       "bypass": 800,
-      "breeds": ["ashvane"],
+      "breeds": ["cinderstrut"],
       "drill": "stone-haul",
       "requires": { "might": 45, "guard": 0, "pace": 0, "wit": 0, "grit": 30, "poise": 0 }
     },
@@ -92,7 +93,7 @@
       "tempo": 900,
       "counter": 0,
       "bypass": 0,
-      "breeds": ["ashvane"],
+      "breeds": ["cinderstrut"],
       "drill": "set-forms",
       "requires": { "might": 30, "guard": 0, "pace": 0, "wit": 0, "grit": 0, "poise": 20 }
     },
@@ -106,7 +107,7 @@
       "tempo": 950,
       "counter": 150,
       "bypass": 0,
-      "breeds": ["ashvane"],
+      "breeds": ["cinderstrut"],
       "drill": "set-forms",
       "requires": { "might": 0, "guard": 30, "pace": 0, "wit": 0, "grit": 0, "poise": 0 }
     },
@@ -487,6 +488,48 @@
       "breeds": ["trivet"],
       "drill": "set-forms",
       "requires": { "might": 0, "guard": 36, "pace": 0, "wit": 0, "grit": 0, "poise": 0 }
+    },
+    {
+      "id": "toll",
+      "name": "Toll",
+      "class": "strike",
+      "innate": false,
+      "power": 1200,
+      "accuracy": -20,
+      "tempo": 1080,
+      "counter": 0,
+      "bypass": 480,
+      "breeds": ["hushbell"],
+      "drill": "set-forms",
+      "requires": { "might": 0, "guard": 0, "pace": 0, "wit": 0, "grit": 0, "poise": 40 }
+    },
+    {
+      "id": "echo",
+      "name": "Echo",
+      "class": "feint",
+      "innate": false,
+      "power": 1100,
+      "accuracy": 180,
+      "tempo": 860,
+      "counter": 0,
+      "bypass": 0,
+      "breeds": ["hushbell"],
+      "drill": "puzzle-box",
+      "requires": { "might": 0, "guard": 0, "pace": 0, "wit": 32, "grit": 0, "poise": 38 }
+    },
+    {
+      "id": "hush",
+      "name": "Hush",
+      "class": "ward",
+      "innate": false,
+      "power": 780,
+      "accuracy": 0,
+      "tempo": 860,
+      "counter": 350,
+      "bypass": 0,
+      "breeds": ["hushbell"],
+      "drill": "set-forms",
+      "requires": { "might": 0, "guard": 0, "pace": 0, "wit": 0, "grit": 0, "poise": 42 }
     }
   ]
 }

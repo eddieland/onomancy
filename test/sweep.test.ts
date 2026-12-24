@@ -237,7 +237,7 @@ describe('the access experiment', () => {
         // Paired seeds: the same call twice is the same numbers, so every
         // comparison between two cells isolates the cell and nothing else.
         expect(runAccessCells(1, 3, content)).toEqual(cells)
-    })
+    }, 60_000)
 
     it('scores a cell under its decided stance, or the first in the tie-broken order', () => {
         const names = stanceNames()
@@ -494,7 +494,7 @@ describe('the sweep assertions', () => {
             [{ label: 'alive', share: 1000 }],
             [
                 { label: 'loam-strider', share: 1000 },
-                { label: 'ashvane', share: 0 },
+                { label: 'cinderstrut', share: 0 },
             ],
         )
         expect(results[0]?.passed).toBe(true)

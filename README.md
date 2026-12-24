@@ -497,7 +497,7 @@ still holds, and the fifty pinned resolver vectors still replay bit for bit.
 **A breed's kit points at a stance.** Each breed now holds one exclusive
 technique in each class, beside the innate blow. The weights make a different
 class the best one for each breed. With three breeds, the loam-strider warded,
-the ashvane struck, and the mirefox feinted. `snapshots/breeds/breeds.json` says
+the cinderstrut struck, and the mirefox feinted. `snapshots/breeds/breeds.json` says
 who leads each class now. Content validation rejects a breed with
 nothing in a class. Selection falls through, so such a breed would fight two
 of its three stances identically. The liveness row would then read a tie as a

@@ -61,7 +61,12 @@ export class Trailing {
             const from = body.rest.get(bones[0]) ?? bones[0].position
             const long = Math.hypot(from.x, from.z) || 1
             const next = bones[1] ? (body.rest.get(bones[1]) ?? from) : from
-            const way = { x: from.x / long, z: from.z / long, down: next.y > 0 ? -1 : 1, opens: 1 }
+            const way = {
+                x: from.x / long,
+                z: from.z / long,
+                down: next.y > 0 ? -1 : 1,
+                opens: body.fixedSkirts ? 0 : 1,
+            }
             // One right above its parent leans back and forth, and has no way to open.
             this.outward.push(Math.hypot(from.x, from.z) > 1e-4 ? way : { ...way, z: 1, opens: 0 })
         }

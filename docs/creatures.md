@@ -9,9 +9,9 @@ From the left:
 
 | Breed | Its shadow | How it moves | What it wants |
 | --- | --- | --- | --- |
-| Loam Strider | a loaf on four short legs | plods | that nothing changes |
-| Ashvane | tall, on two legs | struts | applause |
-| Mirefox | high shoulders and a tail | slinks | your sandwich |
+| Loam Strider | a hill on four short legs, with a bench, a fence, or a signpost on it | plods | that nothing changes |
+| Cinderstrut | tall, on two legs, in front of a fan of matches | struts | applause |
+| Mirefox | a tail as large as the rest of it, with something in it that is not its own | slinks | your sandwich |
 | Rollick | a ball of blunt burrs | rolls, and rolls too far | to arrive first |
 | Longsock | a long sock with a cuff and a loose toe | inches | to find its other half |
 | Flummoth | a round body with four small, crumpled wings | flutters, not straight, and into things | the lamp |
@@ -20,6 +20,7 @@ From the left:
 | Bedlurk | shoulders higher than its head, arms to the ground, and a sock on one horn | walks on its hands | a smaller bed to hide under |
 | Stiltskein | a ball of wool on six long legs, with two needles in it | steps with three legs at a time | that the socks match |
 | Trivet | a pot with a lid, a trunk for a spout, and a tail for a handle | trots on three feet, and the lid rattles | to sit down |
+| Hushbell | a bell that floats, with a small face and ribbons under it | drifts, and rings by accident | not to be heard |
 
 Each breed has one plan. A child tells the plans apart by their shadows.
 
@@ -86,6 +87,14 @@ The rest is in what `build` returns:
 | `skirts` | chains that trail after the body. One that starts upward stands up: a leaf, a feeler, smoke |
 | `wings` | cloth wings with a root and a tip. They go where hands go, and `flap` beats them |
 | `hinges` | a part that one number of the pose turns or grows: a door, a lid, a trunk, steam, earth around a hole. It is built as it is at 0. One that grows is built at its full size |
+| `tail` | the bones of a tail that the plan makes from its own clay, so that it has fur |
+| `fixedSkirts` | the chains only trail. A hinge opens them, as it opens the fan of the Cinderstrut |
+
+A limb of the kind `arm` with `front: false` is a foot that never comes down, for
+a plan that floats.
+
+Hard things (metal, wood, a sandwich) go into `kit.hard`. `kit.skin` has the hair
+of the coat on it.
 
 A limb with `drawn` has bones and no clay. Use it for a leg that is too thin for
 clay, and draw it in `addParts`.
