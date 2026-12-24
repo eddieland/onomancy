@@ -8,41 +8,50 @@
       "measure": "climb:focus:stone-haul",
       "means": {
         "loam-strider": 335920,
-        "ashvane": 322760,
-        "mirefox": 227920,
-        "rollick": 270180,
+        "ashvane": 319520,
+        "mirefox": 229900,
+        "rollick": 331800,
         "longsock": 336740,
         "flummoth": 262420,
         "thatchback": 338640,
-        "mulchkin": 328840
+        "mulchkin": 337540,
+        "bedlurk": 297980,
+        "stiltskein": 218440,
+        "trivet": 352080
       },
-      "leader": "thatchback"
+      "leader": "trivet"
     },
     {
       "measure": "climb:focus:ridge-circuit",
       "means": {
         "loam-strider": 325300,
-        "ashvane": 308500,
-        "mirefox": 251080,
-        "rollick": 336380,
+        "ashvane": 358680,
+        "mirefox": 250600,
+        "rollick": 351680,
         "longsock": 264280,
         "flummoth": 273600,
         "thatchback": 254160,
-        "mulchkin": 269600
+        "mulchkin": 269600,
+        "bedlurk": 332300,
+        "stiltskein": 332960,
+        "trivet": 346980
       },
-      "leader": "rollick"
+      "leader": "ashvane"
     },
     {
       "measure": "climb:focus:set-forms",
       "means": {
         "loam-strider": 212000,
         "ashvane": 212000,
-        "mirefox": 222080,
-        "rollick": 215660,
+        "mirefox": 223960,
+        "rollick": 212000,
         "longsock": 212000,
         "flummoth": 271920,
         "thatchback": 212000,
-        "mulchkin": 212000
+        "mulchkin": 212000,
+        "bedlurk": 211880,
+        "stiltskein": 242340,
+        "trivet": 212000
       },
       "leader": "flummoth"
     },
@@ -50,13 +59,16 @@
       "measure": "climb:focus:puzzle-box",
       "means": {
         "loam-strider": 212000,
-        "ashvane": 212000,
-        "mirefox": 194240,
+        "ashvane": 211960,
+        "mirefox": 194600,
         "rollick": 212000,
         "longsock": 211440,
         "flummoth": 208200,
         "thatchback": 211000,
-        "mulchkin": 208480
+        "mulchkin": 208480,
+        "bedlurk": 211200,
+        "stiltskein": 212000,
+        "trivet": 212000
       },
       "leader": null
     },
@@ -64,13 +76,16 @@
       "measure": "climb:stance:strike",
       "means": {
         "loam-strider": 361460,
-        "ashvane": 360760,
-        "mirefox": 297940,
-        "rollick": 363720,
+        "ashvane": 367760,
+        "mirefox": 310440,
+        "rollick": 375020,
         "longsock": 334140,
         "flummoth": 352360,
         "thatchback": 313360,
-        "mulchkin": 306700
+        "mulchkin": 319700,
+        "bedlurk": 370160,
+        "stiltskein": 367700,
+        "trivet": 366420
       },
       "leader": "rollick"
     },
@@ -78,55 +93,67 @@
       "measure": "climb:stance:feint",
       "means": {
         "loam-strider": 342540,
-        "ashvane": 270520,
-        "mirefox": 361160,
-        "rollick": 364960,
+        "ashvane": 296380,
+        "mirefox": 358980,
+        "rollick": 381640,
         "longsock": 317820,
         "flummoth": 366900,
         "thatchback": 237060,
-        "mulchkin": 246160
+        "mulchkin": 248060,
+        "bedlurk": 225940,
+        "stiltskein": 371840,
+        "trivet": 261720
       },
-      "leader": "flummoth"
+      "leader": "rollick"
     },
     {
       "measure": "climb:stance:ward",
       "means": {
         "loam-strider": 364840,
-        "ashvane": 242620,
-        "mirefox": 309000,
-        "rollick": 359780,
+        "ashvane": 258020,
+        "mirefox": 319420,
+        "rollick": 366440,
         "longsock": 368900,
         "flummoth": 356800,
         "thatchback": 301900,
-        "mulchkin": 260440
+        "mulchkin": 256680,
+        "bedlurk": 246540,
+        "stiltskein": 376380,
+        "trivet": 296980
       },
-      "leader": "longsock"
+      "leader": "stiltskein"
     },
     {
       "measure": "most:might",
       "means": {
         "loam-strider": 178610,
-        "ashvane": 198950,
-        "mirefox": 128880,
-        "rollick": 171970,
+        "ashvane": 219450,
+        "mirefox": 128180,
+        "rollick": 200100,
         "longsock": 167430,
         "flummoth": 123210,
         "thatchback": 171180,
-        "mulchkin": 178610
+        "mulchkin": 178700,
+        "bedlurk": 274980,
+        "stiltskein": 148350,
+        "trivet": 257070
       },
-      "leader": "ashvane"
+      "leader": "bedlurk"
     },
     {
       "measure": "most:guard",
       "means": {
         "loam-strider": 163180,
-        "ashvane": 151370,
-        "mirefox": 149810,
-        "rollick": 130130,
+        "ashvane": 129450,
+        "mirefox": 150290,
+        "rollick": 120950,
         "longsock": 240700,
         "flummoth": 125500,
         "thatchback": 303120,
-        "mulchkin": 193490
+        "mulchkin": 193490,
+        "bedlurk": 162850,
+        "stiltskein": 172770,
+        "trivet": 207420
       },
       "leader": "thatchback"
     },
@@ -134,13 +161,16 @@
       "measure": "most:pace",
       "means": {
         "loam-strider": 140780,
-        "ashvane": 102000,
-        "mirefox": 194260,
-        "rollick": 179350,
+        "ashvane": 132750,
+        "mirefox": 187950,
+        "rollick": 184390,
         "longsock": 120440,
         "flummoth": 217320,
         "thatchback": 102490,
-        "mulchkin": 93880
+        "mulchkin": 93880,
+        "bedlurk": 89110,
+        "stiltskein": 181400,
+        "trivet": 104970
       },
       "leader": "flummoth"
     },
@@ -148,13 +178,16 @@
       "measure": "most:wit",
       "means": {
         "loam-strider": 133440,
-        "ashvane": 87280,
-        "mirefox": 199170,
-        "rollick": 72990,
+        "ashvane": 75150,
+        "mirefox": 228390,
+        "rollick": 65380,
         "longsock": 186110,
         "flummoth": 135300,
         "thatchback": 140930,
-        "mulchkin": 113090
+        "mulchkin": 113090,
+        "bedlurk": 86520,
+        "stiltskein": 165750,
+        "trivet": 112100
       },
       "leader": "mirefox"
     },
@@ -162,13 +195,16 @@
       "measure": "most:grit",
       "means": {
         "loam-strider": 99900,
-        "ashvane": 102720,
-        "mirefox": 74380,
-        "rollick": 120840,
+        "ashvane": 107200,
+        "mirefox": 73630,
+        "rollick": 133850,
         "longsock": 125360,
         "flummoth": 85530,
         "thatchback": 126280,
-        "mulchkin": 163340
+        "mulchkin": 163510,
+        "bedlurk": 83740,
+        "stiltskein": 71750,
+        "trivet": 139730
       },
       "leader": "mulchkin"
     },
@@ -176,13 +212,16 @@
       "measure": "most:poise",
       "means": {
         "loam-strider": 95110,
-        "ashvane": 53050,
-        "mirefox": 116510,
-        "rollick": 49970,
+        "ashvane": 44830,
+        "mirefox": 117370,
+        "rollick": 49960,
         "longsock": 138860,
         "flummoth": 78420,
         "thatchback": 111590,
-        "mulchkin": 85730
+        "mulchkin": 85730,
+        "bedlurk": 102750,
+        "stiltskein": 88910,
+        "trivet": 75070
       },
       "leader": "longsock"
     },
@@ -190,13 +229,16 @@
       "measure": "weakest-stat",
       "means": {
         "loam-strider": 53580,
-        "ashvane": 36620,
-        "mirefox": 51350,
-        "rollick": 32250,
+        "ashvane": 33850,
+        "mirefox": 51530,
+        "rollick": 28980,
         "longsock": 48900,
         "flummoth": 47490,
         "thatchback": 38880,
-        "mulchkin": 37300
+        "mulchkin": 38310,
+        "bedlurk": 33650,
+        "stiltskein": 51950,
+        "trivet": 39620
       },
       "leader": "loam-strider"
     },
@@ -210,7 +252,10 @@
         "longsock": 88000,
         "flummoth": 66000,
         "thatchback": 96000,
-        "mulchkin": 78000
+        "mulchkin": 78000,
+        "bedlurk": 70000,
+        "stiltskein": 70000,
+        "trivet": 82000
       },
       "leader": "thatchback"
     }
@@ -220,31 +265,37 @@
       "weakest-stat"
     ],
     "ashvane": [
-      "most:might"
+      "climb:focus:ridge-circuit"
     ],
     "mirefox": [
       "most:wit"
     ],
     "rollick": [
-      "climb:focus:ridge-circuit",
-      "climb:stance:strike"
+      "climb:stance:strike",
+      "climb:stance:feint"
     ],
     "longsock": [
-      "climb:stance:ward",
       "most:poise"
     ],
     "flummoth": [
       "climb:focus:set-forms",
-      "climb:stance:feint",
       "most:pace"
     ],
     "thatchback": [
-      "climb:focus:stone-haul",
       "most:guard",
       "lifespan"
     ],
     "mulchkin": [
       "most:grit"
+    ],
+    "bedlurk": [
+      "most:might"
+    ],
+    "stiltskein": [
+      "climb:stance:ward"
+    ],
+    "trivet": [
+      "climb:focus:stone-haul"
     ]
   },
   "assertions": [
@@ -257,7 +308,7 @@
     {
       "id": "no-breed-sweeps-the-field",
       "passed": true,
-      "observed": 200,
+      "observed": 133,
       "threshold": 400
     }
   ]

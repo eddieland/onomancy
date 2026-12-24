@@ -3,6 +3,7 @@ import { Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 
 import { clamp, clamp01 } from '../core/rng.ts'
 import type { Body, Limb } from './body.ts'
+import type { Hinge } from './frame.ts'
 import type { Manner } from './plan.ts'
 import { ARCH } from './plan.ts'
 import type { Pose } from './pose.ts'
@@ -198,11 +199,11 @@ export class Rig {
         }
 
         for (const { how, bone } of body.hinges) {
-            const on = clamp01((p[how.channel] - how.from) / (how.to - how.from))
+            const on = hingeAt(how, p[how.channel])
             if (how.axis === 'size') {
                 bone.scale.setScalar(Math.max(0.001, on))
             } else {
-                bone.rotation[how.axis] = on * how.by
+                bone.rotation[how.axis] = (on - hingeAt(how, 0)) * how.by
             }
         }
 
@@ -295,6 +296,9 @@ export class Rig {
         body.group.updateMatrixWorld(true)
     }
 }
+
+/** How far a hinge has moved, 0 to 1, when its number is `value`. It is built as it is at 0. */
+const hingeAt = (how: Hinge, value: number): number => clamp01((value - how.from) / (how.to - how.from))
 
 /** How high the belly is, half of how wide it is, and from where to where it is near the ground. */
 function underside(

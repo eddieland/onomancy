@@ -71,6 +71,8 @@ export const CHANNELS = {
     arch: 5,
     /** Skirts and leaves open away from the body. Below 0 they close. */
     flare: 3,
+    /** A trunk: 1 curls it up and over its head, -1 rolls it in under its chin. */
+    trunk: 3.2,
     /** 1 beats its wings as fast as it can. */
     flap: 5,
     /** The face, as `Face` in body.ts has it. */

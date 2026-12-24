@@ -1,46 +1,46 @@
 month
-  month.month  50
-  month.monthOfYear  2
-  month.age  50
+  month.month  76
+  month.monthOfYear  4
+  month.age  76
   month.generation  0
   month.keyword  "reference"
-  month.breed  "ashvane"
-  month.breedName  "Ashvane"
+  month.breed  "mirefox"
+  month.breedName  "Mirefox"
   month.lifespan  0
-  month.rank  "A"
-  month.money  310
+  month.rank  "B"
+  month.money  120
   month.alive  false
   month.stats.0.id  "might"
-  month.stats.0.value  110
+  month.stats.0.value  63
   month.stats.0.cap  999
   month.stats.0.bonus  0
   month.stats.1.id  "guard"
-  month.stats.1.value  55
+  month.stats.1.value  46
   month.stats.1.cap  999
   month.stats.1.bonus  0
   month.stats.2.id  "pace"
-  month.stats.2.value  42
+  month.stats.2.value  75
   month.stats.2.cap  999
   month.stats.2.bonus  0
   month.stats.3.id  "wit"
-  month.stats.3.value  41
+  month.stats.3.value  82
   month.stats.3.cap  999
   month.stats.3.bonus  0
   month.stats.4.id  "grit"
-  month.stats.4.value  79
+  month.stats.4.value  56
   month.stats.4.cap  999
   month.stats.4.bonus  0
   month.stats.5.id  "poise"
-  month.stats.5.value  35
+  month.stats.5.value  77
   month.stats.5.cap  999
   month.stats.5.bonus  0
-  month.fatigue.value  23
+  month.fatigue.value  0
   month.fatigue.cap  100
-  month.stress.value  8
+  month.stress.value  0
   month.stress.cap  100
   month.fullness.value  70
   month.fullness.cap  100
-  month.weight.value  6
+  month.weight.value  0
   month.weight.cap  999
   month.spirits.value  47
   month.spirits.cap  100
@@ -97,24 +97,24 @@ character
   character.habits.0.effects.3.now  0
   character.habits.1.habit  "napping"
   character.habits.1.name  "Napping"
-  character.habits.1.strength  0
+  character.habits.1.strength  4
   character.habits.1.cap  100
   character.habits.1.effects.0.kind  "rest"
   character.habits.1.effects.0.stat  null
   character.habits.1.effects.0.full  400
-  character.habits.1.effects.0.now  0
+  character.habits.1.effects.0.now  16
   character.habits.1.effects.1.kind  "fatigue_cost"
   character.habits.1.effects.1.stat  null
   character.habits.1.effects.1.full  -250
-  character.habits.1.effects.1.now  0
+  character.habits.1.effects.1.now  -10
   character.habits.1.effects.2.kind  "training"
   character.habits.1.effects.2.stat  "pace"
   character.habits.1.effects.2.full  -250
-  character.habits.1.effects.2.now  0
+  character.habits.1.effects.2.now  -10
   character.habits.1.effects.3.kind  "training"
   character.habits.1.effects.3.stat  "wit"
   character.habits.1.effects.3.full  -200
-  character.habits.1.effects.3.now  0
+  character.habits.1.effects.3.now  -8
   character.habits.2.habit  "showing-off"
   character.habits.2.name  "Showing Off"
   character.habits.2.strength  0
@@ -296,114 +296,114 @@ kit
   kit.known.0.name  "Plain Blow"
   kit.known.0.class  "strike"
   kit.known.0.innate  true
-  kit.known.1.technique  "set-guard"
-  kit.known.1.name  "Set Guard"
-  kit.known.1.class  "ward"
+  kit.known.1.technique  "snapjaw"
+  kit.known.1.name  "Snapjaw"
+  kit.known.1.class  "strike"
   kit.known.1.innate  false
-  kit.known.2.technique  "hammerfall"
-  kit.known.2.name  "Hammerfall"
-  kit.known.2.class  "strike"
+  kit.known.2.technique  "mire-step"
+  kit.known.2.name  "Mire Step"
+  kit.known.2.class  "feint"
   kit.known.2.innate  false
-  kit.known.3.technique  "ember-jab"
-  kit.known.3.name  "Ember Jab"
-  kit.known.3.class  "feint"
+  kit.known.3.technique  "riposte"
+  kit.known.3.name  "Riposte"
+  kit.known.3.class  "ward"
   kit.known.3.innate  false
 calendar
-  calendar.meets.0.tournament  "coppice-circuit"
-  calendar.meets.0.name  "Coppice Circuit"
-  calendar.meets.0.rank  "D"
+  calendar.meets.0.tournament  "greyfell-invitational"
+  calendar.meets.0.name  "Greyfell Invitational"
+  calendar.meets.0.rank  "B"
   calendar.meets.0.monthsUntil  0
-  calendar.meets.0.fee  20
-  calendar.meets.0.prize  100
-  calendar.meets.0.rounds  2
+  calendar.meets.0.fee  100
+  calendar.meets.0.prize  400
+  calendar.meets.0.rounds  3
   calendar.meets.0.ranked  true
-  calendar.meets.1.tournament  "kilnyard-open"
-  calendar.meets.1.name  "Kilnyard Open"
-  calendar.meets.1.rank  "C"
+  calendar.meets.1.tournament  "hedgerow-trials"
+  calendar.meets.1.name  "Hedgerow Trials"
+  calendar.meets.1.rank  "E"
   calendar.meets.1.monthsUntil  1
-  calendar.meets.1.fee  50
-  calendar.meets.1.prize  200
-  calendar.meets.1.rounds  3
+  calendar.meets.1.fee  0
+  calendar.meets.1.prize  40
+  calendar.meets.1.rounds  2
   calendar.meets.1.ranked  true
-  calendar.meets.2.tournament  "greyfell-invitational"
-  calendar.meets.2.name  "Greyfell Invitational"
-  calendar.meets.2.rank  "B"
+  calendar.meets.2.tournament  "fenmarket-circuit"
+  calendar.meets.2.name  "Fenmarket Circuit"
+  calendar.meets.2.rank  "D"
   calendar.meets.2.monthsUntil  2
-  calendar.meets.2.fee  100
-  calendar.meets.2.prize  400
-  calendar.meets.2.rounds  3
+  calendar.meets.2.fee  20
+  calendar.meets.2.prize  100
+  calendar.meets.2.rounds  2
   calendar.meets.2.ranked  true
-  calendar.meets.3.tournament  "hedgerow-trials"
-  calendar.meets.3.name  "Hedgerow Trials"
-  calendar.meets.3.rank  "E"
+  calendar.meets.3.tournament  "saltgate-open"
+  calendar.meets.3.name  "Saltgate Open"
+  calendar.meets.3.rank  "C"
   calendar.meets.3.monthsUntil  3
-  calendar.meets.3.fee  0
-  calendar.meets.3.prize  40
-  calendar.meets.3.rounds  2
+  calendar.meets.3.fee  50
+  calendar.meets.3.prize  200
+  calendar.meets.3.rounds  3
   calendar.meets.3.ranked  true
-  calendar.meets.4.tournament  "fenmarket-circuit"
-  calendar.meets.4.name  "Fenmarket Circuit"
-  calendar.meets.4.rank  "D"
+  calendar.meets.4.tournament  "ambervale-invitational"
+  calendar.meets.4.name  "Ambervale Invitational"
+  calendar.meets.4.rank  "B"
   calendar.meets.4.monthsUntil  4
-  calendar.meets.4.fee  20
-  calendar.meets.4.prize  100
-  calendar.meets.4.rounds  2
+  calendar.meets.4.fee  100
+  calendar.meets.4.prize  400
+  calendar.meets.4.rounds  3
   calendar.meets.4.ranked  true
-  calendar.meets.5.tournament  "saltgate-open"
-  calendar.meets.5.name  "Saltgate Open"
-  calendar.meets.5.rank  "C"
+  calendar.meets.5.tournament  "millpond-trials"
+  calendar.meets.5.name  "Millpond Trials"
+  calendar.meets.5.rank  "E"
   calendar.meets.5.monthsUntil  5
-  calendar.meets.5.fee  50
-  calendar.meets.5.prize  200
-  calendar.meets.5.rounds  3
+  calendar.meets.5.fee  0
+  calendar.meets.5.prize  40
+  calendar.meets.5.rounds  2
   calendar.meets.5.ranked  true
-  calendar.meets.6.tournament  "ambervale-invitational"
-  calendar.meets.6.name  "Ambervale Invitational"
-  calendar.meets.6.rank  "B"
+  calendar.meets.6.tournament  "drovers-circuit"
+  calendar.meets.6.name  "Drovers Circuit"
+  calendar.meets.6.rank  "D"
   calendar.meets.6.monthsUntil  6
-  calendar.meets.6.fee  100
-  calendar.meets.6.prize  400
-  calendar.meets.6.rounds  3
+  calendar.meets.6.fee  20
+  calendar.meets.6.prize  100
+  calendar.meets.6.rounds  2
   calendar.meets.6.ranked  true
-  calendar.meets.7.tournament  "millpond-trials"
-  calendar.meets.7.name  "Millpond Trials"
-  calendar.meets.7.rank  "E"
+  calendar.meets.7.tournament  "thornwick-open"
+  calendar.meets.7.name  "Thornwick Open"
+  calendar.meets.7.rank  "C"
   calendar.meets.7.monthsUntil  7
-  calendar.meets.7.fee  0
-  calendar.meets.7.prize  40
-  calendar.meets.7.rounds  2
+  calendar.meets.7.fee  50
+  calendar.meets.7.prize  200
+  calendar.meets.7.rounds  3
   calendar.meets.7.ranked  true
-  calendar.meets.8.tournament  "drovers-circuit"
-  calendar.meets.8.name  "Drovers Circuit"
-  calendar.meets.8.rank  "D"
+  calendar.meets.8.tournament  "crown-meet"
+  calendar.meets.8.name  "Crown Meet"
+  calendar.meets.8.rank  "A"
   calendar.meets.8.monthsUntil  8
-  calendar.meets.8.fee  20
-  calendar.meets.8.prize  100
-  calendar.meets.8.rounds  2
-  calendar.meets.8.ranked  true
-  calendar.meets.9.tournament  "thornwick-open"
-  calendar.meets.9.name  "Thornwick Open"
-  calendar.meets.9.rank  "C"
+  calendar.meets.8.fee  200
+  calendar.meets.8.prize  800
+  calendar.meets.8.rounds  3
+  calendar.meets.8.ranked  false
+  calendar.meets.9.tournament  "paddock-trials"
+  calendar.meets.9.name  "Paddock Trials"
+  calendar.meets.9.rank  "E"
   calendar.meets.9.monthsUntil  9
-  calendar.meets.9.fee  50
-  calendar.meets.9.prize  200
-  calendar.meets.9.rounds  3
+  calendar.meets.9.fee  0
+  calendar.meets.9.prize  40
+  calendar.meets.9.rounds  2
   calendar.meets.9.ranked  true
-  calendar.meets.10.tournament  "crown-meet"
-  calendar.meets.10.name  "Crown Meet"
-  calendar.meets.10.rank  "A"
+  calendar.meets.10.tournament  "coppice-circuit"
+  calendar.meets.10.name  "Coppice Circuit"
+  calendar.meets.10.rank  "D"
   calendar.meets.10.monthsUntil  10
-  calendar.meets.10.fee  200
-  calendar.meets.10.prize  800
-  calendar.meets.10.rounds  3
+  calendar.meets.10.fee  20
+  calendar.meets.10.prize  100
+  calendar.meets.10.rounds  2
   calendar.meets.10.ranked  true
-  calendar.meets.11.tournament  "paddock-trials"
-  calendar.meets.11.name  "Paddock Trials"
-  calendar.meets.11.rank  "E"
+  calendar.meets.11.tournament  "kilnyard-open"
+  calendar.meets.11.name  "Kilnyard Open"
+  calendar.meets.11.rank  "C"
   calendar.meets.11.monthsUntil  11
-  calendar.meets.11.fee  0
-  calendar.meets.11.prize  40
-  calendar.meets.11.rounds  2
+  calendar.meets.11.fee  50
+  calendar.meets.11.prize  200
+  calendar.meets.11.rounds  3
   calendar.meets.11.ranked  true
 roster
   roster.slots  2
@@ -411,33 +411,33 @@ roster
 succession
   succession.keyword  "reference"
   succession.origin.shrine  1
-  succession.origin.breed  "ashvane"
-  succession.origin.breedName  "Ashvane"
-  succession.origin.lifespan  52
+  succession.origin.breed  "mirefox"
+  succession.origin.breedName  "Mirefox"
+  succession.origin.lifespan  76
   succession.origin.base.0.id  "might"
-  succession.origin.base.0.value  26
+  succession.origin.base.0.value  7
   succession.origin.base.1.id  "guard"
-  succession.origin.base.1.value  29
+  succession.origin.base.1.value  20
   succession.origin.base.2.id  "pace"
-  succession.origin.base.2.value  24
+  succession.origin.base.2.value  34
   succession.origin.base.3.id  "wit"
-  succession.origin.base.3.value  23
+  succession.origin.base.3.value  38
   succession.origin.base.4.id  "grit"
-  succession.origin.base.4.value  34
+  succession.origin.base.4.value  20
   succession.origin.base.5.id  "poise"
-  succession.origin.base.5.value  11
+  succession.origin.base.5.value  22
   succession.origin.affinity.0.id  "might"
-  succession.origin.affinity.0.value  1428
+  succession.origin.affinity.0.value  828
   succession.origin.affinity.1.id  "guard"
-  succession.origin.affinity.1.value  909
+  succession.origin.affinity.1.value  609
   succession.origin.affinity.2.id  "pace"
-  succession.origin.affinity.2.value  956
+  succession.origin.affinity.2.value  1256
   succession.origin.affinity.3.id  "wit"
-  succession.origin.affinity.3.value  824
+  succession.origin.affinity.3.value  1424
   succession.origin.affinity.4.id  "grit"
-  succession.origin.affinity.4.value  1181
+  succession.origin.affinity.4.value  711
   succession.origin.affinity.5.id  "poise"
-  succession.origin.affinity.5.value  849
+  succession.origin.affinity.5.value  1199
   succession.temper.0.id  "bold"
   succession.temper.0.value  23
   succession.temper.0.limit  100
@@ -457,29 +457,29 @@ succession
   succession.inherited.0.name  "Napping"
   succession.inherited.0.strength  28
   succession.asCoach.0.id  "might"
-  succession.asCoach.0.value  950
+  succession.asCoach.0.value  756
   succession.asCoach.1.id  "guard"
-  succession.asCoach.1.value  660
+  succession.asCoach.1.value  552
   succession.asCoach.2.id  "pace"
-  succession.asCoach.2.value  504
+  succession.asCoach.2.value  900
   succession.asCoach.3.id  "wit"
-  succession.asCoach.3.value  492
+  succession.asCoach.3.value  950
   succession.asCoach.4.id  "grit"
-  succession.asCoach.4.value  948
+  succession.asCoach.4.value  672
   succession.asCoach.5.id  "poise"
-  succession.asCoach.5.value  420
+  succession.asCoach.5.value  924
   succession.offspring.0.id  "might"
-  succession.offspring.0.value  83
+  succession.offspring.0.value  45
   succession.offspring.1.id  "guard"
-  succession.offspring.1.value  46
+  succession.offspring.1.value  37
   succession.offspring.2.id  "pace"
-  succession.offspring.2.value  36
+  succession.offspring.2.value  61
   succession.offspring.3.id  "wit"
-  succession.offspring.3.value  35
+  succession.offspring.3.value  67
   succession.offspring.4.id  "grit"
-  succession.offspring.4.value  64
+  succession.offspring.4.value  44
   succession.offspring.5.id  "poise"
-  succession.offspring.5.value  27
+  succession.offspring.5.value  59
 moves
   train drill=stone-haul intensity=light  refused dead
   train drill=stone-haul intensity=normal  refused dead

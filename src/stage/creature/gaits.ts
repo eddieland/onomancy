@@ -68,6 +68,7 @@ function step(g: Going, at: Rhythm): void {
     out.pitch +=
         g.lean + run * 0.05 * go + (manner.bounds ? -Math.cos((cycle - mid - 0.1) * TAU) : -twice) * manner.nod * go
     out.twist -= side * manner.twist * go
+    out.flare += Math.max(0, twice) * (manner.rattle ?? 0) * go * happy
     // The head arrives a little late.
     out.headP += Math.cos((cycle - mid - 0.13) * TAU * 2) * (0.025 + manner.nod * 0.4) * go * (1 + stomp * 0.5)
     out.reach += Math.cos((cycle - mid - 0.2) * TAU * 2) * manner.headBob * go

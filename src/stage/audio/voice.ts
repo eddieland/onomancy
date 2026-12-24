@@ -97,6 +97,17 @@ const MAKES: Record<ThroatId, { weight: (v: Voice) => number; throat: (own: Rng)
         weight: (v) => v.rasp * 1.6,
         throat: (own) => ({ rough: own.range(0.45, 0.7), jitter: 0.03, open: own.range(0.36, 0.46) }),
     },
+    // A kettle that is nearly ready: steam, and a whistle over it. Only a plan that boils has it.
+    kettle: {
+        weight: () => 0,
+        throat: (own) => ({
+            open: own.range(0.62, 0.72),
+            breath: own.range(0.3, 0.42),
+            whistle: own.range(0.3, 0.5),
+            edgeHz: own.range(3200, 4600),
+            nose: own.range(0.2, 0.5),
+        }),
+    },
 }
 const MAKE_IDS: readonly ThroatId[] = ['clear', 'flute', 'reed', 'purr', 'bleat', 'croak']
 

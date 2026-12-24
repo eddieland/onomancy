@@ -17,6 +17,9 @@ From the left:
 | Flummoth | a round body with four small, crumpled wings | flutters, not straight, and into things | the lamp |
 | Thatchback | a snail whose shell is a cottage with a chimney | slides, and goes in and shuts the door | to be asked in |
 | Mulchkin | a bulb on two thin roots, under tall leaves | walks, and digs itself in to sleep | five more minutes |
+| Bedlurk | shoulders higher than its head, arms to the ground, and a sock on one horn | walks on its hands | a smaller bed to hide under |
+| Stiltskein | a ball of wool on six long legs, with two needles in it | steps with three legs at a time | that the socks match |
+| Trivet | a pot with a lid, a trunk for a spout, and a tail for a handle | trots on three feet, and the lid rattles | to sit down |
 
 Each breed has one plan. A child tells the plans apart by their shadows.
 
@@ -72,6 +75,7 @@ Most plans need no new machinery. These parts of a `manner` do the unusual work:
 | `gait` | `step` walks, `swim` floats, `roll` turns the body over, `inch` arches it, `flit` flies, `slide` goes on one foot |
 | `mien` | its face and its stance when nothing has happened: sleepy, cross, or hopeful |
 | `tuck` | hides the limbs and the head, for a ball, a shell, or a coil. `sink` puts it into the ground, and `draw` pulls its neck in |
+| `rattle` | opens and shuts a lid with each step |
 | `arch`, `bends` | say how much each joint of the back bends |
 | `rears` | how far a plan without legs lifts its front to sit |
 
@@ -81,7 +85,10 @@ The rest is in what `build` returns:
 | --- | --- |
 | `skirts` | chains that trail after the body. One that starts upward stands up: a leaf, a feeler, smoke |
 | `wings` | cloth wings with a root and a tip. They go where hands go, and `flap` beats them |
-| `hinges` | a part that one number of the pose turns or grows: a door, a lid, earth around a hole |
+| `hinges` | a part that one number of the pose turns or grows: a door, a lid, a trunk, steam, earth around a hole. It is built as it is at 0 |
+
+A limb with `drawn` has bones and no clay. Use it for a leg that is too thin for
+clay, and draw it in `addParts`.
 
 `growths.ts` draws leaves, feelers, and felt balls on such chains.
 

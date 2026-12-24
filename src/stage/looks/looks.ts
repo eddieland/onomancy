@@ -9,6 +9,8 @@ import { Rng, clamp, clamp01, lerp } from '../core/rng.ts'
  * trailing skirts. lump: upright on short legs, a belly and long arms. tumble: a ball in burrs, with a face on it.
  * inch: a long sock without legs. flutter: small and round, with four wings of cloth. lodge: a slug with a cottage on
  * its back. sprout: a bulb on two roots, under tall leaves.
+ * loom: high shoulders, and arms to the ground. spindle: a ball of wool on six thin legs. simmer: a pot on three feet,
+ * with a trunk for a spout.
  * And one more for people. folk: upright, clothed, with a nose and hair. See `Dress`.
  */
 export type PlanId =
@@ -25,6 +27,9 @@ export type PlanId =
     | 'flutter'
     | 'lodge'
     | 'sprout'
+    | 'loom'
+    | 'spindle'
+    | 'simmer'
 /** The dice choose among these. `folk` is a person, and a person is only ever made on purpose. */
 export const PLANS: readonly PlanId[] = [
     'trundle',
@@ -39,6 +44,9 @@ export const PLANS: readonly PlanId[] = [
     'flutter',
     'lodge',
     'sprout',
+    'loom',
+    'spindle',
+    'simmer',
 ]
 
 export type CoatId = 'plush' | 'shaggy' | 'slick' | 'plated' | 'downy' | 'felt'
@@ -124,7 +132,7 @@ export interface Shape {
 }
 
 /** Kinds of throat, as animals have them. `voice.ts` says how each one sounds. */
-export type ThroatId = 'clear' | 'flute' | 'reed' | 'purr' | 'bleat' | 'croak'
+export type ThroatId = 'clear' | 'flute' | 'reed' | 'purr' | 'bleat' | 'croak' | 'kettle'
 
 export interface Voice {
     /** The throat that its plan has. Without this the numbers below choose one. */
@@ -288,6 +296,35 @@ const PARTS: Record<PlanId, Parts> = {
         coat: ['slick'],
         voice: { throat: 'reed', pitchHz: [260, 360] },
     },
+    loom: {
+        ears: ['round', 'droop', 'tuft', 'long'],
+        horns: ['none'],
+        tail: ['none', 'stub'],
+        back: ['none'],
+        mouth: ['wide', 'tusks', 'jowl', 'muzzle'],
+        coat: ['shaggy', 'plush', 'shaggy', 'downy'],
+        voice: { throat: 'croak', pitchHz: [72, 112] },
+    },
+    spindle: {
+        ears: ['none'],
+        horns: ['none'],
+        tail: ['none'],
+        back: ['none'],
+        mouth: ['button', 'wide', 'button', 'muzzle'],
+        coat: ['felt'],
+        pattern: ['plain', 'dapple', 'stripes'],
+        voice: { throat: 'clear', pitchHz: [420, 560] },
+    },
+    simmer: {
+        ears: ['round', 'droop', 'leaf', 'fin'],
+        horns: ['none'],
+        tail: ['none'],
+        back: ['none'],
+        mouth: ['button', 'wide'],
+        coat: ['slick'],
+        pattern: ['plain', 'spots', 'stripes', 'dapple'],
+        voice: { throat: 'kettle', pitchHz: [200, 330] },
+    },
     folk: { ears: ['none'], horns: ['none'], tail: ['none'], back: ['none'], mouth: ['lips'] },
 }
 
@@ -440,6 +477,9 @@ export const PLAN_NAMES: Record<PlanId, string> = {
     flutter: 'Flutter',
     lodge: 'Lodge',
     sprout: 'Sprout',
+    loom: 'Loom',
+    spindle: 'Spindle',
+    simmer: 'Simmer',
 }
 
 function gaitFrom(t: Temperament, shape: Shape, rng: Rng): Gait {

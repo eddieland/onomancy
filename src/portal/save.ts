@@ -37,7 +37,7 @@ import { dispatch, startSession } from './session.ts'
  * place in the list of breeds, so a longer list gives most words another breed.
  * Each addition to that list needs the next number.
  */
-export const SAVE_VERSION = 4
+export const SAVE_VERSION = 5
 
 /**
  * The intensities and the stances come from the schema, never from a literal

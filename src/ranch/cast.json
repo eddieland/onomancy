@@ -79,6 +79,36 @@
         "It has pulled itself out of the ground for this. It is waiting to hear why.",
         "Only the leaves are here. The leaves are snoring."
       ]
+    },
+    "bedlurk": {
+      "plans": ["loom"],
+      "coats": ["shaggy", "plush", "downy"],
+      "palettes": ["dusk", "midnight", "moss", "jam", "tide", "storm", "toadstool", "ember", "oat", "carnival"],
+      "lines": [
+        "It came out from under something. It is sorry if that was your something.",
+        "It is quite large, and it is standing behind something quite small.",
+        "Somebody said boo. It was itself. It is still getting over it."
+      ]
+    },
+    "stiltskein": {
+      "plans": ["spindle"],
+      "coats": ["felt"],
+      "palettes": ["coral", "tide", "moss", "jam", "oat", "marmalade", "carnival", "toadstool", "dusk", "cloud"],
+      "lines": [
+        "It has six socks on, and no two of them match. It would rather not talk about it.",
+        "It has already straightened your gate.",
+        "It was knitting. It has forgotten what, but it is going to be long."
+      ]
+    },
+    "trivet": {
+      "plans": ["simmer"],
+      "coats": ["slick"],
+      "palettes": ["ember", "marmalade", "coral", "tide", "moss", "cloud", "carnival", "jam", "oat", "pickle"],
+      "lines": [
+        "Something is on the boil. It is this one.",
+        "It has three feet, and all three would like to sit down.",
+        "It has lifted its lid at you. That is good manners, where it is from."
+      ]
     }
   },
   "drills": {

@@ -12,24 +12,24 @@
     {
       "id": "ashvane",
       "name": "Ashvane",
-      "baseStats": { "might": 32, "guard": 26, "pace": 20, "wit": 18, "grit": 30, "poise": 16 },
-      "affinity": { "might": 1300, "guard": 1100, "pace": 900, "wit": 800, "grit": 1200, "poise": 700 },
+      "baseStats": { "might": 36, "guard": 22, "pace": 24, "wit": 16, "grit": 30, "poise": 14 },
+      "affinity": { "might": 1400, "guard": 950, "pace": 1100, "wit": 700, "grit": 1200, "poise": 600 },
       "lifespanMonths": 60,
       "baseWeight": 55
     },
     {
       "id": "mirefox",
       "name": "Mirefox",
-      "baseStats": { "might": 13, "guard": 17, "pace": 30, "wit": 30, "grit": 16, "poise": 26 },
-      "affinity": { "might": 700, "guard": 800, "pace": 1230, "wit": 1220, "grit": 730, "poise": 1050 },
+      "baseStats": { "might": 13, "guard": 17, "pace": 30, "wit": 33, "grit": 16, "poise": 27 },
+      "affinity": { "might": 700, "guard": 800, "pace": 1200, "wit": 1400, "grit": 730, "poise": 1050 },
       "lifespanMonths": 84,
       "baseWeight": 30
     },
     {
       "id": "rollick",
       "name": "Rollick",
-      "baseStats": { "might": 29, "guard": 22, "pace": 37, "wit": 14, "grit": 33, "poise": 14 },
-      "affinity": { "might": 1150, "guard": 900, "pace": 1380, "wit": 650, "grit": 1320, "poise": 650 },
+      "baseStats": { "might": 30, "guard": 20, "pace": 38, "wit": 12, "grit": 36, "poise": 14 },
+      "affinity": { "might": 1250, "guard": 850, "pace": 1400, "wit": 600, "grit": 1450, "poise": 650 },
       "lifespanMonths": 64,
       "baseWeight": 36
     },
@@ -64,6 +64,30 @@
       "affinity": { "might": 950, "guard": 1150, "pace": 700, "wit": 800, "grit": 1550, "poise": 850 },
       "lifespanMonths": 78,
       "baseWeight": 19
+    },
+    {
+      "id": "bedlurk",
+      "name": "Bedlurk",
+      "baseStats": { "might": 39, "guard": 28, "pace": 17, "wit": 16, "grit": 22, "poise": 28 },
+      "affinity": { "might": 1600, "guard": 1050, "pace": 700, "wit": 700, "grit": 900, "poise": 1100 },
+      "lifespanMonths": 70,
+      "baseWeight": 88
+    },
+    {
+      "id": "stiltskein",
+      "name": "Stiltskein",
+      "baseStats": { "might": 22, "guard": 26, "pace": 34, "wit": 32, "grit": 18, "poise": 22 },
+      "affinity": { "might": 950, "guard": 1100, "pace": 1300, "wit": 1250, "grit": 800, "poise": 1000 },
+      "lifespanMonths": 70,
+      "baseWeight": 15
+    },
+    {
+      "id": "trivet",
+      "name": "Trivet",
+      "baseStats": { "might": 30, "guard": 34, "pace": 19, "wit": 17, "grit": 32, "poise": 20 },
+      "affinity": { "might": 1250, "guard": 1150, "pace": 700, "wit": 800, "grit": 1250, "poise": 750 },
+      "lifespanMonths": 82,
+      "baseWeight": 41
     }
   ]
 }

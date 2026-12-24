@@ -71,6 +71,8 @@ export interface Manner {
     arch?: number[]
     /** Radians the front comes up when one without legs sits. */
     rears?: number
+    /** Something on it is loose, and opens and shuts with each step. */
+    rattle?: number
     /** How it holds its face and itself when nothing has happened yet. */
     mien?: Partial<Record<Channel, number>>
     /** What it scratches itself with. */
