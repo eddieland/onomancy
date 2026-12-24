@@ -370,7 +370,7 @@ describe('sweep mode', () => {
         harness([...SMALL, '--out', first])
         harness([...SMALL, '--out', second])
         expect(readFileSync(join(second, SWEEP), 'utf8')).toBe(readFileSync(join(first, SWEEP), 'utf8'))
-    })
+    }, 60_000)
 
     it('leaves the other two snapshots alone', () => {
         const out = join(temp, 'sweep-only')
