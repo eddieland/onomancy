@@ -67,9 +67,11 @@ The next three vary only what the player does with a month. The last one holds
 each habit at full strength for a whole life. It covers every breed and six
 training plans.
 
-The liveness row for technique classes has no margin at seed 1. It read 0.12
-before the character rules and reads 0.10 with them. At four other seeds it read
-0.11 to 0.26 before, and 0.11 to 0.21 after.
+The liveness row for technique classes had no margin with the first breeds. It
+read 0.10 at seed 1. With eleven breeds, the Thatchback, the Stiltskein, and the
+Flummoth got moves that make a ward or a feint their best plan. The row reads
+0.13 at seed 1, and 0.16, 0.17, and 0.21 at seeds 7, 2, and 23. Look at more than
+one seed when a breed changes.
 
 The player with a habit plan reads the creature as well as the training. A
 habit that takes a share of guard costs a creature with a lot of guard more.

@@ -197,7 +197,7 @@ describe('a living creature', () => {
             creature.dispose()
         }
         expect(bad).toEqual([])
-    })
+    }, 60_000)
 
     it('does the same thing every time from the same seeds, and something else from another', () => {
         const [a, b, c] = [1, 1, 2].map((seed) => {

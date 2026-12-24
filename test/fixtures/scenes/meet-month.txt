@@ -4,34 +4,34 @@ month
   month.age  1
   month.generation  0
   month.keyword  "reference"
-  month.breed  "ashvane"
-  month.breedName  "Ashvane"
-  month.lifespan  51
+  month.breed  "mirefox"
+  month.breedName  "Mirefox"
+  month.lifespan  75
   month.rank  "E"
   month.money  100
   month.alive  true
   month.stats.0.id  "might"
-  month.stats.0.value  38
+  month.stats.0.value  14
   month.stats.0.cap  999
   month.stats.0.bonus  0
   month.stats.1.id  "guard"
-  month.stats.1.value  30
+  month.stats.1.value  21
   month.stats.1.cap  999
   month.stats.1.bonus  0
   month.stats.2.id  "pace"
-  month.stats.2.value  24
+  month.stats.2.value  34
   month.stats.2.cap  999
   month.stats.2.bonus  0
   month.stats.3.id  "wit"
-  month.stats.3.value  23
+  month.stats.3.value  38
   month.stats.3.cap  999
   month.stats.3.bonus  0
   month.stats.4.id  "grit"
-  month.stats.4.value  39
+  month.stats.4.value  23
   month.stats.4.cap  999
   month.stats.4.bonus  0
   month.stats.5.id  "poise"
-  month.stats.5.value  11
+  month.stats.5.value  22
   month.stats.5.cap  999
   month.stats.5.bonus  0
   month.fatigue.value  21
@@ -40,7 +40,7 @@ month
   month.stress.cap  100
   month.fullness.value  70
   month.fullness.cap  100
-  month.weight.value  55
+  month.weight.value  30
   month.weight.cap  999
   month.spirits.value  39
   month.spirits.cap  100
@@ -295,28 +295,28 @@ kit
   kit.known.0.name  "Plain Blow"
   kit.known.0.class  "strike"
   kit.known.0.innate  true
-  kit.prospects.0.technique  "hammerfall"
-  kit.prospects.0.name  "Hammerfall"
+  kit.prospects.0.technique  "snapjaw"
+  kit.prospects.0.name  "Snapjaw"
   kit.prospects.0.class  "strike"
-  kit.prospects.0.drill  "stone-haul"
-  kit.prospects.0.drillName  "Stone Haul"
+  kit.prospects.0.drill  "ridge-circuit"
+  kit.prospects.0.drillName  "Ridge Circuit"
   kit.prospects.0.shortfall.0.id  "might"
-  kit.prospects.0.shortfall.0.value  7
+  kit.prospects.0.shortfall.0.value  0
   kit.prospects.0.shortfall.1.id  "guard"
   kit.prospects.0.shortfall.1.value  0
   kit.prospects.0.shortfall.2.id  "pace"
-  kit.prospects.0.shortfall.2.value  0
+  kit.prospects.0.shortfall.2.value  1
   kit.prospects.0.shortfall.3.id  "wit"
   kit.prospects.0.shortfall.3.value  0
   kit.prospects.0.shortfall.4.id  "grit"
-  kit.prospects.0.shortfall.4.value  0
+  kit.prospects.0.shortfall.4.value  2
   kit.prospects.0.shortfall.5.id  "poise"
   kit.prospects.0.shortfall.5.value  0
-  kit.prospects.1.technique  "ember-jab"
-  kit.prospects.1.name  "Ember Jab"
+  kit.prospects.1.technique  "mire-step"
+  kit.prospects.1.name  "Mire Step"
   kit.prospects.1.class  "feint"
-  kit.prospects.1.drill  "set-forms"
-  kit.prospects.1.drillName  "Set Forms"
+  kit.prospects.1.drill  "puzzle-box"
+  kit.prospects.1.drillName  "Puzzle Box"
   kit.prospects.1.shortfall.0.id  "might"
   kit.prospects.1.shortfall.0.value  0
   kit.prospects.1.shortfall.1.id  "guard"
@@ -324,16 +324,16 @@ kit
   kit.prospects.1.shortfall.2.id  "pace"
   kit.prospects.1.shortfall.2.value  0
   kit.prospects.1.shortfall.3.id  "wit"
-  kit.prospects.1.shortfall.3.value  0
+  kit.prospects.1.shortfall.3.value  2
   kit.prospects.1.shortfall.4.id  "grit"
   kit.prospects.1.shortfall.4.value  0
   kit.prospects.1.shortfall.5.id  "poise"
-  kit.prospects.1.shortfall.5.value  9
-  kit.prospects.2.technique  "set-guard"
-  kit.prospects.2.name  "Set Guard"
+  kit.prospects.1.shortfall.5.value  0
+  kit.prospects.2.technique  "riposte"
+  kit.prospects.2.name  "Riposte"
   kit.prospects.2.class  "ward"
-  kit.prospects.2.drill  "set-forms"
-  kit.prospects.2.drillName  "Set Forms"
+  kit.prospects.2.drill  "puzzle-box"
+  kit.prospects.2.drillName  "Puzzle Box"
   kit.prospects.2.shortfall.0.id  "might"
   kit.prospects.2.shortfall.0.value  0
   kit.prospects.2.shortfall.1.id  "guard"
@@ -345,7 +345,7 @@ kit
   kit.prospects.2.shortfall.4.id  "grit"
   kit.prospects.2.shortfall.4.value  0
   kit.prospects.2.shortfall.5.id  "poise"
-  kit.prospects.2.shortfall.5.value  0
+  kit.prospects.2.shortfall.5.value  13
 calendar
   calendar.meets.0.tournament  "paddock-trials"
   calendar.meets.0.name  "Paddock Trials"
@@ -449,33 +449,33 @@ roster
 succession
   succession.keyword  "reference"
   succession.origin.shrine  1
-  succession.origin.breed  "ashvane"
-  succession.origin.breedName  "Ashvane"
-  succession.origin.lifespan  52
+  succession.origin.breed  "mirefox"
+  succession.origin.breedName  "Mirefox"
+  succession.origin.lifespan  76
   succession.origin.base.0.id  "might"
-  succession.origin.base.0.value  26
+  succession.origin.base.0.value  7
   succession.origin.base.1.id  "guard"
-  succession.origin.base.1.value  29
+  succession.origin.base.1.value  20
   succession.origin.base.2.id  "pace"
-  succession.origin.base.2.value  24
+  succession.origin.base.2.value  34
   succession.origin.base.3.id  "wit"
-  succession.origin.base.3.value  23
+  succession.origin.base.3.value  38
   succession.origin.base.4.id  "grit"
-  succession.origin.base.4.value  34
+  succession.origin.base.4.value  20
   succession.origin.base.5.id  "poise"
-  succession.origin.base.5.value  11
+  succession.origin.base.5.value  22
   succession.origin.affinity.0.id  "might"
-  succession.origin.affinity.0.value  1428
+  succession.origin.affinity.0.value  828
   succession.origin.affinity.1.id  "guard"
-  succession.origin.affinity.1.value  909
+  succession.origin.affinity.1.value  609
   succession.origin.affinity.2.id  "pace"
-  succession.origin.affinity.2.value  956
+  succession.origin.affinity.2.value  1256
   succession.origin.affinity.3.id  "wit"
-  succession.origin.affinity.3.value  824
+  succession.origin.affinity.3.value  1424
   succession.origin.affinity.4.id  "grit"
-  succession.origin.affinity.4.value  1181
+  succession.origin.affinity.4.value  711
   succession.origin.affinity.5.id  "poise"
-  succession.origin.affinity.5.value  849
+  succession.origin.affinity.5.value  1199
   succession.temper.0.id  "bold"
   succession.temper.0.value  23
   succession.temper.0.limit  100
@@ -495,29 +495,29 @@ succession
   succession.inherited.0.name  "Napping"
   succession.inherited.0.strength  28
   succession.asCoach.0.id  "might"
-  succession.asCoach.0.value  456
+  succession.asCoach.0.value  168
   succession.asCoach.1.id  "guard"
-  succession.asCoach.1.value  360
+  succession.asCoach.1.value  252
   succession.asCoach.2.id  "pace"
-  succession.asCoach.2.value  288
+  succession.asCoach.2.value  408
   succession.asCoach.3.id  "wit"
-  succession.asCoach.3.value  276
+  succession.asCoach.3.value  456
   succession.asCoach.4.id  "grit"
-  succession.asCoach.4.value  468
+  succession.asCoach.4.value  276
   succession.asCoach.5.id  "poise"
-  succession.asCoach.5.value  132
+  succession.asCoach.5.value  264
   succession.offspring.0.id  "might"
-  succession.offspring.0.value  34
+  succession.offspring.0.value  11
   succession.offspring.1.id  "guard"
-  succession.offspring.1.value  29
+  succession.offspring.1.value  20
   succession.offspring.2.id  "pace"
-  succession.offspring.2.value  24
+  succession.offspring.2.value  34
   succession.offspring.3.id  "wit"
-  succession.offspring.3.value  23
+  succession.offspring.3.value  38
   succession.offspring.4.id  "grit"
-  succession.offspring.4.value  37
+  succession.offspring.4.value  22
   succession.offspring.5.id  "poise"
-  succession.offspring.5.value  11
+  succession.offspring.5.value  22
 moves
   train drill=stone-haul intensity=light  ok
   train drill=stone-haul intensity=normal  ok

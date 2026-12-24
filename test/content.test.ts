@@ -26,7 +26,7 @@ import { crossCheck, loadContent } from '@content/validate'
 describe('content', () => {
     it('loads the committed data', () => {
         const content = loadContent()
-        expect(content.breeds).toHaveLength(8)
+        expect(content.breeds).toHaveLength(11)
         expect(content.drills).toHaveLength(4)
         expect(content.foods).toHaveLength(3)
         expect(content.tournaments).toHaveLength(content.tuning.calendar.monthsPerYear)

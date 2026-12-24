@@ -88,11 +88,12 @@ describe('serialization', () => {
     it('round-trips through JSON and reduces identically', () => {
         let state = freshState(11)
         for (let month = 0; month < 40; month += 1) {
-            state = reduce(state, { type: 'train', drill: 'stone-haul', intensity: 'hard' }, content)
+            const drill = content.drills[month % content.drills.length]?.id ?? ''
+            state = reduce(state, { type: 'train', drill, intensity: 'hard' }, content)
             state = reduce(state, { type: 'feed', food: 'honeycake' }, content)
             state = reduce(state, { type: 'advance_month' }, content)
         }
-        // Forty months of one drill is enough to have been taught something, so
+        // Forty months of every drill in turn teach any breed something, so
         // the round trip carries a learned list and not only the innate one.
         expect(state.creature.techniques.length).toBeGreaterThan(
             innateTechniques(state.creature.origin.breed, content).length,

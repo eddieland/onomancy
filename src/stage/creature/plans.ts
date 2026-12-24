@@ -9,8 +9,11 @@ import { folk } from './plans/folk.ts'
 import { gawp } from './plans/gawp.ts'
 import { inch } from './plans/inch.ts'
 import { lodge } from './plans/lodge.ts'
+import { loom } from './plans/loom.ts'
 import { lump } from './plans/lump.ts'
+import { simmer } from './plans/simmer.ts'
 import { skulk } from './plans/skulk.ts'
+import { spindle } from './plans/spindle.ts'
 import { sprout } from './plans/sprout.ts'
 import { stilt } from './plans/stilt.ts'
 import { trundle } from './plans/trundle.ts'
@@ -31,6 +34,9 @@ export const PLAN: Record<PlanId, Plan> = {
     flutter,
     lodge,
     sprout,
+    loom,
+    spindle,
+    simmer,
 }
 
 export function buildFrame(looks: Looks, life: Life, b: Build): Frame {

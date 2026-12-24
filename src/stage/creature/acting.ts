@@ -31,6 +31,8 @@ export interface Moment {
     /** The side it favors this time. */
     side: 1 | -1
     temper: Temperament
+    /** 0 newborn, 1 old. Few moves need it: a small one has less way to go before its nose is in the grass. */
+    age: number
     /** Stands on two legs, or on none. */
     upright: boolean
     /** Scratches itself with a hand and not with a hind foot. */

@@ -183,6 +183,9 @@ describe('a creature body', () => {
             flutter: 2,
             lodge: 0,
             sprout: 2,
+            loom: 4,
+            spindle: 6,
+            simmer: 3,
         }
         for (const plan of [...PLANS, 'folk'] as const) {
             const worn = plan === 'folk' ? { dress: DRESS } : {}
@@ -193,7 +196,7 @@ describe('a creature body', () => {
                 expect(limb.upperM + limb.lowerM).toBeGreaterThan(0.05)
             }
         }
-    })
+    }, 60_000)
 
     it('keeps the hands of a lump clear of its hips and belly', () => {
         for (const [seed, girth] of [

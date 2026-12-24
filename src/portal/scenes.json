@@ -32,7 +32,7 @@
       "actions": [
         {
           "type": "train",
-          "drill": "stone-haul",
+          "drill": "ridge-circuit",
           "intensity": "normal"
         },
         {
@@ -55,30 +55,6 @@
           "type": "advance_month"
         },
         {
-          "type": "enter_tournament",
-          "tournament": "coppice-circuit",
-          "stance": "strike"
-        },
-        {
-          "type": "feed",
-          "food": "river-catch"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
-          "type": "enter_tournament",
-          "tournament": "kilnyard-open",
-          "stance": "strike"
-        },
-        {
-          "type": "feed",
-          "food": "river-catch"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
           "type": "rest"
         },
         {
@@ -90,7 +66,7 @@
         },
         {
           "type": "train",
-          "drill": "stone-haul",
+          "drill": "ridge-circuit",
           "intensity": "normal"
         },
         {
@@ -112,42 +88,8 @@
         },
         {
           "type": "enter_tournament",
-          "tournament": "saltgate-open",
+          "tournament": "hedgerow-trials",
           "stance": "strike"
-        },
-        {
-          "type": "feed",
-          "food": "river-catch"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
-          "type": "train",
-          "drill": "set-forms",
-          "intensity": "normal"
-        },
-        {
-          "type": "feed",
-          "food": "river-catch"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
-          "type": "rest"
-        },
-        {
-          "type": "feed",
-          "food": "river-catch"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
-          "type": "train",
-          "drill": "set-forms",
-          "intensity": "normal"
         },
         {
           "type": "feed",
@@ -158,7 +100,7 @@
         },
         {
           "type": "enter_tournament",
-          "tournament": "thornwick-open",
+          "tournament": "fenmarket-circuit",
           "stance": "strike"
         },
         {
@@ -180,7 +122,7 @@
         },
         {
           "type": "train",
-          "drill": "set-forms",
+          "drill": "puzzle-box",
           "intensity": "normal"
         },
         {
@@ -202,7 +144,7 @@
         },
         {
           "type": "enter_tournament",
-          "tournament": "kilnyard-open",
+          "tournament": "drovers-circuit",
           "stance": "strike"
         },
         {
@@ -214,7 +156,29 @@
         },
         {
           "type": "train",
-          "drill": "set-forms",
+          "drill": "puzzle-box",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "puzzle-box",
           "intensity": "normal"
         },
         {
@@ -300,6 +264,150 @@
           "food": "field-mash"
         },
         {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "hard"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "feed",
+          "food": "field-mash"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "hard"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "feed",
+          "food": "field-mash"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "hard"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "feed",
+          "food": "field-mash"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "fenmarket-circuit",
+          "stance": "strike"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "feed",
+          "food": "field-mash"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "hard"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "feed",
+          "food": "field-mash"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "hard"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "feed",
+          "food": "field-mash"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "hard"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "feed",
+          "food": "field-mash"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "drovers-circuit",
+          "stance": "strike"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "feed",
+          "food": "field-mash"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "hard"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "feed",
+          "food": "field-mash"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "hard"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "feed",
+          "food": "field-mash"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "hard"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "feed",
+          "food": "field-mash"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "coppice-circuit",
+          "stance": "strike"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "feed",
+          "food": "field-mash"
+        },
+        {
           "type": "enter_tournament",
           "tournament": "kilnyard-open",
           "stance": "strike"
@@ -398,54 +506,6 @@
         {
           "type": "enter_tournament",
           "tournament": "thornwick-open",
-          "stance": "strike"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
-          "type": "feed",
-          "food": "field-mash"
-        },
-        {
-          "type": "train",
-          "drill": "stone-haul",
-          "intensity": "hard"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
-          "type": "feed",
-          "food": "field-mash"
-        },
-        {
-          "type": "train",
-          "drill": "stone-haul",
-          "intensity": "hard"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
-          "type": "feed",
-          "food": "field-mash"
-        },
-        {
-          "type": "train",
-          "drill": "stone-haul",
-          "intensity": "hard"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
-          "type": "feed",
-          "food": "field-mash"
-        },
-        {
-          "type": "enter_tournament",
-          "tournament": "kilnyard-open",
           "stance": "strike"
         },
         {
@@ -497,9 +557,9 @@
           "type": "advance_month"
         },
         {
-          "type": "enter_tournament",
-          "tournament": "kilnyard-open",
-          "stance": "strike"
+          "type": "train",
+          "drill": "ridge-circuit",
+          "intensity": "normal"
         },
         {
           "type": "feed",
@@ -531,7 +591,9 @@
           "type": "advance_month"
         },
         {
-          "type": "rest"
+          "type": "enter_tournament",
+          "tournament": "fenmarket-circuit",
+          "stance": "strike"
         },
         {
           "type": "feed",
@@ -655,9 +717,7 @@
           "type": "advance_month"
         },
         {
-          "type": "enter_tournament",
-          "tournament": "hedgerow-trials",
-          "stance": "strike"
+          "type": "rest"
         },
         {
           "type": "feed",
@@ -713,7 +773,9 @@
           "type": "advance_month"
         },
         {
-          "type": "rest"
+          "type": "enter_tournament",
+          "tournament": "drovers-circuit",
+          "stance": "strike"
         },
         {
           "type": "feed",
@@ -738,6 +800,142 @@
           "type": "train",
           "drill": "ridge-circuit",
           "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "set-forms",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "kilnyard-open",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "hedgerow-trials",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "saltgate-open",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "millpond-trials",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "ridge-circuit",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "thornwick-open",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
         },
         {
           "type": "feed",
@@ -783,16 +981,6 @@
           "type": "advance_month"
         },
         {
-          "type": "rest"
-        },
-        {
-          "type": "feed",
-          "food": "river-catch"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
           "type": "train",
           "drill": "puzzle-box",
           "intensity": "normal"
@@ -806,6 +994,18 @@
         },
         {
           "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "normal"
         },
         {
           "type": "feed",
@@ -827,20 +1027,8 @@
           "type": "advance_month"
         },
         {
-          "type": "train",
-          "drill": "stone-haul",
-          "intensity": "normal"
-        },
-        {
-          "type": "feed",
-          "food": "river-catch"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
           "type": "enter_tournament",
-          "tournament": "millpond-trials",
+          "tournament": "ambervale-invitational",
           "stance": "strike"
         },
         {
@@ -851,21 +1039,7 @@
           "type": "advance_month"
         },
         {
-          "type": "train",
-          "drill": "ridge-circuit",
-          "intensity": "normal"
-        },
-        {
-          "type": "feed",
-          "food": "river-catch"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
-          "type": "enter_tournament",
-          "tournament": "thornwick-open",
-          "stance": "strike"
+          "type": "rest"
         },
         {
           "type": "feed",
@@ -899,6 +1073,28 @@
         {
           "type": "train",
           "drill": "stone-haul",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "ridge-circuit",
           "intensity": "normal"
         },
         {
@@ -931,7 +1127,21 @@
           "type": "advance_month"
         },
         {
-          "type": "rest"
+          "type": "enter_tournament",
+          "tournament": "hedgerow-trials",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "fenmarket-circuit",
+          "stance": "strike"
         },
         {
           "type": "feed",
@@ -953,7 +1163,9 @@
           "type": "advance_month"
         },
         {
-          "type": "rest"
+          "type": "enter_tournament",
+          "tournament": "ambervale-invitational",
+          "stance": "strike"
         },
         {
           "type": "feed",
@@ -963,9 +1175,21 @@
           "type": "advance_month"
         },
         {
-          "type": "train",
-          "drill": "stone-haul",
-          "intensity": "normal"
+          "type": "enter_tournament",
+          "tournament": "millpond-trials",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "drovers-circuit",
+          "stance": "strike"
         },
         {
           "type": "feed",
@@ -1007,9 +1231,111 @@
           "type": "advance_month"
         },
         {
+          "type": "train",
+          "drill": "set-forms",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
           "type": "enter_tournament",
-          "tournament": "crown-meet",
+          "tournament": "greyfell-invitational",
           "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "hedgerow-trials",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "ambervale-invitational",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "millpond-trials",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "drovers-circuit",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
         },
         {
           "type": "feed",
@@ -1022,6 +1348,38 @@
           "type": "train",
           "drill": "set-forms",
           "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "puzzle-box",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
         },
         {
           "type": "feed",
@@ -1076,9 +1434,9 @@
           "type": "advance_month"
         },
         {
-          "type": "enter_tournament",
-          "tournament": "kilnyard-open",
-          "stance": "strike"
+          "type": "train",
+          "drill": "ridge-circuit",
+          "intensity": "normal"
         },
         {
           "type": "feed",
@@ -1110,7 +1468,9 @@
           "type": "advance_month"
         },
         {
-          "type": "rest"
+          "type": "enter_tournament",
+          "tournament": "fenmarket-circuit",
+          "stance": "strike"
         },
         {
           "type": "feed",
@@ -1234,9 +1594,7 @@
           "type": "advance_month"
         },
         {
-          "type": "enter_tournament",
-          "tournament": "hedgerow-trials",
-          "stance": "strike"
+          "type": "rest"
         },
         {
           "type": "feed",
@@ -1292,7 +1650,9 @@
           "type": "advance_month"
         },
         {
-          "type": "rest"
+          "type": "enter_tournament",
+          "tournament": "drovers-circuit",
+          "stance": "strike"
         },
         {
           "type": "feed",
@@ -1317,6 +1677,142 @@
           "type": "train",
           "drill": "ridge-circuit",
           "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "set-forms",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "kilnyard-open",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "hedgerow-trials",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "saltgate-open",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "millpond-trials",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "ridge-circuit",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "thornwick-open",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
         },
         {
           "type": "feed",
@@ -1362,16 +1858,6 @@
           "type": "advance_month"
         },
         {
-          "type": "rest"
-        },
-        {
-          "type": "feed",
-          "food": "river-catch"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
           "type": "train",
           "drill": "puzzle-box",
           "intensity": "normal"
@@ -1385,6 +1871,18 @@
         },
         {
           "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "normal"
         },
         {
           "type": "feed",
@@ -1406,20 +1904,8 @@
           "type": "advance_month"
         },
         {
-          "type": "train",
-          "drill": "stone-haul",
-          "intensity": "normal"
-        },
-        {
-          "type": "feed",
-          "food": "river-catch"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
           "type": "enter_tournament",
-          "tournament": "millpond-trials",
+          "tournament": "ambervale-invitational",
           "stance": "strike"
         },
         {
@@ -1430,21 +1916,7 @@
           "type": "advance_month"
         },
         {
-          "type": "train",
-          "drill": "ridge-circuit",
-          "intensity": "normal"
-        },
-        {
-          "type": "feed",
-          "food": "river-catch"
-        },
-        {
-          "type": "advance_month"
-        },
-        {
-          "type": "enter_tournament",
-          "tournament": "thornwick-open",
-          "stance": "strike"
+          "type": "rest"
         },
         {
           "type": "feed",
@@ -1478,6 +1950,28 @@
         {
           "type": "train",
           "drill": "stone-haul",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "ridge-circuit",
           "intensity": "normal"
         },
         {
@@ -1510,7 +2004,21 @@
           "type": "advance_month"
         },
         {
-          "type": "rest"
+          "type": "enter_tournament",
+          "tournament": "hedgerow-trials",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "fenmarket-circuit",
+          "stance": "strike"
         },
         {
           "type": "feed",
@@ -1532,7 +2040,9 @@
           "type": "advance_month"
         },
         {
-          "type": "rest"
+          "type": "enter_tournament",
+          "tournament": "ambervale-invitational",
+          "stance": "strike"
         },
         {
           "type": "feed",
@@ -1542,9 +2052,21 @@
           "type": "advance_month"
         },
         {
-          "type": "train",
-          "drill": "stone-haul",
-          "intensity": "normal"
+          "type": "enter_tournament",
+          "tournament": "millpond-trials",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "drovers-circuit",
+          "stance": "strike"
         },
         {
           "type": "feed",
@@ -1586,9 +2108,111 @@
           "type": "advance_month"
         },
         {
+          "type": "train",
+          "drill": "set-forms",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
           "type": "enter_tournament",
-          "tournament": "crown-meet",
+          "tournament": "greyfell-invitational",
           "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "hedgerow-trials",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "stone-haul",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "ambervale-invitational",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "millpond-trials",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "enter_tournament",
+          "tournament": "drovers-circuit",
+          "stance": "strike"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
         },
         {
           "type": "feed",
@@ -1601,6 +2225,38 @@
           "type": "train",
           "drill": "set-forms",
           "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "train",
+          "drill": "puzzle-box",
+          "intensity": "normal"
+        },
+        {
+          "type": "feed",
+          "food": "river-catch"
+        },
+        {
+          "type": "advance_month"
+        },
+        {
+          "type": "rest"
         },
         {
           "type": "feed",

@@ -42,6 +42,8 @@ export interface LimbStart {
     phase: number
     parent: number
     style: FootStyle
+    /** Too thin for clay: `addParts` draws it on the same three bones. */
+    drawn?: boolean
 }
 
 export interface LimbPlan extends LimbStart {
@@ -86,6 +88,8 @@ export interface Figure {
     lie: [number, number, number]
     /** Its belly is in front and its back is behind, and not below and above. */
     frontFirst?: boolean
+    /** How much coarser its skin is than that of the others. Above 1 for a large body with a lot of hair. */
+    grain?: number
     /** Its stripes are knitted: even rings along its back, from the rump to the crown. How many. */
     rings?: number
     /** Its hips are as pale as its belly, so that they are no holes in it when its legs are in. */
@@ -198,9 +202,13 @@ export class Build {
         const lower = this.joint(`${o.name}-lower`, upper, knee)
         const end = this.joint(`${o.name}-foot`, lower, ankle)
         const [r0, r1, r2] = radii
+        const limb: LimbPlan = { ...o, upper, lower, foot: end, hip, knee, ankle, radii, toes: [] }
+        if (o.drawn) {
+            this.limbs.push(limb)
+            return limb
+        }
         this.clay.cone(hip, knee, r0, r1, { bone: upper, region: 'limb', k: r0 * 0.7 })
         this.clay.cone(knee, ankle, r1, r2, { bone: lower, region: 'limb', k: r1 * 0.5 })
-        const limb: LimbPlan = { ...o, upper, lower, foot: end, hip, knee, ankle, radii, toes: [] }
         if (o.kind === 'leg') {
             this.footOn(limb, foot)
         } else if (o.kind === 'arm') {
