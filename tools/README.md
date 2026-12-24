@@ -32,6 +32,9 @@ the titles of merged pull requests from git when the site is built.
 `changelog-record.ts` is `pnpm changelog`. It keeps `changelog.json`, because a
 build on Vercel sees only ten commits. `AGENTS.md` has the rules.
 
+`herd.ts` is `pnpm herd`. It takes a picture of the creatures that words give in the
+game, side by side. `docs/creatures.md` says how to use it.
+
 Run one with `pnpm tsx tools/<name>.ts`. Read the diff afterward, and say in
 the commit message that it moves the fixture. `test/README.md` says when each
 one may move.

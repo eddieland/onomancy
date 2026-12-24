@@ -3,7 +3,7 @@ import { Rng, clamp, clamp01, lerp } from '../core/rng.ts'
 /** What an animal looks, moves and sounds like, as plain data. No rules, and no renderer types. */
 
 /**
- * Seven ways to be put together.
+ * The ways to be put together. `creature/plans/` has one file for each.
  * trundle: a heavy four-legged loaf. stilt: long legs, long neck, stub wings. dawdle: long, low, six short legs.
  * gawp: all mouth, squatting on big forearms. skulk: high shoulders, low head, long tail. drift: no legs, floats,
  * trailing skirts. lump: upright on short legs, a belly and long arms.

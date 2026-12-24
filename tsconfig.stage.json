@@ -8,5 +8,5 @@
     "types": ["vite/client"],
     "noUncheckedIndexedAccess": false
   },
-  "include": ["src/stage", "src/ranch", "test/stage-*.test.ts"]
+  "include": ["src/stage", "src/ranch", "test/stage-*.test.ts", "tools/herd.ts"]
 }

@@ -75,7 +75,38 @@ export interface Life {
     scale: number
 }
 
+/** How the clay of a plan is painted, combed and given a face. */
+export interface Figure {
+    /** How wide its skull is. */
+    wide: number
+    /** Which way its pale underside faces. */
+    under: [number, number, number]
+    /** Which way hair lies on its trunk: along the back, or down an upright body. */
+    lie: [number, number, number]
+    /** Its belly is in front and its back is behind, and not below and above. */
+    frontFirst?: boolean
+    face: FaceSizes
+}
+
+/** `snout`, `eyes`, `ears`, and `horns` are factors, and 1 is usual. `up`, `apart`, and `jaw` are radians. */
+export interface FaceSizes {
+    snout: number
+    eyes: number
+    /** Radians the eyes sit higher and wider. */
+    up: number
+    apart: number
+    ears: number
+    horns: number
+    /** How far the jaw drops. */
+    jaw: number
+    /** Where the corners of a wide mouth are, in skull radii. */
+    grin: number
+}
+
+export const FACE: FaceSizes = { snout: 1, eyes: 1, up: 0, apart: 0, ears: 1, horns: 1, jaw: 0.52, grin: 0.98 }
+
 export interface Frame {
+    figure: Figure
     pelvis: number
     spine: number[]
     chest: number

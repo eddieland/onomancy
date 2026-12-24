@@ -18,7 +18,7 @@ import type { Skin } from './mesher.ts'
 import { skinOver } from './mesher.ts'
 import { Painter } from './paint.ts'
 import type { Kit } from './parts.ts'
-import { buildFrame } from './plans.ts'
+import { PLAN, buildFrame } from './plans.ts'
 import type { Hold } from './skinning.ts'
 import { Skinner, newHold } from './skinning.ts'
 import { splitMouth } from './split.ts'
@@ -72,6 +72,8 @@ export interface Body {
         face: Vector3
         mouth: Vector3
         crown: Vector3
+        /** How far ahead of its middle its mouth comes down when it eats. */
+        biteM: number
         /** How far below the body the ground is when it stands: a drift floats this high. */
         hoverM: number
     }
@@ -192,6 +194,7 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
     }
     addSkirt(own('skirt'))
     addBack(own('back'))
+    PLAN[looks.plan].addParts?.(own('own'))
     if (looks.dress) {
         addDress(own('dress'), looks.dress)
     }
@@ -321,6 +324,7 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
             face: head.eyes[0].at.clone().setX(head.center.x).multiplyScalar(scale),
             mouth: mouthFront.clone().multiplyScalar(scale),
             crown: crown.multiplyScalar(scale),
+            biteM: mouthFront.z * scale * PLAN[looks.plan].manner.reach,
             hoverM: b.limbs.some((limb) => limb.kind === 'leg')
                 ? 0
                 : (frame.skirtRing.center.y - frame.skirtRing.fall) * scale,
@@ -465,7 +469,7 @@ function faceOf(
     const axisX = new Vector3(1, 0, 0)
     const axisZ = new Vector3(0, 0, 1)
     const turn = new Quaternion()
-    const wide = looks.plan === 'gawp' ? 0.62 : looks.dress ? 0.27 : 0.52
+    const wide = kit.frame.figure.face.jaw
     // Two buttons laugh when the lower lids come up over them.
     const lowShut = looks.dress ? 0.5 : -0.2
     const jaw = bones[head.mouth.jaw]

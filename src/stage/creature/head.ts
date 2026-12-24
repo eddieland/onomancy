@@ -1,7 +1,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three'
 
 import { Rng, clamp, lerp, smoothstep } from '../core/rng.ts'
-import type { Looks, MouthId, PlanId } from '../looks/looks.ts'
+import type { Looks, MouthId } from '../looks/looks.ts'
 import type { Build, Frame, Life } from './frame.ts'
 import { SIDES, v3, vary } from './frame.ts'
 import { Sculpt } from './sdf.ts'
@@ -74,17 +74,6 @@ interface MouthShape {
     crease?: number
 }
 
-const WIDE: Record<PlanId, number> = {
-    trundle: 1.08,
-    stilt: 0.95,
-    dawdle: 1.05,
-    gawp: 1.2,
-    skulk: 0.95,
-    drift: 1.08,
-    lump: 1.04,
-    folk: 0.94,
-}
-
 /** Where the eyes sit over each kind of mouth: around from the front, and up, in radians. */
 const EYES: Record<MouthId, [number, number]> = {
     muzzle: [0.5, 0.24],
@@ -102,7 +91,7 @@ export function buildHead(looks: Looks, life: Life, frame: Frame, b: Build): Hea
     const rng = new Rng(looks.seed).fork('head')
     const c = frame.skull
     const R = frame.skullM
-    const w = WIDE[plan] * vary(shape.round, 0.12)
+    const w = frame.figure.wide * vary(shape.round, 0.12)
     const tall = vary(rng.next(), 0.14)
     const bone = frame.head
     const clay = new Sculpt()
@@ -127,9 +116,9 @@ export function buildHead(looks: Looks, life: Life, frame: Frame, b: Build): Hea
             ball(0.5 * side, -0.3 - old * 0.14, 0.3, 0.46 * plump, (0.42 + old * 0.06) * plump, 0.46 * plump, 0.28)
         }
     }
-    const small = plan === 'gawp' ? 0.42 : plan === 'skulk' ? 1.2 : 1
-    const long = lerp(0.1, 0.72, shape.snout) * (1 - baby * 0.45) * small
-    const mouthShape = MUZZLES[looks.mouth](clay, P, R, bone, long, looks)
+    const sizes = frame.figure.face
+    const long = lerp(0.1, 0.72, shape.snout) * (1 - baby * 0.45) * sizes.snout
+    const mouthShape = MUZZLES[looks.mouth](clay, P, R, bone, long, looks, sizes.grin)
 
     const nose = noseOn(looks, clay, c, R, mouthShape, long)
 
@@ -139,13 +128,9 @@ export function buildHead(looks: Looks, life: Life, frame: Frame, b: Build): Hea
     const big =
         plan === 'folk'
             ? R * lerp(0.13, 0.2, looks.eyes.size)
-            : R *
-              lerp(0.225, 0.35, looks.eyes.size) *
-              (1 + baby * 0.26) *
-              (1 - old * 0.06) *
-              (plan === 'gawp' ? 0.88 : 1)
-    const apart = turn0 + (looks.eyes.spacing - 0.5) * 0.16 + (plan === 'skulk' || plan === 'stilt' ? 0.08 : 0)
-    const up = plan === 'gawp' ? up0 + 0.38 : up0
+            : R * lerp(0.225, 0.35, looks.eyes.size) * (1 + baby * 0.26) * (1 - old * 0.06) * sizes.eyes
+    const apart = turn0 + (looks.eyes.spacing - 0.5) * 0.16 + sizes.apart
+    const up = up0 + sizes.up
     const spots: { turn: number; up: number; size: number }[] = []
     if (count === 1) {
         spots.push({ turn: 0, up: up + 0.12, size: 1.55 })
@@ -237,7 +222,7 @@ export function buildHead(looks: Looks, life: Life, frame: Frame, b: Build): Hea
 }
 
 type Place = (x: number, y: number, z: number) => Vector3
-type Muzzle = (clay: Sculpt, P: Place, R: number, bone: number, long: number, looks: Looks) => MouthShape
+type Muzzle = (clay: Sculpt, P: Place, R: number, bone: number, long: number, looks: Looks, grin: number) => MouthShape
 
 /** Warm ones turn up at the corners and prickly ones do not. */
 const smileOf = (looks: Looks): number => 0.1 + looks.temperament.warm * 0.08
@@ -282,7 +267,7 @@ const MUZZLES: Record<MouthId, Muzzle> = {
             curve: (t) => 0.06 * (1 - smoothstep(0, 0.4, t)) + smile * t * t,
         }
     },
-    wide: (clay, P, R, bone, long, looks) => {
+    wide: (clay, P, R, bone, long, looks, grin) => {
         const o = { bone, region: 'muzzle' } as const
         clay.ball(P(0, -0.3, 0.4 + long * 0.3), 0.84 * R, 0.36 * R, 0.62 * R, { ...o, k: 0.3 * R })
         clay.ball(P(0, -0.54, 0.4 + long * 0.26), 0.66 * R, 0.26 * R, 0.56 * R, { ...o, k: 0.14 * R })
@@ -290,7 +275,7 @@ const MUZZLES: Record<MouthId, Muzzle> = {
         return {
             y: -0.41,
             axisZ: -0.05,
-            reach: looks.plan === 'gawp' ? 1.15 : 0.98,
+            reach: grin,
             curve: (t) => (smile * 1.7 + 0.05) * t * t + 0.03 * Math.sin(t * 9 + looks.seed) * t,
         }
     },

@@ -2,24 +2,12 @@ import type { Vector3 } from 'three'
 import { Color } from 'three'
 
 import { clamp01, lerp, smoothstep } from '../core/rng.ts'
-import type { Dress, Looks, PlanId } from '../looks/looks.ts'
+import type { Dress, Looks } from '../looks/looks.ts'
 import type { Frame, Life } from './frame.ts'
 import { nth } from './frame.ts'
 import type { HeadPlan } from './head.ts'
 import type { Region } from './sdf.ts'
 import { blots, noise3 } from './sdf.ts'
-
-/** Which way each plan's pale underside faces. */
-const UNDER: Record<PlanId, [number, number, number]> = {
-    trundle: [0, -0.97, 0.22],
-    stilt: [0, -0.75, 0.66],
-    dawdle: [0, -0.96, 0.28],
-    gawp: [0, -0.94, 0.34],
-    skulk: [0, -0.95, 0.3],
-    drift: [0, -0.3, 0.95],
-    lump: [0, -0.25, 0.97],
-    folk: [0, -0.25, 0.97],
-}
 
 export interface Paints {
     base: Color
@@ -110,7 +98,7 @@ export class Painter {
         this.head = head
         this.life = life
         this.salt = looks.seed % 9973
-        this.under = UNDER[looks.plan]
+        this.under = frame.figure.under
         this.wear = looks.dress ? wearOf(looks.dress, frame) : null
         const { palette } = looks
         const base = new Color(palette.base)
@@ -176,7 +164,7 @@ export class Painter {
             case 'saddle': {
                 const t = this.along(p)
                 const span = smoothstep(0.02, 0.2, t) * (1 - smoothstep(0.62, 0.86, t))
-                const top = n.y * 0.6 + (looks.plan === 'lump' || looks.plan === 'drift' ? -n.z * 0.7 : n.y * 0.25)
+                const top = n.y * 0.6 + (frame.figure.frontFirst ? -n.z * 0.7 : n.y * 0.25)
                 const cap = ramp((p.y - head.center.y) / head.radius + wobble * 0.5 - 0.68, 0.35) * onHead
                 return Math.max(ramp(top + wobble * 0.5 - 0.47 + amount * 0.55, 0.4) * span * (1 - onLimb), cap)
             }

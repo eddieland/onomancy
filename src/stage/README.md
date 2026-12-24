@@ -8,7 +8,7 @@ itself and three. A caller gives it plain data and tells it what happens. `src/r
 | `core/` | Seeded random numbers and small math. It needs no page. |
 | `looks/` | `Looks`, what a creature looks and sounds like, as plain JSON. `completeLooks` fills the gaps from a seed. |
 | `look/` | The shared material look, and the stage: renderer, camera, and a loop that a tool can step. |
-| `creature/` | Looks to body, face, movement, and behavior. |
+| `creature/` | Looks to body, face, movement, and behavior. `plans/` has one file for each body plan (`docs/creatures.md`). |
 | `world/` | The ranch: ground, plants, buildings, sky, weather, and seasons. |
 | `audio/` | Voices, effects, ambience, and music. Web Audio makes all of it. |
 | `lab/` | Development pages: `lab.html?view=<file>`. The build never holds them. |

@@ -3,18 +3,19 @@ import { Group, Vector3 } from 'three'
 
 import { Rng, clamp, clamp01, damp, lerp, smoothstep } from '../core/rng.ts'
 import type { Looks } from '../looks/looks.ts'
+import type { Moment, Move, MoveId } from './acting.ts'
 import type { Body, BodyOptions } from './body.ts'
 import { buildBody } from './body.ts'
 import type { Stride } from './feet.ts'
 import { Feet } from './feet.ts'
 import { FOLK_MOVES } from './folk-moves.ts'
+import type { Going, Rhythm } from './gaits.ts'
+import { GAITS } from './gaits.ts'
 import type { Now } from './idle.ts'
 import { Idle } from './idle.ts'
-import type { Manner } from './manners.ts'
-import { MANNERS } from './manners.ts'
 import { addMood } from './mood.ts'
-import type { Moment, Move, MoveId } from './moves.ts'
 import { MOVES } from './moves.ts'
+import { PLAN } from './plans.ts'
 import { PoseSpring, Spring, addPose, clearPose, newPose } from './pose.ts'
 import type { Carriage } from './rig.ts'
 import { Rig } from './rig.ts'
@@ -56,7 +57,7 @@ interface Layer {
 const TAU = Math.PI * 2
 const wrap = (a: number): number => a - TAU * Math.round(a / TAU)
 
-const ALL_MOVES = { ...MOVES, ...FOLK_MOVES }
+const SHARED_MOVES: Record<MoveId, Move> = { ...MOVES, ...FOLK_MOVES }
 
 /**
  * Brings a body to life. Put `root` where it stands (`root.position`, `root.rotation.y`) and call `update` each frame.
@@ -66,7 +67,8 @@ const ALL_MOVES = { ...MOVES, ...FOLK_MOVES }
 export function createCreature(looks: Looks, state: BodyState, options: CreatureOptions = {}): Lively {
     const rng = new Rng((looks.seed ^ Math.imul(options.seed ?? 1, 0x9e3779b1)) >>> 0)
     const { temperament: temper, plan, gait } = looks
-    const manner: Manner = MANNERS[plan]
+    const { manner, moves: ownMoves } = PLAN[plan]
+    const upInAir = manner.airborne
     const root = new Group()
     root.name = 'creature-root'
     const tip = new Group()
@@ -100,9 +102,9 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
     let heading = 0
     let turnRate = 0
     let speed = 0
-    let cycle = rng.next()
+    const rhythm: Rhythm = { cycle: rng.next(), swim: 0 }
     let breathAt = rng.next()
-    let swim = rng.next() * TAU
+    rhythm.swim = rng.next() * TAU
     let lean = 0
     let slope = 0
     let hump = 0
@@ -124,6 +126,18 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
     const lastAt = new Vector3(Infinity, 0, 0)
     const at = new Vector3()
 
+    const going: Going = {
+        dtS: 0,
+        pose: out,
+        carriage,
+        rig,
+        gait,
+        feeling,
+        speed: 0,
+        walkM: 0,
+        turnRate: 0,
+        lean: 0,
+    }
     const now: Now = { feeling, moving: false, busy: false }
     const groundAt = (x: number, z: number): number => options.heightAt?.(x, z) ?? root.position.y
     const stride: Stride = {
@@ -158,8 +172,8 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
                 big: 1,
                 side: 1,
                 temper,
-                plan,
                 upright: manner.upright,
+                handy: manner.scratch === 'hand',
                 voice: (when, kind, strength) => {
                     if (!layer.leaving && layer.before < when && layer.moment.u >= when) {
                         creature.onVoice?.(kind, strength * (layer.asked ? 1 : 0.6))
@@ -201,7 +215,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
                 layer = other
             }
         }
-        const move = ALL_MOVES[id]
+        const move = ownMoves?.[id] ?? SHARED_MOVES[id]
         const quick = clamp(1 + temper.busy * 0.16 - feeling.tired * 0.2 - feeling.sad * 0.12, 0.72, 1.25)
         const slowToStart = Math.max(0, temper.stubborn) * 0.22 + Math.max(0, -temper.busy) * 0.16
         const reflex = id === 'startle' || id === 'hit' || id === 'dodge' || id === 'guard' || id === 'fall'
@@ -408,7 +422,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
 
         clearPose(out)
         addPose(out, spring.now, 1)
-        walkPose(dtS)
+        walk(dtS)
         lieOnGround(dtS)
         breathe(dtS)
         gaze(dtS)
@@ -426,7 +440,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
         stride.heading = heading
         stride.speed = speed
         stride.turnRate = turnRate
-        stride.cycle = cycle
+        stride.cycle = rhythm.cycle
         stride.pace = speed / Math.max(0.01, topSpeed(1))
         stride.onStep = creature.onStep
         feet.update(dtS, stride)
@@ -538,75 +552,19 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
         return true
     }
 
-    /** The body's part of a walk. The feet do theirs in `feet.ts`. */
-    function walkPose(dtS: number): void {
-        const go = clamp01(speed / Math.max(0.05, topSpeed(0.6)))
-        const run = clamp01((speed / Math.max(0.05, topSpeed(1)) - 1) / 0.8)
-        const flat = rig.manner
-        const { bounce, sway, stomp } = gait
-        const happy = 1 + feeling.joy * 0.5 - feeling.sad * 0.5 - feeling.tired * 0.4
-        const turning = clamp01(Math.abs(turnRate) * 0.5)
-        carriage.waveRad = flat.wave * Math.max(go, turning * 0.4)
-        if (plan === 'drift') {
-            const hz = 0.42 + speed * 0.55 + feeling.fear * 0.5
-            swim += dtS * hz * TAU
-            const beat = Math.sin(swim)
-            const soft = Math.sin(swim * 0.5 + 1)
-            const still = 1 - clamp01(out.crouch + out.sit)
-            carriage.riseM = beat * (0.035 + 0.05 * go) * (0.6 + bounce * 0.8) * body.size.heightM * still
-            out.flare += (-Math.cos(swim) * (0.16 + 0.35 * go) + 0.1) * (0.4 + still * 0.6)
-            out.squash += Math.cos(swim) * (0.012 + 0.03 * go)
-            out.roll += soft * (0.03 + flat.waddle * go * (0.5 + sway)) - turnRate * 0.12
-            out.shiftX += soft * 0.02 * still
-            out.pitch += go * (0.2 + run * 0.22) + Math.cos(swim) * 0.03 * go
-            out.foreLy += Math.sin(swim - 0.9) * (0.12 + 0.2 * go)
-            out.foreRy += Math.sin(swim - 0.9) * (0.12 + 0.2 * go)
-            out.foreLz -= go * (0.35 + Math.cos(swim) * 0.3)
-            out.foreRz -= go * (0.35 + Math.cos(swim) * 0.3)
-            out.pitch += lean * 1.4
-            return
-        }
-        const travelM = rig.travelM * (1 + run * 0.35) * (0.86 + bounce * 0.14)
-        const hz = speed <= 0 ? 0 : Math.max(0.75, (speed * flat.duty) / travelM)
-        cycle = (cycle + hz * dtS) % 1
-        carriage.wavePhase = cycle * TAU
-        // A left hind foot is in the air from 0 to 1 - duty: that is when the right one carries it.
-        const mid = (1 - flat.duty) / 2
-        const side = Math.cos((cycle - mid) * TAU)
-        const twice = Math.cos((cycle - mid) * TAU * (flat.bounds ? 1 : 2))
-        const bobM = flat.bob * (0.5 + bounce) * happy * (1 + run * 1.1)
-        carriage.riseM = twice * bobM * body.size.heightM * go
-        out.crouch += go * (0.06 + run * 0.12)
-        out.squash -= twice * go * bobM * 0.55
-        out.roll += side * flat.waddle * (0.45 + sway) * go * happy
-        out.shiftX -= side * flat.waddle * 0.22 * go
-        out.pitch +=
-            lean + run * 0.05 * go + (flat.bounds ? -Math.cos((cycle - mid - 0.1) * TAU) : -twice) * flat.nod * go
-        out.twist -= side * flat.twist * go
-        // The head arrives a little late.
-        out.headP += Math.cos((cycle - mid - 0.13) * TAU * 2) * (0.025 + flat.nod * 0.4) * go * (1 + stomp * 0.5)
-        out.reach += plan === 'stilt' ? Math.cos((cycle - mid - 0.2) * TAU * 2) * 0.12 * go : 0
-        out.headR += Math.cos((cycle - mid - 0.12) * TAU) * 0.05 * go * sway
-        if (plan === 'lump' || plan === 'folk') {
-            const armSwing = Math.sin((cycle - mid + 0.25) * TAU) * (0.35 + run * 0.3) * go
-            out.foreLz += armSwing
-            out.foreRz -= armSwing
-            out.foreLy += run * 0.35 + Math.abs(armSwing) * 0.12
-            out.foreRy += run * 0.35 + Math.abs(armSwing) * 0.12
-        } else if (plan === 'stilt') {
-            const flap = run * (0.5 + 0.5 * Math.sin(cycle * TAU * 2))
-            out.foreLy += flap
-            out.foreRy += flap
-            out.foreLx += run * 0.5
-            out.foreRx += run * 0.5
-        }
-        out.side += turnRate * 0.1
-        out.roll -= turnRate * go * 0.05
+    function walk(dtS: number): void {
+        going.dtS = dtS
+        going.rig = rig
+        going.speed = speed
+        going.walkM = topSpeed(1)
+        going.turnRate = turnRate
+        going.lean = lean
+        GAITS[manner.gait](going, rhythm)
     }
 
     /** On a slope it pitches with the ground, and over a hump it stands a little higher or lower. */
     function lieOnGround(dtS: number): void {
-        if (!options.heightAt || plan === 'drift') {
+        if (!options.heightAt || upInAir) {
             return
         }
         const { x, y, z } = root.position
@@ -675,7 +633,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
         const s = Math.abs(Math.sin(out.tipRoll))
         const c = Math.cos(out.tipRoll)
         const drop = Math.max(0, rig.halfWideM * 0.92 * s, rig.halfWideM * 0.92 * s - tall * 0.8 * c)
-        const sinkM = plan === 'drift' ? rig.clearM * s * 0.3 : 0
+        const sinkM = upInAir ? rig.clearM * s * 0.3 : 0
         tip.position.set(
             out.hopX * tall - Math.sin(out.tipRoll) * rig.halfWideM * -0.4,
             Math.max(0, out.hop) * tall + drop - sinkM,
