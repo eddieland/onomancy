@@ -13,6 +13,7 @@ import {
     fickle,
     focus,
     focusName,
+    buildOf,
     habitWorth,
     idler,
     planFor,
@@ -30,7 +31,7 @@ import type { Policy } from '@policies/index'
 import type { Action, State } from '@sim/index'
 import { isApplicable, rankIndex, reduce, statTotal } from '@sim/index'
 
-import { content, deadFarm, flatCoach, freshState, tuning, withCreature, withFarm } from './helpers.ts'
+import { content, deadFarm, flatCoach, flatStats, freshState, tuning, withCreature, withFarm } from './helpers.ts'
 
 /**
  * The same content with the ladder taken away. The cadence is defined over
@@ -523,13 +524,17 @@ describe('answer policies', () => {
         expect(lifeOf(answering(balanced, silent), 5, 'fable')).toEqual(lifeOf(balanced, 5, 'fable'))
     })
 
-    it('read a habit`s worth off content and the plan', () => {
-        const worths = content.habits.map((habit) => habitWorth(habit, plan))
+    it('read a habit`s worth off content, the plan, and the creature', () => {
+        const even = buildOf(flatStats(100))
+        const worths = content.habits.map((habit) => habitWorth(habit, plan, even))
         expect(Math.max(...worths)).toBeGreaterThan(0)
         expect(Math.min(...worths)).toBeLessThan(0)
         // Another plan ranks the same habits differently, which is the point.
         const other = planFor(content.drills.slice(1, 2))
-        expect(content.habits.map((habit) => habitWorth(habit, other))).not.toEqual(worths)
+        expect(content.habits.map((habit) => habitWorth(habit, other, even))).not.toEqual(worths)
+        // So does another build.
+        const strong = buildOf({ ...flatStats(100), might: 400 })
+        expect(content.habits.map((habit) => habitWorth(habit, plan, strong))).not.toEqual(worths)
     })
 })
 

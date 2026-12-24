@@ -115,8 +115,8 @@ cell under its own access is the control its row is read against.
 
 The claim is that no breed's technique list is a costume. Hold a breed's stats
 still, hand it another breed's list, and how far it climbs has to change.
-A cell gets five seeds for each one a keyword gets. Five breeds, five
-lists, three stances, and two hundred seeds is fifteen thousand lifecycles. The
+A cell gets five seeds for each one a keyword gets. Eight breeds, five
+lists, three stances, and two hundred seeds are 24 000 lifecycles. The
 row is a minimum over a few breeds, so it has no population to average over. At forty
 seeds it read the harness seed more than the content (ADR 0017).
 

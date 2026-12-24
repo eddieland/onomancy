@@ -66,10 +66,17 @@ does with a month. The last one holds each habit at full strength for a whole
 life. It covers every breed and six training plans.
 
 Two of the character rows are thin. The least common preference between two
-blanket answers reads 0.07 against 0.05. The weakest side of any habit reads
+blanket answers reads 0.05 against 0.05. Six hundred other keywords read 0.09
+to 0.12. The weakest side of any habit reads
 0.338 against 0.33. The liveness row for technique classes has no margin at
 seed 1. It read 0.12 before the character rules and reads 0.10 with them. At
 four other seeds it read 0.11 to 0.26 before, and 0.11 to 0.21 after.
+
+The player with a habit plan reads the creature as well as the training. A
+habit that takes a share of guard costs a creature with a lot of guard more.
+This player also knows that the stat it trains most reaches its cap anyway, and
+that grit wins long battles. With eight breeds, the earlier player lost for 0.07
+of the keywords. This one loses for 0.02 and wins for 0.39 (480 keywords).
 
 The access row runs on five times the sweep's seeds. It takes a minimum over
 a few breeds, so one noisy cell decides it. ADR 0017 holds the numbers.

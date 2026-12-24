@@ -7,10 +7,24 @@ import { Rng, clamp, clamp01, lerp } from '../core/rng.ts'
  * trundle: a heavy four-legged loaf. stilt: long legs, long neck, stub wings. dawdle: long, low, six short legs.
  * gawp: all mouth, squatting on big forearms. skulk: high shoulders, low head, long tail. drift: no legs, floats,
  * trailing skirts. lump: upright on short legs, a belly and long arms. tumble: a ball in burrs, with a face on it.
- * inch: a long sock without legs.
+ * inch: a long sock without legs. flutter: small and round, with four wings of cloth. lodge: a slug with a cottage on
+ * its back. sprout: a bulb on two roots, under tall leaves.
  * And one more for people. folk: upright, clothed, with a nose and hair. See `Dress`.
  */
-export type PlanId = 'trundle' | 'stilt' | 'dawdle' | 'gawp' | 'skulk' | 'drift' | 'lump' | 'folk' | 'tumble' | 'inch'
+export type PlanId =
+    | 'trundle'
+    | 'stilt'
+    | 'dawdle'
+    | 'gawp'
+    | 'skulk'
+    | 'drift'
+    | 'lump'
+    | 'folk'
+    | 'tumble'
+    | 'inch'
+    | 'flutter'
+    | 'lodge'
+    | 'sprout'
 /** The dice choose among these. `folk` is a person, and a person is only ever made on purpose. */
 export const PLANS: readonly PlanId[] = [
     'trundle',
@@ -22,6 +36,9 @@ export const PLANS: readonly PlanId[] = [
     'lump',
     'tumble',
     'inch',
+    'flutter',
+    'lodge',
+    'sprout',
 ]
 
 export type CoatId = 'plush' | 'shaggy' | 'slick' | 'plated' | 'downy' | 'felt'
@@ -244,6 +261,33 @@ const PARTS: Record<PlanId, Parts> = {
         pattern: ['stripes', 'stripes', 'stripes', 'spots', 'dapple', 'plain'],
         voice: { throat: 'flute', pitchHz: [125, 215] },
     },
+    flutter: {
+        ears: ['none'],
+        horns: ['none', 'none', 'nubs'],
+        tail: ['none'],
+        back: ['none'],
+        mouth: ['button', 'wide', 'muzzle'],
+        coat: ['downy', 'plush', 'shaggy'],
+        voice: { throat: 'purr', pitchHz: [380, 520] },
+    },
+    lodge: {
+        ears: ['none'],
+        horns: ['none'],
+        tail: ['none'],
+        back: ['none'],
+        mouth: ['wide', 'button', 'jowl', 'muzzle'],
+        coat: ['slick', 'plush'],
+        voice: { throat: 'croak', pitchHz: [150, 240] },
+    },
+    sprout: {
+        ears: ['none'],
+        horns: ['none'],
+        tail: ['none'],
+        back: ['none'],
+        mouth: ['button', 'wide', 'jowl'],
+        coat: ['slick'],
+        voice: { throat: 'reed', pitchHz: [260, 360] },
+    },
     folk: { ears: ['none'], horns: ['none'], tail: ['none'], back: ['none'], mouth: ['lips'] },
 }
 
@@ -393,6 +437,9 @@ export const PLAN_NAMES: Record<PlanId, string> = {
     folk: 'Folk',
     tumble: 'Tumble',
     inch: 'Inch',
+    flutter: 'Flutter',
+    lodge: 'Lodge',
+    sprout: 'Sprout',
 }
 
 function gaitFrom(t: Temperament, shape: Shape, rng: Rng): Gait {

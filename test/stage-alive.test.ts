@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { CreatureOptions, Lively } from '@stage/creature/creature.ts'
 import { createCreature } from '@stage/creature/creature.ts'
+import { PLAN } from '@stage/creature/plans.ts'
 import type { ActionId } from '@stage/creature/types.ts'
 import type { PlanId } from '@stage/looks/looks.ts'
 import { PLANS, completeLooks } from '@stage/looks/looks.ts'
@@ -42,7 +43,7 @@ const ACTIONS: readonly ActionId[] = [
 ]
 const FRAME_S = 1 / 60
 /** Those that go without steps: they float, roll, or creep. */
-const FOOTLESS: ReadonlySet<PlanId> = new Set(['drift', 'tumble', 'inch'])
+const FOOTLESS: ReadonlySet<PlanId> = new Set(['drift', 'tumble', 'inch', 'flutter', 'lodge'])
 /** With these there are moments when no foot carries the body. */
 const SLIDES: ReadonlySet<PlanId> = new Set([...FOOTLESS, 'lump', 'stilt'])
 
@@ -69,6 +70,8 @@ describe('a living creature', () => {
         const wrong: string[] = []
         for (const plan of PLANS) {
             const creature = make(plan)
+            // One that digs goes as deep as it is tall, and only that one.
+            const deepM = (PLAN[plan].manner.tuck?.sink ?? 0) * creature.body.size.crown.y
             live(creature, 0.5)
             for (const action of ACTIONS) {
                 const lengthS = creature.act(action)
@@ -90,7 +93,7 @@ describe('a living creature', () => {
                 if (!(fastest < 22)) {
                     wrong.push(`${plan} ${action} moves at ${fastest.toFixed(1)} m/s`)
                 }
-                if (!(lowest > -0.06)) {
+                if (!(lowest > -0.06 - deepM)) {
                     wrong.push(`${plan} ${action} goes ${lowest.toFixed(2)} m down`)
                 }
                 if (creature.acting !== null) {

@@ -124,7 +124,16 @@
         "ball-up": 0,
         "slingshot": 0,
         "late-rear": 0,
-        "inside-out": 0
+        "inside-out": 0,
+        "soft-bump": 0,
+        "round-again": 0,
+        "fold-up": 0,
+        "door-slam": 0,
+        "lights-out": 0,
+        "nobody-home": 0,
+        "uproot": 0,
+        "loose-soil": 0,
+        "dig-in": 0
       }
     },
     "rest-heavy": {
@@ -235,7 +244,16 @@
         "ball-up": 0,
         "slingshot": 0,
         "late-rear": 0,
-        "inside-out": 0
+        "inside-out": 0,
+        "soft-bump": 0,
+        "round-again": 0,
+        "fold-up": 0,
+        "door-slam": 0,
+        "lights-out": 0,
+        "nobody-home": 0,
+        "uproot": 0,
+        "loose-soil": 0,
+        "dig-in": 0
       }
     },
     "train-heavy": {
@@ -356,7 +374,16 @@
         "ball-up": 0,
         "slingshot": 0,
         "late-rear": 0,
-        "inside-out": 0
+        "inside-out": 0,
+        "soft-bump": 0,
+        "round-again": 0,
+        "fold-up": 0,
+        "door-slam": 0,
+        "lights-out": 0,
+        "nobody-home": 0,
+        "uproot": 0,
+        "loose-soil": 0,
+        "dig-in": 0
       }
     }
   },

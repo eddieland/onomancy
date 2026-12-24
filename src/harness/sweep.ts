@@ -449,7 +449,7 @@ export function runCorners(seed: number, runs: number, content: Content, ceiling
 }
 
 /** A breed and the ones after it, around the end of the list. In content order, so that a diff reads the same way. */
-function neighbours(index: number, content: Content): Content['breeds'] {
+export function neighbours(index: number, content: Content): Content['breeds'] {
     const { breeds } = content
     return breeds.filter((_, at) => (at - index + breeds.length) % breeds.length <= ACCESS_NEIGHBOURS)
 }
@@ -458,7 +458,7 @@ function neighbours(index: number, content: Content): Content['breeds'] {
  * Each breed under its own access and under that of its neighbours in content
  * order, every cell run under the three stance policies on the same seed set
  * as everything else in the sweep. The breed under its own access is the
- * control. With three breeds this is every ordered pair.
+ * control.
  */
 export function runAccessCells(seed: number, runs: number, content: Content): readonly AccessCell[] {
     const cells: AccessCell[] = []

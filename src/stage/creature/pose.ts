@@ -69,8 +69,10 @@ export const CHANNELS = {
     tuck: 4,
     /** A long body draws itself together (above 0) or lies out straight, in radians. */
     arch: 5,
-    /** Skirts lift away from the body. */
+    /** Skirts and leaves open away from the body. Below 0 they close. */
     flare: 3,
+    /** 1 beats its wings as fast as it can. */
+    flap: 5,
     /** The face, as `Face` in body.ts has it. */
     lidL: 9,
     lidR: 9,

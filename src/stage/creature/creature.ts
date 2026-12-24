@@ -16,6 +16,7 @@ import { Idle } from './idle.ts'
 import { addMood } from './mood.ts'
 import { MOVES } from './moves.ts'
 import { PLAN } from './plans.ts'
+import type { Channel } from './pose.ts'
 import { PoseSpring, Spring, addPose, clearPose, newPose } from './pose.ts'
 import type { Carriage } from './rig.ts'
 import { Rig } from './rig.ts'
@@ -68,6 +69,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
     const rng = new Rng((looks.seed ^ Math.imul(options.seed ?? 1, 0x9e3779b1)) >>> 0)
     const { temperament: temper, plan, gait } = looks
     const { manner, moves: ownMoves } = PLAN[plan]
+    const mien = Object.entries(manner.mien ?? {}) as [Channel, number][]
     const upInAir = manner.airborne
     const root = new Group()
     root.name = 'creature-root'
@@ -402,6 +404,9 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
         travelOn(dtS)
         clearPose(target)
         addMood(target, feeling, temper, timeS)
+        for (const [channel, by] of mien) {
+            target[channel] += by
+        }
         playLayers(dtS)
         const busy = creature.acting !== null
         now.moving = goal || speed > 0.05

@@ -60,13 +60,16 @@ export const fickle: AnswerRule = (_habit, state) => {
 
 /**
  * What a player who has watched a few creatures climb thinks each stat is
- * worth in the ring, against the others. Might ends battles and pace buys
- * turns. A judgment, so it lives with the policy that makes it.
+ * worth in the ring, against the others. Might ends battles, pace buys turns,
+ * and grit outlasts. A judgment, so it lives with the policy that makes it.
  */
-const RING_VALUE: Readonly<Record<StatId, number>> = { might: 4, guard: 2, pace: 4, wit: 1, grit: 1, poise: 1 }
+const RING_VALUE: Readonly<Record<StatId, number>> = { might: 4, guard: 2, pace: 4, wit: 1, grit: 2, poise: 1 }
 
 /** What a coin a month is worth against the same scale. */
 const COIN_VALUE = 60
+
+/** The largest share of a plan for which faster training is worth more. */
+const HASTE_SHARE = 1.2
 
 /** A player's plan for the gym: how much of its training each stat gets. */
 export type TrainingPlan = Readonly<Record<StatId, number>>
@@ -80,15 +83,28 @@ export function planFor(drills: readonly Drill[]): TrainingPlan {
     ) as TrainingPlan
 }
 
-/** How much one effect at full strength is worth to a plan. Comparable, and no unit. */
-function effectWorth(effect: HabitEffect, plan: TrainingPlan): number {
+/** How a creature is built: how much of its strength is in each stat, as shares that sum to 6. */
+export type Build = Readonly<Record<StatId, number>>
+
+export function buildOf(stats: Readonly<Record<StatId, number>>): Build {
+    const total = STAT_IDS.reduce((sum, stat) => sum + stats[stat], 0)
+    return Object.fromEntries(
+        STAT_IDS.map((stat) => [stat, total === 0 ? 1 : (stats[stat] * STAT_IDS.length) / total]),
+    ) as Build
+}
+
+/** How much one effect at full strength is worth to a plan, for a creature of this build. Comparable, and no unit. */
+function effectWorth(effect: HabitEffect, plan: TrainingPlan, build: Build): number {
     switch (effect.kind) {
         // Faster training of a stat the plan does not train is worth nothing.
         case 'training': {
-            return (effect.amount * RING_VALUE[effect.stat] * plan[effect.stat]) / 4
+            // What the plan trains most reaches its cap anyway, so more haste there adds little. Slower still costs.
+            const share = effect.amount > 0 ? Math.min(plan[effect.stat], HASTE_SHARE) : plan[effect.stat]
+            return (effect.amount * RING_VALUE[effect.stat] * share) / 4
         }
         case 'ring': {
-            return (effect.amount * RING_VALUE[effect.stat]) / 2
+            // A share of a stat that it hardly has is hardly anything.
+            return (effect.amount * RING_VALUE[effect.stat] * build[effect.stat]) / 2
         }
         case 'fatigue_cost': {
             return -effect.amount
@@ -109,8 +125,8 @@ function effectWorth(effect: HabitEffect, plan: TrainingPlan): number {
  * What a habit is worth to a plan. Read off content, so it moves when a habit
  * does and nobody keeps a list of the good ones.
  */
-export function habitWorth(habit: Habit, plan: TrainingPlan): number {
-    return habit.effects.reduce((sum, effect) => sum + effectWorth(effect, plan), 0)
+export function habitWorth(habit: Habit, plan: TrainingPlan, build: Build): number {
+    return habit.effects.reduce((sum, effect) => sum + effectWorth(effect, plan, build), 0)
 }
 
 /** Worth a player acts on. Below it, either way, the habit is let be. */
@@ -127,7 +143,7 @@ export function towardPlan(plan: TrainingPlan): AnswerRule {
         if (habit === undefined) {
             return null
         }
-        const worth = habitWorth(habit, plan)
+        const worth = habitWorth(habit, plan, buildOf(state.creature.stats))
         if (worth > PLAN_MARGIN) {
             return 'praise'
         }

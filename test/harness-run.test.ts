@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import { REFERENCE_KEYWORD } from '@harness/reference'
 import { CLIMBABLE_RANKS, runLifecycle } from '@harness/run'
-import { sweepSample } from '@harness/sweep'
+import { neighbours, sweepSample } from '@harness/sweep'
 import { dispositionNames, policies, policyNames } from '@policies/index'
 import { consultShrine, initialState, innateTechniques, RANK_IDS, SHRINE_VERSION } from '@sim/index'
 
@@ -419,12 +419,11 @@ describe('sweep mode', () => {
         expect(snapshot.keywordRows.map((row) => row.keyword)).toEqual([...sweepSample(2, 6)])
         expect(Object.keys(snapshot.corners)).toEqual(content.breeds.map((breed) => breed.id))
 
-        // Every ordered pair of breeds gets a cell, and the diagonal is the
+        // Each breed gets a cell for itself and each neighbour, and its own is the
         // breed under its own access -- the control its row is read against.
         const breeds = content.breeds.map((breed) => breed.id)
-        expect(snapshot.access.cells).toHaveLength(breeds.length * breeds.length)
         expect(snapshot.access.cells.map((cell) => `${cell.stats}|${cell.access}`)).toEqual(
-            breeds.flatMap((stats) => breeds.map((access) => `${stats}|${access}`)),
+            breeds.flatMap((stats, i) => neighbours(i, content).map((access) => `${stats}|${access.id}`)),
         )
         expect(snapshot.access.byBreed.map((row) => row.breed)).toEqual(breeds)
 

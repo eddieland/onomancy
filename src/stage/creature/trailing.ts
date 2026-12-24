@@ -12,7 +12,7 @@ interface Chain {
     yaw: Spring[]
 }
 
-const AHEAD = { x: 0, z: 1 }
+const AHEAD = { x: 0, z: 1, down: 1 }
 const at = new Vector3()
 const axis = new Vector3()
 
@@ -33,7 +33,10 @@ export class Trailing {
     private ears: Chain[] = []
     private tail: Chain = { bones: [], pitch: [], yaw: [] }
     private skirts: Chain[] = []
-    private readonly outward: { x: number; z: number }[] = []
+    /** Which way each skirt hangs, seen from above, and whether it stands up (-1) and does not hang (1). */
+    private readonly outward: { x: number; z: number; down: number }[] = []
+    private wings: { root: Bone; tip: Bone; side: 1 | -1; low: boolean; late: Spring }[] = []
+    private beat = 0
     private readonly headAt = new Vector3()
     private readonly headSpeed = new Vector3()
     private readonly hipAt = new Vector3()
@@ -57,8 +60,10 @@ export class Trailing {
         for (const bones of body.skirts) {
             const from = body.rest.get(bones[0]) ?? bones[0].position
             const long = Math.hypot(from.x, from.z) || 1
-            this.outward.push({ x: from.x / long, z: from.z / long })
+            const next = bones[1] ? (body.rest.get(bones[1]) ?? from) : from
+            this.outward.push({ x: from.x / long, z: from.z / long, down: next.y > 0 ? -1 : 1 })
         }
+        this.wings = body.wings.map((wing) => ({ ...wing, late: new Spring() }))
         this.fresh = true
     }
 
@@ -101,7 +106,7 @@ export class Trailing {
         for (let i = 0; i < body.skirts.length; i++) {
             const bones = body.skirts[i]
             const end = bones.at(-1)
-            if (end) {
+            if (end && this.outward[i]?.down === 1) {
                 this.skirtLift[i] = off(this.skirtLift[i] ?? 0, end, groundM + tall * 0.2, dtS)
             }
         }
@@ -111,6 +116,7 @@ export class Trailing {
         const aheadM = clamp(this.push.z / tall, -1.2, 1.2)
         this.wagTail(dtS, p, t, upM, sideM)
         this.swirl(dtS, p, t, speed / tall, upM, aheadM)
+        this.flap(dtS, p, t)
     }
 
     private wagTail(dtS: number, p: Pose, t: number, jerkY: number, jerkX: number): void {
@@ -145,18 +151,44 @@ export class Trailing {
     private swirl(dtS: number, p: Pose, t: number, pace: number, jerkY: number, jerkZ: number): void {
         for (let i = 0; i < this.skirts.length; i++) {
             const skirt = this.skirts[i]
-            const { x, z } = this.outward[i] ?? AHEAD
+            const { x, z, down } = this.outward[i] ?? AHEAD
             const raised = this.skirtLift[i] ?? 0
             for (let j = 0; j < skirt.bones.length; j++) {
                 const wave = Math.sin(t * 2.1 - j * 1.1 + i * 0.9) * (0.05 + j * 0.05)
                 const open = p.flare * (j === 0 ? 0.42 : 0.3) - z * pace * 0.34 + wave + raised
                 const lift = skirt.pitch[j]
-                lift.v += -jerkY * 5 - jerkZ * z * 5
+                lift.v += -jerkY * down * 5 - jerkZ * z * 5
                 lift.update(open, 2.4 - j * 0.45, 0.4, dtS)
                 const swirlBy = skirt.yaw[j].update(Math.sin(t * 1.4 + i * 1.7 - j) * 0.07, 2, 0.5, dtS)
                 axis.set(x * swirlBy - z, 0, z * swirlBy + x)
-                skirt.bones[j].quaternion.setFromAxisAngle(axis.normalize(), clamp(lift.x, -0.45, 0.6 - j * 0.1))
+                skirt.bones[j].quaternion.setFromAxisAngle(axis.normalize(), down * clamp(lift.x, -0.45, 0.6 - j * 0.1))
             }
+        }
+    }
+
+    /** Wings go where the hands of others go: up, ahead, and out. Between two beats they never quite close. */
+    private flap(dtS: number, p: Pose, t: number): void {
+        const { wings } = this
+        if (wings.length === 0) {
+            return
+        }
+        const fast = clamp(p.flap, 0, 1.3)
+        this.beat += dtS * (1.5 + fast * 30)
+        for (const wing of wings) {
+            const { root, tip, side, low, late } = wing
+            const up = side > 0 ? p.foreLy : p.foreRy
+            const ahead = side > 0 ? p.foreLz : p.foreRz
+            const out = side > 0 ? p.foreLx : p.foreRx
+            const stroke = Math.sin(this.beat - (low ? 0.7 : 0)) * (0.07 + fast * 0.62)
+            const swing = clamp(ahead * 1.15 + out * 0.3 + fast * 0.25 + stroke, -0.8, 2.1)
+            const bend = late.update(swing, 3.2, 0.35, dtS) - swing
+            root.rotation.set(
+                0,
+                -side * swing,
+                side * clamp(up * (low ? 0.5 : 0.8) + fast * 0.12 + Math.sin(t * 0.9 + side) * 0.03, -0.7, 1.1),
+                'YXZ',
+            )
+            tip.rotation.set(0, -side * clamp(bend * 0.55, -0.6, 0.6), side * up * 0.15)
         }
     }
 

@@ -38,7 +38,7 @@ export interface Rhythm {
 
 const TAU = Math.PI * 2
 
-export const GAITS: Record<Manner['gait'], (g: Going, at: Rhythm) => void> = { step, swim, roll, inch }
+export const GAITS: Record<Manner['gait'], (g: Going, at: Rhythm) => void> = { step, swim, roll, inch, flit, slide }
 
 function step(g: Going, at: Rhythm): void {
     const { pose: out, carriage, rig, speed, walkM, feeling, turnRate } = g
@@ -188,5 +188,46 @@ function inch(g: Going, at: Rhythm): void {
     out.flare += arrives * 0.6
     out.headR += Math.sin(cycle * TAU) * 0.06 * go * g.gait.sway
     out.side += g.turnRate * 0.22
+    out.pitch += g.lean * 0.4
+}
+
+/** A moth on its way to a lamp: up, not straight, and with more wing than plan. It lands with both feet and is glad. */
+function flit(g: Going, at: Rhythm): void {
+    const { pose: out, speed, walkM, dtS } = g
+    const go = clamp01(speed / Math.max(0.05, walkM))
+    const flies = go > 0.12 || Math.abs(g.turnRate) > 0.9 ? 1 : 0
+    at.swim = damp(at.swim, flies, flies > at.swim ? 5 : 3.4, dtS)
+    const up = at.swim < 0.01 ? 0 : at.swim
+    at.cycle = (at.cycle + dtS * (0.55 + go * 0.25)) % 1
+    const t = at.cycle * TAU
+    const lost = up * (0.6 + g.gait.sway * 0.7)
+    out.hop +=
+        up * (0.24 + go * 0.12) + lost * (Math.sin(t * 2) * 0.06 + Math.sin(t * 3 + 1) * 0.045) * smoothstep(0.3, 1, up)
+    out.hopX += Math.sin(t + 2) * 0.09 * lost
+    out.flap += up
+    out.pitch += go * 0.24 * up + Math.cos(t * 2) * 0.08 * lost + g.lean
+    out.roll += Math.sin(t * 2 + 0.6) * 0.12 * lost - g.turnRate * 0.12 * up
+    out.headP -= go * 0.16 * up
+    // Its feet do not know what to do.
+    out.hindLz += Math.sin(t * 6) * 0.35 * up
+    out.hindRz -= Math.sin(t * 6) * 0.35 * up
+    out.browL += up * 0.25
+    out.browR += up * 0.25
+}
+
+/** On one wide foot. A ripple goes through the foot, the neck goes first, and what is on its back sways after it. */
+function slide(g: Going, at: Rhythm): void {
+    const { pose: out, carriage, speed, walkM, dtS } = g
+    const go = clamp01(speed / Math.max(0.05, walkM * 0.7))
+    at.cycle = (at.cycle + dtS * (0.3 + 0.55 * go)) % 1
+    const t = at.cycle * TAU
+    carriage.waveRad = 0.045 * go
+    carriage.wavePhase = t
+    out.squash += Math.sin(t) * 0.022 * go
+    out.reach += (0.22 + Math.sin(t) * 0.2) * go
+    out.headP -= Math.cos(t) * 0.07 * go
+    out.roll += Math.sin(t + 1) * (0.02 + 0.035 * g.gait.sway) * go
+    out.headR -= Math.sin(t + 0.4) * 0.07 * go
+    out.side += g.turnRate * 0.35
     out.pitch += g.lean * 0.4
 }

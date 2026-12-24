@@ -3,6 +3,7 @@ import { Vector3 } from 'three'
 
 import { clamp, clamp01, lerp, smoothstep } from '../core/rng.ts'
 import type { Looks } from '../looks/looks.ts'
+import type { Channel } from './pose.ts'
 import { Sculpt } from './sdf.ts'
 import type { BodyState } from './types.ts'
 
@@ -109,6 +110,26 @@ export interface FaceSizes {
 
 export const FACE: FaceSizes = { snout: 1, eyes: 1, up: 0, apart: 0, ears: 1, horns: 1, jaw: 0.52, grin: 0.98 }
 
+/** A part that one number of the pose turns: a door, a lid. Or one that it lets grow out of nothing. */
+export interface Hinge {
+    joint: number
+    channel: Channel
+    /** What the number is when the part begins to move, and when it is done. */
+    from: number
+    to: number
+    /** The axis that it turns about, and how many radians. With `size` it grows to its full size. */
+    axis: 'x' | 'y' | 'z' | 'size'
+    by: number
+}
+
+/** A wing of cloth: a root at the shoulder and a tip that comes after it. */
+export interface WingPlan {
+    side: 1 | -1
+    joints: [number, number]
+    /** The lower one of a pair moves a little later. */
+    low: boolean
+}
+
 export interface Frame {
     figure: Figure
     pelvis: number
@@ -121,9 +142,11 @@ export interface Frame {
     skullM: number
     /** Where a tail leaves the body and which way. */
     rump: { at: Vector3; dir: Vector3 }
-    /** Chains that hang around a floating body, and the ring they hang from. */
+    /** Chains that hang from a body or stand up on it, and the ring that a skirt hangs from. */
     skirts: number[][]
     skirtRing: { center: Vector3; radius: number; fall: number }
+    wings?: WingPlan[]
+    hinges?: Hinge[]
     /** How high it floats. Without this it is on the ground. */
     hoverM?: number
     /** One that rolls: the middle of the ball it makes. It turns about this point. */

@@ -50,6 +50,7 @@ export class Rig {
     /** How far it is along the back from the hips to the chest, for a body that draws itself together. */
     private readonly links: { y: number; z: number }[] = []
     private readonly bends: number[]
+    private drawn = false
 
     constructor(body: Body, manner: Manner) {
         this.body = body
@@ -176,10 +177,24 @@ export class Rig {
             for (const { upper } of body.limbs) {
                 upper.scale.setScalar(upper.parent === chest ? short / puff : short)
             }
-            pelvis.position.y -= manner.tuck.sink * tuck * heightM
+            pelvis.position.y -= manner.tuck.sink * tuck * body.size.crown.y
+            const in01 = 1 - (manner.tuck.draw ?? 0) * tuck
+            if (in01 < 1 || this.drawn) {
+                this.drawn = in01 < 1
+                this.drawTo(chest, in01)
+            }
         }
         if (manner.arch) {
             pelvis.position.z -= this.drawnIn(p.arch)
+        }
+
+        for (const { how, bone } of body.hinges) {
+            const on = clamp01((p[how.channel] - how.from) / (how.to - how.from))
+            if (how.axis === 'size') {
+                bone.scale.setScalar(Math.max(0.001, on))
+            } else {
+                bone.rotation[how.axis] = on * how.by
+            }
         }
 
         // The head keeps its own level, as a bird's does, but not perfectly.
@@ -213,10 +228,19 @@ export class Rig {
             joint.rotation.set((neckPitch - tilt) / m, (yaw * 0.42) / m, (roll * 0.35) / m, 'YXZ')
             const at = rest.get(joint)
             if (at) {
-                joint.position.set(at.x, at.y + reachM * 0.25, at.z + reachM)
+                const near = 1 - (manner.tuck?.draw ?? 0) * tuck
+                joint.position.set(at.x, at.y * near + reachM * 0.25, at.z * near + reachM)
             }
         }
         head.rotation.set(headPitch - neckPitch, yaw * 0.58, roll * 0.65, 'YXZ')
+    }
+
+    /** Puts a joint this much of its way from the one before it. */
+    private drawTo(bone: Bone, share: number): void {
+        const at = this.body.rest.get(bone)
+        if (at) {
+            bone.position.copy(at).multiplyScalar(share)
+        }
     }
 
     /** Half of what a body loses in length when it draws itself together, so that it does so about its middle. */
