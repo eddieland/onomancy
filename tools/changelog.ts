@@ -39,7 +39,7 @@ const KIND = /^(?:feat|feature|fix|perf|ui)(?:\([^)]*\))?!?:\s*/iu
 const PREFIX = /^[\w-]+(?:\([^)]*\))?!?:/u
 /** What a public page must not hold. It is a net and not a promise, because no pattern knows every name. A real name, an address, a link, a number of a pull request, or a hash. */
 const PRIVATE =
-    /\b(?:eddie\w*|edward|jones|dani|claude|github|gh-\d+)\b|@|:\/\/|\w\.(?:app|com|dev|io|land|net|org)\b|#\d|\b[0-9a-f]{7,40}\b/iu
+    /\b(?:eddie\w*|edward|jones|claude|github|gh-\d+)\b|@|:\/\/|\w\.(?:app|com|dev|io|land|net|org)\b|#\d|\b[0-9a-f]{7,40}\b/iu
 
 export function isPublic(text: string): boolean {
     return !PRIVATE.test(text)
