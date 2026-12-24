@@ -16,7 +16,7 @@ pnpm install
 pnpm check                                 # every gate except the harness
 pnpm exec vitest run test/money.test.ts    # one test file; -t "words" for one test
 pnpm fmt                                   # format, and remove unused imports
-pnpm harness                               # rewrites snapshots/; about 75 seconds
+pnpm harness                               # rewrites snapshots/; about a minute
 pnpm sim --seed 42 --policy balanced --until-death    # one life as text
 pnpm sim --play                            # the game as text, from stdin
 pnpm dev                                   # the ranch, on the address that it prints

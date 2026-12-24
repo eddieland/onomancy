@@ -9,6 +9,7 @@ therefore a readable diff of the game's balance.
 | `raising-loop.json` | Version 4. Per raising policy: the lifetime, peak-rank, final-money, final-stat-total, and techniques-known distributions, plus a `promotion` block and a `learned` block. It also holds the train-heavy against rest-heavy comparison and the design assertions. One creature per run, all on the reference keyword. |
 | `generations/chained-runs.json` | Version 3. The same kind of distributions per *disposition* and per generation, including techniques known at death. It also holds increments, cross-disposition comparisons, and the ten chained assertions. 2000 farms of 9 creatures each, all under `balanced`, all on the reference keyword. |
 | `character/character.json` | Version 1. The same hundred keywords under eight players, plus the habit grid. It holds one matchup per pair of answers, two for pastimes, every cell of the habit grid, and the seven character assertions. |
+| `breeds/breeds.json` | Version 1. The centre of every breed raised in eight ways. It holds fifteen measures with the mean of each breed and the leader, the measures that each breed leads, and the two breed assertions. |
 | `shrine/keyword-sweep.json` | Version 3. A hundred sampled keywords rather than one. It holds breed uniformity over two hash samples, an `origins` summary, one compact row per keyword, both corners of every breed, the ceiling spread, the three play blocks, the access experiment, and the eight sweep assertions. |
 
 Rules:
@@ -19,9 +20,9 @@ Rules:
 
 The committed files hold 5000 runs per policy and 2000 farms per disposition.
 They also hold 100 keywords at 40 seeds over ten policies, plus the access
-experiment. Everything runs at seed 1, and the whole run takes about
-seventy-five seconds. The split depends on the machine. The character mode is
-the largest share.
+experiment. Everything runs at seed 1. Each mode has a process of its own, and
+the whole run takes about a minute on four cores. The character mode is the
+longest.
 
 If that ever makes CI uncomfortable, pass `--runs`, `--chain-runs`, and
 `--keywords` there, and keep the committed values here. The CI dirty-tree
@@ -93,7 +94,7 @@ measure, and it is summarized per generation alongside `monthsToPeak`.
 The **perfect-climb share** is the fraction of a generation whose excess to
 rank `A` was 0. Once a generation sits at its floor, its climb order cannot
 improve. That is why the climb assertion switches from "improve" to "hold"
-above a 0.9 share.
+above a 0.67 share.
 
 The single snapshot does not move when the ratchet changes. The coach term is
 zero with an empty roster. The formula then reduces to the pre-ratchet one bit
@@ -177,7 +178,7 @@ in which two classes split everything and the third never wins. That is a
 dominance finding about the third class.
 
 `access` is the experiment that asks whether a breed's technique list is a
-costume. Take each ordered pair of breeds `(b, a)`. The harness seats `b`'s
+costume. Take a breed `b`, and one of the four breeds after it, `a`. The harness seats `b`'s
 **centre reading**, which is the reading every band cancels to. That reading is
 the breed itself. The harness then replaces the `breed` field with `a`. The
 creature therefore carries `b`'s stats, affinities, and lifespan, and `a`'s
@@ -224,6 +225,6 @@ says that the answer depends on the creature.
 `pastimes` holds `playful` and `idler` against `balanced`. `idler` loses to
 nearly every keyword, because it never trains.
 
-`habits` holds each habit's effect at full strength in eighteen cells, one per
+`habits` holds each habit's effect at full strength in a grid of cells, one per
 breed and training plan. `best` and `worst` are the two ends. A habit whose
 `worst` is near 0 is one that nobody would scold.

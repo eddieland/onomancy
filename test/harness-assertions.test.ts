@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { ChainedSamples, GenerationDistributions, TradeOffInput } from '@harness/assertions'
 import {
     accessDifferentiationAssertions,
+    breedAssertions,
     chainedMoneyBoundAssertions,
     characterAssertions,
     classLivenessAssertions,
@@ -14,6 +15,7 @@ import {
     ratchetClimbAssertions,
     tradeOffAssertions,
 } from '@harness/assertions'
+import { leaderOf } from '@harness/breeds'
 import {
     ANSWER_LIVENESS,
     CHARACTER_EFFECT_SIZE,
@@ -23,6 +25,7 @@ import {
     RANK_A_REACH_MAX,
     RANK_A_REACH_MIN,
     RATCHET_CAP_HIT_MAX,
+    BREED_LEAD_MIN,
     RATCHET_CEILING_SHARE,
     RATCHET_EFFECT_SIZE,
     RATCHET_GENERATIONS,
@@ -620,5 +623,31 @@ describe('the character assertions', () => {
         expect(failed({ ...good, habits: [...good.habits, { best: 1000, worst: 0 }] })).toEqual([
             'every-habit-has-two-sides',
         ])
+    })
+})
+
+const breedVerdicts = (leads: Record<string, string[]>, measures: number): Record<string, boolean> =>
+    Object.fromEntries(breedAssertions(leads, measures).map((row) => [row.id, row.passed]))
+
+describe('the breed assertions', () => {
+    it('pass when each breed leads something and none leads most', () => {
+        expect(breedVerdicts({ a: ['x'], b: ['y', 'z'], c: ['w'] }, 6)).toEqual({
+            'every-breed-is-best-at-something': true,
+            'no-breed-sweeps-the-field': true,
+        })
+    })
+
+    it('fail for a breed that leads nothing, and for one that leads too much', () => {
+        expect(breedVerdicts({ a: [], b: ['y'] }, 6)['every-breed-is-best-at-something']).toBe(false)
+        expect(breedVerdicts({ a: ['x'], b: ['y', 'z', 'w'] }, 6)['no-breed-sweeps-the-field']).toBe(false)
+        expect(breedVerdicts({}, 0)['every-breed-is-best-at-something']).toBe(false)
+    })
+
+    it('call nobody the leader of a tie, or of a lead too small to see', () => {
+        expect(leaderOf({ a: 5000, b: 5000 })).toBeNull()
+        expect(leaderOf({ a: 5000 + BREED_LEAD_MIN * 5 - 1, b: 5000 })).toBeNull()
+        expect(leaderOf({ a: 5000, b: 5000 + BREED_LEAD_MIN * 5 })).toBe('b')
+        expect(leaderOf({ a: 0, b: 0 })).toBeNull()
+        expect(leaderOf({})).toBeNull()
     })
 })

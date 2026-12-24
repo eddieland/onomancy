@@ -21,6 +21,7 @@ import { join } from 'node:path'
 import type { Content } from '@content/schema/index.ts'
 import { loadContent } from '@content/validate.ts'
 import { REFERENCE_KEYWORD } from '@harness/reference.ts'
+import type { Policy } from '@policies/index.ts'
 import { balanced } from '@policies/index.ts'
 import type { Session } from '@portal/index.ts'
 import { dispatch, moves, startSession } from '@portal/index.ts'
@@ -50,7 +51,7 @@ function atBoundary(state: State): boolean {
 }
 
 /**
- * Drives `balanced` and stops at the first month boundary where `done` holds.
+ * Drives a player, `balanced` unless told otherwise, and stops at the first month boundary where `done` holds.
  *
  * Checked at boundaries only, so every scene's log ends on a whole month and
  * the state a golden is taken on is one a player would actually be looking at.
@@ -59,6 +60,7 @@ function driveBalanced(
     session: Session,
     content: Content,
     done: (state: State) => boolean,
+    player: Policy = balanced,
     limit = MONTH_LIMIT,
 ): Session {
     let current = session
@@ -68,10 +70,10 @@ function driveBalanced(
         if (months > limit) {
             throw new Error('scenes: a driver ran past its month limit')
         }
-        const action = balanced(current.state, content)
+        const action = player(current.state, content)
         const next = dispatch(current, action)
         if (next === current) {
-            throw new Error(`scenes: balanced stalled at month ${String(current.state.month)}`)
+            throw new Error(`scenes: the player stalled at month ${String(current.state.month)}`)
         }
         if (action.type === 'advance_month') {
             months += 1
@@ -179,6 +181,13 @@ function toMoment(content: Content): Session {
     throw new Error('scenes: the creature never did anything')
 }
 
+/** `balanced`, but in a month of training it goes where the creature can still learn something. */
+const curious: Policy = (state, content) => {
+    const action = balanced(state, content)
+    const drill = techniqueProspects(state.creature, content)[0]?.drill
+    return action.type === 'train' && drill !== undefined ? { ...action, drill } : action
+}
+
 /** The farm at its creature's death, driven by `balanced`. */
 function toDeath(content: Content): Session {
     return driveBalanced(fresh(content), content, (state) => state.creature.lifespan === 0)
@@ -206,6 +215,7 @@ const SPECS: readonly SceneSpec[] = [
                 fresh(content),
                 content,
                 (state) => techniqueProspects(state.creature, content).length === 0,
+                curious,
             ),
         }),
     },

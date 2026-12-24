@@ -2,8 +2,8 @@
 
 The Monte Carlo balance harness. This is the real test suite (ADR 0004).
 
-It has four modes, and all of them run by default
-(`--mode single | chained | sweep | character | all`).
+It has five modes, and all of them run by default
+(`--mode single | chained | sweep | character | breeds | all`).
 
 - **single** runs `--runs` lifecycles per raising policy (default 5000) over
   the same seed set. It writes `snapshots/raising-loop.json`. One creature per
@@ -28,7 +28,7 @@ It has four modes, and all of them run by default
   `strike` is the stance the reference cadences already enter in.
 
 - **character** runs the same sampled keywords under eight players, and each
-  habit under eighteen cells (`--habit-runs`, default 100). It writes
+  habit under six cells for each breed (`--habit-runs`, default 100). It writes
   `snapshots/character/character.json`. This mode asks whether there is one
   right way to treat a creature.
 
@@ -39,10 +39,15 @@ It has four modes, and all of them run by default
   `idler`. The habit grid holds one habit at full strength for a whole life. It
   covers the centre of every breed under six training plans.
 
-All four modes collect the distributions the sim can currently produce. They
+- **breeds** raises the centre of every breed in eight ways, over
+  `--breed-runs` seeds (default 100). It writes `snapshots/breeds/breeds.json`.
+  This mode asks whether each breed is the best at something, and whether one is
+  the best at most things.
+
+All five modes collect the distributions the sim can currently produce. They
 assert on those distributions. They write committed JSON snapshots to
 `snapshots/`, which are diffed on every change. The exit code is the verdict
-across all four files.
+across all five files.
 
 Single and chained mode run on the **reference keyword**. The shrine is the
 only door, so a fixture is a keyword rather than a breed id. `--keyword <s>`
@@ -58,6 +63,7 @@ to be a number in that snapshot.
 | `reference.ts` | `REFERENCE_KEYWORD`. The one fixture single mode, chained mode, and the CLI share. Fixed blind, and not to be changed on account of what it reads to. |
 | `sweep.ts` | The three keyword samples, the per-keyword runs, the breed corners and centres, the access experiment, and every statistic the sweep snapshot carries. |
 | `character.ts` | The answer and pastime matchups, the habit grid, and the snapshot of both. |
+| `breeds.ts` | The measures of the breeds mode, and who leads each one. |
 | `generations.ts` | One farm, several creatures. Per-creature records dated from each arrival, the climb order, and the calendar's floor on the climb. |
 | `stats.ts` | Nearest-rank percentile summaries and Cliff's delta. Integers only. |
 | `targets.ts` | Assertion thresholds, mirrored from the balance targets table in `docs/balance.md`. |
@@ -83,13 +89,10 @@ every month. The perfect-climb age is the age at which it would hold rank `A`.
 Once a generation sits at that floor, its climb order cannot improve. That is
 why the climb assertion has a ceiling clause.
 
-The harness is single-threaded on purpose. The whole run finishes in about
-seventy-five seconds at the defaults. Before the character rules it took
-twenty. About half of the increase is the character mode. The rest is the cost
-of a longer month in every mode. `worker_threads` would therefore be complexity
-bought with nothing (`AGENTS.md`, "What NOT to build"). If that ever gets
-uncomfortable, `--chain-runs` and `--keywords` are the knobs. ADR 0004 expects
-this cost to arrive eventually. It has not arrived.
+Each mode is single-threaded. `--mode all` starts one process for each mode, all
+at the same time. It prints what each one says when it is done. The whole run
+takes about a minute on four cores. More breeds make the sweep and the character
+mode longer. `--chain-runs` and `--keywords` are the knobs.
 
 The sweep's **corners** and **centres** are one exception. They are the one
 place the harness assembles a state rather than asking the sim for one. A
@@ -100,21 +103,21 @@ point that would seat one. Such an entry point would let any client seat any
 creature. It would make the shrine a suggestion. A state is plain data, so
 `sweep.ts` builds the farm itself and `runLifecycleFrom` drives it.
 
-The **access experiment** is what those centres are for. For each ordered pair
-of breeds `(b, a)`, it seats `b`'s centre reading with its `breed` field
+The **access experiment** is what those centres are for. For each breed `b`,
+and each of the four breeds after it in content order as `a`, it seats `b`'s centre reading with its `breed` field
 replaced by `a`. The creature therefore has `b`'s stats, affinities, and
 lifespan, and `a`'s innate list and learning access. It runs the cell under
 the three stance policies, on the same paired seeds as everything else. Each
 cell is scored under its own decided best stance. When a cell decides none, it
 is scored under the first in the tie-broken order. Each breed's row is the
 largest absolute Cliff's delta any other access produced against its own. The
-diagonal cell is the control its row is read against.
+cell under its own access is the control its row is read against.
 
 The claim is that no breed's technique list is a costume. Hold a breed's stats
 still, hand it another breed's list, and how far it climbs has to change.
-A cell gets five seeds for each one a keyword gets. Three breeds, three
-stances, and two hundred seeds is about five thousand lifecycles. The row is a
-minimum over three breeds, so it has no population to average over. At forty
+A cell gets five seeds for each one a keyword gets. Five breeds, five
+lists, three stances, and two hundred seeds is fifteen thousand lifecycles. The
+row is a minimum over a few breeds, so it has no population to average over. At forty
 seeds it read the harness seed more than the content (ADR 0017).
 
 Both technique rows are read on the **climb order**, as the drill and cadence

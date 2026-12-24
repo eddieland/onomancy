@@ -4,7 +4,7 @@
     {
       "id": "loam-strider",
       "name": "Loam Strider",
-      "baseStats": { "might": 25, "guard": 25, "pace": 25, "wit": 25, "grit": 25, "poise": 25 },
+      "baseStats": { "might": 28, "guard": 28, "pace": 28, "wit": 28, "grit": 28, "poise": 28 },
       "affinity": { "might": 1000, "guard": 1000, "pace": 1000, "wit": 1000, "grit": 1000, "poise": 1000 },
       "lifespanMonths": 72,
       "baseWeight": 42
@@ -20,10 +20,26 @@
     {
       "id": "mirefox",
       "name": "Mirefox",
-      "baseStats": { "might": 18, "guard": 22, "pace": 30, "wit": 30, "grit": 20, "poise": 26 },
-      "affinity": { "might": 800, "guard": 900, "pace": 1300, "wit": 1250, "grit": 850, "poise": 1100 },
+      "baseStats": { "might": 13, "guard": 17, "pace": 30, "wit": 30, "grit": 16, "poise": 26 },
+      "affinity": { "might": 700, "guard": 800, "pace": 1230, "wit": 1220, "grit": 730, "poise": 1050 },
       "lifespanMonths": 84,
       "baseWeight": 30
+    },
+    {
+      "id": "rollick",
+      "name": "Rollick",
+      "baseStats": { "might": 29, "guard": 22, "pace": 37, "wit": 14, "grit": 33, "poise": 14 },
+      "affinity": { "might": 1150, "guard": 900, "pace": 1380, "wit": 650, "grit": 1320, "poise": 650 },
+      "lifespanMonths": 64,
+      "baseWeight": 36
+    },
+    {
+      "id": "longsock",
+      "name": "Longsock",
+      "baseStats": { "might": 19, "guard": 30, "pace": 18, "wit": 30, "grit": 28, "poise": 34 },
+      "affinity": { "might": 800, "guard": 1250, "pace": 800, "wit": 1200, "grit": 1100, "poise": 1250 },
+      "lifespanMonths": 88,
+      "baseWeight": 24
     }
   ]
 }

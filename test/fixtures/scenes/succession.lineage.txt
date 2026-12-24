@@ -1,11 +1,9 @@
 lineage
   lineage.past.0.generation  0
   lineage.past.0.keyword  "reference"
-  lineage.past.0.breed  "loam-strider"
-  lineage.past.0.breedName  "Loam Strider"
-  lineage.past.0.months  63
-  lineage.past.0.rank  "B"
+  lineage.past.0.breed  "ashvane"
+  lineage.past.0.breedName  "Ashvane"
+  lineage.past.0.months  50
+  lineage.past.0.rank  "A"
   lineage.past.0.legacy  "coach"
-  lineage.past.0.habit.habit  "napping"
-  lineage.past.0.habit.name  "Napping"
-  lineage.past.0.habit.strength  8
+  lineage.past.0.habit  null

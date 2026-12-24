@@ -65,6 +65,10 @@ export const CHANNELS = {
     tailSide: 3.4,
     tailCurl: 3,
     wag: 3,
+    /** 1 is all of it hidden: in a ball, in a shell, or under the ground. `Manner.tuck` says how a plan hides. */
+    tuck: 4,
+    /** A long body draws itself together (above 0) or lies out straight, in radians. */
+    arch: 5,
     /** Skirts lift away from the body. */
     flare: 3,
     /** The face, as `Face` in body.ts has it. */

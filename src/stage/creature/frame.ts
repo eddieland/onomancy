@@ -85,6 +85,10 @@ export interface Figure {
     lie: [number, number, number]
     /** Its belly is in front and its back is behind, and not below and above. */
     frontFirst?: boolean
+    /** Its stripes are knitted: even rings along its back, from the rump to the crown. How many. */
+    rings?: number
+    /** Its hips are as pale as its belly, so that they are no holes in it when its legs are in. */
+    paleHips?: boolean
     face: FaceSizes
 }
 
@@ -120,6 +124,12 @@ export interface Frame {
     /** Chains that hang around a floating body, and the ring they hang from. */
     skirts: number[][]
     skirtRing: { center: Vector3; radius: number; fall: number }
+    /** How high it floats. Without this it is on the ground. */
+    hoverM?: number
+    /** One that rolls: the middle of the ball it makes. It turns about this point. */
+    ball?: Vector3
+    /** How far the burrs on its back and its crown keep the ball off the ground. */
+    burrM?: number
     /** The line of the back, front (0) to rear (1): rays that come in from outside. `across` is -1 to 1. */
     backRay: (t: number, across: number) => { from: Vector3; dir: Vector3 }
     /** Pelvis to skull, for patterns that follow the body. */

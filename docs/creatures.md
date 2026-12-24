@@ -3,6 +3,20 @@
 Any word gives a creature. The breed gives it one of a few body plans. The word
 decides everything else about it.
 
+![Three creatures of each breed](images/creatures.jpg)
+
+From the left:
+
+| Breed | Its shadow | How it moves | What it wants |
+| --- | --- | --- | --- |
+| Loam Strider | a loaf on four short legs | plods | that nothing changes |
+| Ashvane | tall, on two legs | struts | applause |
+| Mirefox | high shoulders and a tail | slinks | your sandwich |
+| Rollick | a ball of blunt burrs | rolls, and rolls too far | to arrive first |
+| Longsock | a long sock with a cuff and a loose toe | inches | to find its other half |
+
+Each breed has one plan. A child tells the plans apart by their shadows.
+
 ## How a creature is made
 
 `Looks` (`src/stage/looks/looks.ts`) is plain data. It names a plan, the parts
@@ -33,10 +47,29 @@ them. `pnpm herd --query 'angle=62&flat=1'` shows their shadows.
 2. Name it in `src/stage/looks/looks.ts`: `PlanId`, `PLANS`, `PARTS`,
    `PLAN_NAMES`, and the comment at the top. `PARTS` says which ears, horns,
    tails, backs, and mouths suit it.
-3. Give it to a breed in `src/ranch/cast.json`.
-4. Say how many feet it has in `test/stage-creature.test.ts`. When it can slide,
+3. Give it a breed in `src/content/data/breeds.json` and three techniques in
+   `techniques.json`, one of each class. Give the breed its plan, coats,
+   palettes, and three lines in `src/ranch/cast.json`.
+4. Run `pnpm harness`. `snapshots/breeds/breeds.json` says what each breed leads.
+   The breed must lead something. Give it one high stat, a drill that teaches
+   its best move, or a long life. Do not make it good at everything.
+5. A new breed changes what most words give. Add 1 to `SAVE_VERSION`
+   (`src/portal/save.ts`), so that no farm turns into another one. Older farms and
+   older links then do not open. Say so in the pull request. `test/README.md`
+   names the fixtures that move.
+6. Say how many feet it has in `test/stage-creature.test.ts`. When it can slide,
    add it to the walking test in `test/stage-alive.test.ts`.
-5. Look at it: `pnpm shot 'lab.html?view=sheet&words=…'` for the body, and
+7. Look at it: `pnpm shot 'lab.html?view=sheet&words=…'` for the body, and
    `view=alive&plan=<id>&act=nap,eat,play` or `&walk=1` for how it moves.
 
-`src/stage/looks/words.ts` can tie a word to it, for the lab and for the game.
+Most plans need no new machinery. These parts of a `manner` do the unusual work:
+
+| Field | What it does |
+| --- | --- |
+| `gait` | `step` walks, `swim` floats, `roll` turns the body over, `inch` arches it |
+| `tuck` | hides the limbs and the head, for a ball, a shell, or a coil |
+| `arch`, `bends` | say how much each joint of the back bends |
+| `rears` | how far a plan without legs lifts its front to sit |
+
+`src/stage/looks/words.ts` can tie a word to a plan, for the lab. In the game the
+breed decides, because each breed has one plan.

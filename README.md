@@ -129,7 +129,7 @@ unambiguous prefix. Play mode is deterministic under a scripted stdin, so a
 script and its output make a committed golden. It is also the surface an agent
 reads. See [`src/cli/README.md`](src/cli/README.md) for the grammar.
 
-`pnpm harness` runs all four modes:
+`pnpm harness` runs all five modes, at the same time:
 
 - 5000 lifecycles per raising policy, into `snapshots/raising-loop.json`
 - 2000 nine-generation farms per disposition, into
@@ -138,9 +138,11 @@ reads. See [`src/cli/README.md`](src/cli/README.md) for the grammar.
   `snapshots/shrine/keyword-sweep.json`
 - the same keywords under eight players, plus a grid of habits, into
   `snapshots/character/character.json`
+- the centre of every breed raised in eight ways, into
+  `snapshots/breeds/breeds.json`
 
 The harness exits non-zero if a design assertion fails in any of them. None
-currently do. The whole run takes about seventy-five seconds. The first two modes
+currently do. The whole run takes about a minute. The first two modes
 run on a fixed reference keyword, and they say so in their headers.
 `--keyword <s>` runs another creature. Like `--policy <name>`, it prints its
 summaries and writes nothing.
@@ -162,7 +164,7 @@ and techniques are all in. That means:
 - a coach roster and offspring inheritance
 - a frozen keyword hash that seats every creature in the game
 - three scripted raising policies and four dispositions
-- the balance harness in four modes, and the headless CLI
+- the balance harness in five modes, and the headless CLI
 
 There is no targeting. The game is playable by hand in two places.
 The ranch (`src/ranch`) shows a creature, its ranch, and its battles in 3D.
@@ -271,8 +273,8 @@ summary. It does so for every policy, number for number. The shrine changed
 nothing about the raising game itself. It changed who plays it.
 
 Two things moved that are worth knowing. The reference keyword's creature is
-not the old default breed. It is a loam-strider, read 8 months short of its
-breed's lifespan. Both existing snapshots therefore regenerated once. Every
+not the old default breed. It was a loam-strider, read 8 months short of its
+breed's lifespan, while there were three breeds. Both existing snapshots therefore regenerated once. Every
 existing assertion still passed on it. No threshold and no tuning key moved.
 `balanced-reaches-rank-a` fell from 0.17 to 0.097, against a range of 0.05 to
 0.40.
@@ -494,8 +496,9 @@ still holds, and the fifty pinned resolver vectors still replay bit for bit.
 
 **A breed's kit points at a stance.** Each breed now holds one exclusive
 technique in each class, beside the innate blow. The weights make a different
-class the best one for each breed. The loam-strider wards, the ashvane
-strikes, and the mirefox feints. Content validation rejects a breed with
+class the best one for each breed. With three breeds, the loam-strider warded,
+the ashvane struck, and the mirefox feinted. `snapshots/breeds/breeds.json` says
+who leads each class now. Content validation rejects a breed with
 nothing in a class. Selection falls through, so such a breed would fight two
 of its three stances identically. The liveness row would then read a tie as a
 preference. The learning thresholds are cut too. The reference creature used

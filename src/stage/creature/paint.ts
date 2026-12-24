@@ -87,6 +87,7 @@ export class Painter {
     private readonly life: Life
     private readonly salt: number
     private readonly under: [number, number, number]
+    private readonly hipM: number
     private readonly mix = new Color()
     /** The marking field at the last point asked about. */
     lastField = 0
@@ -99,6 +100,7 @@ export class Painter {
         this.life = life
         this.salt = looks.seed % 9973
         this.under = frame.figure.under
+        this.hipM = frame.figure.paleHips ? head.center.y * 0.72 : 0
         this.wear = looks.dress ? wearOf(looks.dress, frame) : null
         const { palette } = looks
         const base = new Color(palette.base)
@@ -183,6 +185,11 @@ export class Painter {
                 return ramp(lerp(body, face, onHead) + wobble * 0.14 - 0.06, 0.32) * cover
             }
             case 'stripes': {
+                const { rings } = frame.figure
+                if (rings !== undefined) {
+                    const at = lerp(this.along(p), 0.5, onHead)
+                    return ramp(Math.sin(at * rings * Math.PI * 2) - 0.1, 0.7) * (1 - onHead * 0.9)
+                }
                 const t = this.along(p)
                 const wave = Math.sin(t * (24 + (salt % 5) * 4) + wobble * 3.4 + Math.abs(p.x) * 5)
                 const brow = Math.sin((p.x / head.radius) * 11 + wobble * 1.5) * smoothstep(0.25, 0.6, n.y)
@@ -241,7 +248,8 @@ export class Painter {
         const pale =
             smoothstep(0.22, 0.56, down + soft * 0.35) * (1 - onLimb) * (1 - onHead) +
             smoothstep(0.25, 0.7, throat + soft * 0.3) * onHead +
-            smoothstep(0.35, 0.8, -n.x * Math.sign(p.x)) * region.limb * 0.55
+            smoothstep(0.35, 0.8, -n.x * Math.sign(p.x)) * region.limb * 0.55 +
+            (this.hipM > 0 ? smoothstep(this.hipM, this.hipM * 0.7, p.y) * region.limb : 0)
         out.lerp(paints.belly, clamp01(pale) * 0.9)
         out.lerp(paints.belly, region.muzzle * (looks.mouth === 'wide' || looks.mouth === 'tusks' ? 0.45 : 0.72))
 

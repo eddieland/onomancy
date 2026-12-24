@@ -6,14 +6,25 @@ import { Rng, clamp, clamp01, lerp } from '../core/rng.ts'
  * The ways to be put together. `creature/plans/` has one file for each.
  * trundle: a heavy four-legged loaf. stilt: long legs, long neck, stub wings. dawdle: long, low, six short legs.
  * gawp: all mouth, squatting on big forearms. skulk: high shoulders, low head, long tail. drift: no legs, floats,
- * trailing skirts. lump: upright on short legs, a belly and long arms.
+ * trailing skirts. lump: upright on short legs, a belly and long arms. tumble: a ball in burrs, with a face on it.
+ * inch: a long sock without legs.
  * And one more for people. folk: upright, clothed, with a nose and hair. See `Dress`.
  */
-export type PlanId = 'trundle' | 'stilt' | 'dawdle' | 'gawp' | 'skulk' | 'drift' | 'lump' | 'folk'
+export type PlanId = 'trundle' | 'stilt' | 'dawdle' | 'gawp' | 'skulk' | 'drift' | 'lump' | 'folk' | 'tumble' | 'inch'
 /** The dice choose among these. `folk` is a person, and a person is only ever made on purpose. */
-export const PLANS: readonly PlanId[] = ['trundle', 'stilt', 'dawdle', 'gawp', 'skulk', 'drift', 'lump']
+export const PLANS: readonly PlanId[] = [
+    'trundle',
+    'stilt',
+    'dawdle',
+    'gawp',
+    'skulk',
+    'drift',
+    'lump',
+    'tumble',
+    'inch',
+]
 
-export type CoatId = 'plush' | 'shaggy' | 'slick' | 'plated' | 'downy'
+export type CoatId = 'plush' | 'shaggy' | 'slick' | 'plated' | 'downy' | 'felt'
 export type PatternId = 'plain' | 'saddle' | 'spots' | 'stripes' | 'mask' | 'dapple' | 'socks'
 export type EarId = 'none' | 'round' | 'long' | 'droop' | 'tuft' | 'fin' | 'leaf'
 export type HornId = 'none' | 'nubs' | 'curl' | 'prong' | 'antler' | 'single'
@@ -95,7 +106,12 @@ export interface Shape {
     belly: number
 }
 
+/** Kinds of throat, as animals have them. `voice.ts` says how each one sounds. */
+export type ThroatId = 'clear' | 'flute' | 'reed' | 'purr' | 'bleat' | 'croak'
+
 export interface Voice {
+    /** The throat that its plan has. Without this the numbers below choose one. */
+    throat?: ThroatId
     /** Fundamental of the grown animal, Hz. Hatchlings are higher, elders a little lower. */
     pitchHz: number
     /** 0 pure, 1 gravel. */
@@ -147,7 +163,20 @@ export interface Looks {
 }
 
 /** Which parts look right on which plan. The dice choose among these only. */
-const PARTS: Record<PlanId, { ears: EarId[]; horns: HornId[]; tail: TailId[]; back: BackId[]; mouth: MouthId[] }> = {
+interface Parts {
+    ears: EarId[]
+    horns: HornId[]
+    tail: TailId[]
+    back: BackId[]
+    mouth: MouthId[]
+    /** Where not every coat or pattern suits it. */
+    coat?: CoatId[]
+    pattern?: PatternId[]
+    /** Its throat, and the pitch of a grown one, in Hz: low to high. */
+    voice?: { throat: ThroatId; pitchHz: [number, number] }
+}
+
+const PARTS: Record<PlanId, Parts> = {
     trundle: {
         ears: ['round', 'droop', 'tuft', 'leaf'],
         horns: ['none', 'nubs', 'curl', 'single', 'antler'],
@@ -197,10 +226,37 @@ const PARTS: Record<PlanId, { ears: EarId[]; horns: HornId[]; tail: TailId[]; ba
         back: ['none', 'moss', 'mane', 'caps', 'stones', 'quills', 'blooms'],
         mouth: ['jowl', 'tusks', 'muzzle', 'button', 'wide'],
     },
+    tumble: {
+        ears: ['none', 'round', 'leaf', 'tuft', 'droop'],
+        horns: ['none', 'none', 'none', 'nubs', 'single'],
+        tail: ['none', 'none', 'stub', 'curl'],
+        back: ['none'],
+        mouth: ['button', 'wide', 'muzzle', 'beak'],
+        voice: { throat: 'bleat', pitchHz: [230, 380] },
+    },
+    inch: {
+        ears: ['none', 'none', 'round', 'tuft', 'leaf'],
+        horns: ['none', 'none', 'none', 'nubs'],
+        tail: ['none'],
+        back: ['none'],
+        mouth: ['button', 'wide', 'muzzle'],
+        coat: ['felt'],
+        pattern: ['stripes', 'stripes', 'stripes', 'spots', 'dapple', 'plain'],
+        voice: { throat: 'flute', pitchHz: [125, 215] },
+    },
     folk: { ears: ['none'], horns: ['none'], tail: ['none'], back: ['none'], mouth: ['lips'] },
 }
 
+/** Felt is for the plans that are made of cloth. */
 export const COATS: readonly CoatId[] = ['plush', 'shaggy', 'slick', 'plated', 'downy']
+/** The coats that suit a plan. */
+export const coatsOf = (plan: PlanId): readonly CoatId[] => PARTS[plan].coat ?? COATS
+/** Whether a tail or a growth on the back is one that a plan can have. */
+export const suitsPlan = (plan: PlanId, what: 'tail' | 'back', id: string): boolean =>
+    PARTS[plan][what].some((own) => own === id)
+/** The patterns that suit a plan. */
+export const patternsOf = (plan: PlanId): readonly PatternId[] => PARTS[plan].pattern ?? PATTERNS
+const PATTERNS: readonly PatternId[] = ['plain', 'saddle', 'spots', 'stripes', 'mask', 'dapple', 'socks']
 export const BACKS: readonly BackId[] = [
     'none',
     'moss',
@@ -263,6 +319,7 @@ export function completeLooks(input: LooksInput): Looks {
     const palette = typeof wanted === 'object' ? wanted : (PALETTES.find((p) => p.id === wanted) ?? dice.pick(PALETTES))
     const throat = root.fork('voice')
     const small = clamp01((1.3 - shape.size) / 0.5)
+    const [lowHz, highHz] = parts.voice?.pitchHz ?? [95, 420]
     return {
         seed: input.seed,
         plan,
@@ -270,10 +327,10 @@ export function completeLooks(input: LooksInput): Looks {
         coat:
             input.coat ??
             dice.weighted(
-                COATS,
-                (c) => ({ plush: 3, shaggy: 2 - round, slick: 1.4, plated: 1.6 - round, downy: 1.2 })[c],
+                coatsOf(plan),
+                (c) => ({ plush: 3, shaggy: 2 - round, slick: 1.4, plated: 1.6 - round, downy: 1.2, felt: 1 })[c],
             ),
-        pattern: input.pattern ?? dice.pick(['plain', 'saddle', 'spots', 'stripes', 'mask', 'dapple', 'socks']),
+        pattern: input.pattern ?? dice.pick(parts.pattern ?? PATTERNS),
         patternAmount: input.patternAmount ?? dice.range(0.35, 0.9),
         ears: input.ears ?? dice.pick(parts.ears),
         horns: input.horns ?? dice.weighted(parts.horns, (h) => (h === 'none' ? 1 : 0.5 + pointed)),
@@ -293,7 +350,8 @@ export function completeLooks(input: LooksInput): Looks {
         palette: typeof wanted === 'object' ? palette : tint(palette, dice.range(-0.022, 0.022)),
         temperament,
         voice: {
-            pitchHz: Math.round(lerp(95, 420, clamp01(0.1 + small * 0.55 + throat.bell() * 0.35))),
+            ...(parts.voice ? { throat: parts.voice.throat } : {}),
+            pitchHz: Math.round(lerp(lowHz, highHz, clamp01(0.1 + small * 0.55 + throat.bell() * 0.35))),
             rasp: clamp01(0.15 + pointed * 0.35 + throat.bell() * 0.3),
             wobble: clamp01(0.35 - temperament.bold * 0.2 + throat.bell() * 0.4),
             bright: clamp01(0.5 + throat.bell() * 0.4),
@@ -333,6 +391,8 @@ export const PLAN_NAMES: Record<PlanId, string> = {
     drift: 'Drift',
     lump: 'Lump',
     folk: 'Folk',
+    tumble: 'Tumble',
+    inch: 'Inch',
 }
 
 function gaitFrom(t: Temperament, shape: Shape, rng: Rng): Gait {

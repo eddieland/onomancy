@@ -26,7 +26,7 @@ export interface Plan {
  */
 export interface Manner {
     /** How it moves from place to place. `gaits.ts` has them all. */
-    gait: 'step' | 'swim'
+    gait: 'step' | 'swim' | 'roll' | 'inch'
     /** It stays above the ground, so a slope does not tilt it. */
     airborne: boolean
     upright: boolean
@@ -62,8 +62,33 @@ export interface Manner {
     headBob: number
     /** What its arms or wings do while it walks. */
     arms: 'none' | 'swing' | 'flap'
+    /** How it hides. One that does not say cannot. */
+    tuck?: Tuck
+    /** How much of a bend each joint of the back takes, from the hips to the chest. All the same without this. */
+    bends?: number[]
+    /** What `arch` does to each joint of the back. The numbers add up to 0, so that the chest stays level. */
+    arch?: number[]
+    /** Radians the front comes up when one without legs sits. */
+    rears?: number
     /** What it scratches itself with. */
     scratch: 'hand' | 'foot'
+}
+
+/** Radians that the slopes of an inching body stand at: stretched out, drawn together, and as it is built. */
+export const ARCH = [0.22, 1.2] as const
+export const ARCH_REST = 0.8
+
+export interface Tuck {
+    /** Part of their length that arms and legs lose. */
+    limbs: number
+    /** Where the head goes, in skull radii: ahead and up. */
+    head: [number, number]
+    /** Part of its size that the head loses. */
+    small: number
+    /** How far all of it sinks, in body heights. */
+    sink: number
+    /** Radians that each joint of the back curls down and to the side. */
+    curl: [number, number]
 }
 
 /** An ordinary walk. A plan says where it differs. */

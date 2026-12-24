@@ -4,6 +4,7 @@ import { Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 import { clamp, clamp01 } from '../core/rng.ts'
 import type { Body, Limb } from './body.ts'
 import type { Manner } from './plan.ts'
+import { ARCH } from './plan.ts'
 import type { Pose } from './pose.ts'
 import { newPose } from './pose.ts'
 
@@ -38,17 +39,27 @@ export class Rig {
     readonly hipM: number
     /** Meters the body goes over one planted foot at a walk. */
     readonly travelM: number
+    /** Meters an inching body gains with each step. */
+    readonly drawM: number
     private readonly sitDropM: number
     private readonly sitPitch: number
     /** How much of the plan's bow brings this body's mouth to the ground. */
     private bowK = 1
     private readonly back: Bone[]
     private readonly chestScaleOf: Bone[] = []
+    /** How far it is along the back from the hips to the chest, for a body that draws itself together. */
+    private readonly links: { y: number; z: number }[] = []
+    private readonly bends: number[]
 
     constructor(body: Body, manner: Manner) {
         this.body = body
         this.manner = manner
         this.back = [...body.spine, body.chest]
+        this.bends = manner.bends ?? this.back.map(() => 1 / this.back.length)
+        for (const bone of this.back) {
+            const { y, z } = body.rest.get(bone) ?? bone.position
+            this.links.push({ y, z })
+        }
         const { heightM, middle, hoverM } = body.size
         body.group.position.set(0, 0, -middle.z)
         const skin = body.group.children.find((child) => child.name === 'creature-skin')
@@ -79,6 +90,9 @@ export class Rig {
         if (hoverM > 0) {
             this.sitDropM = hoverM * 0.7
             this.sitPitch = 0
+        } else if (legs.length === 0) {
+            this.sitDropM = 0
+            this.sitPitch = -(manner.rears ?? 0)
         } else if (manner.upright) {
             this.sitDropM = this.clearM * 0.98
             this.sitPitch = -0.06
@@ -97,6 +111,14 @@ export class Rig {
             }
         }
         this.chestScaleOf.push(body.neck[0] ?? body.head)
+        // Only its two slopes change the length: from flat to steep, and back.
+        let slopeM = 0
+        let turn = 0
+        for (const [i, { y, z }] of this.links.entries()) {
+            slopeM += turn === 0 ? 0 : Math.hypot(y, z)
+            turn += manner.arch?.[i] ?? 0
+        }
+        this.drawM = 2 * slopeM * (Math.cos(ARCH[0]) - Math.cos(ARCH[1]))
         this.measureBow()
     }
 
@@ -123,10 +145,24 @@ export class Rig {
         pelvis.rotation.set(pitch * manner.hips, p.yaw + helpYaw * 0.4, p.roll, 'YXZ')
 
         const n = back.length
-        const bend = (pitch * (1 - manner.hips) + p.bend) / n
+        const bend = pitch * (1 - manner.hips) + p.bend
+        const tuck = manner.tuck ? clamp01(p.tuck) : 0
+        const [curl, coil] = manner.tuck?.curl ?? NO_CURL
+        let slope = 0
         for (let i = 0; i < n; i++) {
             const wave = c.waveRad * Math.sin(c.wavePhase - (i + 1) * 1.25)
-            back[i].rotation.set(bend, (p.side + helpYaw * 0.6) / n + wave, (p.twist + p.roll * -0.25) / n, 'YXZ')
+            const down = bend * this.bends[i] + (manner.arch?.[i] ?? 0) * p.arch + curl * tuck
+            back[i].rotation.set(
+                slope + down,
+                (p.side + helpYaw * 0.6) / n + wave + coil * tuck,
+                (p.twist + p.roll * -0.25) / n,
+                'YXZ',
+            )
+            if (manner.arch) {
+                // It curls to the side flat on the ground, whichever way this part of it slopes.
+                back[i].quaternion.premultiply(turned.setFromAxisAngle(X, -slope))
+                slope += down
+            }
         }
         const first = back[0]
         first.scale.setScalar(c.breath)
@@ -135,6 +171,16 @@ export class Rig {
         for (const bone of this.chestScaleOf) {
             bone.scale.setScalar(1 / puff)
         }
+        if (manner.tuck) {
+            const short = 1 - manner.tuck.limbs * tuck
+            for (const { upper } of body.limbs) {
+                upper.scale.setScalar(upper.parent === chest ? short / puff : short)
+            }
+            pelvis.position.y -= manner.tuck.sink * tuck * heightM
+        }
+        if (manner.arch) {
+            pelvis.position.z -= this.drawnIn(p.arch)
+        }
 
         // The head keeps its own level, as a bird's does, but not perfectly.
         const tilt = (pitch + p.bend) * 0.9
@@ -142,6 +188,15 @@ export class Rig {
         const yaw = inHead - (p.yaw + p.side) * 0.5
         const roll = p.headR - (p.roll * 0.75 + p.twist) * 0.7
         const m = neck.length
+        if (manner.tuck) {
+            const { small, head: into } = manner.tuck
+            const at = rest.get(head)
+            const by = tuck * body.size.headM
+            if (at) {
+                head.position.set(at.x, at.y + into[1] * by, at.z + into[0] * by)
+            }
+            head.scale.setScalar((1 - small * tuck) / (m === 0 ? puff : 1))
+        }
         if (m === 0) {
             head.rotation.set(
                 clamp(headPitch * 0.75 - tilt * 0.8, -0.5, 0.5),
@@ -162,6 +217,19 @@ export class Rig {
             }
         }
         head.rotation.set(headPitch - neckPitch, yaw * 0.58, roll * 0.65, 'YXZ')
+    }
+
+    /** Half of what a body loses in length when it draws itself together, so that it does so about its middle. */
+    private drawnIn(arch: number): number {
+        const by = this.manner.arch ?? []
+        let turn = 0
+        let short = 0
+        for (let i = 0; i < this.links.length; i++) {
+            const { y, z } = this.links[i]
+            short += y * Math.sin(turn) + z * Math.cos(turn) - z
+            turn += (by[i] ?? 0) * arch
+        }
+        return short / 2
     }
 
     /** A point that is fixed to the head, in the world. Matrices must be up to date. */
@@ -228,7 +296,10 @@ const shin = new Vector3()
 const restDir = new Vector3()
 const parentTurn = new Quaternion()
 const other = new Quaternion()
+const X = new Vector3(1, 0, 0)
+const turned = new Quaternion()
 const NONE = new Quaternion()
+const NO_CURL = [0, 0] as const
 
 /** Bends one leg or arm so that its ankle comes to `target` (world). The foot turns to `flat`, or hangs by `limp`. */
 export function bendLimb(limb: Limb, target: Vector3, flat: Quaternion, limp: number): void {

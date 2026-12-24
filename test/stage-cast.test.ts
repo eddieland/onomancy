@@ -2,11 +2,12 @@
 import { describe, expect, it } from 'vitest'
 
 import { INTENSITIES, STAT_IDS, TECHNIQUE_CLASSES, TEMPER_IDS } from '@content/schema/index'
-import { COATS, PALETTES, PLANS } from '@stage/looks/looks'
+import { PALETTES, PLANS, coatsOf, completeLooks, patternsOf, suitsPlan } from '@stage/looks/looks'
 import { PLACES } from '@stage/world/terrain'
 
+import { looksOf } from '../src/ranch/animal.ts'
 import { cast } from '../src/ranch/cast.ts'
-import { content } from './helpers.ts'
+import { centreOrigin, content } from './helpers.ts'
 
 const ids = (list: readonly { readonly id: string }[]): string[] => list.map((entry) => entry.id).toSorted()
 
@@ -40,8 +41,42 @@ describe('the cast', () => {
         }
         for (const breed of Object.values(cast.breeds)) {
             expect(PLANS).toEqual(expect.arrayContaining(breed.plans))
-            expect(COATS).toEqual(expect.arrayContaining(breed.coats))
+            for (const plan of breed.plans) {
+                expect(coatsOf(plan)).toEqual(expect.arrayContaining(breed.coats))
+            }
             expect(PALETTES.map((palette) => palette.id)).toEqual(expect.arrayContaining(breed.palettes))
+        }
+    })
+})
+
+/** The widest that a temper gets here. All of these creatures have a temper of 0. */
+const LIMIT = 100
+
+describe('an offspring', () => {
+    const parents = PLANS.map((plan) => completeLooks({ seed: 11, plan }))
+    const children = content.breeds.map((breed) => ({ ...centreOrigin(breed), keyword: 'pebble' }))
+
+    it('has only parts that its own body can have, whoever its parent is', () => {
+        for (const origin of children) {
+            for (const parent of parents) {
+                const looks = looksOf(origin, LIMIT, parent)
+                expect(suitsPlan(looks.plan, 'tail', looks.tail)).toBe(true)
+                expect(suitsPlan(looks.plan, 'back', looks.back)).toBe(true)
+                expect(patternsOf(looks.plan)).toContain(looks.pattern)
+            }
+        }
+    })
+
+    it('keeps the tail, the back, and the colors of a parent that is built as it is', () => {
+        for (const origin of children) {
+            const { plan } = looksOf(origin, LIMIT)
+            const parent = completeLooks({ seed: 23, plan })
+            const looks = looksOf(origin, LIMIT, parent)
+            expect(looks.palette).toEqual(parent.palette)
+            expect(looks.pattern).toBe(parent.pattern)
+            if (parent.tail !== 'none') {
+                expect(looks.tail).toBe(parent.tail)
+            }
         }
     })
 })

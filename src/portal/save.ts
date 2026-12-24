@@ -32,8 +32,12 @@ import { dispatch, startSession } from './session.ts'
  * RNG: every regimen action now draws for a moment, so a version 1 log replays
  * to a different life. `parseSave` therefore refuses it. A farm that loads and
  * is quietly someone else's is worse than one that does not load.
+ *
+ * Version 3 is the version with more than three breeds. A word reads to its
+ * place in the list of breeds, so a longer list gives most words another breed.
+ * Each addition to that list needs the next number.
  */
-export const SAVE_VERSION = 2
+export const SAVE_VERSION = 3
 
 /**
  * The intensities and the stances come from the schema, never from a literal

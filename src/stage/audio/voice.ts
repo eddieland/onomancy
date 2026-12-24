@@ -1,6 +1,6 @@
 import { Rng, clamp, clamp01, hashText, lerp } from '../core/rng.ts'
 import type { Feeling, VoiceKind } from '../creature/types.ts'
-import type { Voice } from '../looks/looks.ts'
+import type { ThroatId, Voice } from '../looks/looks.ts'
 import { RATE, burst, filter, finish, saturate, seconds } from './dsp.ts'
 import type { Wave } from './dsp.ts'
 import { sing } from './throat.ts'
@@ -61,9 +61,8 @@ interface Manner {
     strength: number
 }
 
-/** Kinds of throat, as animals have them. Which one it is matters more to the ear than anything else about a voice. */
-type Make = 'clear' | 'flute' | 'reed' | 'purr' | 'bleat' | 'croak'
-const MAKES: Record<Make, { weight: (v: Voice) => number; throat: (own: Rng) => Partial<Throat> }> = {
+/** Which throat it has matters more to the ear than anything else about a voice. */
+const MAKES: Record<ThroatId, { weight: (v: Voice) => number; throat: (own: Rng) => Partial<Throat> }> = {
     // A cat, a dog.
     clear: { weight: (v) => 0.6 + v.bright, throat: (own) => ({ open: own.range(0.5, 0.62) }) },
     // An owl, a dove: nearly all one note, with air round it.
@@ -99,13 +98,14 @@ const MAKES: Record<Make, { weight: (v: Voice) => number; throat: (own: Rng) => 
         throat: (own) => ({ rough: own.range(0.45, 0.7), jitter: 0.03, open: own.range(0.36, 0.46) }),
     },
 }
-const MAKE_IDS: readonly Make[] = ['clear', 'flute', 'reed', 'purr', 'bleat', 'croak']
+const MAKE_IDS: readonly ThroatId[] = ['clear', 'flute', 'reed', 'purr', 'bleat', 'croak']
 
 function mannerOf(voice: Voice, options: VoiceOptions): Manner {
     const age = clamp01(options.age ?? 0.6)
     const { joy = 0, fear = 0, anger = 0, sad = 0, tired = 0 } = options.feeling ?? {}
     const own = new Rng(voiceSeed(voice))
-    const make = own.weighted(MAKE_IDS, (id) => Math.max(0.05, MAKES[id].weight(voice)))
+    const some = own.weighted(MAKE_IDS, (id) => Math.max(0.05, MAKES[id].weight(voice)))
+    const make = voice.throat ?? some
     // Growing up: every hatchling squeaks, however deep it will be, and still a little higher or lower than its friends.
     const squeakHz = 640 * (voice.pitchHz / 200) ** 0.45
     const child = clamp01(1 - age / 0.5) ** 1.4

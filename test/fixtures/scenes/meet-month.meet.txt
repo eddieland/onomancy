@@ -12,64 +12,56 @@ meet
   meet.battles.0.beats.1.beat  "impact"
   meet.battles.0.beats.1.side  "self"
   meet.battles.0.beats.1.technique  "plain-blow"
-  meet.battles.0.beats.1.outcome  "clean"
-  meet.battles.0.beats.1.magnitude  339
-  meet.battles.0.beats.2.beat  "reaction"
+  meet.battles.0.beats.1.outcome  "evaded"
+  meet.battles.0.beats.1.magnitude  0
+  meet.battles.0.beats.2.beat  "wind_up"
   meet.battles.0.beats.2.side  "opponent"
-  meet.battles.0.beats.2.outcome  "staggered"
-  meet.battles.0.beats.2.magnitude  339
-  meet.battles.0.beats.3.beat  "wind_up"
-  meet.battles.0.beats.3.side  "self"
+  meet.battles.0.beats.2.technique  "plain-blow"
+  meet.battles.0.beats.3.beat  "impact"
+  meet.battles.0.beats.3.side  "opponent"
   meet.battles.0.beats.3.technique  "plain-blow"
-  meet.battles.0.beats.4.beat  "impact"
+  meet.battles.0.beats.3.outcome  "evaded"
+  meet.battles.0.beats.3.magnitude  0
+  meet.battles.0.beats.4.beat  "wind_up"
   meet.battles.0.beats.4.side  "self"
   meet.battles.0.beats.4.technique  "plain-blow"
-  meet.battles.0.beats.4.outcome  "clean"
-  meet.battles.0.beats.4.magnitude  339
-  meet.battles.0.beats.5.beat  "reaction"
-  meet.battles.0.beats.5.side  "opponent"
-  meet.battles.0.beats.5.outcome  "staggered"
-  meet.battles.0.beats.5.magnitude  339
-  meet.battles.0.beats.6.beat  "wind_up"
+  meet.battles.0.beats.5.beat  "impact"
+  meet.battles.0.beats.5.side  "self"
+  meet.battles.0.beats.5.technique  "plain-blow"
+  meet.battles.0.beats.5.outcome  "clean"
+  meet.battles.0.beats.5.magnitude  517
+  meet.battles.0.beats.6.beat  "reaction"
   meet.battles.0.beats.6.side  "opponent"
-  meet.battles.0.beats.6.technique  "plain-blow"
-  meet.battles.0.beats.7.beat  "impact"
-  meet.battles.0.beats.7.side  "opponent"
+  meet.battles.0.beats.6.outcome  "staggered"
+  meet.battles.0.beats.6.magnitude  517
+  meet.battles.0.beats.7.beat  "wind_up"
+  meet.battles.0.beats.7.side  "self"
   meet.battles.0.beats.7.technique  "plain-blow"
-  meet.battles.0.beats.7.outcome  "glancing"
-  meet.battles.0.beats.7.magnitude  13
-  meet.battles.0.beats.8.beat  "reaction"
+  meet.battles.0.beats.8.beat  "impact"
   meet.battles.0.beats.8.side  "self"
-  meet.battles.0.beats.8.outcome  "staggered"
-  meet.battles.0.beats.8.magnitude  13
+  meet.battles.0.beats.8.technique  "plain-blow"
+  meet.battles.0.beats.8.outcome  "evaded"
+  meet.battles.0.beats.8.magnitude  0
   meet.battles.0.beats.9.beat  "wind_up"
-  meet.battles.0.beats.9.side  "self"
+  meet.battles.0.beats.9.side  "opponent"
   meet.battles.0.beats.9.technique  "plain-blow"
   meet.battles.0.beats.10.beat  "impact"
-  meet.battles.0.beats.10.side  "self"
+  meet.battles.0.beats.10.side  "opponent"
   meet.battles.0.beats.10.technique  "plain-blow"
   meet.battles.0.beats.10.outcome  "evaded"
   meet.battles.0.beats.10.magnitude  0
   meet.battles.0.beats.11.beat  "wind_up"
-  meet.battles.0.beats.11.side  "opponent"
+  meet.battles.0.beats.11.side  "self"
   meet.battles.0.beats.11.technique  "plain-blow"
   meet.battles.0.beats.12.beat  "impact"
-  meet.battles.0.beats.12.side  "opponent"
+  meet.battles.0.beats.12.side  "self"
   meet.battles.0.beats.12.technique  "plain-blow"
-  meet.battles.0.beats.12.outcome  "evaded"
-  meet.battles.0.beats.12.magnitude  0
-  meet.battles.0.beats.13.beat  "wind_up"
-  meet.battles.0.beats.13.side  "self"
-  meet.battles.0.beats.13.technique  "plain-blow"
-  meet.battles.0.beats.14.beat  "impact"
-  meet.battles.0.beats.14.side  "self"
-  meet.battles.0.beats.14.technique  "plain-blow"
-  meet.battles.0.beats.14.outcome  "clean"
-  meet.battles.0.beats.14.magnitude  339
-  meet.battles.0.beats.15.beat  "reaction"
-  meet.battles.0.beats.15.side  "opponent"
-  meet.battles.0.beats.15.outcome  "staggered"
-  meet.battles.0.beats.15.magnitude  339
+  meet.battles.0.beats.12.outcome  "clean"
+  meet.battles.0.beats.12.magnitude  517
+  meet.battles.0.beats.13.beat  "reaction"
+  meet.battles.0.beats.13.side  "opponent"
+  meet.battles.0.beats.13.outcome  "staggered"
+  meet.battles.0.beats.13.magnitude  517
   meet.battles.1.round  1
   meet.battles.1.opponent  "sty-bullock"
   meet.battles.1.opponentName  "Sty Bullock"
@@ -81,11 +73,11 @@ meet
   meet.battles.1.beats.1.side  "self"
   meet.battles.1.beats.1.technique  "plain-blow"
   meet.battles.1.beats.1.outcome  "clean"
-  meet.battles.1.beats.1.magnitude  172
+  meet.battles.1.beats.1.magnitude  344
   meet.battles.1.beats.2.beat  "reaction"
   meet.battles.1.beats.2.side  "opponent"
   meet.battles.1.beats.2.outcome  "staggered"
-  meet.battles.1.beats.2.magnitude  172
+  meet.battles.1.beats.2.magnitude  344
   meet.battles.1.beats.3.beat  "wind_up"
   meet.battles.1.beats.3.side  "self"
   meet.battles.1.beats.3.technique  "plain-blow"
@@ -93,11 +85,11 @@ meet
   meet.battles.1.beats.4.side  "self"
   meet.battles.1.beats.4.technique  "plain-blow"
   meet.battles.1.beats.4.outcome  "clean"
-  meet.battles.1.beats.4.magnitude  172
+  meet.battles.1.beats.4.magnitude  344
   meet.battles.1.beats.5.beat  "reaction"
   meet.battles.1.beats.5.side  "opponent"
   meet.battles.1.beats.5.outcome  "staggered"
-  meet.battles.1.beats.5.magnitude  172
+  meet.battles.1.beats.5.magnitude  344
   meet.battles.1.beats.6.beat  "wind_up"
   meet.battles.1.beats.6.side  "opponent"
   meet.battles.1.beats.6.technique  "set-guard"
@@ -116,98 +108,70 @@ meet
   meet.battles.1.beats.10.side  "self"
   meet.battles.1.beats.10.technique  "plain-blow"
   meet.battles.1.beats.10.outcome  "blocked"
-  meet.battles.1.beats.10.magnitude  172
+  meet.battles.1.beats.10.magnitude  344
   meet.battles.1.beats.11.beat  "reaction"
   meet.battles.1.beats.11.side  "opponent"
   meet.battles.1.beats.11.outcome  "held"
-  meet.battles.1.beats.11.magnitude  34
+  meet.battles.1.beats.11.magnitude  51
   meet.battles.1.beats.12.beat  "reaction"
   meet.battles.1.beats.12.side  "opponent"
   meet.battles.1.beats.12.outcome  "countered"
-  meet.battles.1.beats.12.magnitude  13
+  meet.battles.1.beats.12.magnitude  25
   meet.battles.1.beats.13.beat  "wind_up"
-  meet.battles.1.beats.13.side  "self"
-  meet.battles.1.beats.13.technique  "plain-blow"
-  meet.battles.1.beats.14.beat  "impact"
+  meet.battles.1.beats.13.side  "opponent"
+  meet.battles.1.beats.13.technique  "set-guard"
+  meet.battles.1.beats.14.beat  "wind_up"
   meet.battles.1.beats.14.side  "self"
   meet.battles.1.beats.14.technique  "plain-blow"
-  meet.battles.1.beats.14.outcome  "clean"
-  meet.battles.1.beats.14.magnitude  172
-  meet.battles.1.beats.15.beat  "reaction"
-  meet.battles.1.beats.15.side  "opponent"
-  meet.battles.1.beats.15.outcome  "staggered"
-  meet.battles.1.beats.15.magnitude  172
+  meet.battles.1.beats.15.beat  "impact"
+  meet.battles.1.beats.15.side  "self"
+  meet.battles.1.beats.15.technique  "plain-blow"
+  meet.battles.1.beats.15.outcome  "evaded"
+  meet.battles.1.beats.15.magnitude  0
   meet.battles.1.beats.16.beat  "wind_up"
-  meet.battles.1.beats.16.side  "opponent"
-  meet.battles.1.beats.16.technique  "set-guard"
-  meet.battles.1.beats.17.beat  "wind_up"
+  meet.battles.1.beats.16.side  "self"
+  meet.battles.1.beats.16.technique  "plain-blow"
+  meet.battles.1.beats.17.beat  "impact"
   meet.battles.1.beats.17.side  "self"
   meet.battles.1.beats.17.technique  "plain-blow"
-  meet.battles.1.beats.18.beat  "impact"
-  meet.battles.1.beats.18.side  "self"
-  meet.battles.1.beats.18.technique  "plain-blow"
-  meet.battles.1.beats.18.outcome  "blocked"
-  meet.battles.1.beats.18.magnitude  172
+  meet.battles.1.beats.17.outcome  "blocked"
+  meet.battles.1.beats.17.magnitude  344
+  meet.battles.1.beats.18.beat  "reaction"
+  meet.battles.1.beats.18.side  "opponent"
+  meet.battles.1.beats.18.outcome  "held"
+  meet.battles.1.beats.18.magnitude  51
   meet.battles.1.beats.19.beat  "reaction"
   meet.battles.1.beats.19.side  "opponent"
-  meet.battles.1.beats.19.outcome  "held"
-  meet.battles.1.beats.19.magnitude  34
-  meet.battles.1.beats.20.beat  "reaction"
+  meet.battles.1.beats.19.outcome  "countered"
+  meet.battles.1.beats.19.magnitude  25
+  meet.battles.1.beats.20.beat  "wind_up"
   meet.battles.1.beats.20.side  "opponent"
-  meet.battles.1.beats.20.outcome  "countered"
-  meet.battles.1.beats.20.magnitude  13
+  meet.battles.1.beats.20.technique  "set-guard"
   meet.battles.1.beats.21.beat  "wind_up"
   meet.battles.1.beats.21.side  "self"
   meet.battles.1.beats.21.technique  "plain-blow"
   meet.battles.1.beats.22.beat  "impact"
   meet.battles.1.beats.22.side  "self"
   meet.battles.1.beats.22.technique  "plain-blow"
-  meet.battles.1.beats.22.outcome  "clean"
-  meet.battles.1.beats.22.magnitude  172
+  meet.battles.1.beats.22.outcome  "blocked"
+  meet.battles.1.beats.22.magnitude  344
   meet.battles.1.beats.23.beat  "reaction"
   meet.battles.1.beats.23.side  "opponent"
-  meet.battles.1.beats.23.outcome  "staggered"
-  meet.battles.1.beats.23.magnitude  172
-  meet.battles.1.beats.24.beat  "wind_up"
-  meet.battles.1.beats.24.side  "self"
-  meet.battles.1.beats.24.technique  "plain-blow"
-  meet.battles.1.beats.25.beat  "impact"
+  meet.battles.1.beats.23.outcome  "held"
+  meet.battles.1.beats.23.magnitude  51
+  meet.battles.1.beats.24.beat  "reaction"
+  meet.battles.1.beats.24.side  "opponent"
+  meet.battles.1.beats.24.outcome  "countered"
+  meet.battles.1.beats.24.magnitude  25
+  meet.battles.1.beats.25.beat  "wind_up"
   meet.battles.1.beats.25.side  "self"
   meet.battles.1.beats.25.technique  "plain-blow"
-  meet.battles.1.beats.25.outcome  "clean"
-  meet.battles.1.beats.25.magnitude  172
-  meet.battles.1.beats.26.beat  "reaction"
-  meet.battles.1.beats.26.side  "opponent"
-  meet.battles.1.beats.26.outcome  "staggered"
-  meet.battles.1.beats.26.magnitude  172
-  meet.battles.1.beats.27.beat  "wind_up"
+  meet.battles.1.beats.26.beat  "impact"
+  meet.battles.1.beats.26.side  "self"
+  meet.battles.1.beats.26.technique  "plain-blow"
+  meet.battles.1.beats.26.outcome  "clean"
+  meet.battles.1.beats.26.magnitude  344
+  meet.battles.1.beats.27.beat  "reaction"
   meet.battles.1.beats.27.side  "opponent"
-  meet.battles.1.beats.27.technique  "set-guard"
-  meet.battles.1.beats.28.beat  "wind_up"
-  meet.battles.1.beats.28.side  "self"
-  meet.battles.1.beats.28.technique  "plain-blow"
-  meet.battles.1.beats.29.beat  "impact"
-  meet.battles.1.beats.29.side  "self"
-  meet.battles.1.beats.29.technique  "plain-blow"
-  meet.battles.1.beats.29.outcome  "blocked"
-  meet.battles.1.beats.29.magnitude  172
-  meet.battles.1.beats.30.beat  "reaction"
-  meet.battles.1.beats.30.side  "opponent"
-  meet.battles.1.beats.30.outcome  "held"
-  meet.battles.1.beats.30.magnitude  34
-  meet.battles.1.beats.31.beat  "reaction"
-  meet.battles.1.beats.31.side  "opponent"
-  meet.battles.1.beats.31.outcome  "countered"
-  meet.battles.1.beats.31.magnitude  13
-  meet.battles.1.beats.32.beat  "wind_up"
-  meet.battles.1.beats.32.side  "self"
-  meet.battles.1.beats.32.technique  "plain-blow"
-  meet.battles.1.beats.33.beat  "impact"
-  meet.battles.1.beats.33.side  "self"
-  meet.battles.1.beats.33.technique  "plain-blow"
-  meet.battles.1.beats.33.outcome  "clean"
-  meet.battles.1.beats.33.magnitude  172
-  meet.battles.1.beats.34.beat  "reaction"
-  meet.battles.1.beats.34.side  "opponent"
-  meet.battles.1.beats.34.outcome  "staggered"
-  meet.battles.1.beats.34.magnitude  172
+  meet.battles.1.beats.27.outcome  "staggered"
+  meet.battles.1.beats.27.magnitude  344

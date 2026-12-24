@@ -268,7 +268,7 @@ describe('the statistics', () => {
     it('counts breeds in content order', () => {
         const first = content.breeds[0]?.id ?? ''
         const second = content.breeds[1]?.id ?? ''
-        expect(breedCounts([first, second, first], content)).toEqual([2, 1, 0])
+        expect(breedCounts([first, second, first], content)).toEqual([2, 1, ...content.breeds.slice(2).map(() => 0)])
     })
 
     it('is zero on a perfectly even sample and grows with the bias', () => {

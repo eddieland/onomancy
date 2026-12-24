@@ -41,6 +41,10 @@ const ACTIONS: readonly ActionId[] = [
     'win',
 ]
 const FRAME_S = 1 / 60
+/** Those that go without steps: they float, roll, or creep. */
+const FOOTLESS: ReadonlySet<PlanId> = new Set(['drift', 'tumble', 'inch'])
+/** With these there are moments when no foot carries the body. */
+const SLIDES: ReadonlySet<PlanId> = new Set([...FOOTLESS, 'lump', 'stilt'])
 
 const make = (plan: PlanId, options: CreatureOptions = {}): Lively =>
     createCreature(completeLooks({ seed: 11, plan }), { age: 0.6, girth: 0 }, { detail: 0.3, ...options })
@@ -110,7 +114,7 @@ describe('a living creature', () => {
             let was = spots(creature).slice(4)
             live(creature, 9, () => {
                 const feet = spots(creature).slice(4)
-                if (creature.moving && plan !== 'drift' && plan !== 'lump' && plan !== 'stilt') {
+                if (creature.moving && !SLIDES.has(plan)) {
                     // At any moment some foot carries it.
                     slides.push(Math.min(...feet.map((at, i) => at.distanceTo(was[i] ?? at) / FRAME_S)))
                 }
@@ -119,7 +123,7 @@ describe('a living creature', () => {
             expect([plan, creature.moving]).toEqual([plan, false])
             const { x, z } = creature.root.position
             expect(Math.hypot(x - 1.6, z - 2.2)).toBeLessThan(0.35)
-            expect(steps.length > 4).toBe(plan !== 'drift')
+            expect(steps.length > 4).toBe(!FOOTLESS.has(plan))
             if (Math.max(...slides, 0) > 0.6) {
                 bad.push(plan)
             }

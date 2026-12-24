@@ -111,6 +111,7 @@ describe('runLifecycle', () => {
 
 /** The character mode's file, under any `--out`. */
 const CHARACTER = join('character', 'character.json')
+const BREEDS = join('breeds', 'breeds.json')
 
 const read = (dir: string) => readFileSync(join(dir, 'raising-loop.json'), 'utf8')
 
@@ -219,7 +220,7 @@ describe('chained mode', () => {
         expect(existsSync(join(out, 'raising-loop.json'))).toBe(false)
     })
 
-    it('writes all four files in the default mode', () => {
+    it('writes all five files in the default mode', () => {
         const out = join(temp, 'both')
         harness([
             '--runs',
@@ -234,16 +235,19 @@ describe('chained mode', () => {
             '4',
             '--habit-runs',
             '1',
+            '--breed-runs',
+            '2',
             '--hash-samples',
             '200',
             '--out',
             out,
         ])
         expect(existsSync(join(out, 'raising-loop.json'))).toBe(true)
+        expect(existsSync(join(out, BREEDS))).toBe(true)
         expect(existsSync(join(out, CHAINED))).toBe(true)
         expect(existsSync(join(out, 'shrine', 'keyword-sweep.json'))).toBe(true)
         expect(existsSync(join(out, CHARACTER))).toBe(true)
-    })
+    }, 60_000)
 
     it('writes a byte-identical chained snapshot on two identical runs', () => {
         const args = ['--mode', 'chained', '--chain-runs', '6', '--generations', '4']
@@ -484,6 +488,40 @@ describe('character mode', () => {
             assertions: { id: string; passed: boolean }[]
         }
         expect(committed.tuningVersion).toBe(content.tuning.version)
+        expect(committed.assertions.filter((entry) => !entry.passed)).toEqual([])
+    })
+})
+
+describe('breeds mode', () => {
+    it('writes its own file, byte-identical on two identical runs', () => {
+        const args = ['--mode', 'breeds', '--breed-runs', '2']
+        const first = join(temp, 'breeds-first')
+        const second = join(temp, 'breeds-second')
+        harness([...args, '--out', first])
+        harness([...args, '--out', second])
+        expect(readFileSync(join(second, BREEDS), 'utf8')).toBe(readFileSync(join(first, BREEDS), 'utf8'))
+        expect(existsSync(join(first, 'raising-loop.json'))).toBe(false)
+
+        const snapshot = JSON.parse(readFileSync(join(first, BREEDS), 'utf8')) as {
+            measures: { measure: string; means: Record<string, number>; leader: string | null }[]
+            leads: Record<string, string[]>
+        }
+        expect(Object.keys(snapshot.leads)).toEqual(content.breeds.map((breed) => breed.id))
+        for (const row of snapshot.measures) {
+            expect(Object.keys(row.means)).toEqual(content.breeds.map((breed) => breed.id))
+        }
+        const led = snapshot.measures.filter((row) => row.leader !== null)
+        expect(Object.values(snapshot.leads).flat()).toHaveLength(led.length)
+    }, 60_000)
+
+    it('is committed at the shipped tuning, with every assertion passing', () => {
+        const committed = JSON.parse(readFileSync(join('snapshots', BREEDS), 'utf8')) as {
+            tuningVersion: number
+            leads: Record<string, string[]>
+            assertions: { id: string; passed: boolean }[]
+        }
+        expect(committed.tuningVersion).toBe(content.tuning.version)
+        expect(Object.keys(committed.leads)).toEqual(content.breeds.map((breed) => breed.id))
         expect(committed.assertions.filter((entry) => !entry.passed)).toEqual([])
     })
 })

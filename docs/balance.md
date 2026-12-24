@@ -63,7 +63,7 @@ them on the climb order, over the sweep's sampled keywords. Each keyword is
 raised on its own best drill, which is chosen on other seeds. The first three
 rows vary only what the player says. The next three vary only what the player
 does with a month. The last one holds each habit at full strength for a whole
-life. It covers three breeds and six training plans.
+life. It covers every breed and six training plans.
 
 Two of the character rows are thin. The least common preference between two
 blanket answers reads 0.07 against 0.05. The weakest side of any habit reads
@@ -72,7 +72,30 @@ seed 1. It read 0.12 before the character rules and reads 0.10 with them. At
 four other seeds it read 0.11 to 0.26 before, and 0.11 to 0.21 after.
 
 The access row runs on five times the sweep's seeds. It takes a minimum over
-three breeds, so one noisy cell decides it. ADR 0017 holds the numbers.
+a few breeds, so one noisy cell decides it. ADR 0017 holds the numbers.
+
+The three breed rows belong to the breeds mode. They ask whether each breed is
+the best at something, and whether one is the best at most things. The mode
+raises the centre of every breed in eight ways. It reads fifteen measures from
+that, and each measure is a sentence that a player can say. Examples are "none
+climbs higher in a ward stance" and "none gets as much poise". The snapshot
+names the leader of each measure. Two breeds that are close share a measure, and
+neither leads it.
+
+A lead is 0.5% or more. The leads in a stat, in the weakest stat, and in the
+length of a life hold at other seeds. The leads in a climb can change with the
+seed when two breeds are close. Read a climb leader as one of the best, and not
+as the best.
+
+The ceiling share was 0.9 while the reference creature was slow. The ratchet
+row asks for an effect of 0.33 over the generation before. When a share `p` of
+that generation is at the floor, ties leave at most `1 - p` for the effect. From
+`p` = 0.67 on, no generation can pass. The ceiling is therefore 0.67.
+
+The uniformity sample holds each keyword once. It drew words of one and two
+letters many times before, because there are so few of them. A longer list of
+breeds makes that visible. The sample then measures those few words and not the
+hash.
 
 Rows marked "reported" are read off the committed snapshot and are not gates.
 They move with any tuning change. They are here so that a later pass has a
@@ -93,7 +116,7 @@ starting point, not because the current value is right.
 | Train/rest trade-off effect size, peak rank (Cliff's delta, train-heavy vs. rest-heavy), primary | >= +0.33 | asserted |
 | Train/rest trade-off effect size, final stat total (Cliff's delta, train-heavy vs. rest-heavy), secondary | >= +0.33 | asserted |
 | Ratchet generations (the climb assertion covers generations 0 to G-1) | 6 | asserted |
-| Ratchet ceiling share (perfect-climb share at which "improve" becomes "hold") | 0.9 | asserted |
+| Ratchet ceiling share (perfect-climb share at which "improve" becomes "hold": 1 less the effect size) | 0.67 | asserted |
 | Ratchet minimum lead (final stat total, median, points) | 25 | asserted |
 | Ratchet decay, second half of the chain over the first (final stat total) | <= 0.5 | asserted |
 | Ratchet slack (points) | 10 | asserted |
@@ -104,12 +127,12 @@ starting point, not because the current value is right.
 | Shrine effect size (Cliff's delta for two keywords or two policies to count as different) | 0.33 | asserted |
 | Shrine ceiling spread (share of keyword pairs differing on the climb order, balanced) | >= 0.25 | asserted |
 | Shrine contrarian share (keywords whose decided best drill is not the modal one) | >= 0.2 | asserted |
-| Shrine noise floor (keywords whose own even and odd seed halves differ at the effect size) | 0.06, against a 0.81 pair share | reported, not asserted |
+| Shrine noise floor (keywords whose own even and odd seed halves differ at the effect size) | 0.03, against a 0.78 pair share | reported, not asserted |
 | Technique class liveness (share of sampled keywords whose decided best stance is each class, on the climb order, minimum over classes) | >= 0.10 | asserted |
-| Technique access effect size (Cliff's delta on the climb order, same stats under own vs. another breed's access, minimum over breeds of the maximum over other breeds) | >= 0.33 | asserted |
-| Bracket rounds fought per life (median over sampled keywords, balanced) | 49 against a 64-month life | reported, not asserted |
-| Technique learning share (share of balanced runs knowing each non-innate technique at death) | 1.0 for the three the reference breed can learn, 0.0 for the six it cannot | reported, not asserted |
-| Shrine cadence preference (decided share, and contrarian share against the modal cadence) | 0.69 decided, 0.12 contrarian | reported, not asserted |
+| Technique access effect size (Cliff's delta on the climb order, same stats under own vs. another breed's access, minimum over breeds of the maximum over the next four breeds) | >= 0.33 | asserted |
+| Bracket rounds fought per life (median over sampled keywords, balanced) | 46 | reported, not asserted |
+| Technique learning share (share of balanced runs knowing each non-innate technique at death) | 0.99 or more for the three the reference breed can learn, 0.0 for those it cannot | reported, not asserted |
+| Shrine cadence preference (decided share, and contrarian share against the modal cadence) | 0.82 decided, 0.12 contrarian | reported, not asserted |
 | Character effect size (Cliff's delta on the climb order for two ways to treat a creature to count as different) | 0.33 | asserted |
 | Blanket answer liveness (share of keywords for which one of silence, praise, and scolding beats another, minimum over the six ordered pairs) | >= 0.05 | asserted |
 | Habit plan against random answers (share of keywords the plan wins) | >= 0.25 | asserted |
@@ -118,4 +141,6 @@ starting point, not because the current value is right.
 | Pastimes in place of half the rests, against balanced (median Cliff's delta) | <= +0.33 | asserted |
 | Pastimes in place of all training, against balanced (median Cliff's delta) | <= -0.33 | asserted |
 | Habit two-sidedness (the smaller of a habit's best and worst effect over breeds and training plans, minimum over habits) | >= 0.33 | asserted |
-
+| Breed lead (margin over the second breed at which a breed leads a measure, share of the second's mean) | 0.005 | asserted |
+| Measures that each breed leads, minimum over breeds | >= 1 | asserted |
+| Breed sweep (share of all measures that one breed leads, maximum over breeds) | <= 0.4 | asserted |

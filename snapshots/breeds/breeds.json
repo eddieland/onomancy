@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "seed": 1,
+  "runs": 100,
+  "tuningVersion": 6,
+  "measures": [
+    {
+      "measure": "climb:focus:stone-haul",
+      "means": {
+        "loam-strider": 307120,
+        "ashvane": 295880,
+        "mirefox": 208400,
+        "rollick": 247060,
+        "longsock": 306580
+      },
+      "leader": null
+    },
+    {
+      "measure": "climb:focus:ridge-circuit",
+      "means": {
+        "loam-strider": 297380,
+        "ashvane": 282340,
+        "mirefox": 227080,
+        "rollick": 308140,
+        "longsock": 240280
+      },
+      "leader": "rollick"
+    },
+    {
+      "measure": "climb:focus:set-forms",
+      "means": {
+        "loam-strider": 196000,
+        "ashvane": 196000,
+        "mirefox": 203680,
+        "rollick": 199260,
+        "longsock": 196000
+      },
+      "leader": "mirefox"
+    },
+    {
+      "measure": "climb:focus:puzzle-box",
+      "means": {
+        "loam-strider": 196000,
+        "ashvane": 196000,
+        "mirefox": 178240,
+        "rollick": 196000,
+        "longsock": 195440
+      },
+      "leader": null
+    },
+    {
+      "measure": "climb:stance:strike",
+      "means": {
+        "loam-strider": 330020,
+        "ashvane": 330360,
+        "mirefox": 271140,
+        "rollick": 333160,
+        "longsock": 303660
+      },
+      "leader": "rollick"
+    },
+    {
+      "measure": "climb:stance:feint",
+      "means": {
+        "loam-strider": 313180,
+        "ashvane": 247000,
+        "mirefox": 329480,
+        "rollick": 334080,
+        "longsock": 289740
+      },
+      "leader": "rollick"
+    },
+    {
+      "measure": "climb:stance:ward",
+      "means": {
+        "loam-strider": 333480,
+        "ashvane": 222540,
+        "mirefox": 281160,
+        "rollick": 329300,
+        "longsock": 336980
+      },
+      "leader": "longsock"
+    },
+    {
+      "measure": "most:might",
+      "means": {
+        "loam-strider": 178610,
+        "ashvane": 198950,
+        "mirefox": 128880,
+        "rollick": 171970,
+        "longsock": 167430
+      },
+      "leader": "ashvane"
+    },
+    {
+      "measure": "most:guard",
+      "means": {
+        "loam-strider": 163180,
+        "ashvane": 151370,
+        "mirefox": 149810,
+        "rollick": 130130,
+        "longsock": 240700
+      },
+      "leader": "longsock"
+    },
+    {
+      "measure": "most:pace",
+      "means": {
+        "loam-strider": 140780,
+        "ashvane": 102000,
+        "mirefox": 194260,
+        "rollick": 179350,
+        "longsock": 120440
+      },
+      "leader": "mirefox"
+    },
+    {
+      "measure": "most:wit",
+      "means": {
+        "loam-strider": 133440,
+        "ashvane": 87280,
+        "mirefox": 199170,
+        "rollick": 72990,
+        "longsock": 186110
+      },
+      "leader": "mirefox"
+    },
+    {
+      "measure": "most:grit",
+      "means": {
+        "loam-strider": 99900,
+        "ashvane": 102720,
+        "mirefox": 74380,
+        "rollick": 120840,
+        "longsock": 125360
+      },
+      "leader": "longsock"
+    },
+    {
+      "measure": "most:poise",
+      "means": {
+        "loam-strider": 95110,
+        "ashvane": 53050,
+        "mirefox": 116510,
+        "rollick": 49970,
+        "longsock": 138860
+      },
+      "leader": "longsock"
+    },
+    {
+      "measure": "weakest-stat",
+      "means": {
+        "loam-strider": 53580,
+        "ashvane": 36620,
+        "mirefox": 51350,
+        "rollick": 32250,
+        "longsock": 48900
+      },
+      "leader": "loam-strider"
+    },
+    {
+      "measure": "lifespan",
+      "means": {
+        "loam-strider": 72000,
+        "ashvane": 60000,
+        "mirefox": 84000,
+        "rollick": 64000,
+        "longsock": 88000
+      },
+      "leader": "longsock"
+    }
+  ],
+  "leads": {
+    "loam-strider": [
+      "weakest-stat"
+    ],
+    "ashvane": [
+      "most:might"
+    ],
+    "mirefox": [
+      "climb:focus:set-forms",
+      "most:pace",
+      "most:wit"
+    ],
+    "rollick": [
+      "climb:focus:ridge-circuit",
+      "climb:stance:strike",
+      "climb:stance:feint"
+    ],
+    "longsock": [
+      "climb:stance:ward",
+      "most:guard",
+      "most:grit",
+      "most:poise",
+      "lifespan"
+    ]
+  },
+  "assertions": [
+    {
+      "id": "every-breed-is-best-at-something",
+      "passed": true,
+      "observed": 1,
+      "threshold": 1
+    },
+    {
+      "id": "no-breed-sweeps-the-field",
+      "passed": true,
+      "observed": 333,
+      "threshold": 400
+    }
+  ]
+}
