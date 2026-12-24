@@ -150,8 +150,6 @@ export interface Frame {
     tail?: number[]
     /** Chains that hang from a body or stand up on it, and the ring that a skirt hangs from. */
     skirts: number[][]
-    /** They do not open away from the body. Something else moves them, a hinge for example. */
-    fixedSkirts?: boolean
 
     skirtRing: { center: Vector3; radius: number; fall: number }
     wings?: WingPlan[]

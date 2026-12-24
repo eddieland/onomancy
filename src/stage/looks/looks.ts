@@ -4,8 +4,8 @@ import { Rng, clamp, clamp01, lerp } from '../core/rng.ts'
 
 /**
  * The ways to be put together. `creature/plans/` has one file for each.
- * trundle: a heavy four-legged loaf. stilt: long legs, long neck, stub wings. dawdle: long, low, six short legs.
- * gawp: all mouth, squatting on big forearms. skulk: high shoulders, low head, long tail. drift: no legs, floats,
+ * trundle: a hill on four legs, with something on it. stilt: long legs, long neck, a fan of matches. dawdle: long, low, six short legs.
+ * gawp: all mouth, squatting on big forearms. skulk: slim, under a tail as large as the rest. drift: no legs, floats,
  * trailing skirts. lump: upright on short legs, a belly and long arms. tumble: a ball in burrs, with a face on it.
  * inch: a long sock without legs. flutter: small and round, with four wings of cloth. lodge: a slug with a cottage on
  * its back. sprout: a bulb on two roots, under tall leaves.

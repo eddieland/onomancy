@@ -95,7 +95,7 @@ const MOVES: Plan['moves'] = {
             }
         },
     },
-    /** It has a very large fan, and it is now all fan. */
+    /** It turns round, and there is a very large fan. Its face is on the other side of that. */
     guard: {
         lengthS: 1.8,
         beat: 0.3,
@@ -104,7 +104,7 @@ const MOVES: Plan['moves'] = {
             const on = hold(0.02, 0.13, 0.84, 1, u)
             const jolt = hold(0.36, 0.4, 0.44, 0.58, u)
             const peep = hold(0.6, 0.66, 0.76, 0.82, u)
-            p.yaw += on * 2.2 * side
+            p.yaw += on * 2.95 * side
             p.flare += on * 1.9 - jolt * 0.6
             p.crouch += on * 0.4
             p.neckP += on * (0.7 - peep * 0.7)
@@ -262,9 +262,7 @@ function build({ looks, life, b, root, fat, paunch, lean, bigHead }: Made): Bone
     return {
         ...NO_SKIRT,
         skirts,
-        fixedSkirts: true,
         hinges,
-
         pelvis,
         spine: [spine],
         chest,
@@ -321,8 +319,9 @@ function fan(kit: Kit): void {
             line,
             segments(kit, 10, 7),
             (t) => {
-                const vane = smoothstep(0.42, 0.72, t) * Math.sqrt(Math.max(0, 1 - Math.max(0, (t - 0.8) / 0.2) ** 2))
-                return [0.018 + size * vane, 0.014 + 0.012 * vane]
+                // A round head on a bare stick, or it is a feather and not a match.
+                const vane = Math.sqrt(Math.max(0, 1 - ((t - 0.8) / 0.2) ** 2))
+                return [0.018 + size * vane, 0.014 + size * 0.45 * vane]
             },
             (t, angle) => {
                 const rib = Math.abs(Math.cos(angle)) < 0.35 ? 0.86 : 1

@@ -46,6 +46,8 @@ same thing on each one (`pose.ts`).
 
 `pnpm herd` shows the creatures of thirty words side by side, as the game makes
 them. `pnpm herd --query 'angle=62&flat=1'` shows their shadows.
+`pnpm herd --query 'angle=10&above=25&age=0'` shows them newborn, as the ranch does.
+The ranch looks down at them, so a hat or a low head hides a face there.
 
 ## To add a plan
 
@@ -88,7 +90,6 @@ The rest is in what `build` returns:
 | `wings` | cloth wings with a root and a tip. They go where hands go, and `flap` beats them |
 | `hinges` | a part that one number of the pose turns or grows: a door, a lid, a trunk, steam, earth around a hole. It is built as it is at 0. One that grows is built at its full size |
 | `tail` | the bones of a tail that the plan makes from its own clay, so that it has fur |
-| `fixedSkirts` | the chains only trail. A hinge opens them, as it opens the fan of the Cinderstrut |
 
 A limb of the kind `arm` with `front: false` is a foot that never comes down, for
 a plan that floats.

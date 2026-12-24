@@ -12,7 +12,7 @@ import { curve, segments } from '../parts.ts'
 import type { Bones, Made, Plan } from '../plan.ts'
 import { WALK, handed } from '../plan.ts'
 import type { Pose } from '../pose.ts'
-import { arc, hold, rise } from '../pose.ts'
+import { arc, hold, rise, swing } from '../pose.ts'
 import type { Hold } from '../skinning.ts'
 
 /** Somebody heard. It stops where it is, and looks to one side. */
@@ -76,7 +76,7 @@ const MOVES: Plan['moves'] = {
             m.voice(0.8, 'ask', 0.2)
         },
     },
-    /** Straight down, and the bell comes down after it. There is only a bell. It has always been here. */
+    /** Straight down, and the bell comes down after it. There is only a bell, and it has feet. */
     guard: {
         lengthS: 2.1,
         beat: 0.3,
@@ -95,6 +95,36 @@ const MOVES: Plan['moves'] = {
             m.voice(0.05, 'yelp', 0.2)
             m.thud(0.13, -1, 0.3)
             m.voice(0.69, 'ask', 0.15)
+        },
+    },
+    /** It comes down in a wide curve, and the bell comes down last. It rings once, and that is all. */
+    fall: {
+        lengthS: 2.9,
+        beat: 0.5,
+        staysS: 5,
+        play: (m) => {
+            const { pose: p, u, side, t } = m
+            const sway = swing(0, 0.4, 1.5, u)
+            const sinks = rise(0.16, 0.5, u)
+            const down = rise(0.5, 0.58, u)
+            p.crouch += sinks
+            p.shiftX += sway * 0.1 * side
+            p.roll += sway * 0.3 * side + down * 0.2 * side
+            p.pitch += down * 0.16
+            p.tuck += down * 0.62
+            p.squash += arc(0.49, 0.6, u) * 0.12
+            p.shiver += hold(0.5, 0.52, 0.56, 0.7, u) * 0.8
+            p.headP += sinks * 0.2
+            lids(p, 0.35 + down * 0.75, down * 0.4)
+            brows(p, 0.4, -0.8)
+            p.puff += down * Math.sin(t * 2.2) * 0.5
+            p.tongue += down
+            p.jaw += 0.1 + down * 0.15
+            p.smile -= 0.5 - down * 0.4
+            m.voice(0.06, 'ask', 0.3)
+            m.voice(0.3, 'yelp', 0.4)
+            m.voice(0.72, 'sigh', 0.5)
+            m.thud(0.52, -1, 0.8)
         },
     },
     /** It dances where nobody can see. Then somebody can. */
@@ -172,8 +202,9 @@ export const toll: Plan = {
         gait: 'swim',
         airborne: true,
         scratch: 'hand',
-        mien: { browL: 0.3, browR: 0.3, angle: -0.5, lidL: -0.05, lidR: -0.05, smile: -0.05, gazeY: 0.05 },
-        tuck: { limbs: 0.5, head: [0, 0.06], small: 0, sink: 0, curl: [0, 0] },
+        // It looks up at people, from under its bell.
+        mien: { headP: -0.2, browL: 0.3, browR: 0.3, angle: -0.5, lidL: -0.05, lidR: -0.05, smile: -0.05, gazeY: 0.05 },
+        tuck: { limbs: 0.5, head: [0, -0.5], small: 0, sink: 0, curl: [0, 0] },
     },
     figure: {
         wide: 1.04,
@@ -247,7 +278,7 @@ function build({ looks, life, b, root, fat, paunch, lean }: Made): Bones {
     const R = 0.31 * vary(shape.head, 0.2) * (1 + baby * 0.16)
     const B = 0.19 * vary(shape.bulk, 0.4) * fat
     const legs = 0.12 * vary(shape.legs, 0.8) * (1 - baby * 0.3)
-    const hoverM = 0.46 - baby * 0.1
+    const hoverM = 0.46 + baby * 0.08
     const y = hoverM + legs + B * 0.7
     const pelvis = b.joint('pelvis', root, v3(0, y, -0.01))
     const spine = b.joint('spine-1', pelvis, v3(0, y + B * 0.35, -0.01))
@@ -283,8 +314,8 @@ function build({ looks, life, b, root, fat, paunch, lean }: Made): Bones {
         )
     }
     const { brim, wide, tall } = bellOf(looks, life.baby, R, skull)
-    // It turns about the middle of its brim, so its front comes down over the eyes.
-    const hat = b.joint('hat', head, brim)
+    // It turns about the middle of the face, so its front comes down over the eyes and never through them.
+    const hat = b.joint('hat', head, skull.clone().add(v3(0, R * 0.1, R * 0.12)))
     const sway = b.joint('sway', hat, brim.clone().add(v3(0, tall * 0.3, 0)))
     const skirts = [[sway]]
     // What it rings with. It holds its legs apart so as not to.
@@ -294,7 +325,7 @@ function build({ looks, life, b, root, fat, paunch, lean }: Made): Bones {
     )
     const long = lerp(0.8, 1.3, shape.length) * (1 - baby * 0.35)
     for (let i = 0; i < RIBBONS; i++) {
-        const { from, points } = ribbonOf(looks.seed, i, brim, wide, Math.min(long, brim.y - 0.1))
+        const { from, points } = ribbonOf(looks.seed, i, brim, wide, Math.min(long, brim.y - 0.35))
         skirts.push(chainOf(b, `ribbon-${i}`, sway, [from, ...points]))
     }
     const wings = SIDES.map((side): WingPlan => {
@@ -303,7 +334,7 @@ function build({ looks, life, b, root, fat, paunch, lean }: Made): Bones {
         const tip = b.joint(`high-tip-${handed(side)}`, hung, from.clone().add(handLine(side, 0.16)))
         return { side, low: false, joints: [hung, tip] }
     })
-    const hinges: Hinge[] = [{ joint: hat, channel: 'tuck', from: 0, to: 1, axis: 'x', by: 0.62 }]
+    const hinges: Hinge[] = [{ joint: hat, channel: 'tuck', from: 0, to: 1, axis: 'x', by: 1.25 }]
     return {
         skirts,
         skirtRing: { center: v3(0, 0, 0), radius: 0, fall: 0 },
@@ -330,10 +361,11 @@ function build({ looks, life, b, root, fat, paunch, lean }: Made): Bones {
 function bellOf(looks: Made['looks'], baby: number, R: number, skull: Vector3): Omit<Sizes, 'R' | 'B'> {
     const { shape } = looks
     return {
-        brim: skull.clone().add(v3(0, R * 0.4, -R * 0.12)),
-        // It was made for somebody larger. When it is small, for somebody much larger.
-        wide: R * lerp(1.85, 2.3, shape.bulk) * (1 + baby * 0.14),
-        tall: R * lerp(1.95, 2.7, shape.snout) * (1 + baby * 0.1),
+        // People look down at it, so the bell sits on the back of its head. There it hides no eyes.
+        brim: skull.clone().add(v3(0, R * lerp(0.56, 0.62, baby), -R * lerp(0.4, 0.46, baby))),
+        // It was made for somebody larger.
+        wide: R * lerp(1.7, 2.05, shape.bulk),
+        tall: R * lerp(1.95, 2.7, shape.snout),
     }
 }
 
@@ -382,7 +414,7 @@ function bell(own: Kit): void {
     const hung = holdOne(nth(sway, 0))
     // It sits as its last knock left it.
     const lean = ((Math.floor(seed / 4) % 7) - 3) * 0.045
-    const back = -0.2 - 0.1 * shape.round
+    const back = -0.42 - 0.1 * shape.round - 0.14 * life.baby
     const place = (p: Vector3): Vector3 => p.applyAxisAngle(X, back).applyAxisAngle(Z, lean).add(brim)
 
     const metal = blend(paints.accent, paints.horn, 0.18)

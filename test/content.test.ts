@@ -479,7 +479,7 @@ describe('the shrine block', () => {
         ).toThrow(z.ZodError)
     })
 
-    // Cinderstrut's poise is the tightest base stat in content at 16, so a spread
+    // Hushbell's might is the tightest base stat in content at 10, so a spread
     // above it is the first band that can read a creature below zero.
     it('rejects a base spread that can read below zero', () => {
         const content = loadContent()
@@ -517,7 +517,7 @@ describe('the shrine block', () => {
         }).toThrow(/above stats.cap/u)
     })
 
-    // Cinderstrut's poise affinity is 700: a spread of 700 reads it to exactly 0,
+    // Hushbell's might affinity is 500, the lowest of all: a spread of 700 reads it below 0,
     // and a creature that cannot train a stat at all is not a valid reading.
     it('rejects an affinity spread that can zero a stat', () => {
         const content = loadContent()

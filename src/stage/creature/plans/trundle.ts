@@ -130,12 +130,13 @@ export const trundle: Plan = {
         hips: 0.8,
         headTurnRad: 0.75,
         bow: { crouch: 0.3, pitch: 0.24, neck: 0.55, head: 0.5 },
-        mien: { lidL: 0.16, lidR: 0.16, lowL: 0.1, lowR: 0.1, headP: 0.05 },
+        mien: { lidL: 0.16, lidR: 0.16, lowL: 0.1, lowR: 0.1, headP: -0.06 },
     },
     figure: {
         wide: 1.08,
         under: [0, -0.97, 0.22],
         lie: [0, -0.5, -1],
+        grain: 1.17,
         face: { snout: 1.1, ears: 0.9, eyes: 0.92 },
     },
 }
@@ -152,7 +153,8 @@ function build({ looks, life, b, root, fat, paunch, bigHead, stubby }: Made): Bo
     const pelvis = b.joint('pelvis', root, v3(0, y - 0.02, -L))
     const spine = b.joint('spine-1', pelvis, v3(0, y + 0.02 - old * 0.04, -L * 0.15))
     const chest = b.joint('chest', spine, v3(0, y + 0.04, L * 0.7))
-    const skull = v3(0, y - B * 0.12 + 0.16 * shape.neck - old * 0.05, L * 0.8 + B * 0.74 + R * 0.5)
+    // A small one has a large head, and holds its chin out of the grass.
+    const skull = v3(0, y - B * 0.12 + 0.16 * shape.neck - old * 0.05 + baby * 0.17, L * 0.8 + B * 0.74 + R * 0.5)
     const neck = b.joint('neck-1', chest, v3(0, y + 0.02, L * 0.8 + B * 0.4))
     const head = b.joint('head', neck, v3(0, skull.y - R * 0.15, skull.z - R * 0.6))
     const at = b.joints.map((j) => j.at)
@@ -222,7 +224,7 @@ function landmark(own: Kit): void {
     const { seed } = looks
     const wood = blend(paints.horn, paints.dark, 0.35)
     const paint = blend(paints.accent, paints.belly, 0.15)
-    const size = frame.torsoM * lerp(1.4, 0.95, life.baby)
+    const size = frame.torsoM * lerp(1.75, 1.15, life.baby)
     // The highest point of its back, a little to one side, as a path would have it.
     let top = onSkin(kit, v3(0, 3, 0), v3(0, -1, 0)).at
     for (let z = -0.5; z <= 0.6; z += 0.05) {

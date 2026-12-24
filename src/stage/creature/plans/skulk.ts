@@ -3,6 +3,7 @@ import { Color } from 'three'
 
 import { lerp } from '../../core/rng.ts'
 import { brows, ears, fierce, lids, paw } from '../acting.ts'
+import type { Hinge } from '../frame.ts'
 import { SIDES, nth, v3, vary } from '../frame.ts'
 import { bead } from '../growths.ts'
 import { blend, holdOne, tone, tube } from '../mesh-buffer.ts'
@@ -45,7 +46,7 @@ const MOVES: Plan['moves'] = {
             m.voice(0.9, 'ask', 0.4)
         },
     },
-    /** The tail goes round it like a quilt that it took from somebody. */
+    /** The tail comes down and goes round it, like a quilt that it took from somebody. */
     nap: {
         lengthS: 3.6,
         beat: 0.5,
@@ -61,8 +62,7 @@ const MOVES: Plan['moves'] = {
             p.bow += lie * 0.5
             p.headY += lie * 0.75 * side
             p.headR += lie * 0.3 * side
-            p.tailSide -= lie * 1.7 * side
-            p.tailUp -= lie * 1.3
+            p.trunk -= lie * side
             p.puff += lie * slow * 0.5
             // One eye stays with the door for a time.
             const watch = 1 - rise(0.66, 0.78, u)
@@ -115,9 +115,8 @@ const MOVES: Plan['moves'] = {
             const peep = hold(0.6, 0.66, 0.76, 0.82, u)
             p.yaw += on * 1.35 * side
             p.headY -= on * 0.5 * side + peep * 0.5 * side
-            p.tailSide -= on * 1.3 * side
-            p.tailUp += on * 0.3
-            p.crouch += on * 0.55
+            p.trunk += on * (0.8 - peep * 0.3) * side
+            p.crouch += on * 0.7
             p.headP += on * 0.25 - peep * 0.3
             p.shiftZ -= jolt * 0.05
             p.shiver += jolt * 0.6
@@ -138,7 +137,7 @@ const MOVES: Plan['moves'] = {
             const dizzy = hold(0.76, 0.82, 0.92, 1, u)
             p.headY += (sees * 0.9 + on * 0.8) * side
             p.side += (sees * 0.4 + on * 0.75) * side
-            p.tailSide -= on * 1.3 * side
+            p.trunk -= (sees * 0.3 + on * 0.6) * side
             p.spin += goes >= 1 ? 0 : goes * Math.PI * 6 * side
             p.hop += on * Math.abs(Math.sin(u * 40)) * 0.06
             p.jaw += on * 0.5
@@ -267,7 +266,15 @@ function build({ looks, life, b, root, fat, paunch, lean, bigHead }: Made): Bone
         p: v3(0, rear + B * 0.2 + (up - 0.1) * 0.5 * big, -L - B * 0.35 - (behind - 0.62) * 0.5 * big),
         r: thick * big * lerp(0.86, 1.2, shape.round),
     }))
-    let parent = pelvis
+    // It can lay the whole tail down beside it, on one side or the other: once about its root, and then forward.
+    const bottom = nth(plume, 0).p
+    const turn = b.joint('tail-turn', pelvis, bottom)
+    const lay = b.joint('tail-lay', turn, bottom)
+    const hinges = [
+        { joint: turn, channel: 'trunk', from: -1, to: 1, axis: 'y', by: 2.6 },
+        { joint: lay, channel: 'trunk', from: -1, to: 1, axis: 'z', by: 2.9 },
+    ] satisfies Hinge[]
+    let parent = lay
     const tail = plume.slice(0, -1).map(({ p }, i) => (parent = b.joint(`tail-${i + 1}`, parent, p)))
     clay.cone(at[pelvis], nth(plume, 0).p, B * 0.5, nth(plume, 0).r, { bone: [pelvis, nth(tail, 0)], k: 0.08 })
     for (let i = 0; i < plume.length - 1; i++) {
@@ -281,6 +288,7 @@ function build({ looks, life, b, root, fat, paunch, lean, bigHead }: Made): Bone
     }
     return {
         ...NO_SKIRT,
+        hinges,
         tail,
         pelvis,
         spine: [spine],
@@ -311,7 +319,7 @@ function loot(made: Kit): void {
     const side = looks.seed % 2 === 0 ? 1 : -1
     // It sticks out at the top, where it cannot be seen from below.
     const spot = b.clay.hit(v3(at.x + side * 0.02, at.y + 2, at.z + 0.1), v3(0, -1, 0), 3)
-    const size = lerp(1.7, 1.2, life.baby)
+    const size = lerp(2.1, 1.4, life.baby)
 
     const held = holdOne(bone)
     const { paints } = painter

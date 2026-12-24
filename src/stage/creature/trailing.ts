@@ -65,7 +65,7 @@ export class Trailing {
                 x: from.x / long,
                 z: from.z / long,
                 down: next.y > 0 ? -1 : 1,
-                opens: body.fixedSkirts ? 0 : 1,
+                opens: 1,
             }
             // One right above its parent leans back and forth, and has no way to open.
             this.outward.push(Math.hypot(from.x, from.z) > 1e-4 ? way : { ...way, z: 1, opens: 0 })
@@ -114,7 +114,7 @@ export class Trailing {
             const bones = body.skirts[i]
             const end = bones.at(-1)
             if (end && this.outward[i]?.down === 1) {
-                this.skirtLift[i] = off(this.skirtLift[i] ?? 0, end, groundM + tall * 0.2, dtS)
+                this.skirtLift[i] = off(this.skirtLift[i] ?? 0, end, groundM + tall * 0.12, dtS)
             }
         }
         this.thrown(body.pelvis, this.hipAt, this.hipSpeed, dtS, heading)
