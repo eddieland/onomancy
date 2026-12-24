@@ -43,7 +43,7 @@ const ACTIONS: readonly ActionId[] = [
 ]
 const FRAME_S = 1 / 60
 /** Those that go without steps: they float, roll, or creep. */
-const FOOTLESS: ReadonlySet<PlanId> = new Set(['drift', 'tumble', 'inch', 'flutter', 'lodge'])
+const FOOTLESS: ReadonlySet<PlanId> = new Set(['drift', 'tumble', 'inch', 'flutter', 'lodge', 'toll'])
 /** With these there are moments when no foot carries the body. */
 const SLIDES: ReadonlySet<PlanId> = new Set([...FOOTLESS, 'lump', 'stilt'])
 
@@ -89,6 +89,21 @@ const points = (creature: Lively, bone?: number): Vector3[] => {
     return out
 }
 
+/** Points of everything on it that is not its skin, in the world: a bell, a house, hair. */
+const worn = (creature: Lively): Vector3[] => {
+    creature.root.updateMatrixWorld(true)
+    const skin = skinOf(creature)
+    return creature.body.group.children
+        .filter((child): child is SkinnedMesh => child instanceof SkinnedMesh && child !== skin)
+        .flatMap((mesh) => {
+            const at = mesh.geometry.getAttribute('position')
+            return Array.from({ length: Math.floor(at.count / 7) }, (_, i) => {
+                const point = new Vector3(at.getX(i * 7), at.getY(i * 7), at.getZ(i * 7))
+                return mesh.applyBoneTransform(i * 7, point).applyMatrix4(mesh.matrixWorld)
+            })
+        })
+}
+
 describe('a living creature', () => {
     it('plays every action on every plan without a jump, a hole in the ground, or a bad number', () => {
         const wrong: string[] = []
@@ -123,6 +138,24 @@ describe('a living creature', () => {
                 if (creature.acting !== null) {
                     wrong.push(`${plan} ${action} does not end`)
                 }
+            }
+            creature.dispose()
+        }
+        expect(wrong).toEqual([])
+    }, 60_000)
+
+    it('lies on the ground, and not in it, with all that it wears', () => {
+        const wrong: string[] = []
+        for (const plan of PLANS.filter((id) => (PLAN[id].manner.tuck?.sink ?? 0) === 0)) {
+            const creature = make(plan)
+            live(creature, 0.5)
+            for (const action of ['fall', 'nap'] as const) {
+                live(creature, creature.act(action) - 0.1)
+                const lowest = Math.min(...worn(creature).map((at) => at.y))
+                if (!(lowest > -0.25)) {
+                    wrong.push(`${plan} ${action} lies ${lowest.toFixed(2)} m down`)
+                }
+                live(creature, 1)
             }
             creature.dispose()
         }

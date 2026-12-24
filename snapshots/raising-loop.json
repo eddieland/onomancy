@@ -142,7 +142,10 @@
         "tangle": 0,
         "boil-over": 0,
         "whistle": 0,
-        "lid-on": 0
+        "lid-on": 0,
+        "toll": 0,
+        "echo": 0,
+        "hush": 0
       }
     },
     "rest-heavy": {
@@ -271,7 +274,10 @@
         "tangle": 0,
         "boil-over": 0,
         "whistle": 0,
-        "lid-on": 0
+        "lid-on": 0,
+        "toll": 0,
+        "echo": 0,
+        "hush": 0
       }
     },
     "train-heavy": {
@@ -410,7 +416,10 @@
         "tangle": 0,
         "boil-over": 0,
         "whistle": 0,
-        "lid-on": 0
+        "lid-on": 0,
+        "toll": 0,
+        "echo": 0,
+        "hush": 0
       }
     }
   },

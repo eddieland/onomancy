@@ -58,6 +58,7 @@ export interface Body {
     tail: Bone[]
     ears: Bone[][]
     skirts: Bone[][]
+
     wings: { side: 1 | -1; low: boolean; root: Bone; tip: Bone }[]
     hinges: { how: Hinge; bone: Bone }[]
     face: Face
@@ -324,7 +325,7 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
         jaw: bones[head.mouth.jaw],
         tongue: bones[head.mouth.tongue],
         limbs: b.limbs.map((limb) => limbOf(limb, bones, scale)),
-        tail: pick(tail),
+        tail: pick(frame.tail ?? tail),
         ears: ears.map((chain) => pick(chain)),
         skirts: frame.skirts.map((chain) => pick(chain)),
         wings: (frame.wings ?? []).map(({ side: of, low, joints: [root, tip] }) => ({

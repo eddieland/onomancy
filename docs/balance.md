@@ -68,9 +68,9 @@ each habit at full strength for a whole life. It covers every breed and six
 training plans.
 
 The liveness row for technique classes had no margin with the first breeds. It
-read 0.10 at seed 1. With eleven breeds, the Thatchback, the Stiltskein, and the
-Flummoth got moves that make a ward or a feint their best plan. The row reads
-0.13 at seed 1, and 0.16, 0.17, and 0.21 at seeds 7, 2, and 23. Look at more than
+read 0.10 at seed 1. Then the Thatchback, the Stiltskein, and the Flummoth got
+moves that make a ward or a feint their best plan. With twelve breeds the row
+reads 0.18 at seeds 1 and 2, 0.19 at seed 7, and 0.22 at seed 23. Look at more than
 one seed when a breed changes.
 
 The player with a habit plan reads the creature as well as the training. A

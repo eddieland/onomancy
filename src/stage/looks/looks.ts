@@ -4,13 +4,13 @@ import { Rng, clamp, clamp01, lerp } from '../core/rng.ts'
 
 /**
  * The ways to be put together. `creature/plans/` has one file for each.
- * trundle: a heavy four-legged loaf. stilt: long legs, long neck, stub wings. dawdle: long, low, six short legs.
- * gawp: all mouth, squatting on big forearms. skulk: high shoulders, low head, long tail. drift: no legs, floats,
+ * trundle: a hill on four legs, with something on it. stilt: long legs, long neck, a fan of matches. dawdle: long, low, six short legs.
+ * gawp: all mouth, squatting on big forearms. skulk: slim, under a tail as large as the rest. drift: no legs, floats,
  * trailing skirts. lump: upright on short legs, a belly and long arms. tumble: a ball in burrs, with a face on it.
  * inch: a long sock without legs. flutter: small and round, with four wings of cloth. lodge: a slug with a cottage on
  * its back. sprout: a bulb on two roots, under tall leaves.
  * loom: high shoulders, and arms to the ground. spindle: a ball of wool on six thin legs. simmer: a pot on three feet,
- * with a trunk for a spout.
+ * with a trunk for a spout. toll: it floats, under a bell that is too large for it.
  * And one more for people. folk: upright, clothed, with a nose and hair. See `Dress`.
  */
 export type PlanId =
@@ -30,6 +30,7 @@ export type PlanId =
     | 'loom'
     | 'spindle'
     | 'simmer'
+    | 'toll'
 /** The dice choose among these. `folk` is a person, and a person is only ever made on purpose. */
 export const PLANS: readonly PlanId[] = [
     'trundle',
@@ -47,6 +48,7 @@ export const PLANS: readonly PlanId[] = [
     'loom',
     'spindle',
     'simmer',
+    'toll',
 ]
 
 export type CoatId = 'plush' | 'shaggy' | 'slick' | 'plated' | 'downy' | 'felt'
@@ -204,16 +206,16 @@ interface Parts {
 const PARTS: Record<PlanId, Parts> = {
     trundle: {
         ears: ['round', 'droop', 'tuft', 'leaf'],
-        horns: ['none', 'nubs', 'curl', 'single', 'antler'],
-        tail: ['stub', 'club', 'paddle', 'whip'],
-        back: ['none', 'moss', 'shell', 'stones', 'mane', 'quills', 'caps', 'blooms', 'crystals'],
+        horns: ['none', 'none', 'nubs', 'curl'],
+        tail: ['stub', 'stub', 'whip', 'none'],
+        back: ['moss', 'blooms'],
         mouth: ['muzzle', 'jowl', 'tusks', 'wide'],
     },
     stilt: {
         ears: ['none', 'tuft', 'long', 'fin', 'leaf'],
         horns: ['none', 'none', 'prong', 'nubs', 'single'],
-        tail: ['brush', 'stub', 'whip', 'curl'],
-        back: ['none', 'mane', 'fins', 'blooms', 'quills'],
+        tail: ['none'],
+        back: ['none', 'none', 'mane'],
         mouth: ['beak', 'button', 'muzzle'],
     },
     dawdle: {
@@ -231,11 +233,11 @@ const PARTS: Record<PlanId, Parts> = {
         mouth: ['wide', 'jowl', 'tusks'],
     },
     skulk: {
-        ears: ['long', 'tuft', 'fin', 'round', 'leaf'],
-        horns: ['none', 'none', 'prong', 'curl', 'antler'],
-        tail: ['brush', 'whip', 'curl', 'club'],
-        back: ['none', 'mane', 'quills', 'fins', 'crystals', 'blooms'],
-        mouth: ['muzzle', 'beak', 'button', 'tusks'],
+        ears: ['tuft', 'long', 'tuft', 'round', 'leaf'],
+        horns: ['none', 'none', 'none', 'prong', 'nubs'],
+        tail: ['none'],
+        back: ['none', 'none', 'mane'],
+        mouth: ['muzzle', 'muzzle', 'button', 'tusks'],
     },
     drift: {
         ears: ['none', 'fin', 'long', 'tuft', 'droop'],
@@ -324,6 +326,16 @@ const PARTS: Record<PlanId, Parts> = {
         coat: ['slick'],
         pattern: ['plain', 'spots', 'stripes', 'dapple'],
         voice: { throat: 'kettle', pitchHz: [200, 330] },
+    },
+    toll: {
+        ears: ['none', 'droop', 'long', 'none'],
+        horns: ['none'],
+        tail: ['none'],
+        back: ['none'],
+        mouth: ['button', 'button', 'wide', 'muzzle'],
+        coat: ['downy', 'felt', 'slick'],
+        pattern: ['plain', 'dapple', 'mask', 'spots'],
+        voice: { throat: 'flute', pitchHz: [420, 600] },
     },
     folk: { ears: ['none'], horns: ['none'], tail: ['none'], back: ['none'], mouth: ['lips'] },
 }
@@ -480,6 +492,7 @@ export const PLAN_NAMES: Record<PlanId, string> = {
     loom: 'Loom',
     spindle: 'Spindle',
     simmer: 'Simmer',
+    toll: 'Toll',
 }
 
 function gaitFrom(t: Temperament, shape: Shape, rng: Rng): Gait {

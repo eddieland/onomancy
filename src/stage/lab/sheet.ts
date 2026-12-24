@@ -22,7 +22,7 @@ import { looksFromWord } from '../looks/words.ts'
 /**
  * A contact sheet of creatures.
  * ?words=marmalade,thunder &looks=<JSON of a LooksInput, or a list of them> &from=<a file that holds such a list>
- * &age=0.5 &girth=0 &angle=30 (degrees around)
+ * &age=0.5 &girth=0 &angle=30 (degrees around) &above=0 (degrees from above: the ranch looks from about 25)
  * &zoom=body|face &cols=3 &detail=1 &pose=<JSON of face controls, such as {"jaw":1,"smile":[1,1]}> &flat=1 (black shapes)
  * &bend=1 (every joint turned, to see the skin follow) &sweep=ages (each word at four ages) &fields=<JSON merged into every one>
  */
@@ -58,6 +58,7 @@ export async function run(params: URLSearchParams, canvas: HTMLCanvasElement): P
     const cols = number('cols', ages.length > 1 ? ages.length : Math.ceil(Math.sqrt(cells.length)))
     const rows = Math.ceil(cells.length / cols)
     const angle = (number('angle', 30) * Math.PI) / 180
+    const above = (number('above', 0) * Math.PI) / 180
     const face = params.get('zoom') === 'face'
     const flat = params.has('flat')
     const pose = JSON.parse(params.get('pose') ?? '{}') as Record<string, unknown>
@@ -121,7 +122,7 @@ export async function run(params: URLSearchParams, canvas: HTMLCanvasElement): P
         body.face.apply()
         const x = ((i % cols) - (cols - 1) / 2) * pitchX
         const y = ((rows - 1) / 2 - Math.floor(i / cols)) * pitchY
-        body.group.rotation.y = angle
+        body.group.rotation.set(above, angle, 0)
         let ground = y - pitchY * 0.42
         if (face) {
             // Every face the same size, in the middle of its cell.
@@ -143,7 +144,9 @@ export async function run(params: URLSearchParams, canvas: HTMLCanvasElement): P
         scene.add(body.group)
         bodies.push(body)
         if (!face) {
-            scene.add(felt(x, ground, i))
+            const round = felt(x, ground, i)
+            round.rotation.x += above
+            scene.add(round)
         }
         if (flat) {
             blacken(body.group)

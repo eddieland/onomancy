@@ -146,8 +146,11 @@ export interface Frame {
     skullM: number
     /** Where a tail leaves the body and which way. */
     rump: { at: Vector3; dir: Vector3 }
+    /** The bones of a tail that the plan makes from its own clay. */
+    tail?: number[]
     /** Chains that hang from a body or stand up on it, and the ring that a skirt hangs from. */
     skirts: number[][]
+
     skirtRing: { center: Vector3; radius: number; fall: number }
     wings?: WingPlan[]
     hinges?: Hinge[]

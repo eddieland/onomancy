@@ -10,24 +10,24 @@
       "origin": {
         "version": 1,
         "keyword": "",
-        "breed": "longsock",
+        "breed": "flummoth",
         "base": {
-          "might": 25,
-          "guard": 24,
-          "pace": 21,
-          "wit": 24,
-          "grit": 28,
-          "poise": 28
+          "might": 23,
+          "guard": 12,
+          "pace": 43,
+          "wit": 20,
+          "grit": 24,
+          "poise": 19
         },
         "affinity": {
           "might": 627,
-          "guard": 1304,
-          "pace": 990,
-          "wit": 1279,
-          "grit": 962,
-          "poise": 1126
+          "guard": 854,
+          "pace": 1890,
+          "wit": 1129,
+          "grit": 812,
+          "poise": 726
         },
-        "lifespanMonths": 96,
+        "lifespanMonths": 74,
         "temper": {
           "bold": 7,
           "warm": 91,
@@ -47,24 +47,24 @@
       "origin": {
         "version": 1,
         "keyword": "a",
-        "breed": "trivet",
+        "breed": "hushbell",
         "base": {
-          "might": 29,
-          "guard": 33,
-          "pace": 22,
-          "wit": 19,
-          "grit": 29,
-          "poise": 25
+          "might": 9,
+          "guard": 25,
+          "pace": 27,
+          "wit": 30,
+          "grit": 13,
+          "poise": 35
         },
         "affinity": {
-          "might": 1391,
-          "guard": 1302,
-          "pace": 862,
-          "wit": 695,
-          "grit": 1271,
-          "poise": 908
+          "might": 641,
+          "guard": 1152,
+          "pace": 1062,
+          "wit": 995,
+          "grit": 741,
+          "poise": 1178
         },
-        "lifespanMonths": 79,
+        "lifespanMonths": 101,
         "temper": {
           "bold": 0,
           "warm": 80,
@@ -158,24 +158,24 @@
       "origin": {
         "version": 1,
         "keyword": "fable",
-        "breed": "longsock",
+        "breed": "flummoth",
         "base": {
-          "might": 21,
-          "guard": 25,
-          "pace": 22,
-          "wit": 33,
-          "grit": 24,
-          "poise": 40
+          "might": 19,
+          "guard": 13,
+          "pace": 44,
+          "wit": 29,
+          "grit": 20,
+          "poise": 31
         },
         "affinity": {
           "might": 975,
-          "guard": 1183,
-          "pace": 979,
-          "wit": 1084,
-          "grit": 1261,
-          "poise": 1279
+          "guard": 733,
+          "pace": 1879,
+          "wit": 934,
+          "grit": 1111,
+          "poise": 879
         },
-        "lifespanMonths": 83,
+        "lifespanMonths": 61,
         "temper": {
           "bold": 57,
           "warm": -6,
@@ -195,22 +195,22 @@
       "origin": {
         "version": 1,
         "keyword": "Fable",
-        "breed": "bedlurk",
+        "breed": "stiltskein",
         "base": {
-          "might": 40,
-          "guard": 27,
-          "pace": 18,
-          "wit": 21,
-          "grit": 17,
-          "poise": 33
+          "might": 23,
+          "guard": 25,
+          "pace": 35,
+          "wit": 37,
+          "grit": 13,
+          "poise": 27
         },
         "affinity": {
-          "might": 1777,
-          "guard": 1204,
-          "pace": 828,
-          "wit": 826,
-          "grit": 964,
-          "poise": 999
+          "might": 1127,
+          "guard": 1254,
+          "pace": 1428,
+          "wit": 1376,
+          "grit": 864,
+          "poise": 899
         },
         "lifespanMonths": 79,
         "temper": {
@@ -232,24 +232,24 @@
       "origin": {
         "version": 1,
         "keyword": "fable ",
-        "breed": "trivet",
+        "breed": "hushbell",
         "base": {
-          "might": 36,
-          "guard": 40,
-          "pace": 15,
-          "wit": 15,
-          "grit": 35,
-          "poise": 21
+          "might": 16,
+          "guard": 32,
+          "pace": 20,
+          "wit": 26,
+          "grit": 19,
+          "poise": 31
         },
         "affinity": {
-          "might": 1219,
-          "guard": 1011,
-          "pace": 684,
-          "wit": 981,
-          "grit": 1448,
-          "poise": 703
+          "might": 469,
+          "guard": 861,
+          "pace": 884,
+          "wit": 1281,
+          "grit": 918,
+          "poise": 973
         },
-        "lifespanMonths": 80,
+        "lifespanMonths": 102,
         "temper": {
           "bold": 77,
           "warm": -7,
@@ -269,7 +269,7 @@
       "origin": {
         "version": 1,
         "keyword": "ember",
-        "breed": "ashvane",
+        "breed": "cinderstrut",
         "base": {
           "might": 42,
           "guard": 22,
@@ -306,24 +306,24 @@
       "origin": {
         "version": 1,
         "keyword": "ash-lantern",
-        "breed": "flummoth",
+        "breed": "thatchback",
         "base": {
-          "might": 13,
-          "guard": 16,
-          "pace": 46,
-          "wit": 27,
-          "grit": 27,
-          "poise": 22
+          "might": 15,
+          "guard": 34,
+          "pace": 20,
+          "wit": 21,
+          "grit": 30,
+          "poise": 21
         },
         "affinity": {
-          "might": 885,
-          "guard": 961,
-          "pace": 1786,
-          "wit": 1184,
-          "grit": 849,
-          "poise": 687
+          "might": 845,
+          "guard": 1611,
+          "pace": 736,
+          "wit": 1014,
+          "grit": 949,
+          "poise": 817
         },
-        "lifespanMonths": 66,
+        "lifespanMonths": 96,
         "temper": {
           "bold": -100,
           "warm": 87,
@@ -343,24 +343,24 @@
       "origin": {
         "version": 1,
         "keyword": "gänseblümchen",
-        "breed": "stiltskein",
+        "breed": "trivet",
         "base": {
-          "might": 23,
-          "guard": 21,
-          "pace": 35,
-          "wit": 29,
-          "grit": 17,
-          "poise": 19
+          "might": 31,
+          "guard": 29,
+          "pace": 20,
+          "wit": 14,
+          "grit": 31,
+          "poise": 17
         },
         "affinity": {
-          "might": 897,
-          "guard": 1021,
-          "pace": 1297,
-          "wit": 1431,
-          "grit": 665,
-          "poise": 1040
+          "might": 1197,
+          "guard": 1071,
+          "pace": 697,
+          "wit": 981,
+          "grit": 1115,
+          "poise": 790
         },
-        "lifespanMonths": 78,
+        "lifespanMonths": 90,
         "temper": {
           "bold": 2,
           "warm": -45,
@@ -380,24 +380,24 @@
       "origin": {
         "version": 1,
         "keyword": "sun🌀rise",
-        "breed": "thatchback",
+        "breed": "mulchkin",
         "base": {
-          "might": 14,
-          "guard": 30,
-          "pace": 15,
+          "might": 18,
+          "guard": 22,
+          "pace": 17,
           "wit": 18,
-          "grit": 29,
+          "grit": 40,
           "poise": 24
         },
         "affinity": {
-          "might": 733,
-          "guard": 1437,
-          "pace": 769,
-          "wit": 733,
-          "grit": 1188,
-          "poise": 932
+          "might": 923,
+          "guard": 1137,
+          "pace": 819,
+          "wit": 653,
+          "grit": 1688,
+          "poise": 802
         },
-        "lifespanMonths": 89,
+        "lifespanMonths": 71,
         "temper": {
           "bold": 62,
           "warm": -10,
@@ -417,24 +417,24 @@
       "origin": {
         "version": 1,
         "keyword": "the quick brown fox jumps over the lazy dog",
-        "breed": "stiltskein",
+        "breed": "trivet",
         "base": {
-          "might": 26,
-          "guard": 20,
-          "pace": 32,
-          "wit": 26,
-          "grit": 24,
-          "poise": 25
+          "might": 34,
+          "guard": 28,
+          "pace": 17,
+          "wit": 11,
+          "grit": 38,
+          "poise": 23
         },
         "affinity": {
-          "might": 1088,
-          "guard": 1240,
-          "pace": 1460,
-          "wit": 1091,
-          "grit": 625,
-          "poise": 1030
+          "might": 1388,
+          "guard": 1290,
+          "pace": 860,
+          "wit": 641,
+          "grit": 1075,
+          "poise": 780
         },
-        "lifespanMonths": 79,
+        "lifespanMonths": 91,
         "temper": {
           "bold": 42,
           "warm": -22,

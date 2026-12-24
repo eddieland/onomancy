@@ -520,7 +520,7 @@ describe('the technique access assertion', () => {
     it("passes when every breed's list moves its own reading", () => {
         const moved = [
             { breed: 'loam-strider', delta: 500 },
-            { breed: 'ashvane', delta: 420 },
+            { breed: 'cinderstrut', delta: 420 },
             { breed: 'mirefox', delta: 380 },
         ]
         const result = accessDifferentiationAssertions(moved)
@@ -532,7 +532,7 @@ describe('the technique access assertion', () => {
     it("fails when one breed's list changes nothing, and reports that breed", () => {
         const costume = [
             { breed: 'loam-strider', delta: 500 },
-            { breed: 'ashvane', delta: 12 },
+            { breed: 'cinderstrut', delta: 12 },
             { breed: 'mirefox', delta: 380 },
         ]
         const result = accessDifferentiationAssertions(costume)

@@ -26,7 +26,7 @@ import { crossCheck, loadContent } from '@content/validate'
 describe('content', () => {
     it('loads the committed data', () => {
         const content = loadContent()
-        expect(content.breeds).toHaveLength(11)
+        expect(content.breeds).toHaveLength(12)
         expect(content.drills).toHaveLength(4)
         expect(content.foods).toHaveLength(3)
         expect(content.tournaments).toHaveLength(content.tuning.calendar.monthsPerYear)
@@ -479,7 +479,7 @@ describe('the shrine block', () => {
         ).toThrow(z.ZodError)
     })
 
-    // Ashvane's poise is the tightest base stat in content at 16, so a spread
+    // Hushbell's might is the tightest base stat in content at 10, so a spread
     // above it is the first band that can read a creature below zero.
     it('rejects a base spread that can read below zero', () => {
         const content = loadContent()
@@ -517,7 +517,7 @@ describe('the shrine block', () => {
         }).toThrow(/above stats.cap/u)
     })
 
-    // Ashvane's poise affinity is 700: a spread of 700 reads it to exactly 0,
+    // Hushbell's might affinity is 500, the lowest of all: a spread of 700 reads it below 0,
     // and a creature that cannot train a stat at all is not a valid reading.
     it('rejects an affinity spread that can zero a stat', () => {
         const content = loadContent()
@@ -530,7 +530,7 @@ describe('the shrine block', () => {
         }).toThrow(/zero breed/u)
     })
 
-    // Ashvane lives 60 months: a spread of 60 reads a newborn dead on arrival.
+    // Cinderstrut lives 60 months: a spread of 60 reads a newborn dead on arrival.
     it('rejects a lifespan spread that can kill a newborn', () => {
         const content = loadContent()
         const tuning = {
