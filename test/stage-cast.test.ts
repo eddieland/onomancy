@@ -82,8 +82,10 @@ describe('an offspring', () => {
                 if (parent.plan !== looks.plan) {
                     expect(looks.odd).toBe(KEEPSAKES[parent.plan])
                 }
-                if (parent.tail !== 'none' && suitsPlan(looks.plan, 'tail', parent.tail)) {
-                    expect(looks.tail).toBe(parent.tail)
+                for (const what of ['ears', 'horns', 'tail', 'back'] as const) {
+                    if (parent[what] !== 'none' && suitsPlan(looks.plan, what, parent[what])) {
+                        expect(looks[what]).toBe(parent[what])
+                    }
                 }
             }
         }

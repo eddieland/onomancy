@@ -294,11 +294,11 @@ export function buildBody(looks: Looks, state: BodyState, options: BodyOptions =
 
     const hinges = (frame.hinges ?? []).map((how) => ({ how, bone: bones[how.joint] }))
     for (const {
-        how: { axis },
+        how: { axis, from, to },
         bone,
     } of hinges) {
         // What only grows in a move is not there yet.
-        bone.scale.setScalar(axis === 'size' ? 0.001 : 1)
+        bone.scale.setScalar(axis === 'size' && from < to ? 0.001 : 1)
     }
 
     const byName: Record<string, Bone> = Object.fromEntries(bones.map((bone) => [bone.name, bone]))

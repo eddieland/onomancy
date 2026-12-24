@@ -47,6 +47,8 @@ export function looksOfRival(id: string, name: string, boldness: number): Looks 
     const meaning = meaningOf(name)
     const input = {
         seed: hashText(id),
+        // Stars are for a word that somebody found, and not for a rival that everybody meets.
+        rare: 'none' as const,
         ...(meaning.palette === undefined ? {} : { palette: meaning.palette }),
         temperament: { bold: boldness, warm: -0.6, stubborn: 0.6 },
     }

@@ -304,6 +304,7 @@ function build({ looks, life, b, root, fat, paunch, lean, stubby }: Made): Bones
     const hinges: Hinge[] = [{ joint: mound, channel: 'tuck', from: 0.1, to: 0.6, axis: 'size', by: 1 }]
     return {
         ...NO_SKIRT,
+        beside: 0.95,
         skirts,
         hinges,
         pelvis,
