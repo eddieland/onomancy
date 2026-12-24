@@ -6,6 +6,8 @@ fatigue accumulate and shorten a finite lifespan. You enter tournaments for
 money and rank. A creature eventually dies of old age. You then retire it as a
 coach, or you combine it into stronger offspring. The next run goes faster.
 
+You can play it at [onomancy.eddie.land](https://onomancy.eddie.land).
+
 Lifespan is the run length. Coaching and combining are the prestige ratchet.
 The farm keeps its purse, its clock, and its coaches. Only the creature is
 replaced.
@@ -136,7 +138,7 @@ reads. See [`src/cli/README.md`](src/cli/README.md) for the grammar.
   `snapshots/generations/chained-runs.json`
 - 100 sampled keywords under ten policies, plus the access experiment, into
   `snapshots/shrine/keyword-sweep.json`
-- the same keywords under eight players, plus a grid of habits, into
+- 300 keywords under eight players, plus a grid of habits, into
   `snapshots/character/character.json`
 - the centre of every breed raised in eight ways, into
   `snapshots/breeds/breeds.json`
@@ -190,10 +192,12 @@ chose the direction from three rendered directions. An agent then wrote the
 brief at [`docs/brief/web-client.md`](docs/brief/web-client.md) and the Feel
 section, at the owner's request. The React tasks are open.
 
-**All thirty assertions pass on the committed tuning.** Five belong to
-single mode, ten to chained mode, eight to the sweep, and seven to the
-character mode. These are the
-numbers the committed snapshots hold today:
+**All thirty-two assertions pass on the committed tuning.** Five belong to
+single mode, ten to chained mode, and eight to the sweep. Seven belong to the
+character mode, and two to the breeds mode. The files in `snapshots/` hold the
+current numbers. The table shows an earlier run, when the game had three breeds.
+The two uniformity thresholds rise with the number of breeds. The table omits
+`money-stays-bounded` and the two breeds rows.
 
 | Assertion | Observed | Threshold |
 | --- | --- | --- |
@@ -217,7 +221,7 @@ numbers the committed snapshots hold today:
 | `pastimes-do-not-replace-training` | -1.000 | <= -0.33 |
 | `every-habit-has-two-sides` | 0.338 | >= 0.33 |
 
-The ten chained rows sit in
+The ten chained rows are in
 [`snapshots/generations/chained-runs.json`](snapshots/generations/chained-runs.json).
 [`snapshots/README.md`](snapshots/README.md) explains how to read them.
 
@@ -237,8 +241,8 @@ real tuning pass.
 ## What the harness has found
 
 The sections below record findings in the order they landed. Each section
-names the numbers as they read at the time. The table above holds the current
-numbers.
+names the numbers as they read at the time. The files in `snapshots/` hold the
+current numbers.
 
 ### No answer is right for every creature
 
@@ -257,13 +261,13 @@ All six sweep assertions passed on the committed bands. They passed on the
 first run, and with no tuning pass. Two of them were the real questions.
 
 **Ceilings differ.** Sampled keyword pairs separate on the climb order at
-Cliff's delta 0.33. The row read 0.789 at the time, and it reads 0.807 today.
+Cliff's delta 0.33. The row read 0.789 at the time.
 The noise floor is 0.060. That floor is the same statistic computed within
 each keyword, its even seeds against its odd ones.
 
 **Play differs.** Most sampled keywords have a decided best drill. Some of
 them prefer a drill that is not the population's modal one. The row read 0.290
-at the time, and it reads 0.360 today. Undecided keywords count against that
+at the time. Undecided keywords count against that
 share and never for it, so noise cannot inflate it.
 
 The regression proof is worth naming separately. Set every `shrine.*.spread`
@@ -600,6 +604,15 @@ keeps the wording of its date.
 ## IP note
 
 Onomancy is a spiritual successor to a particular Game Boy Advance monster
-raising game. It borrows the loop, not the property. This repository holds no
-name, asset, breed, or copyrighted term from that game or its publisher. No
-one may add one. All content is original.
+raising game. It borrows the loop, not the property. The game holds no name,
+asset, breed, or copyrighted term from that game or its publisher. No one may
+add one. All content is original. A research note,
+[`docs/research/raising-and-daily-games.md`](docs/research/raising-and-daily-games.md),
+names the games that it discusses, with its sources.
+
+## License
+
+Onomancy has the [MIT License](LICENSE). The bundled fonts keep their own
+license, the SIL Open Font License 1.1. Its text is beside the fonts in
+[`src/ranch/fonts/`](src/ranch/fonts/): one file for Atkinson Hyperlegible Next,
+and one for Caprasimo.

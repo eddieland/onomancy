@@ -8,7 +8,7 @@ therefore a readable diff of the game's balance.
 | --- | --- |
 | `raising-loop.json` | Version 4. Per raising policy: the lifetime, peak-rank, final-money, final-stat-total, and techniques-known distributions, plus a `promotion` block and a `learned` block. It also holds the train-heavy against rest-heavy comparison and the design assertions. One creature per run, all on the reference keyword. |
 | `generations/chained-runs.json` | Version 3. The same kind of distributions per *disposition* and per generation, including techniques known at death. It also holds increments, cross-disposition comparisons, and the ten chained assertions. 2000 farms of 9 creatures each, all under `balanced`, all on the reference keyword. |
-| `character/character.json` | Version 1. The same hundred keywords under eight players, plus the habit grid. It holds one matchup per pair of answers, two for pastimes, every cell of the habit grid, and the seven character assertions. |
+| `character/character.json` | Version 1. Three hundred keywords under eight players, plus the habit grid. It holds one matchup per pair of answers, two for pastimes, every cell of the habit grid, and the seven character assertions. |
 | `breeds/breeds.json` | Version 1. The centre of every breed raised in eight ways. It holds fifteen measures with the mean of each breed and the leader, the measures that each breed leads, and the two breed assertions. |
 | `shrine/keyword-sweep.json` | Version 3. A hundred sampled keywords rather than one. It holds breed uniformity over two hash samples, an `origins` summary, one compact row per keyword, both corners of every breed, the ceiling spread, the three play blocks, the access experiment, and the eight sweep assertions. |
 

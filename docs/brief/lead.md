@@ -35,7 +35,7 @@ ranch. This file says who she is.
 The owner saw the version before this one and said: "She's too uncanny valley". It had the body of a doll and the face
 of a person. The face had wet eyes with an iris, red lips, teeth, wrinkles, and a chin.
 
-![The version that was too close to a real person](reference/lead-second.jpg)
+![The version before this one, with a face that was too realistic for a doll](reference/lead-second.jpg)
 
 These rules keep her a doll:
 
