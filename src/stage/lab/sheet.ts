@@ -21,7 +21,8 @@ import { looksFromWord } from '../looks/words.ts'
 
 /**
  * A contact sheet of creatures.
- * ?words=marmalade,thunder &looks=<JSON of a LooksInput, or a list of them> &from=<a file that holds such a list> &age=0.5 &girth=0 &angle=30 (degrees around)
+ * ?words=marmalade,thunder &looks=<JSON of a LooksInput, or a list of them> &from=<a file that holds such a list>
+ * &age=0.5 &girth=0 &angle=30 (degrees around)
  * &zoom=body|face &cols=3 &detail=1 &pose=<JSON of face controls, such as {"jaw":1,"smile":[1,1]}> &flat=1 (black shapes)
  * &bend=1 (every joint turned, to see the skin follow) &sweep=ages (each word at four ages) &fields=<JSON merged into every one>
  */

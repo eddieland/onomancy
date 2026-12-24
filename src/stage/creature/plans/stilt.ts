@@ -23,6 +23,8 @@ export const stilt: Plan = {
         sitFeet: 0.1,
         headBob: 0.12,
         arms: 'flap',
+        scratch: 'hand',
+        reach: 1.4,
     },
     figure: {
         wide: 0.95,

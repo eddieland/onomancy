@@ -23,11 +23,14 @@ export const folk: Plan = {
         bow: { crouch: 0.3, pitch: 0.85, neck: 0.75, head: 0.5 },
         sitFeet: 0.55,
         arms: 'swing',
+        scratch: 'hand',
     },
     figure: {
         wide: 0.94,
         under: [0, -0.25, 0.97],
         lie: [0, -1, -0.2],
+        // `frontFirst` is not set. It is for coats and manes, and clothes cover those.
+        face: { jaw: 0.27 },
     },
 }
 

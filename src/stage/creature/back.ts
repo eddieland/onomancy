@@ -601,10 +601,10 @@ function fins(kit: Kit, grown: number): void {
 function mane(kit: Kit, grown: number): void {
     const { rng, tufts, painter, head, frame, looks } = kit
     const { paints } = painter
-    const upright = kit.frame.figure.frontFirst
+    const { frontFirst } = frame.figure
     const color = looks.seed % 2 === 0 ? paints.mark : blend(paints.accent, paints.mark, 0.2)
     const R = head.radius
-    const lay = upright ? v3(0, -1, -0.35) : v3(0, -0.35, -1)
+    const lay = frontFirst ? v3(0, -1, -0.35) : v3(0, -0.35, -1)
     const lock = (at: Vector3, normal: Vector3, hold: Hold, long: number): void => {
         const c = tone(color, rng.range(0.8, 1.2))
         const flow = lay.clone().add(v3(normal.x * 1.1 + rng.range(-0.3, 0.3), normal.x === 0 ? 0 : -0.35, 0))

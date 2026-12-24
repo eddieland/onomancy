@@ -23,6 +23,8 @@ export const lump: Plan = {
         bow: { crouch: 0.35, pitch: 0.85, neck: 0.75, head: 0.5 },
         sitFeet: 0.55,
         arms: 'swing',
+        scratch: 'hand',
+        reach: 1.4,
     },
     figure: {
         wide: 1.04,

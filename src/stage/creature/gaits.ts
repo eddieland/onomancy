@@ -5,7 +5,7 @@ import type { Pose } from './pose.ts'
 import type { Carriage, Rig } from './rig.ts'
 import type { Feeling } from './types.ts'
 
-/** The body's part of getting about, for each way that there is. The feet do theirs in `feet.ts`. */
+/** The body's part of a walk, for each way to walk that there is. The feet do theirs in `feet.ts`. */
 
 /** What a gait knows, each frame. */
 export interface Going {
@@ -23,7 +23,7 @@ export interface Going {
     lean: number
 }
 
-/** Where it is in its walk. It outlives a rebuilt body, so that growing never breaks a step. */
+/** Where it is in its walk. It outlives a rebuilt body, so a step goes on when the body grows. */
 export interface Rhythm {
     /** 0 to 1, once around for each foot. */
     cycle: number

@@ -43,7 +43,5 @@ export const isCalled = (who: Dweller): boolean => who.boredS === Infinity
 
 /** How far in front of its middle its mouth comes down, in meters. One that stands on two legs reaches further. */
 export function reachOf(who: Dweller): number {
-    const { plan } = who.looks
-    const upright = plan === 'stilt' || plan === 'lump'
-    return who.creature.body.size.mouth.z * (upright ? 1.4 : 0.82) + 0.06
+    return who.creature.body.size.biteM + 0.06
 }

@@ -1,37 +1,7 @@
 # The creatures
 
-Any word gives a creature. The breed decides its body. The word decides
-everything else about it. A child must know each breed from its shadow alone.
-
-## The twelve
-
-Twenty body plans were drawn as shadows on one sheet. Two agents who had not
-drawn them chose from the sheet, one for difference and one for charm. They
-agreed on eleven. The twelfth of the first choice, a body that is all neck, had
-a shadow that reads as rude. These are the twelve, with the changes that the two
-asked for.
-
-| Breed | Shadow | Moves | What it wants |
-| --- | --- | --- | --- |
-| Loam Strider | a loaf on four legs, with a hump of moss | plods | that nothing changes |
-| Cinderstrut | tall, on two legs, with a fan on its head | struts | applause |
-| Mirefox | high shoulders, and a tail as large as itself | slinks | your sandwich |
-| Rollick | a ball of blunt burrs | rolls, and overshoots | to arrive first |
-| Longsock | a long sock with a cuff and a loose toe | inches | to find its other half |
-| Flummoth | a small round body, and crumpled wings | flutters into things | the lamp |
-| Thatchback | a cottage on a snail, with a crooked chimney | slides | to be asked in |
-| Hushbell | a tilted bell with two small feet under it | floats | not to be heard |
-| Mulchkin | a bulb under tall leaves | tiptoes on its roots | five more minutes |
-| Bedlurk | a large one with arms to the ground and one bent horn | walks on its knuckles | a smaller bed |
-| Stiltskein | a ball of wool on six high knees | picks its way | to tidy up |
-| Trivet | a pot on three legs, with a trunk for a spout | trots, and rattles | to sit down |
-
-The breed that the game first called Ashvane becomes the Cinderstrut. World of
-Warcraft has a family with the old name. A web search on 2026-12-24 found no
-game creature with any of the other names.
-
-The next one is chosen too: the Dawdle, long and low on six short legs. It is
-already a plan, and rivals use it.
+Any word gives a creature. The breed gives it one of a few body plans. The word
+decides everything else about it.
 
 ## How a creature is made
 
@@ -46,12 +16,27 @@ A plan is one file in `src/stage/creature/plans/`. It holds:
 | `build` | where the bones are, and how the clay sits on them, up to the neck |
 | `manner` | how it walks, sits, bows, and turns its head |
 | `figure` | which side is its belly, how its hair lies, and the sizes of its face |
-| `own` | the parts that only this plan has |
+| `addParts` | the parts that only this plan has |
 | `moves` | the moves that it makes in its own way |
 
-All plans share the head, the parts, the coats, the moves, and the ways to get
-about (`gaits.ts`). A shared move works on every plan, because a pose means the
+All plans share the head, the parts, the coats, the moves, and the ways to walk
+(`gaits.ts`). A shared move works on every plan, because a pose means the
 same thing on each one (`pose.ts`).
 
 `pnpm herd` shows the creatures of thirty words side by side, as the game makes
 them. `pnpm herd --query 'angle=62&flat=1'` shows their shadows.
+
+## To add a plan
+
+1. Write `src/stage/creature/plans/<id>.ts`, and put it in `PLAN`
+   (`src/stage/creature/plans.ts`).
+2. Name it in `src/stage/looks/looks.ts`: `PlanId`, `PLANS`, `PARTS`,
+   `PLAN_NAMES`, and the comment at the top. `PARTS` says which ears, horns,
+   tails, backs, and mouths suit it.
+3. Give it to a breed in `src/ranch/cast.json`.
+4. Say how many feet it has in `test/stage-creature.test.ts`. When it can slide,
+   add it to the walking test in `test/stage-alive.test.ts`.
+5. Look at it: `pnpm shot 'lab.html?view=sheet&words=…'` for the body, and
+   `view=alive&plan=<id>&act=nap,eat,play` or `&walk=1` for how it moves.
+
+`src/stage/looks/words.ts` can tie a word to it, for the lab and for the game.

@@ -68,7 +68,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
     const rng = new Rng((looks.seed ^ Math.imul(options.seed ?? 1, 0x9e3779b1)) >>> 0)
     const { temperament: temper, plan, gait } = looks
     const { manner, moves: ownMoves } = PLAN[plan]
-    const upInAir = manner.gait === 'swim'
+    const upInAir = manner.airborne
     const root = new Group()
     root.name = 'creature-root'
     const tip = new Group()
@@ -173,7 +173,7 @@ export function createCreature(looks: Looks, state: BodyState, options: Creature
                 side: 1,
                 temper,
                 upright: manner.upright,
-                handy: manner.upright || manner.scratch === 'hand',
+                handy: manner.scratch === 'hand',
                 voice: (when, kind, strength) => {
                     if (!layer.leaving && layer.before < when && layer.moment.u >= when) {
                         creature.onVoice?.(kind, strength * (layer.asked ? 1 : 0.6))

@@ -88,7 +88,7 @@ export interface Figure {
     face: FaceSizes
 }
 
-/** All but `up` and `apart` are factors, and 1 is what most plans have. */
+/** `snout`, `eyes`, `ears`, and `horns` are factors, and 1 is usual. `up`, `apart`, and `jaw` are radians. */
 export interface FaceSizes {
     snout: number
     eyes: number
@@ -97,8 +97,9 @@ export interface FaceSizes {
     apart: number
     ears: number
     horns: number
-    /** How far the jaw drops, in radians, and where the corners of a wide mouth are. */
+    /** How far the jaw drops. */
     jaw: number
+    /** Where the corners of a wide mouth are, in skull radii. */
     grin: number
 }
 

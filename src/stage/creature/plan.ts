@@ -5,22 +5,30 @@ import type { Build, FaceSizes, Figure, Frame, Life } from './frame.ts'
 import { v3 } from './frame.ts'
 import type { Kit } from './parts.ts'
 
-/** What a body plan is: one file in `plans/` holds all of it. `docs/creatures.md` says how to add one. */
+/** What a body plan is. Each has a file in `plans/`. `docs/creatures.md` lists the other places that name a plan. */
 export interface Plan {
     /** Where the bones are and how the clay sits on them, up to the neck. The head is in `head.ts`. */
     build: (made: Made) => Bones
     manner: Manner
     figure: Omit<Figure, 'face'> & { face?: Partial<FaceSizes> }
-    /** What only this plan has on it: a shell, a lid, a pair of socks. */
-    own?: (kit: Kit) => void
+    /**
+     * What only this plan has on it: a shell, a lid, a pair of socks. It sits on finished skin, so it adds no clay.
+     * A part that trails hangs from the chains of bones in `Bones.skirts`.
+     */
+    addParts?: (kit: Kit) => void
     /** The moves it makes in its own way. Every other move is the one that all share. */
     moves?: Partial<Record<MoveId, Move>>
 }
 
-/** How a plan carries itself: what the same pose and the same walk mean on a loaf, a heron, or a frog. */
+/**
+ * How a plan carries itself: what the same pose and the same walk mean on a loaf, a heron, or a frog.
+ * A gait reads the fields that it has a use for. `swim` has no steps, so of the walk it takes `waddle` only.
+ */
 export interface Manner {
-    /** How it gets about. `gaits.ts` has them all. */
+    /** How it moves from place to place. `gaits.ts` has them all. */
     gait: 'step' | 'swim'
+    /** It stays above the ground, so a slope does not tilt it. */
+    airborne: boolean
     upright: boolean
     /** A walk, meters a second for a grown one. */
     speedM: number
@@ -48,17 +56,20 @@ export interface Manner {
     bow: { crouch: number; pitch: number; neck: number; head: number }
     /** Sitting: feet go forward, in leg lengths. The drop is measured. */
     sitFeet: number
+    /** How far ahead its mouth comes down, as a part of how far ahead it is when it stands. */
+    reach: number
     /** The neck reaches ahead with each step, in head sizes, as a hen's does. */
     headBob: number
     /** What its arms or wings do while it walks. */
     arms: 'none' | 'swing' | 'flap'
-    /** What it scratches itself with. An upright one always takes a hand. */
+    /** What it scratches itself with. */
     scratch: 'hand' | 'foot'
 }
 
 /** An ordinary walk. A plan says where it differs. */
 export const WALK = {
     gait: 'step',
+    airborne: false,
     upright: false,
     turnRadS: 2.6,
     duty: 0.62,
@@ -67,6 +78,7 @@ export const WALK = {
     wave: 0,
     bounds: false,
     sitFeet: 0,
+    reach: 0.82,
     headBob: 0,
     arms: 'none',
     scratch: 'foot',

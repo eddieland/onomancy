@@ -1,13 +1,14 @@
 // Pictures of the creatures that words give in the game, side by side. Usage:
-//   pnpm herd [--words marmalade,thunder] [--out herd] [--size phone|desktop|square|WxH] [--cols 5] [--scale 1]
+//   pnpm herd [--words marmalade,thunder] [--out herd] [--size phone|desktop|square|WxH] [--cols 5] [--scale 2]
 //             [--query 'angle=30&age=0.6&flat=1&zoom=face']
-// Each word goes the way of the game: the shrine reads it, and `looksOf` dresses it. `--query` goes to the sheet of
+// Each word gives the creature that it gives in the game: the shrine reads it, and `looksOf` dresses it. `--query` goes to the sheet of
 // the lab (`src/stage/lab/sheet.ts`). The pictures land in .shots/, as those of `pnpm shot` do.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 
 import { loadContent } from '../src/content/validate.ts'
+import { canonicalKeyword } from '../src/portal/index.ts'
 import { looksOf } from '../src/ranch/animal.ts'
 import { consultShrine } from '../src/sim/index.ts'
 
@@ -28,7 +29,7 @@ const { values } = parseArgs({
 const content = loadContent()
 const herd = values.words
     .split(',')
-    .map((word) => looksOf(consultShrine(word, content), content.tuning.shrine.temper.spread))
+    .map((word) => looksOf(consultShrine(canonicalKeyword(word), content), content.tuning.shrine.temper.spread))
 mkdirSync('.shots', { recursive: true })
 writeFileSync(`.shots/${values.out}.json`, JSON.stringify(herd))
 const page = `lab.html?view=sheet&cols=${values.cols}&from=/.shots/${values.out}.json&${values.query}`
