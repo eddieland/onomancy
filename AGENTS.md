@@ -160,8 +160,8 @@ one, the rule is wrong. Change the rule in a separate commit with an ADR.
 ## The notice board
 
 The ranch shows players what changed. Its words are the titles of merged pull
-requests (`tools/changelog.ts`). This repository is private and the page is
-public.
+requests (`tools/changelog.ts`). The page is for players, and most of them
+never see this repository.
 
 - **Title a pull request in words that a player can read.** The page shows the
   title as it is, without its number. Start a title that is not for a player
@@ -175,9 +175,9 @@ public.
 - The page shows a day and a line of text. Never put a link, a name of a real
   person, or a commit hash there. The code catches the common ones only, so
   read your title as a stranger does before you merge.
-- A build on Vercel sees ten commits and cannot fetch more. When the check says
-  that the file is too far behind, run `pnpm changelog`. Read each line that it
-  adds before you commit it.
+- A build on Vercel clones only ten commits. When the check says that the file
+  is too far behind, run `pnpm changelog`. Read each line that it adds before
+  you commit it.
 - The check allows a pull request to be five merges behind. It allows `main` to
   be nine behind, so `main` fails before a line is lost. One green pull request
   therefore does not make `main` fail. Five that merge on old checks can.
