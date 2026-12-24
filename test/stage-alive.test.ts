@@ -1,4 +1,4 @@
-import { Vector3 } from 'three'
+import { SkinnedMesh, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 
 import type { CreatureOptions, Lively } from '@stage/creature/creature.ts'
@@ -65,6 +65,30 @@ const spots = (creature: Lively): Vector3[] => {
     )
 }
 
+const skinOf = (creature: Lively): SkinnedMesh => {
+    const skin = creature.body.group.children.find((child): child is SkinnedMesh => child instanceof SkinnedMesh)
+    if (!skin) {
+        throw new Error('it has no skin')
+    }
+    return skin
+}
+
+/** Points of its skin, in the world: some of all of them, or all that one bone holds. */
+const points = (creature: Lively, bone?: number): Vector3[] => {
+    creature.root.updateMatrixWorld(true)
+    const skin = skinOf(creature)
+    const at = skin.geometry.getAttribute('position')
+    const held = skin.geometry.getAttribute('skinIndex')
+    const out: Vector3[] = []
+    for (let i = 0; i < at.count; i += bone === undefined ? 11 : 1) {
+        if (bone === undefined || held.getX(i) === bone) {
+            const point = new Vector3(at.getX(i), at.getY(i), at.getZ(i))
+            out.push(skin.applyBoneTransform(i, point).applyMatrix4(skin.matrixWorld))
+        }
+    }
+    return out
+}
+
 describe('a living creature', () => {
     it('plays every action on every plan without a jump, a hole in the ground, or a bad number', () => {
         const wrong: string[] = []
@@ -104,6 +128,46 @@ describe('a living creature', () => {
         }
         expect(wrong).toEqual([])
     }, 60_000)
+
+    it('keeps a foot that slides on the ground, and never in it', () => {
+        const deep: string[] = []
+        for (const plan of PLANS.filter((id) => PLAN[id].manner.gait === 'slide')) {
+            const creature = make(plan)
+            for (const action of ACTIONS) {
+                let lowest = 1
+                let frame = 0
+                live(creature, creature.act(action), () => {
+                    if (frame++ % 5 === 0) {
+                        lowest = Math.min(lowest, ...points(creature).map((point) => point.y))
+                    }
+                })
+                if (lowest < -0.08) {
+                    deep.push(`${plan} ${action} ${lowest.toFixed(2)} m`)
+                }
+            }
+            creature.dispose()
+        }
+        expect(deep).toEqual([])
+    }, 60_000)
+
+    it('shuts the door of the cottage when it goes in, and opens it again', () => {
+        const creature = make('lodge')
+        const index = skinOf(creature).skeleton.bones.findIndex((bone) => bone.name === 'door')
+        expect(index).toBeGreaterThan(0)
+        /** How far the middle of the door is from the middle of the doorway, to the side. */
+        const aside = (): number => {
+            const held = points(creature, index)
+            expect(held.length).toBeGreaterThan(4)
+            return Math.abs(held.reduce((sum, spot) => sum + spot.x, 0) / held.length)
+        }
+        live(creature, 0.5)
+        const open = aside()
+        live(creature, creature.act('guard') * 0.4)
+        const shut = aside()
+        live(creature, 3)
+        expect(shut).toBeLessThan(open * 0.4)
+        expect(Math.abs(aside() - open)).toBeLessThan(0.05)
+    })
 
     it('walks to where it is sent and keeps its planted feet still', () => {
         const bad: string[] = []

@@ -142,7 +142,7 @@ reads. See [`src/cli/README.md`](src/cli/README.md) for the grammar.
   `snapshots/breeds/breeds.json`
 
 The harness exits non-zero if a design assertion fails in any of them. None
-currently do. The whole run takes about a minute. The first two modes
+currently do. The whole run takes about two minutes. The first two modes
 run on a fixed reference keyword, and they say so in their headers.
 `--keyword <s>` runs another creature. Like `--policy <name>`, it prints its
 summaries and writes nothing.
@@ -243,7 +243,7 @@ numbers.
 ### No answer is right for every creature
 
 The creature does something about two months in three. The player praises it,
-scolds it, or says nothing. The character mode raises a hundred keywords under
+scolds it, or says nothing. The character mode raises three hundred keywords under
 each answer. The median difference between any two of them is under 0.07. Each
 one still beats each other one for at least 7% of keywords.
 

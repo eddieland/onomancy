@@ -744,7 +744,7 @@ game a creature that learned nothing plays.
 
 ### Requirement: Design assertions, character
 The character mode SHALL read every row as Cliff's delta on the climb order,
-over the sweep's sampled keywords and paired seeds. It SHALL choose each
+over three times the sweep's sampled keywords and paired seeds. It SHALL choose each
 keyword's best drill on seeds that no comparison uses. It SHALL assert that:
 
 - each blanket answer (silence, praise, scolding) beats each other one for at

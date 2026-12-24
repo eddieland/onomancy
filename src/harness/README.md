@@ -27,7 +27,7 @@ It has five modes, and all of them run by default
   to fight in. `stance:strike` is `balanced` action for action, because
   `strike` is the stance the reference cadences already enter in.
 
-- **character** runs the same sampled keywords under eight players, and each
+- **character** runs three times as many sampled keywords under eight players, and each
   habit under six cells for each breed (`--habit-runs`, default 100). It writes
   `snapshots/character/character.json`. This mode asks whether there is one
   right way to treat a creature.
@@ -91,7 +91,7 @@ why the climb assertion has a ceiling clause.
 
 Each mode is single-threaded. `--mode all` starts one process for each mode, all
 at the same time. It prints what each one says when it is done. The whole run
-takes about a minute on four cores. More breeds make the sweep and the character
+takes about two minutes on four cores. More breeds make the sweep and the character
 mode longer. `--chain-runs` and `--keywords` are the knobs.
 
 The sweep's **corners** and **centres** are one exception. They are the one

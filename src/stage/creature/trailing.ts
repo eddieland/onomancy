@@ -34,7 +34,7 @@ export class Trailing {
     private tail: Chain = { bones: [], pitch: [], yaw: [] }
     private skirts: Chain[] = []
     /** Which way each skirt hangs, seen from above, and whether it stands up (-1) and does not hang (1). */
-    private readonly outward: { x: number; z: number; down: number }[] = []
+    private readonly outward: { x: number; z: number; down: number; opens: number }[] = []
     private wings: { root: Bone; tip: Bone; side: 1 | -1; low: boolean; late: Spring }[] = []
     private beat = 0
     private readonly headAt = new Vector3()
@@ -61,7 +61,9 @@ export class Trailing {
             const from = body.rest.get(bones[0]) ?? bones[0].position
             const long = Math.hypot(from.x, from.z) || 1
             const next = bones[1] ? (body.rest.get(bones[1]) ?? from) : from
-            this.outward.push({ x: from.x / long, z: from.z / long, down: next.y > 0 ? -1 : 1 })
+            const way = { x: from.x / long, z: from.z / long, down: next.y > 0 ? -1 : 1, opens: 1 }
+            // One right above its parent leans back and forth, and has no way to open.
+            this.outward.push(Math.hypot(from.x, from.z) > 1e-4 ? way : { ...way, z: 1, opens: 0 })
         }
         this.wings = body.wings.map((wing) => ({ ...wing, late: new Spring() }))
         this.fresh = true
@@ -151,11 +153,11 @@ export class Trailing {
     private swirl(dtS: number, p: Pose, t: number, pace: number, jerkY: number, jerkZ: number): void {
         for (let i = 0; i < this.skirts.length; i++) {
             const skirt = this.skirts[i]
-            const { x, z, down } = this.outward[i] ?? AHEAD
+            const { x, z, down, opens } = this.outward[i] ?? AHEAD
             const raised = this.skirtLift[i] ?? 0
             for (let j = 0; j < skirt.bones.length; j++) {
                 const wave = Math.sin(t * 2.1 - j * 1.1 + i * 0.9) * (0.05 + j * 0.05)
-                const open = p.flare * (j === 0 ? 0.42 : 0.3) - z * pace * 0.34 + wave + raised
+                const open = p.flare * opens * (j === 0 ? 0.42 : 0.3) - z * pace * 0.34 + wave + raised
                 const lift = skirt.pitch[j]
                 lift.v += -jerkY * down * 5 - jerkZ * z * 5
                 lift.update(open, 2.4 - j * 0.45, 0.4, dtS)

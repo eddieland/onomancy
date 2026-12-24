@@ -1,15 +1,15 @@
 {
   "version": 1,
   "seed": 1,
-  "keywords": 100,
+  "keywords": 300,
   "keywordRuns": 40,
   "habitRuns": 100,
   "shrineVersion": 1,
   "tuningVersion": 6,
   "bestDrills": {
-    "stone-haul": 51,
-    "ridge-circuit": 39,
-    "set-forms": 10,
+    "stone-haul": 165,
+    "ridge-circuit": 109,
+    "set-forms": 26,
     "puzzle-box": 0
   },
   "answers": [
@@ -17,171 +17,171 @@
       "better": "silent",
       "worse": "praise",
       "delta": {
-        "count": 100,
-        "min": -746,
-        "p05": -433,
-        "p25": -110,
-        "p50": 112,
-        "p75": 255,
-        "p95": 490,
-        "max": 821,
-        "meanMilli": 74130
+        "count": 300,
+        "min": -863,
+        "p05": -454,
+        "p25": -125,
+        "p50": 27,
+        "p75": 243,
+        "p95": 557,
+        "max": 886,
+        "meanMilli": 56523
       },
       "wins": 180,
-      "losses": 80
+      "losses": 90
     },
     {
       "better": "silent",
       "worse": "scold",
       "delta": {
-        "count": 100,
-        "min": -763,
-        "p05": -549,
-        "p25": -108,
-        "p50": 2,
-        "p75": 105,
-        "p95": 327,
-        "max": 703,
-        "meanMilli": -21170
+        "count": 300,
+        "min": -796,
+        "p05": -510,
+        "p25": -133,
+        "p50": 0,
+        "p75": 131,
+        "p95": 428,
+        "max": 819,
+        "meanMilli": -11040
       },
-      "wins": 50,
-      "losses": 140
+      "wins": 70,
+      "losses": 130
     },
     {
       "better": "praise",
       "worse": "silent",
       "delta": {
-        "count": 100,
-        "min": -821,
-        "p05": -493,
-        "p25": -258,
-        "p50": -112,
-        "p75": 95,
-        "p95": 390,
-        "max": 746,
-        "meanMilli": -74130
+        "count": 300,
+        "min": -886,
+        "p05": -564,
+        "p25": -245,
+        "p50": -28,
+        "p75": 120,
+        "p95": 433,
+        "max": 863,
+        "meanMilli": -56523
       },
-      "wins": 80,
+      "wins": 90,
       "losses": 180
     },
     {
       "better": "praise",
       "worse": "scold",
       "delta": {
-        "count": 100,
-        "min": -906,
-        "p05": -788,
-        "p25": -390,
-        "p50": -134,
-        "p75": 146,
-        "p95": 541,
-        "max": 853,
-        "meanMilli": -96820
+        "count": 300,
+        "min": -965,
+        "p05": -766,
+        "p25": -339,
+        "p50": -70,
+        "p75": 198,
+        "p95": 605,
+        "max": 932,
+        "meanMilli": -66453
       },
-      "wins": 160,
-      "losses": 290
+      "wins": 176,
+      "losses": 253
     },
     {
       "better": "scold",
       "worse": "silent",
       "delta": {
-        "count": 100,
-        "min": -703,
-        "p05": -359,
-        "p25": -106,
-        "p50": -3,
-        "p75": 100,
-        "p95": 453,
-        "max": 763,
-        "meanMilli": 21170
+        "count": 300,
+        "min": -819,
+        "p05": -441,
+        "p25": -133,
+        "p50": -2,
+        "p75": 119,
+        "p95": 506,
+        "max": 796,
+        "meanMilli": 11040
       },
-      "wins": 140,
-      "losses": 50
+      "wins": 130,
+      "losses": 70
     },
     {
       "better": "scold",
       "worse": "praise",
       "delta": {
-        "count": 100,
-        "min": -853,
-        "p05": -567,
-        "p25": -191,
-        "p50": 95,
-        "p75": 354,
-        "p95": 766,
-        "max": 906,
-        "meanMilli": 96820
+        "count": 300,
+        "min": -932,
+        "p05": -608,
+        "p25": -200,
+        "p50": 70,
+        "p75": 330,
+        "p95": 763,
+        "max": 965,
+        "meanMilli": 66453
       },
-      "wins": 290,
-      "losses": 160
+      "wins": 253,
+      "losses": 176
     },
     {
       "better": "plan",
       "worse": "silent",
       "delta": {
-        "count": 100,
-        "min": -903,
+        "count": 300,
+        "min": -990,
         "p05": -300,
-        "p25": -55,
-        "p50": 144,
-        "p75": 389,
-        "p95": 634,
-        "max": 933,
-        "meanMilli": 159970
+        "p25": 0,
+        "p50": 205,
+        "p75": 430,
+        "p95": 758,
+        "max": 935,
+        "meanMilli": 208806
       },
-      "wins": 340,
-      "losses": 40
+      "wins": 366,
+      "losses": 36
     },
     {
       "better": "plan",
       "worse": "praise",
       "delta": {
-        "count": 100,
-        "min": -456,
-        "p05": -209,
-        "p25": 25,
-        "p50": 185,
-        "p75": 390,
-        "p95": 752,
+        "count": 300,
+        "min": -665,
+        "p05": -202,
+        "p25": 32,
+        "p50": 197,
+        "p75": 425,
+        "p95": 805,
         "max": 974,
-        "meanMilli": 226150
+        "meanMilli": 245560
       },
-      "wins": 300,
-      "losses": 30
+      "wins": 306,
+      "losses": 26
     },
     {
       "better": "plan",
       "worse": "scold",
       "delta": {
-        "count": 100,
+        "count": 300,
         "min": -998,
-        "p05": -434,
-        "p25": -114,
-        "p50": 170,
-        "p75": 468,
-        "p95": 643,
+        "p05": -416,
+        "p25": -41,
+        "p50": 191,
+        "p75": 508,
+        "p95": 754,
         "max": 934,
-        "meanMilli": 147080
+        "meanMilli": 200473
       },
-      "wins": 370,
-      "losses": 120
+      "wins": 386,
+      "losses": 83
     },
     {
       "better": "plan",
       "worse": "fickle",
       "delta": {
-        "count": 100,
+        "count": 300,
         "min": -821,
-        "p05": -308,
-        "p25": 16,
-        "p50": 180,
-        "p75": 375,
-        "p95": 585,
+        "p05": -228,
+        "p25": 30,
+        "p50": 231,
+        "p75": 401,
+        "p95": 684,
         "max": 860,
-        "meanMilli": 174240
+        "meanMilli": 216926
       },
-      "wins": 310,
-      "losses": 40
+      "wins": 373,
+      "losses": 33
     }
   ],
   "pastimes": [
@@ -189,32 +189,32 @@
       "better": "playful",
       "worse": "balanced",
       "delta": {
-        "count": 100,
-        "min": -904,
-        "p05": -581,
-        "p25": -181,
-        "p50": 34,
-        "p75": 293,
-        "p95": 825,
-        "max": 920,
-        "meanMilli": 76290
+        "count": 300,
+        "min": -1000,
+        "p05": -565,
+        "p25": -153,
+        "p50": 68,
+        "p75": 405,
+        "p95": 845,
+        "max": 967,
+        "meanMilli": 115763
       },
-      "wins": 240,
+      "wins": 310,
       "losses": 130
     },
     {
       "better": "idler",
       "worse": "balanced",
       "delta": {
-        "count": 100,
+        "count": 300,
         "min": -1000,
         "p05": -1000,
         "p25": -1000,
         "p50": -1000,
         "p75": -1000,
-        "p95": -962,
+        "p95": -979,
         "max": 0,
-        "meanMilli": -977830
+        "meanMilli": -979030
       },
       "wins": 0,
       "losses": 980
@@ -666,31 +666,31 @@
     {
       "id": "no-answer-is-always-right",
       "passed": true,
-      "observed": 50,
+      "observed": 70,
       "threshold": 50
     },
     {
       "id": "a-habit-plan-beats-random-answers",
       "passed": true,
-      "observed": 310,
+      "observed": 373,
       "threshold": 250
     },
     {
       "id": "a-habit-plan-seldom-costs",
       "passed": true,
-      "observed": 40,
+      "observed": 33,
       "threshold": 50
     },
     {
       "id": "pastimes-are-worth-using",
       "passed": true,
-      "observed": 240,
+      "observed": 310,
       "threshold": 100
     },
     {
       "id": "pastimes-do-not-pull-away",
       "passed": true,
-      "observed": 34,
+      "observed": 68,
       "threshold": 330
     },
     {

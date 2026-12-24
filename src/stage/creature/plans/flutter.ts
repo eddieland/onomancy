@@ -209,12 +209,12 @@ function build({ looks, life, b, root, fat, paunch, lean, stubby, bigHead }: Mad
         )
     }
     // Four wings with air between the upper and the lower ones.
-    const grown = lerp(1, 0.46, baby)
+    const grown = lerp(1, 0.62, baby)
     const plans: WingPlan[] = []
     for (const side of SIDES) {
         for (const low of [false, true]) {
             const from = v3(side * B * 0.42, y + B * (low ? 0.12 : 0.52), -B * 0.72)
-            const { along, long } = wingLine(looks.shape.length, side, low, grown)
+            const { along, long } = wingLine(looks, side, low, grown)
             const hung = b.joint(`wing-${handed(side)}-${low ? 'low' : 'high'}`, chest, from)
             const tip = b.joint(
                 `${low ? 'low' : 'high'}-tip-${handed(side)}`,
@@ -255,11 +255,13 @@ function build({ looks, life, b, root, fat, paunch, lean, stubby, bigHead }: Mad
 }
 
 /** The middle of a wing at rest: out, up or down, and a little back. */
-function wingLine(length: number, side: 1 | -1, low: boolean, grown: number): { along: Vector3; long: number } {
+function wingLine(looks: Kit['looks'], side: 1 | -1, low: boolean, grown: number): { along: Vector3; long: number } {
     const rad = low ? -0.5 : 0.52
+    // One of the upper ones came out of the cocoon a good deal better than the other.
+    const best = !low && side === (looks.seed % 2 === 0 ? 1 : -1)
     return {
         along: v3(side * Math.cos(rad) * 0.86, Math.sin(rad), -0.42 * Math.cos(rad)).normalize(),
-        long: (low ? 0.44 : 0.66) * vary(length, 0.4) * grown,
+        long: (low ? 0.46 : best ? 0.9 : 0.74) * vary(looks.shape.length, 0.4) * grown,
     }
 }
 
@@ -269,7 +271,7 @@ function wings(kit: Kit): void {
     const { paints } = painter
     const { seed, shape } = looks
     const at = b.joints.map((j) => j.at)
-    const grown = lerp(1, 0.46, life.baby)
+    const grown = lerp(1, 0.62, life.baby)
     const cloth = blend(paints.accent, paints.base, 0.25)
     const inner = blend(paints.belly, paints.accent, 0.2)
     const rows = segments(kit, 15, 8)
@@ -280,7 +282,7 @@ function wings(kit: Kit): void {
     const nibbled = life.old
     for (const { side, low, joints } of frame.wings ?? []) {
         const from = nth(at, joints[0])
-        const { along, long } = wingLine(shape.length, side, low, grown)
+        const { along, long } = wingLine(looks, side, low, grown)
         // The wing lies in a plane through the body's own up.
         const normal = along
             .clone()

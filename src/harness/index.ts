@@ -106,6 +106,11 @@ const DEFAULT_KEYWORD_RUNS = 40
  * on the harness seed alone, which is a reading of the seed (ADR 0017).
  */
 const ACCESS_SEEDS_PER_RUN = 5
+/**
+ * How many keywords the character mode takes for each one of the sweep. Its rows are shares of the keywords, and one
+ * hundred of them read the harness seed more than the content.
+ */
+const CHARACTER_KEYWORDS_PER_KEYWORD = 3
 /** Seeds per cell of the habit grid. It has six cells for each habit and breed. */
 const DEFAULT_HABIT_RUNS = 100
 /** Seeds for each way to raise each breed's centre. */
@@ -1240,7 +1245,15 @@ function main(): number | Promise<number> {
         single: () => runSingle(seed, runs, REFERENCE_KEYWORD, values.out, content),
         chained: () => runChained(seed, chainRuns, generations, REFERENCE_KEYWORD, values.out, content),
         sweep: () => runSweep(seed, keywords, keywordRuns, hashSamples, values.out, content),
-        character: () => runCharacterMode(seed, keywords, keywordRuns, habitRuns, values.out, content),
+        character: () =>
+            runCharacterMode(
+                seed,
+                keywords * CHARACTER_KEYWORDS_PER_KEYWORD,
+                keywordRuns,
+                habitRuns,
+                values.out,
+                content,
+            ),
         breeds: () => runBreedsMode(seed, breedRuns, values.out, content),
     }
     if (values.mode === 'all') {

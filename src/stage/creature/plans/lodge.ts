@@ -22,7 +22,7 @@ function inside(p: Pose, on: number, shut: number): void {
 }
 
 const MOVES: Plan['moves'] = {
-    /** It looks out once more, shuts the door, and the chimney snores. */
+    /** It looks out once more, leaves the door open a little, and the chimney snores. */
     nap: {
         lengthS: 4,
         beat: 0.6,
@@ -31,7 +31,7 @@ const MOVES: Plan['moves'] = {
             const { pose: p, u, t } = m
             const lie = rise(0.24, 0.5, u)
             const slow = Math.sin(t * 1.7)
-            inside(p, lie, 0)
+            inside(p, lie, lie * 0.45)
             p.jaw += arc(0.06, 0.22, u) * 0.9 + lie * Math.max(0, slow) * 0.16
             p.headP += lie * 0.2
             p.bow += lie * 0.15
@@ -269,7 +269,7 @@ function build(made: Made): Bones {
             stalk(from, v3(side * 0.85, 0, 0.5).normalize(), R * 1.25, 0.34, 0.16, 2),
         )
     })
-    const hinges: Hinge[] = [{ joint: door, channel: 'flare', from: -0.25, to: -0.9, axis: 'y', by: -OPEN }]
+    const hinges: Hinge[] = [{ joint: door, channel: 'flare', from: -0.25, to: -0.9, axis: 'y', by: OPEN }]
     return {
         skirts: [[base], smoke, ...feelers],
         skirtRing: { center: house.at, radius: house.wide, fall: house.wall },

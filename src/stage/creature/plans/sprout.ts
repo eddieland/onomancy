@@ -278,6 +278,28 @@ function build({ looks, life, b, root, fat, paunch, lean, stubby }: Made): Bones
         )
         skirts.push(chain)
     }
+    // One more has fallen over its brow. When it lands hard, it is over an eye.
+    const lock = looks.seed % 2 === 0 ? 1 : -1
+    const brow = crown.clone().add(v3(lock * R * 0.06, R * 0.02, R * 0.1))
+    const way = v3(lock * 0.4, 0, 1).normalize()
+    skirts.push(
+        chainOf(
+            b,
+            'skirt-lock',
+            head,
+            [
+                [0, 0],
+                [0.42, 0.24],
+                [1.02, 0],
+                [1.34, -0.48],
+            ].map(([out, up]) =>
+                brow
+                    .clone()
+                    .addScaledVector(way, out * R)
+                    .add(v3(0, up * R, 0)),
+            ),
+        ),
+    )
     const mound = b.joint('mound', root, v3(0, 0, 0))
     const hinges: Hinge[] = [{ joint: mound, channel: 'tuck', from: 0.1, to: 0.6, axis: 'size', by: 1 }]
     return {
@@ -311,7 +333,8 @@ function greens(kit: Kit): void {
     const pale = blend(green, new Color('#f3f0c8'), 0.66)
     const shape = nth(LEAVES, (looks.seed >> 3) % LEAVES.length)
     const slim = { broad: 0.27, strap: 0.18, toothed: 0.25, round: 0.32 }[shape]
-    for (const chain of frame.skirts) {
+    for (const [i, chain] of frame.skirts.entries()) {
+        const fallen = i === frame.skirts.length - 1
         const points = chain.map((j) => at[j])
         const [first] = points
         const last = nth(points, points.length - 1)
@@ -328,12 +351,12 @@ function greens(kit: Kit): void {
             [...points, end],
             out
                 .clone()
-                .multiplyScalar(-1)
+                .multiplyScalar(fallen ? 1 : -1)
                 .add(v3(0, 0.5, 0))
                 .normalize(),
             {
                 shape,
-                wide: Math.max(R * 0.17, long * slim * rng.range(0.85, 1.15)),
+                wide: fallen ? R * 0.3 : Math.max(R * 0.17, long * slim * rng.range(0.85, 1.15)),
                 thick: R * 0.03,
                 root: pale,
                 blade: tone(green, rng.range(0.86, 1.12)),
