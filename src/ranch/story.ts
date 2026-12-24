@@ -28,16 +28,20 @@ import {
 import { rankIndex, reduce, startingRank } from '@sim/index.ts'
 import { Rng, clamp, clamp01 } from '@stage/core/rng.ts'
 import type { ActionId, BodyState, Feeling } from '@stage/creature/types.ts'
+import type { Temperament } from '@stage/looks/looks.ts'
 import type { Weather } from '@stage/world/hollow.ts'
 
+import type { Print } from './album.ts'
 import { keepPrint, prints } from './album.ts'
 import { ageOf } from './animal.ts'
 import { bookPage } from './book.ts'
 import { showMeet } from './bout.ts'
 import type { Doing } from './cast.ts'
 import { cast, nameOf, part, say } from './cast.ts'
+import { diaryPage, firstDay } from './diary.ts'
 import { familyOf } from './farm.ts'
 import type { Facts, Guide, PanelId } from './guide.ts'
+import { isFirstMonth } from './guide.ts'
 import type { Blanks, LessonId, Line, MeterId, RemarkId } from './lead.ts'
 import { fill, lead } from './lead.ts'
 import { canSend, leaveVisit, linkTo, wordInAddress } from './link.ts'
@@ -64,6 +68,8 @@ const WEATHERS: readonly (readonly Weather[])[] = [
 const SUGGESTIONS = ['thunder', 'grandma', 'pickle', 'moonbeam', 'biscuit', 'your own name'] as const
 const MORNING = 9
 const RESTING = 'nap' satisfies ActionId
+/** The line under the picture of the first day. The page of that day finds its picture by it. */
+const FIRST_DAY = 'The first day'
 
 type MoveOf<T extends Move['action']['type']> = Move & { action: Extract<Move['action'], { type: T }> }
 
@@ -84,6 +90,13 @@ interface Lesson {
     given: () => void
 }
 
+/** She has nothing to explain here. */
+const UNTAUGHT: Lesson = {
+    id: null,
+    node: () => null,
+    given: () => {},
+}
+
 /** A line of hers that waits for the next page of the month. */
 interface Aside {
     line: Line
@@ -92,6 +105,8 @@ interface Aside {
     chat?: number
     /** The month it is about. It waits for a lesson that cannot, and then it is old. */
     month: number
+    /** A word of welcome. No lesson comes before it. */
+    hello?: true
 }
 
 export class Story {
@@ -109,6 +124,10 @@ export class Story {
     /** The browser keeps nothing. */
     private forgetful = false
     private wantsMenu: 'about' | 'book' | null = null
+    /** The picture of the first touch, for a browser that keeps nothing. */
+    private firstPrint: Print | null = null
+    /** The month in which the player wanted all four choices on the first day. */
+    private allIn = -1
     private effort: (typeof INTENSITIES)[number] = INTENSITIES[1]
     private body = ''
     private seated = ''
@@ -171,12 +190,21 @@ export class Story {
                 continue
             }
             const list = moves(state, this.content)
-            if (list.some((move) => move.action.type === 'rest' && move.applicability.ok)) {
-                await this.plan(this.session, list)
+            const first = this.isFirstDay(this.session)
+            if (this.guide.isAtPage(month, this.session.seed)) {
+                await this.closeDay(this.session)
+            } else if (first && this.guide.fresh('hand')) {
+                await this.hand(this.session)
+            } else if (list.some((move) => move.action.type === 'rest' && move.applicability.ok)) {
+                await (first && this.allIn !== month.month
+                    ? this.outing(this.session, list)
+                    : this.plan(this.session, list))
             } else if (month.ledger.moment?.answer === 'none' && this.silentIn !== month.month) {
                 await this.moment(this.session, list)
             } else if (!month.ledger.fed && this.hungryIn !== month.month) {
                 await this.dinner(this.session, list)
+            } else if (first) {
+                await this.closeDay(this.session)
             } else {
                 await this.turn(this.session, list)
             }
@@ -225,12 +253,25 @@ export class Story {
         }
         place.feel(hero, feelingOf(month, hero.looks.temperament.bold))
         const total = session.state.creature.origin.lifespanMonths
+        const mine = session !== this.visit
+        const first = mine && this.isFirstDay(session)
+        // The lessons of a month are on the page that opens it, and not on the ones that follow.
+        const greeted = this.aside?.hello === true
+        const now =
+            mine && !greeted && month.ledger.regimen === 'none' ? this.guide.due('month', this.facts(session)) : null
+        /** What the bar tells grows with the lessons, so a new player does not meet all of it at once. */
+        const told = (...lessons: LessonId[]): boolean => !mine || this.guide.told(lessons, now)
         panel.news = hasNews()
         panel.who(
             {
                 name: this.name(session),
-                line: `${month.breedName}, rank ${month.rank}`,
-                coins: month.money,
+                line: first
+                    ? 'Your first day together'
+                    : told('meet', 'ring')
+                      ? `${month.breedName}, rank ${month.rank}`
+                      : month.breedName,
+                coins: told('ring', 'coins') ? month.money : null,
+                ticks: told('life'),
                 lived: month.age,
                 left: month.lifespan,
                 lost: Math.max(0, total - month.age - month.lifespan),
@@ -238,7 +279,7 @@ export class Story {
             session === this.visit
                 ? {}
                 : {
-                      ...(this.guide.quiet || this.guide.pages().written.length > 0
+                      ...(!first && (!this.guide.fresh('day') || this.guide.pages().written.length > 0)
                           ? {
                                 Book: () => {
                                     this.menu('book')
@@ -258,6 +299,9 @@ export class Story {
     /** The gate for somebody new, and a word of welcome for anybody else. */
     private async meet(): Promise<void> {
         const { guide, session, place } = this
+        if (!guide.isNew) {
+            guide.skipDay(session === null ? null : monthView(session.state, this.content))
+        }
         if (session === null) {
             if (this.unreadable) {
                 guide.knowAll()
@@ -270,7 +314,7 @@ export class Story {
             guide.knowAll()
             this.aside = { line: lead.met, blanks: {}, month: session.state.month }
         } else if (!guide.quiet && session.actions.length > 0) {
-            this.aside = { line: place.rng.pick(lead.back), blanks: {}, month: session.state.month }
+            this.aside = { line: place.rng.pick(lead.back), blanks: {}, month: session.state.month, hello: true }
         }
     }
 
@@ -358,6 +402,204 @@ export class Story {
                     guide.note(id)
                 }
             },
+        }
+    }
+
+    // --- the first day ----------------------------------------------------------------------------------------
+
+    /**
+     * The first month of the first creature, for a player whom she is teaching. It has no numbers and no work, and the
+     * farm knows nothing about it: each choice is one that any month has.
+     */
+    private isFirstDay({ seed, state }: Session): boolean {
+        const month = monthView(state, this.content)
+        return this.guide.isAtPage(month, seed) || (isFirstMonth(month) && this.guide.fresh('day'))
+    }
+
+    /** The first touch. The page waits until the creature has given in, or until the player goes on. */
+    private async hand(session: Session): Promise<void> {
+        const { place, panel, guide } = this
+        const hero = this.seat(session)
+        const name = this.name(session)
+        const { creature, looks } = hero
+        hero.boredS = Infinity
+        place.look('face')
+        creature.lookAt(place.stage.camera.position)
+        const says = h('p', { class: 'said', role: 'status' })
+        let open = true
+        const picked = await panel.ask<true>((pick) => {
+            const on = h('button', { class: 'quiet' }, 'Later')
+            on.addEventListener('click', () => {
+                pick(true)
+            })
+            const help = h('button', { class: 'quiet' }, 'Do it for me')
+            help.addEventListener('click', () => {
+                place.hands.offer(hero)
+            })
+            const given = async (): Promise<void> => {
+                await place.waitFor(() => {
+                    panel.point(open && !creature.touched.patted ? place.hands.faceOnPage(hero) : null)
+                    return !open || creature.touched.bliss > 0.92
+                }, Infinity)
+                panel.point(null)
+                if (!open) {
+                    return
+                }
+                guide.noteRemark('hand')
+                place.audio.play('twinkle')
+                says.textContent = fill(lead.day.handed[handedOf(looks.temperament)], { NAME: name })
+                on.className = 'main wide'
+                on.textContent = `Show ${name} the ranch`
+                if (document.activeElement === help) {
+                    on.focus()
+                }
+                help.remove()
+                this.firstPrint = await this.snap(session, FIRST_DAY)
+            }
+            void given()
+            return [this.spoken(lead.day.hand, {}), says, h('div', { class: 'trio' }, help, on)]
+        })
+        open = false
+        creature.lookAt(null)
+        if (picked !== null) {
+            guide.noteRemark('hand')
+        }
+    }
+
+    /** Where to go on the first day. Work, rest, and the ring are behind one button. */
+    private async outing(session: Session, list: readonly Move[]): Promise<void> {
+        const { place, panel, content } = this
+        const month = monthView(session.state, content)
+        if (place.hero?.boredS === Infinity) {
+            this.dayBreak(month)
+            place.hero.boredS = 2
+        }
+        place.look('home')
+        place.standBy(true)
+        const { pastimes } = pastimesView(session.state, content)
+        const picked = await panel.ask<Move | 'all'>((pick) => [
+            this.spoken(lead.day.outing, {}),
+            h(
+                'ul',
+                { class: 'list' },
+                ...ofType(list, 'play')
+                    .filter((move) => move.applicability.ok)
+                    .map((move) =>
+                        h(
+                            'li',
+                            {},
+                            h(
+                                'button',
+                                {
+                                    class: 'wide',
+                                    onclick: () => {
+                                        pick(move)
+                                    },
+                                },
+                                pastimes.find(({ pastime }) => pastime === move.action.pastime)?.name ?? '',
+                            ),
+                        ),
+                    ),
+            ),
+            h(
+                'button',
+                {
+                    class: 'quiet wide',
+                    onclick: () => {
+                        pick('all')
+                    },
+                },
+                'Something else',
+            ),
+        ])
+        if (picked === 'all') {
+            this.allIn = month.month
+        } else if (picked !== null) {
+            await this.perform(session, picked)
+        }
+    }
+
+    /** The page of the first day, and a good place to stop. The night comes when the player stays. */
+    private async closeDay(session: Session): Promise<void> {
+        const { place, panel, content, guide } = this
+        const { hero } = place
+        const name = this.name(session)
+        const mine = (): Print | undefined =>
+            prints().find((print) => print.name === name && print.line === FIRST_DAY) ??
+            (this.firstPrint?.name === name ? this.firstPrint : undefined)
+        /** Somebody who left at the page finds it open, and a word of welcome above it. */
+        const wasOpen = guide.isAtPage(monthView(session.state, content), session.seed)
+        const welcome = wasOpen && this.aside?.hello === true ? this.aside.line : null
+        this.aside = null
+        if (hero) {
+            hero.boredS = Infinity
+        }
+        if (welcome === null) {
+            place.setSky({ hour: 19.4 }, 2.5)
+            place.mood('evening')
+            place.look('beast')
+        } else {
+            // It waits in the yard for whoever comes back.
+            this.dayBreak(monthView(session.state, content))
+            if (hero) {
+                const { meadow } = place.hollow.places
+                place.put(hero, meadow.x, meadow.z, 0)
+                place.look('beast', true)
+                hero.creature.lookAt(place.stage.camera.position)
+                hero.creature.act('greet')
+            }
+        }
+        if (!mine()) {
+            this.firstPrint = await this.snap(session, FIRST_DAY)
+        }
+        if (hero && welcome === null) {
+            hero.keeps = RESTING
+        }
+        guide.closeDay(session.seed)
+        const lines = firstDay(session, content, true)
+        for (;;) {
+            // oxlint-disable-next-line no-await-in-loop -- the page is there again after the link
+            const picked = await panel.ask<'stay' | 'send'>((pick) => [
+                this.spoken(welcome ?? lead.day.page, { NAME: name }),
+                diaryPage('Page one', lines, mine()),
+                h(
+                    'div',
+                    { class: 'trio' },
+                    h(
+                        'button',
+                        {
+                            class: 'main',
+                            onclick: () => {
+                                pick('stay')
+                            },
+                        },
+                        'Stay for next month',
+                    ),
+                    canSend() &&
+                        h(
+                            'button',
+                            {
+                                onclick: () => {
+                                    pick('send')
+                                },
+                            },
+                            `Send ${name} to a friend`,
+                        ),
+                ),
+            ])
+            if (picked === 'send') {
+                // oxlint-disable-next-line no-await-in-loop -- the same
+                await this.send(session)
+                continue
+            }
+            if (hero) {
+                hero.keeps = null
+                hero.creature.lookAt(null)
+            }
+            if (picked === 'stay') {
+                await this.turn(session, moves(session.state, content))
+            }
+            return
         }
     }
 
@@ -460,10 +702,10 @@ export class Story {
     }
 
     private async book(session: Session): Promise<void> {
-        const { panel, guide } = this
+        const { panel, guide, content } = this
         for (;;) {
             const picked = await panel.ask<'back' | 'quiet'>(
-                (pick) => bookPage(session, guide, bookTitle(), pick),
+                (pick) => bookPage(session, content, guide, bookTitle(), pick),
                 true,
             )
             if (picked !== 'quiet') {
@@ -808,7 +1050,10 @@ export class Story {
                 `Take ${name} home`,
             ),
         ])
-        await this.snap(session, 'The first day')
+        if (!this.isFirstDay(session)) {
+            // The first creature of all has its picture taken under your hand.
+            await this.snap(session, FIRST_DAY)
+        }
         hero.creature.lookAt(null)
         hero.boredS = 1
         if (place.lead) {
@@ -855,8 +1100,10 @@ export class Story {
         const today = open.filter((move) => rankOf(move.action.tournament) === month.rank)
         const rest = ofType(list, 'rest')[0]
         const facts = this.facts(session)
-        const first = this.guide.due('month', facts)
-        const urgent = first !== null && !this.guide.waits(first)
+        /** She does not send anybody to work on a first day. */
+        const isFirst = this.isFirstDay(session)
+        const first = isFirst ? null : this.guide.due('month', facts)
+        const urgent = first !== null && !this.guide.waits(first) && this.aside?.hello !== true
         if (this.aside !== null && month.month - this.aside.month > 2) {
             this.aside = null
         }
@@ -874,7 +1121,10 @@ export class Story {
         let page: 'home' | 'work' | 'play' | 'meet' = 'home'
         for (;;) {
             const here: 'home' | 'work' | 'play' | 'meet' = page
-            const lesson: Lesson = this.lesson(here === 'home' ? 'month' : here === 'meet' ? 'meets' : here, facts)
+            const lesson: Lesson =
+                here === 'home' && isFirst
+                    ? UNTAUGHT
+                    : this.lesson(here === 'home' ? 'month' : here === 'meet' ? 'meets' : here, facts)
             const news: Aside | null = here === 'home' && !urgent ? this.aside : null
             if (news || lesson.id !== null) {
                 place.standBy(opening)
@@ -980,7 +1230,7 @@ export class Story {
                         h(
                             'button',
                             {
-                                class: today.length > 0 && !hard && !needsRest ? 'main' : '',
+                                class: today.length > 0 && !hard && !needsRest && first !== 'work' ? 'main' : '',
                                 onclick: () => {
                                     pick('meet')
                                 },
@@ -1245,9 +1495,9 @@ export class Story {
         return button
     }
 
-    /** The first lines of the rancher come alone. After that the book is open, and so is the pocket. */
+    /** The first lines of the rancher come alone. After page one the book is open, and so is the pocket. */
     private hasBook(): boolean {
-        return this.guide.quiet || this.guide.pages().written.length >= 2
+        return !this.guide.fresh('day') || this.guide.pages().written.length >= 2
     }
 
     private pictureButton(session: Session): Node | null {
@@ -1297,7 +1547,7 @@ export class Story {
         const again = place.act(hero, doing.act)
         panel.say(
             line,
-            chips([
+            this.chips(session, [
                 ...learned.map((one) => ({
                     text: `Learned ${one.name}, to ${part(cast.classes, one.class).name.toLowerCase()} with`,
                     good: true,
@@ -1312,6 +1562,11 @@ export class Story {
         if (after.ledger.moment === null) {
             place.setSky({ hour: 18.2 }, 2)
         }
+    }
+
+    /** What a choice did, in numbers. The first day has none. */
+    private chips(session: Session, list: ReturnType<typeof changes>): Node | null {
+        return this.isFirstDay(session) ? null : chips(list)
     }
 
     /** The same line for the same month, however often it is shown. */
@@ -1332,11 +1587,11 @@ export class Story {
     }
 
     /** A print for the book, with the rancher in it or without her. A browser that cannot make one goes on without. */
-    private async snap(session: Session, line: string, together = false): Promise<void> {
+    private async snap(session: Session, line: string, together = false): Promise<Print | null> {
         const { place, panel } = this
         const { hero } = place
         if (!hero) {
-            return
+            return null
         }
         try {
             const name = this.name(session)
@@ -1347,11 +1602,14 @@ export class Story {
                 tallM: hero.creature.heightM * 1.7 + (together ? 1.4 : 0.35),
                 hide: together ? null : (place.lead?.creature.root ?? null),
             })
-            keepPrint({ url, name, line })
+            const print = { url, name, line }
+            keepPrint(print)
             place.audio.play('open')
             panel.showPrint(url)
+            return print
         } catch {
             // There is no picture this time.
+            return null
         }
     }
 
@@ -1490,6 +1748,7 @@ export class Story {
         if (habit.toy) {
             place.toy(hero, habit.toy, true)
         }
+        const first = this.isFirstDay(session)
         const lesson = this.lesson('moment', this.facts(session))
         if (lesson.id !== null) {
             place.standBy()
@@ -1505,15 +1764,16 @@ export class Story {
             return [
                 lesson.node(),
                 h('p', { class: 'said' }, say(seen, name)),
-                h(
-                    'p',
-                    { class: 'note', style: 'margin-bottom:.8rem' },
-                    h('strong', {}, moment.name),
-                    view && view.strength >= view.cap
-                        ? `. ${name} has all of this one, so it ${trade(moment.habit, content)}.`
-                        : `. Praise it often enough, and ${name} ${trade(moment.habit, content)}.`,
-                    view ? bar(view.strength / view.cap) : '',
-                ),
+                !first &&
+                    h(
+                        'p',
+                        { class: 'note', style: 'margin-bottom:.8rem' },
+                        h('strong', {}, moment.name),
+                        view && view.strength >= view.cap
+                            ? `. ${name} has all of this one, so it ${trade(moment.habit, content)}.`
+                            : `. Praise it often enough, and ${name} ${trade(moment.habit, content)}.`,
+                        view ? bar(view.strength / view.cap) : '',
+                    ),
                 h(
                     'div',
                     { class: 'trio' },
@@ -1521,13 +1781,13 @@ export class Story {
                         'button',
                         { class: worn ? '' : 'main', onclick: on('praise') },
                         'Praise',
-                        h('small', {}, worn ? 'worth less for now' : 'bond up'),
+                        !first && h('small', {}, worn ? 'worth less for now' : 'bond up'),
                     ),
                     h(
                         'button',
                         { onclick: on('scold') },
                         'Scold',
-                        h('small', {}, `bond −${String(character.scoldingCost)}`),
+                        !first && h('small', {}, `bond −${String(character.scoldingCost)}`),
                     ),
                     h(
                         'button',
@@ -1568,7 +1828,7 @@ export class Story {
                     : this.line(session, habit.scold),
                 name,
             ),
-            chips(changes(month, after)),
+            this.chips(session, changes(month, after)),
         )
         if (praised) {
             place.feel(hero, { joy: 1, sad: 0, anger: 0 })
@@ -1608,13 +1868,17 @@ export class Story {
         place.put(hero, bowl.x - 2.2, bowl.z - 1.6, bowl.heading)
         place.look('beast', true)
         const arrives = place.go(hero, 'bowl', 1.8)
-        const lesson = this.lesson('supper', this.facts(session))
-        if (lesson.id !== null) {
+        const first = this.isFirstDay(session)
+        // What a supper does is a lesson for the second one. The first is only about what it likes.
+        const lesson: Lesson = first
+            ? { ...UNTAUGHT, node: () => this.spoken(lead.day.supper, {}) }
+            : this.lesson('supper', this.facts(session))
+        if (first || lesson.id !== null) {
             place.standBy()
         }
         const picked = await panel.ask<Move | 'nothing'>((pick) => [
             lesson.node(),
-            h('div', { class: 'head' }, h('h2', {}, 'Supper'), h('p', { class: 'note' }, hunger)),
+            h('div', { class: 'head' }, h('h2', {}, 'Supper'), !first && h('p', { class: 'note' }, hunger)),
             h(
                 'div',
                 { class: 'grid' },
@@ -1639,7 +1903,7 @@ export class Story {
                             },
                         },
                         food?.name ?? '',
-                        h('small', {}, fills + taste),
+                        !first && h('small', {}, fills + taste),
                     )
                 }),
                 h(
@@ -1686,7 +1950,7 @@ export class Story {
         if (hated) {
             await place.act(hero, 'refuse')
         }
-        panel.say(say(line, name), chips(changes(month, after)))
+        panel.say(say(line, name), this.chips(session, changes(month, after)))
         place.hollow.eatMeal()
         await place.act(hero, 'eat')
         if (loved) {
@@ -1980,6 +2244,7 @@ export class Story {
             if (place.hero) {
                 place.hero.keeps = null
             }
+            this.guide.reopenDay(monthView(earlier.state, content), earlier.seed)
             this.keep(earlier)
         } else {
             // The save stays until something new has hatched.
@@ -2080,6 +2345,18 @@ function meters(month: MonthView, shown: (meter: MeterId) => boolean): Node | nu
         shown('bond') && h('div', {}, 'Bond', bar(month.bond.value / month.bond.cap, false, 'Bond')),
     ]
     return all.some((one) => one !== false) ? h('div', { class: 'meters' }, ...all) : null
+}
+
+/** What it makes of the first hand. The strongest leaning speaks. */
+function handedOf({ bold, warm, busy, stubborn }: Temperament): keyof typeof lead.day.handed {
+    const leanings = [
+        ['shy', -bold],
+        ['firm', stubborn],
+        ['fond', warm],
+        ['wriggly', busy],
+    ] as const
+    const [most] = leanings.toSorted((a, b) => b[1] - a[1])
+    return most[1] > 0.2 ? most[0] : 'plain'
 }
 
 function chips(list: ReturnType<typeof changes>): Node | null {

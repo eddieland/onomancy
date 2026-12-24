@@ -92,6 +92,10 @@ export class PokeCount {
 /** Seconds that a hand must stay before it is a pat, and the pixels that make it one at once. */
 export const HOLD_S = 0.3
 export const STROKE_PX = 9
+/** The hand that the page holds out for a player. No finger has this number. */
+const OFFERED = -1
+/** Seconds that it stays. The proudest creature gives in before that. */
+const OFFERED_S = 5.5
 /** Half of the smallest thing that a thumb can hit. */
 const THUMB_PX = 22
 
@@ -191,6 +195,20 @@ export class Hands {
         return true
     }
 
+    /** Strokes somebody for a player who has no finger on the picture: with a key, or with a button. */
+    offer(who: Dweller): void {
+        this.letGo()
+        const { x, y } = this.faceOnPage(who)
+        this.held = { id: OFFERED, x, y, who, movedPx: 0, heldS: 0, patting: false, blissS: 0 }
+    }
+
+    /** Where its face is on the page, in pixels. */
+    faceOnPage({ creature }: Dweller): { x: number; y: number } {
+        const { camera, size } = this.yard.stage
+        const { x, y } = this.middle.copy(creature.face).project(camera)
+        return { x: ((x + 1) / 2) * size.width, y: ((1 - y) / 2) * size.height }
+    }
+
     /** A second finger is there, so the two of them are for the camera. Gives back the first one. */
     letGo(): Loose | null {
         const { held } = this
@@ -227,6 +245,10 @@ export class Hands {
             return
         }
         held.heldS += dtS
+        if (held.id === OFFERED && held.heldS > OFFERED_S) {
+            this.lift(OFFERED, false)
+            return
+        }
         if (!held.patting && (held.heldS > HOLD_S || held.movedPx > STROKE_PX)) {
             this.beginPat(held)
         }

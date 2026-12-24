@@ -146,6 +146,16 @@ describe('the guide', () => {
         }
     })
 
+    it('puts a thing in the bar from the lesson that explains it', () => {
+        const guide = new Guide(['work'])
+        expect(guide.told(['life'], null)).toBe(false)
+        expect(guide.told(['life'], 'life')).toBe(true)
+        guide.note('ring')
+        expect(guide.told(['meet', 'ring'], null)).toBe(true)
+        guide.quiet = true
+        expect(guide.told(['life'], null)).toBe(true)
+    })
+
     it('starts nobody over because of a torn list', () => {
         store.set('onomancy.ranch.known', '["work"')
         expect(readKnown()).toEqual([])

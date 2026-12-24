@@ -30,6 +30,7 @@ pnpm play:ranch --word pickle --months 3        # plays the page and writes pict
 | `guide.ts`           | Which lesson is due in which panel, and the list of those that were given            |
 | `book.ts`            | The page that holds what she explained                                               |
 | `album.ts`           | The pictures in the book                                                             |
+| `diary.ts`           | Page one: the first day in a few lines, made from the actions                        |
 | `words.ts`           | Numbers and effects as words                                                         |
 | `storage.ts`         | The save, in the browser. It also reads a farm of the older plain page               |
 | `news.ts`            | The notice board on the fence: what changed for a player. `tools/changelog.ts` has the words |
@@ -44,6 +45,14 @@ line in a panel that already asks something, and it comes once. The list of
 lessons is in the browser under `onomancy.ranch.known`, beside the save and not
 in it. To see the opening again, remove that key and the save, and also
 `onomancy.save` if a farm of the older plain page is there.
+
+The first day with the first creature has its own order: a hand, an outing, a
+supper, and page one. It shows no number and no work, and it ends with a place to
+stop. A player whom Etta teaches meets it on a first farm, and a player with older
+lessons does not. After it, the rank, the coins, and the row of months each come
+with the lesson or the page that first needs them. `lead.json` holds the words of
+the day under `day`. The key `onomancy.ranch.known` remembers the farm whose page
+is written. A player who left there finds the page open again.
 
 The notice board opens from the first question ("Say a word to the jar.") and from the About page. A dot marks news
 since the last look, on that button and on About. `localStorage` holds the time of the last look, under
