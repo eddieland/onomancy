@@ -11,7 +11,7 @@ From the left:
 | --- | --- | --- | --- |
 | Loam Strider | a hill on four short legs, with a bench, a fence, or a signpost on it | plods | that nothing changes |
 | Cinderstrut | tall, on two legs, in front of a fan of matches | struts | applause |
-| Mirefox | a tail as large as the rest of it, with something in it that is not its own | slinks | your sandwich |
+| Mirefox | a tail as large as the rest of it, with something in it that is not its own, under a mask and large ears | slinks | your sandwich |
 | Rollick | a ball of blunt burrs | rolls, and rolls too far | to arrive first |
 | Longsock | a long sock with a cuff and a loose toe | inches | to find its other half |
 | Flummoth | a round body with four small, crumpled wings | flutters, not straight, and into things | the lamp |

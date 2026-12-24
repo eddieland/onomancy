@@ -89,7 +89,7 @@ export interface Palette {
     eye: string
 }
 
-/** Chosen by hand, so that no roll of the dice is ugly. Breeds vary the hue a little from here. */
+/** Chosen by hand, so that no roll of the dice is ugly. Each creature has a shade of its own, not far from one of these. */
 export const PALETTES: readonly Palette[] = [
     { id: 'ember', base: '#c8452f', belly: '#f6c58a', mark: '#5a1f2b', accent: '#ffb02e', eye: '#ffd24a' },
     { id: 'honey', base: '#e8a93a', belly: '#fff0c4', mark: '#8a4b1f', accent: '#e4572e', eye: '#5b3a1e' },
@@ -254,11 +254,13 @@ const PARTS: Record<PlanId, Parts> = {
         mouth: ['wide', 'jowl', 'tusks'],
     },
     skulk: {
-        ears: ['tuft', 'long', 'tuft', 'round', 'leaf'],
+        ears: ['tuft', 'long', 'leaf'],
         horns: ['none', 'none', 'none', 'prong', 'nubs'],
         tail: ['none'],
         back: ['none', 'none', 'mane'],
-        mouth: ['muzzle', 'muzzle', 'button', 'tusks'],
+        mouth: ['muzzle'],
+        // Every one of them has the mask, and the gloves.
+        pattern: ['mask'],
     },
     drift: {
         ears: ['none', 'fin', 'long', 'tuft', 'droop'],
@@ -525,7 +527,11 @@ export function completeLooks(input: LooksInput): Looks {
             ...input.eyes,
         },
         palette:
-            rare === 'starry' ? NIGHT : typeof wanted === 'object' ? palette : tint(palette, dice.range(-0.022, 0.022)),
+            rare === 'starry'
+                ? NIGHT
+                : typeof wanted === 'object'
+                  ? palette
+                  : tint(palette, dice.range(-0.045, 0.045), luck.range(-0.2, 0.2)),
         odd,
         rare,
         temperament,
@@ -604,11 +610,15 @@ function motifFrom(rng: Rng): number[] {
     return motif
 }
 
-/** Turns every color's hue by a fraction of the wheel. */
-function tint(palette: Palette, turn: number): Palette {
+/**
+ * A shade of its own: two of one palette are not the same purple. `turn` is a part of the color wheel, and `light` is
+ * how much lighter, from -1 to 1 for the whole way. All its colors go together, so they still suit each other.
+ */
+function tint(palette: Palette, turn: number, light: number): Palette {
     const shift = (hex: string): string => {
         const [h, s, l] = hexToHsl(hex)
-        return hslToHex((h + turn + 1) % 1, s, l)
+        // Near white and near black there is less room.
+        return hslToHex((h + turn + 1) % 1, clamp01(s * (1 - light)), l + light * Math.min(l, 1 - l))
     }
     return { ...palette, base: shift(palette.base), belly: shift(palette.belly), mark: shift(palette.mark) }
 }
