@@ -146,6 +146,8 @@ The first step is in the pull request that follows this page.
 
 ## Decided
 
+- **The direction** (the owner, written down 2026-12-24). Show more of the cute side. Welcome people who do not know this
+  kind of game. Make more variety in the creatures.
 - **A word is no promise yet** (the owner, 2026-12-24). Nobody plays yet. Breeds, foods, habits, rules, saves, and
   links may change freely, with no migration and no old version. This ends when the owner decides to show the game to
   others.
